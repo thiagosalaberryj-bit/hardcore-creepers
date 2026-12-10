@@ -4,15 +4,21 @@
 
 <h1 align="center">Hardcore Creepers</h1>
 
-Hardcore Creepers incorpora ocho variantes especiales de creeper con habilidades propias a **Minecraft Java 1.21.1 con NeoForge**. Está pensado para jugadores experimentados que quieren sumar dificultad a su partida. Mantiene la estética vanilla de Minecraft, con efectos visuales puntuales para las habilidades especiales.
+Hardcore Creepers agrega ocho variantes de creeper con habilidades propias y progresión por mundo. Está pensado para jugadores experimentados que buscan un desafío mayor sin perder la estética vanilla de Minecraft.
 
-**Versión** · 1.0.0
+**Versión actual** · **1.0.0**
+
+**Compatible con** · Minecraft Java **1.21.1** · NeoForge **21.1.265** · Java **21**
+
+[CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) · [Descargar 1.0.0 en GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.0.0) · [Registro de cambios](CHANGELOG.md#100)
 
 ## Instalar
 
 1. Creá un perfil de Minecraft Java **1.21.1** con **NeoForge 21.1.265**.
-2. Colocá `hardcore-creepers-1.0.0.jar` en `mods/` del perfil. El JAR incluye las variantes, la progresión y el laboratorio. Para jugar en un servidor con el mod, instalá el mismo JAR en el cliente y en el servidor.
-3. Si querés sumar dificultad y mecánicas al resto de los enemigos, instalá también **Improved Mobs 1.16.1** para NeoForge con **TenshiLib 2.4.0**. Es un complemento recomendado y opcional.
+2. En la app de CurseForge, abrí el perfil y buscá **Hardcore Creepers** en **Add Content**. Si todavía está en revisión, descargá `hardcore-creepers-1.0.0.jar` desde GitHub y colocalo en `mods/`. [Release de GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.0.0)
+3. Para jugar en un servidor, instalá la misma versión del JAR en el cliente y en el servidor.
+
+El JAR incluye variantes, progresión y laboratorio. **Improved Mobs es opcional.** Para agregar dificultad al resto de los enemigos, instalá Improved Mobs **1.16.1** para NeoForge con TenshiLib **2.4.0**.
 
 Si actualizás una partida, hacé una copia y reemplazá el JAR anterior. Si usabas un ZIP separado de Hardcore Creepers, retirá también ese ZIP de la copia. El avance se conserva. [Detalles de migración](docs/DESIGN_SPEC.md#migración-desde-versiones-anteriores)
 
@@ -40,7 +46,6 @@ El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita
 - [Diseño del mod](docs/DESIGN_SPEC.md) · variantes, estadísticas y habilidades.
 - [Decisiones de diseño](docs/DECISIONS.md) · acuerdos y preguntas abiertas.
 - [Cómo contribuir](CONTRIBUTING.md) · reportes, propuestas y pull requests en GitHub.
-- [Registro de cambios](CHANGELOG.md).
 - [Archivos históricos](archive/README.md) · inventario y procedencia del prototipo.
 
 ## Licencia
