@@ -1,0 +1,44 @@
+{
+  "prepared_on": "2026-12-09",
+  "purpose": "Inventario de los archivos originales del prototipo V5.1",
+  "inputs": [
+    {
+      "file": "Hardcore_Creepers_Core_V5.1_fuente.zip",
+      "size_bytes": 7420,
+      "sha256": "62b692e69a35d20bf348c1b61fd32f786089e4bcc190e3d60a8702d724dcdb53",
+      "bundled": true,
+      "origin": "Adjunto original del usuario",
+      "role": "Código Core en raíz"
+    },
+    {
+      "file": "Hardcore_Creepers_V5.1.zip",
+      "size_bytes": 89985,
+      "sha256": "745e9b36bf85ef88f507db908e8ff2e014e1b74967c776b92d8714896ae0cc4d",
+      "bundled": true,
+      "origin": "Adjunto original del usuario",
+      "role": "Datapack de referencia en prototype/datapack"
+    },
+    {
+      "file": "Hardcore_Creepers_V5_Laboratorio.zip",
+      "size_bytes": 84519,
+      "sha256": "361cc7e45e3ccc71ac22776d2fb06c044f041c333362c59a9d79b0a1630ae8eb",
+      "bundled": true,
+      "origin": "Adjunto original del usuario",
+      "role": "Fuente de base Improved Mobs y configs históricas; contiene V5 obsoleto"
+    },
+    {
+      "file": "improvedmobs-1.21.1-1.16.1-neoforge.jar",
+      "size_bytes": 410514,
+      "sha256": "6c418d7686dea464a96d1d02355cc4bb358d7db46a3525db8dc0395b2a2a9f1b",
+      "bundled": false,
+      "origin": "Adjunto original del usuario",
+      "role": "Referencia de auditoría, no redistribuido"
+    }
+  ],
+  "derived_base": {
+    "file": "Hardcore_ImprovedMobs_datapack.zip",
+    "container": "Hardcore_Creepers_V5_Laboratorio.zip",
+    "entry": "datapacks/Hardcore_ImprovedMobs_datapack.zip",
+    "sha256": "8d7d83bbcfe1627bfe2803d0489dbf83384fe1ae03c6d43674a7d0228ff2106f"
+  }
+}

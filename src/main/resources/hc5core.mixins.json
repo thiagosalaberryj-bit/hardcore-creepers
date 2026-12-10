@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "ar.hardcorecreepers.core.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ExplosionDamageMixin",
+    "ImprovedMobsDamageMixin",
+    "CreeperMixin",
+    "LightningMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

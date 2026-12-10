@@ -1,0 +1,16 @@
+{
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:creeper",
+          "nbt": "{Tags:[\"hc4_tempestad\"]}"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hc4:reward/kill/tempestad"
+  }
+}

@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="hc5core"
+version="${modVersion}"
+displayName="Hardcore Creepers"
+description='''Eight creeper variants with world progression, explosive abilities and a test laboratory.
+'''
+[[mixins]]
+config="hc5core.mixins.json"
+[[dependencies.hc5core]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hc5core]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hc5core]]
+modId="improvedmobs"
+type="optional"
+versionRange="[1.21.1-1.16.1-neoforge]"
+ordering="NONE"
+side="BOTH"

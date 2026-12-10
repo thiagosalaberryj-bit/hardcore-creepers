@@ -1,0 +1,5 @@
+execute if score #override hc4.sys matches -1 if score #auto_appearance hc4.sys matches 0..500 run scoreboard players operation #appearance_d hc4.sys = #auto_appearance hc4.sys
+execute if score #override hc4.sys matches 0..500 run scoreboard players operation #appearance_d hc4.sys = #override hc4.sys
+scoreboard players operation #d hc4.sys = #appearance_d hc4.sys
+scoreboard players operation #d hc4.sys < #stat_cap hc4.sys
+function hc4:v5/scale_factor

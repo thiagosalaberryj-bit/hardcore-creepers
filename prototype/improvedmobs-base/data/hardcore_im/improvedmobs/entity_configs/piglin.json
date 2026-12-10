@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:piglin",
+  "breakable_blocks": {
+    "value": [],
+    "replace_config": false
+  },
+  "attributes": {
+    "value": {
+      "additional": {
+        "EXPLOSION_DAMAGE_MULTIPLIER": "1",
+        "MAGIC_RESISTANCE": "0",
+        "PROJECTILE_DAMAGE_MULTIPLIER": "1 + min(difficulty * 0.35 / 250, 0.35)"
+      },
+      "attributes": {
+        "minecraft:generic.max_health": {
+          "operation": "add_multiplied_base",
+          "value": "min(difficulty * 0.4 / 250, 0.4)"
+        },
+        "minecraft:generic.movement_speed": {
+          "operation": "add_multiplied_base",
+          "value": "min(difficulty * 0.15 / 250, 0.15)"
+        },
+        "minecraft:generic.attack_damage": {
+          "operation": "add_multiplied_base",
+          "value": "min(difficulty * 0.35 / 250, 0.35)"
+        },
+        "minecraft:generic.scale": {
+          "operation": "add_multiplied_base",
+          "value": "0"
+        }
+      }
+    },
+    "replace_config": true
+  }
+}

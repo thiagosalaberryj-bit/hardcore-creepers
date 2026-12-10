@@ -1,0 +1,172 @@
+# Laboratorio y pruebas
+
+Para **1.0.0**, instalá el [JAR único](../README.md#instalar). En un mundo nuevo, `/function hc5:diagnostico` debe indicar progreso inicial 0 y Core activo. Comprobá también la [configuración de variantes](DESIGN_SPEC.md#configuración-de-variantes) y la [migración](DESIGN_SPEC.md#migración-desde-versiones-anteriores). Las rutas y los comandos de Improved Mobs de las secciones históricas reproducen **V5.3 + Core V5.2**.
+
+La evidencia de compilación y carga está en el [registro del hito 1](MILESTONE_1.md). Las [pruebas del hito 2](MILESTONE_2.md) cubren mechas, daño, rayos y equipo. Las [pruebas de V5.3](V5_3.md) cubren la conversión de Normales, el tope de estadísticas y el despawn en CurseForge.
+
+## Verificación de distribución de 1.0.0
+
+`gradlew.bat build --offline` terminó correctamente con Gradle 9.3.1 y Java 21. El JAR declara la versión 1.0.0 y conserva el identificador `hc5core`. Se normalizaron los finales de línea de los datos del mod para reproducir el JAR desde las fuentes de GitHub. SHA-256 de `hardcore-creepers-1.0.0.jar` `0a42ac0b5c14bf856415de7c8b2ba2fc9fa6978db8d51dcad6d37fb4666727be`.
+
+| Prueba | Resultado |
+|---|---|
+| CurseForge con el JAR solo | El perfil aislado `Hardcore 1.0.0 - Release QA` abrió `QA Final solo` con Minecraft 1.21.1 y NeoForge 21.1.265. El Core quedó activo, el progreso inicial fue 0/0 y se cargaron `vanilla` y `mod_data` sin paquetes externos. El Cazador tuvo empuje 0 y mecha de 15 ticks. |
+| CurseForge con Improved Mobs | El mismo perfil abrió `QA Final con Improved Mobs` con Improved Mobs 1.16.1 y TenshiLib 2.4.0. Se repitieron las lecturas del Cazador y del progreso inicial. El golpe de tipo explosión base 10 redujo la salud de 100 a 76 HP con el multiplicador externo forzado a 3×. |
+| Servidor dedicado | Se ejecutó NeoForge 21.1.265 con el mismo JAR y un mundo nuevo en `127.0.0.1:25585`. El cliente de CurseForge entró con autenticación oficial y recibió `hc5:diagnostico` desde la consola del servidor. El servidor guardó el mundo al cerrar con `stop`. |
+
+La conexión se probó en loopback con el mod instalado en ambos lados. Los registros locales de estas pruebas están en `logs/release100/`.
+
+## Verificación de distribución de 0.5.5
+
+JAR `hardcore-creepers-0.5.5.jar` con SHA-256 `fb9ecd1be4183f71181fd2c69965c324a5d1ce73954d5c8fbc7be9c8e0f8741e`. Se comprobó la misma copia en el repositorio, el perfil de CurseForge y el servidor.
+
+| Prueba | Resultado |
+|---|---|
+| Instalación del servidor dedicado | NeoForge 21.1.265 se instaló con el instalador oficial y arrancó en Java 21.0.13.1. Escuchó en `127.0.0.1:25585`. |
+| Comportamiento en el servidor dedicado | Solo estaban activos `vanilla` y `mod_data`. El Core marcó 1 y la dificultad inicial fue 0. La consola creó un Cazador con resistencia al empuje 0 y mecha de 15 ticks. |
+| Perfil limpio de CurseForge, JAR solo | Minecraft 1.21.1 y NeoForge 21.1.265 abrieron `QA sin Improved Mobs` en el perfil `Hardcore 0.5.5 - Release QA`. Core activo, dificultad inicial 0/0, paquetes activos `vanilla` y `mod_data`, Cazador con empuje 0 y mecha de 15 ticks. |
+| Mismo perfil con Improved Mobs | `QA con Improved Mobs` abrió con Improved Mobs 1.16.1 y TenshiLib 2.4.0. Core activo, dificultad inicial 0/0 y Cazador con empuje 0 y mecha de 15 ticks. Un golpe de explosión base 10 atribuido al Cazador redujo la salud del control de 100 a 76 HP incluso con el multiplicador de Improved Mobs forzado a 3×. |
+| Conexión del cliente de CurseForge al servidor | Con el mismo JAR a ambos lados, el cliente entró a `127.0.0.1:25585` y recibió `hc5:diagnostico` del servidor. Se verificó la autenticación del jugador con `online-mode=true` y `enforce-secure-profile=true`. |
+
+Los registros locales son `logs/release055/curseforge-solo.log`, `logs/release055/curseforge-con-improved-mobs.log` y `logs/release055/servidor-conexion-autenticada.log`. Se usó `java -jar neoforge-21.1.265-installer.jar --installServer` y se verificó la huella SHA-256 del instalador contra el repositorio oficial. El servidor se inició con los argumentos de producción de NeoForge y `nogui`, y se cerró con `stop`. [Instalación de servidor de NeoForge](https://docs.neoforged.net/user/docs/server/)
+
+## Resultados de 0.5.5
+
+`gradlew.bat build --offline` compiló el JAR con JDK 21. En las pruebas de desarrollo, se abrió el mismo artefacto en un perfil limpio y en una copia de 0.5.4 con Improved Mobs 1.16.1.
+
+| Caso | Resultado |
+|---|---|
+| Valores predeterminados | El Cazador cargó con 80 HP, velocidad 0,4375, alcance base 80, tamaño 1,2, empuje 0, daño 2,4×, mecha 15 y potencia 5. El Tempestad mantuvo la carga, mecha 30 y potencia base 5. |
+| Cazador personalizado | El TOML de la partida aplicó 64 HP, velocidad 0,31, alcance base 68, tamaño 1,05, empuje 0,15, daño 3,1×, mecha 20 y potencia 4. Las estadísticas probadas del Tempestad conservaron sus valores. |
+| Daño y compatibilidad | Ante un golpe base 10, el Cazador original causó 24 HP y el configurado 31 HP, incluso con un factor externo de Improved Mobs forzado a 3×. |
+| Creeper existente | El Demoledor de la copia conservó UUID y 120 HP actuales al subir su vida máxima a 140 HP. |
+
+Registros en `logs/v055/`. SHA-256 de `build/libs/hardcore-creepers-0.5.5.jar` `fb9ecd1be4183f71181fd2c69965c324a5d1ce73954d5c8fbc7be9c8e0f8741e`.
+
+## Resultados de 0.5.4
+
+Se compiló con `gradlew.bat build --offline`. Se probaron dos perfiles de ModDevGradle con el JAR instalado y mundos descartables.
+
+| Caso | Resultado |
+|---|---|
+| Mundo nuevo con ajuste predeterminado | Comenzó en 0/0 y con probabilidad Normal de 100%. Al alcanzar 40, el mismo Normal pasó a Demoledor y conservó su UUID. El reloj llegó a 250/375. |
+| Daño con ajuste predeterminado | Un golpe de explosión base 10 atribuido a un Cazador con multiplicador 2,4× y ajuste 0,65 dejó al control de 100 HP con 84,4 HP. |
+| Copia de 5.4.0-alpha con Improved Mobs 1.16.1 | Conservó estadísticas 250, aparición 500 y el modo automático. Con ajuste por mundo 1,25, el mismo golpe dejó 70 HP incluso al forzar un multiplicador 3× de Improved Mobs en el Cazador. |
+| Pesos de aparición | Las 1002 distribuciones de los niveles 0–500 con y sin tormenta sumaron 100% y conservaron las reglas de aparición. |
+
+Los registros están en `logs/v054/`. SHA-256 de `build/libs/hardcore-creepers-0.5.4.jar` `785eaf96ea89e52dc14abea6be3c823670d152c46aa92418d3260fc4cddf14a8`.
+
+## 1. Evidencia de compilación histórica
+
+Desde PowerShell en la raíz del repositorio, ejecutá `java -version`, `javac -version` y `.\gradlew.bat --version`. Las tres comprobaciones deben indicar Java 21. En el checkout histórico, ejecutá `.\gradlew.bat build` y comprobá su artefacto con `Get-FileHash .\build\libs\hardcore-creepers-core-5.2.0-alpha.jar -Algorithm SHA256`.
+
+## 2. Instancia y mundo aislados
+
+1. En CurseForge, usá un perfil de pruebas como **Hardcore V5.2 - Lab** con **Minecraft 1.21.1** y **NeoForge 21.1.265**. En el menú del perfil, usá **Open Folder** para confirmar su carpeta.
+2. Copiá los tres JAR de la tabla a `mods\` del perfil nuevo. Iniciá el juego para generar la configuración de Improved Mobs. Creá un mundo de laboratorio nuevo, habilitá comandos y salí del juego.
+3. En el perfil nuevo, abrí `saves\<carpeta-del-mundo-nuevo>\datapacks\` y copiá los dos ZIP de la tabla sin extraerlos. Editá la configuración generada solo en esa instancia si vas a comprobar exclusiones o progresión.
+4. Volvé a entrar al mundo y seguí la comprobación de carga de la sección 3.
+
+Las rutas de origen son relativas a la raíz del repositorio.
+
+| Ubicación de la instancia de prueba | Archivo o recurso |
+|---|---|
+| `mods/` | `build/libs/hardcore-creepers-core-5.2.0-alpha.jar` |
+| `mods/` | `improvedmobs-1.21.1-1.16.1-neoforge.jar`. [Archivo en CurseForge](https://www.curseforge.com/minecraft/mc-mods/improved-mobs/files/9703675) |
+| `mods/` | `tenshilib-1.21.1-2.4.0-neoforge.jar`. Improved Mobs declara como mínimo `1.21.1-2.3.0`. [Archivo en CurseForge](https://www.curseforge.com/minecraft/mc-mods/tenshilib/files/9690639) |
+| `saves/<mundo-de-pruebas>/datapacks/` | `build/distributions/Hardcore_Creepers_V5.3-alpha.zip`, generado desde el datapack editable. |
+| `saves/<mundo-de-pruebas>/datapacks/` | `archive/Hardcore_ImprovedMobs_datapack.zip`, necesario para la fórmula heredada. |
+| `config/improvedmobs/common.toml` | Configuración generada del laboratorio. Compará la sección `[general]` con `prototype/config/improvedmobs/common.toml` si vas a reproducir la progresión histórica. |
+
+En la lista `"Entity Configs"` de `[features]`, agregá esta entrada para creeper y conservá las entradas de los demás mobs. Si ya existe una entrada específica para creeper, revisala para evitar duplicados.
+
+```text
+minecraft:creeper|ARMOR|HELDITEMS|USEITEM|GUARDIAN|FLYING|LADDER|STEAL|BLOCKBREAK|TARGETVILLAGER|NEUTRALAGGRO
+```
+
+El datapack base incluye otros perfiles históricos. Usalo en el laboratorio aislado y conservá el `equipment.json` generado, ya que el histórico incluye objetos del modpack anterior.
+
+Este comando registra el empaquetado desde los archivos de la etapa V5.3. Para repetirlo necesitás una copia de ese árbol de fuentes. Los archivos activos en la rama actual pertenecen al JAR V5.4.
+
+```powershell
+New-Item -ItemType Directory -Force .\build\distributions | Out-Null
+jar --create --file .\build\distributions\Hardcore_Creepers_V5.3-alpha.zip --no-manifest -C .\prototype\datapack .
+```
+
+Dejá activa una sola versión de Hardcore Creepers. `pack.mcmeta` debe estar en la raíz interna del ZIP. El original en `archive/Hardcore_Creepers_V5.1.zip` conserva el error de carga observado y sirve como referencia histórica.
+
+## 3. Comprobación de carga
+
+1. Iniciar el perfil aislado y revisar `logs/latest.log` y, si existe, `debug.log`: errores de Mixins, clases, dependencias y carga de funciones.
+2. Entrar en el mundo de laboratorio y ejecutar `/datapack list enabled`.
+3. Ejecutar `/reload` y revisar errores. Confirmar en los logs el override de creeper de Improved Mobs; su presencia en disco no asegura que gane la prioridad.
+4. Si un ZIP figura como disponible, activalo con `/datapack enable "file/Hardcore_Creepers_V5.3-alpha.zip"` o `/datapack enable "file/Hardcore_ImprovedMobs_datapack.zip"` según corresponda. Repetí `/datapack list enabled`.
+5. Ejecutar `/function hc5:estado`, `/function hc5:diagnostico` y `/scoreboard players get #core hc4.sys`. Registrar el resultado. `#core = 1` confirma la presencia del listener.
+6. Abrir el menú con `/function hc5:lab/menu`. Para verificar la sonda, ejecutá `/function hc5:auto`, fijá la dificultad efectiva en 100 y volvé a ejecutar `/function hc5:diagnostico`. Con el modo `GLOBAL` del archivo histórico, usá `/improvedmobs difficulty set 100`. Con el modo `PLAYERMEAN` generado por defecto, usá `/improvedmobs difficulty player NOMBRE set 100` y probá con un solo jugador. Esperá dificultad muestreada 100, lectura válida 1, modo manual -1 y NBT bruto 600000.
+7. Para pruebas de comportamiento, compará con la misma instalación sin Core cuando necesites aislar qué aporta. Usá nuevos creepers para cada prueba.
+
+Las pruebas de servidor dedicado de 0.5.5 y 1.0.0 usaron el JAR en el cliente y en el servidor. La instalación únicamente del lado servidor queda sin verificar.
+
+## 4. Comandos presentes en el prototipo
+
+Estos comandos se ejecutan manualmente, después de revisar el laboratorio y en un mundo descartable:
+
+| Comando | Uso |
+|---|---|
+| `/function hc5:lab/menu` | Menú de pruebas. |
+| `/function hc5:lab/preparar` | Cambia dificultad y gamerules, desactiva conversión y fija dificultad de prueba 25. |
+| `/function hc5:lab/construir` | Coloca la arena y sus marcas; modifica bloques. |
+| `/function hc5:lab/kit` | Entrega equipo y modifica atributos del jugador. |
+| `/function hc5:lab/creativo` | Modo creativo del laboratorio. |
+| `/function hc5:lab/supervivencia` | Modo supervivencia del laboratorio. |
+| `/function hc5:lab/spawn/demoledor` | Variante completa con habilidades. Reemplazar `demoledor` por otra variante válida. |
+| `/function hc5:lab/blast/demoledor` | Explosión controlada; excluye habilidades/rayos que se prueban por separado. |
+| `/function hc5:lab/distancia/10` | Posición de medición a la distancia definida por el laboratorio. Revisar origen antes de usar. |
+| `/function hc5:lab/dificultad/250` | Fija dificultad de prueba; también existen 25, 40, 100 y 175. |
+| `/function hc5:config/escalado_dano_on` | Activa el escalado adicional de daño de especiales. |
+| `/function hc5:config/escalado_dano_off` | Lo desactiva. |
+| `/function hc5:lab/terreno_on` | Permite destrucción de terreno en el laboratorio. |
+| `/function hc5:lab/terreno_off` | Desactiva destrucción de terreno por la regla correspondiente. |
+| `/function hc5:lab/limpiar` | Retira entidades de prueba; no restaura todo el mundo. |
+| `/function hc5:lab/finalizar` | Termina el modo de pruebas; no revierte todas las gamerules ni el equipo. |
+
+Para sonidos existen `/function hc5:lab/sonido/fantasma`, `cazador`, `demoledor`, `latido` y `tempestad`. Los nombres de la última columna se sustituyen al final de la ruta, no son comandos sueltos.
+
+## 5. Matriz de comportamiento
+
+Se verificaron la conversión a dificultad 100, la limpieza de equipo y montura y el empuje y aviso del Cazador. La segunda tanda comprobó las mechas de Acechador y Tempestad, el daño del Demoledor con pared y armadura, los rayos cosméticos y la persistencia en reposo tras reabrir el mundo. La tabla recoge el alcance completo de cada caso. [Resultados observados](MILESTONE_2.md)
+
+| Prueba | Criterio de aceptación |
+|---|---|
+| Dificultad conocida | Comparar la dificultad real de Improved Mobs con la que lee el sistema en 25, 40, 100, 175 y 250, sin override de laboratorio que oculte la lectura natural. |
+| Normal existente | Con un Normal administrado, pasar de 39 a 40 en modo automático. Comprobar mismo UUID y nueva etiqueta de especial. Comparar con un Normal persistente con nombre de jugador. |
+| Progreso después de 250 | Con lectura automática 250, avanzar el tiempo del mundo. Leer el índice de aparición en `/function hc5:estado` y comparar vida, velocidad y factor adicional del mismo especial. |
+| Despawn por distancia | Mantener cargado el chunk de un creeper vanilla, una variante con nombre automático y un control con nombre persistente. Alejar al único jugador más de 128 bloques en dificultad distinta de Pacífico. Comprobar que solo queda el control. |
+| Clasificación | Una asignación por creeper elegible. Desde 40, ninguna asignación nueva a Normal. Registrar aparte los normales existentes y creepers nombrados hasta resolver su política. |
+| Distribución | Revisar anclas y sumas; observar una muestra suficiente para detectar fallos de selección. No exigir que una muestra finita coincida exactamente con los porcentajes. |
+| Equipo | Ningún creeper recibe o usa equipo, perlas ni monturas con Improved Mobs activo. Probar aparición y recarga; otros mobs mantienen su configuración. |
+| Cazador | Atributo final de resistencia al empuje 0, sonido Zoglin, aceleración temporal y efectos previstos. |
+| Mechas | Normal/Acechador/Demoledor/Corruptor/Kamikaze continúan la detonación tras iniciarse; matar al creeper la impide. Tempestad puede cancelar con fuse 30. |
+| Explosión | Un único evento de daño efectivo, atribución correcta, radio/potencia y multiplicador comprobados. Tempestad ya está cargado: no duplicar nuevamente la potencia. |
+| Cobertura | Comparar exposición libre, un bloque de cobertura y desnivel manteniendo distancia/posición registradas. Confirmar exposición mínima sin anular armadura. |
+| Escalado OFF/ON | A dificultad 250 Demoledor 4.5x/7.2x y Fantasma 5x/8x en el multiplicador previsto. No cambian vida, velocidad, radio, tamaño, efectos ni probabilidades por ese interruptor. |
+| Demoledor | Aura y latido en cuatro bandas; acercarse acelera el latido. Dos Demoledores no suman niveles propios. Revisar transición de niveles y salida del aura. |
+| Fantasma | Invisibilidad intermitente, partículas, sonido y efectos. Probar que se pueda reconocer antes de la detonación rápida. |
+| Corruptor | Nube al explotar, no al morir por ataque. Radio/duración y renovación de efectos previstos; no dejar marcador de suerte como beneficio accidental. |
+| Tempestad | En persecución, un rayo central y cinco alrededor en el mismo tick. En la mecha, un rayo cada seis ticks. Al explotar, doce rayos alrededor. Cancelar y reactivar no duplica secuencias indebidamente. |
+| Rayos cosméticos | Se ven en cliente y no dañan, incendian, cargan otros creepers ni alteran pararrayos/cobre. Probar las reacciones relevantes del modpack. |
+| Persistencia | Guardar/cargar y descargar/recargar chunks conserva variante/atributos y evita acumulación de modificadores, reaparición de equipo o estados rotos. |
+| Sobrecarga eléctrica | Velocidad inicial 0,3375. El rayo central propio suma 0,05, hasta 0,5875. La carga persiste al perder el objetivo y al guardar y reabrir. |
+| Multijugador/rendimiento | Dos jugadores no duplican habilidades o XP. Medir costo con varios creepers antes de prometer rendimiento. |
+
+## 6. Mediciones de daño
+
+Separar dos escenarios: jugador sin armadura para aislar cálculo y jugador con 60 HP/netherite Protección IV para reflejar la partida. Registrar armadura exacta y demás efectos. Para explosión pura, evitar escudo, absorción, regeneración, otras fuentes de daño y habilidades activas que contaminen el ensayo.
+
+Anotar variante, dificultad, escalado ON/OFF, Core presente/ausente, posición/distancia tridimensional, cobertura, salud inicial/final y muerte si corresponde. Las mediciones de salud se saturan al morir; para cifras letales, usar instrumentación del daño cuando se necesite el valor completo. No presentar tablas teóricas antiguas como daños reales medidos.
+
+La potencia no implica un cráter uniforme: la resistencia y disposición del terreno importan. Para medir destrucción, usar terreno comparable y la opción del laboratorio correspondiente, separada de la arena protegida.
+
+## 7. Registro de resultados
+
+Para cada ejecución completada, agregar fecha, versión/hash, entorno, caso, esperado, observado y enlace/ruta de log. Usar “pendiente” cuando no se ejecutó; “pasa” requiere evidencia. Guardar capturas o logs relevantes sin subir mundos completos ni datos privados al repositorio.

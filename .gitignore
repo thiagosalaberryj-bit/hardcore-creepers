@@ -1,0 +1,39 @@
+# Gradle and Java build products
+.gradle/
+build/
+out/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Development instances, saves and logs
+run/
+runs/
+logs/
+crash-reports/
+saves/
+world/
+world_nether/
+world_the_end/
+backups/
+release-local/
+
+# IDE / operating system
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+local.properties
+gradle-local.properties
+
+# Original small ZIPs in archive/ are deliberately tracked.

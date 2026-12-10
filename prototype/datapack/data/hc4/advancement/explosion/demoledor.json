@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "hit": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "blocked": false,
+          "taken": {
+            "min": 0.01
+          },
+          "type": {
+            "tags": [
+              {
+                "id": "minecraft:is_explosion",
+                "expected": true
+              }
+            ],
+            "source_entity": {
+              "type": "minecraft:creeper",
+              "nbt": "{Tags:[\"hc4_demoledor\",\"hc4_fullskill\"]}"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "hc4:reward/explosion/demoledor"
+  }
+}

@@ -1,0 +1,26 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+group = 'ar.hardcorecreepers'
+version = '1.0.0'
+def modVersion = version.toString()
+base { archivesName = 'hardcore-creepers' }
+tasks.named('processResources') {
+    inputs.property('modVersion', modVersion)
+    filesMatching('META-INF/neoforge.mods.toml') { expand modVersion: modVersion }
+    from('prototype/datapack') { include 'data/**' }
+}
+tasks.named('jar', Jar) {
+    from('LICENSE') { into 'META-INF' }
+}
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = '21.1.265'
+    mods { hc5core { sourceSet sourceSets.main } }
+    runs {
+        client { client() }
+        server { server() }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
