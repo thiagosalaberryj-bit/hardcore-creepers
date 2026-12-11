@@ -1,0 +1,230 @@
+package ar.hardcorecreepers.core.client;
+
+import ar.hardcorecreepers.core.CreeperBlast;
+import ar.hardcorecreepers.core.CreeperBlast.Variant;
+import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.NoRenderParticle;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import org.joml.Vector3f;
+
+/** A short-lived vanilla-style explosion emitter. All children stay local to this client. */
+@EventBusSubscriber(modid = "hc5core", value = Dist.CLIENT)
+public final class BlastEmitter extends NoRenderParticle {
+    private static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1, .8f, .05f), 1.4f);
+    private static final DustParticleOptions GREEN = new DustParticleOptions(new Vector3f(.1f, .6f, .12f), 1.6f);
+    private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(.95f, .08f, .04f), 1.4f);
+    private static final DustParticleOptions PURPLE = new DustParticleOptions(new Vector3f(.58f, .08f, .7f), 1.8f);
+
+    private final Variant variant;
+    private final double radius;
+    private final double rotation;
+    private final float size;
+    private final int spokes;
+    private final boolean minimal;
+
+    @SubscribeEvent
+    public static void register(RegisterParticleProvidersEvent event) {
+        event.registerSpecial(CreeperBlast.TYPE.get(), (blast, level, x, y, z, dx, dy, dz) ->
+            new BlastEmitter(blast, level, x, y, z));
+    }
+
+    private BlastEmitter(CreeperBlast blast, ClientLevel level, double x, double y, double z) {
+        super(level, x, y, z);
+        variant = blast.variant();
+        // Visual footprint only. Bound the cost even at maximum charged power.
+        double power = Mth.clamp(blast.power(), 1, 16);
+        radius = .45 + .66 * power;
+        size = (float) (.68 + .13 * Math.sqrt(power));
+        rotation = random.nextDouble() * Math.TAU;
+        ParticleStatus setting = Minecraft.getInstance().options.particles().get();
+        minimal = setting == ParticleStatus.MINIMAL;
+        int count = 4 + (int) Math.ceil(power * .75);
+        spokes = switch (setting) {
+            case ALL -> count;
+            case DECREASED -> (count + 1) / 2;
+            case MINIMAL -> 3;
+        };
+        lifetime = switch (variant) {
+            case FLASHBANG -> 3;
+            case ACECHADOR -> 4;
+            case KAMIKAZE -> 5;
+            case CAZADOR -> 6;
+            case NORMAL, EMBOSCADOR -> 7;
+            case FANTASMA, TEMPESTAD, CORRUPTOR -> 9;
+            case DEMOLEDOR -> 11;
+        };
+
+        // Don't wait for the first particle tick or bury the initial frame at foot level.
+        puff(0, 1.15 * size, 0, size * 1.15f, 0xFFFFFF);
+        if (variant == Variant.FLASHBANG && !minimal) {
+            level.addParticle(ParticleTypes.FLASH, x, y + .9, z, 0, 0, 0);
+        }
+    }
+
+    @Override
+    public void tick() {
+        double t = (age + 1.0) / lifetime;
+        double front = radius * (1 - (1 - t) * (1 - t));
+        if (!minimal && variant == Variant.KAMIKAZE && age < 3) {
+            puff(0, .85 + age * size, 0, size * (1.1f - .15f * age), age == 0 ? 0xFFF8C4 : 0xFFAC54);
+        }
+        if (!minimal && variant == Variant.DEMOLEDOR && age % 2 == 0) {
+            // A bright rising column stays behind as the darker outer puffs spread.
+            puff(random.nextDouble() - .5, 1 + radius * t * .65, random.nextDouble() - .5,
+                size * (float) (1.55 - .65 * t), t < .5 ? 0xFFFFFF : 0xD6D0C9);
+        }
+        for (int i = 0; i < spokes; i++) {
+            double angle = rotation + Math.TAU * (i + random.nextDouble() * .25) / spokes;
+            if (variant == Variant.TEMPESTAD) angle += t * 1.7;
+            if (variant == Variant.FANTASMA) angle += t * (i % 2 == 0 ? .55 : -.55);
+            double dx = Math.cos(angle);
+            double dz = Math.sin(angle);
+            double reach = front * (.8 + random.nextDouble() * .25);
+            // Stagger neighboring puffs so the center opens up as the wave spreads.
+            if (minimal ? age == lifetime / 2 : (age + i) % 3 == 0) {
+                wave(dx, dz, reach, t);
+            }
+            if (!minimal) accent(dx, dz, reach, t, i);
+        }
+        if (++age >= lifetime) remove();
+    }
+
+    private void wave(double dx, double dz, double reach, double t) {
+        double height = .35 + random.nextDouble() * size;
+        float scale = size * (float) (1 - .55 * t);
+        int tint = 0xEEEEEE;
+        switch (variant) {
+            case NORMAL -> height += t * 1.25;
+            case ACECHADOR -> {
+                height *= .65;
+                tint = 0xFFF1BB;
+            }
+            case EMBOSCADOR -> {
+                reach *= .75;
+                height += t * t * 2;
+                tint = 0xCEE6C9;
+            }
+            case DEMOLEDOR -> {
+                height += random.nextDouble() * reach * .5;
+                scale *= 1.35f;
+                tint = t < .35 ? 0xFFF2D7 : 0xC5BFB7;
+            }
+            case CAZADOR -> {
+                height += t * .65;
+                scale *= .8f;
+                tint = t < .5 ? 0xFFE2D8 : 0xDE9E91;
+            }
+            case KAMIKAZE -> {
+                height += random.nextDouble() * t * 1.7;
+                tint = t < .5 ? 0xFFE4A3 : 0xFFAC69;
+            }
+            case FANTASMA -> {
+                height += t * 1.8;
+                scale *= .75f;
+                tint = 0xB8F9FF;
+            }
+            case CORRUPTOR -> {
+                height *= .6;
+                tint = 0xE3C6FA;
+            }
+            case TEMPESTAD -> {
+                height += t * reach * .6;
+                tint = t < .5 ? 0xF1FBFF : 0xBBDFFF;
+            }
+            case FLASHBANG -> scale *= .55f;
+        }
+        puff(dx * reach, height, dz * reach, scale, tint);
+    }
+
+    private void accent(double dx, double dz, double reach, double t, int i) {
+        double lift = random.nextDouble();
+        switch (variant) {
+            case NORMAL -> {
+                if ((age + i) % 2 == 0) trail(ParticleTypes.SMOKE, dx, dz, reach, .4 + lift, .045, .06);
+            }
+            case ACECHADOR -> trail(GOLD, dx, dz, reach, .25 + lift * .55, .18, .018);
+            case EMBOSCADOR -> {
+                if ((age + i) % 2 == 0) {
+                    trail(GREEN, dx, dz, reach * .75, .2 + lift, .015, .06 + t * .14);
+                } else {
+                    // Use the vanilla fluttering leaf, tinted in two shades of foliage.
+                    Particle leaf = spawn(ParticleTypes.CHERRY_LEAVES, dx * reach * .65, 1.2 + lift * 2, dz * reach * .65);
+                    if (leaf != null) {
+                        double drift = .045 + lift * .06;
+                        leaf.setParticleSpeed(dx * drift, -.035 - random.nextDouble() * .06, dz * drift);
+                        leaf.scale(2.6f);
+                        leaf.setColor(lift < .5 ? .22f : .42f, 1, .12f);
+                        leaf.setLifetime(26 + random.nextInt(13));
+                    }
+                }
+            }
+            case DEMOLEDOR -> {
+                if ((age + i) % 2 == 0) {
+                    trail(ParticleTypes.LARGE_SMOKE, dx, dz, reach * .65, .5 + lift * 2, .08, .15 + lift * .15);
+                }
+            }
+            case CAZADOR -> {
+                trail(RED, dx, dz, reach, .45 + t * 1.6, .24, .055);
+                if (age == 1) trail(ParticleTypes.CRIT, dx, dz, reach + .45, 1.2, .35, .12);
+                // Three staggered pairs of cuts, each on a different axis.
+                if (age % 2 == 1 && (i == 0 || i == spokes / 2)) {
+                    double angle = rotation + (age / 2) * Math.PI / 3 + (i == 0 ? 0 : Math.PI);
+                    Particle slash = spawn(ParticleTypes.SWEEP_ATTACK, Math.cos(angle) * reach * .8,
+                        1 + t * 1.65, Math.sin(angle) * reach * .8);
+                    if (slash != null) {
+                        slash.scale(1.35f);
+                        slash.setColor(1, .22f, .12f);
+                    }
+                }
+            }
+            case KAMIKAZE -> {
+                trail(ParticleTypes.FLAME, dx, dz, reach * .65, .55 + lift, .24, .12 + lift * .24);
+                if (age == 1) trail(ParticleTypes.LAVA, dx, dz, reach * .45, .8, .18 + lift * .1, .23 + lift * .2);
+            }
+            case FANTASMA -> trail(ParticleTypes.SOUL_FIRE_FLAME, dx, dz, reach * (.55 + lift * .45),
+                .5 + lift * 1.3, .04 + random.nextDouble() * .09, .045 + (1 - lift) * .14);
+            case CORRUPTOR -> trail(PURPLE, dx, dz, reach, .2 + lift * .55, .07, .025);
+            case TEMPESTAD -> trail(ParticleTypes.ELECTRIC_SPARK, dx, dz, reach, .35 + lift * reach * .7, .07, .08 + lift * .07);
+            case FLASHBANG -> trail(ParticleTypes.END_ROD, dx, dz, reach, .6 + lift, .12, (lift - .4) * .25);
+        }
+    }
+
+    @Nullable
+    private Particle spawn(ParticleOptions type, double dx, double height, double dz) {
+        return Minecraft.getInstance().particleEngine.createParticle(type, x + dx, y + height, z + dz, 0, 0, 0);
+    }
+
+    private void puff(double dx, double height, double dz, float scale, int tint) {
+        Particle puff = spawn(ParticleTypes.EXPLOSION, dx, height, dz);
+        if (puff == null) return;
+        puff.scale(scale);
+        float light = (tint == 0xFFFFFF ? 1 : .68f + random.nextFloat() * .32f) / 255;
+        puff.setColor((tint >> 16) * light, (tint >> 8 & 255) * light, (tint & 255) * light);
+    }
+
+    private void trail(ParticleOptions type, double dx, double dz, double distance, double height,
+                       double speed, double rise) {
+        Particle particle = spawn(type, dx * distance, height, dz * distance);
+        if (particle == null) return;
+        particle.setParticleSpeed(dx * speed, rise, dz * speed);
+        if (type == ParticleTypes.SOUL_FIRE_FLAME) particle.scale(1.65f);
+        if (type == ParticleTypes.FLAME) particle.scale(1.35f);
+        particle.setLifetime(switch (variant) {
+            case KAMIKAZE -> type == ParticleTypes.LAVA ? 15 + random.nextInt(7) : 7 + random.nextInt(6);
+            case TEMPESTAD -> 24 + random.nextInt(11);
+            case CORRUPTOR, DEMOLEDOR -> 18 + random.nextInt(10);
+            default -> 7 + random.nextInt(6);
+        });
+    }
+}

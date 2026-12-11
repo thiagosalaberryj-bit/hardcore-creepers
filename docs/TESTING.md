@@ -4,6 +4,15 @@ Para **1.0.1**, usá el JAR local `build/libs/hardcore-creepers-1.0.1.jar` en el
 
 La evidencia de compilación y carga está en el [registro del hito 1](MILESTONE_1.md). Las [pruebas del hito 2](MILESTONE_2.md) cubren mechas, daño, rayos y equipo. Las [pruebas de V5.3](V5_3.md) cubren la conversión de Normales, el tope de estadísticas y el despawn en CurseForge.
 
+## Animaciones de explosión
+
+En un mundo de pruebas con comandos, usá `/function hc5:lab/preparar`, elegí la distancia con `/function hc5:lab/distancia/10` y, en supervivencia, ejecutá `/function hc5:lab/blast/normal`. Para comparar las variantes más grandes, usá un segundo jugador en espectador o alejate del punto de prueba. Las explosiones del laboratorio pueden ser letales.
+
+- Repetí la prueba del Normal con `mobGriefing` activado y desactivado. En ambos casos se debe ver un centro blanco sobre el suelo seguido por una expansión gris. Con partículas mínimas deben quedar el centro y tres bocanadas.
+- Probá `/particle hc5core:creeper_blast{variant:"demoledor",power:12.0f} ~ ~ ~8 0 0 0 0 1` para ver solo la animación a ocho bloques hacia el sur. Cambiá la variante y la potencia según la [tabla de potencias efectivas](DESIGN_SPEC.md#5-potencia-multiplicadores-y-fuse). Tempestad usa 10, con la carga ya incluida.
+- Compará Acechador y Emboscador a igual potencia. El primero deja trazos amarillos bajos y el segundo levanta polvo verde y hojas que caen girando. Las almas del Fantasma se dispersan hacia afuera y ascienden a distinta velocidad. Cazador muestra tres pares de barridos rojos y Kamikaze lanza brasas en arco con humo, sin prender fuego a bloques. Corruptor deja el polvo violeta bajo. Demoledor eleva una columna de humo, Tempestad dibuja una espiral de chispas y Flashbang produce un destello corto.
+- Con partículas completas, compará las llamas de alma durante la detonación del Fantasma con las de su aura. Las de la detonación se amplían un 65 %. En Tempestad, cada chispa de la explosión dura de 24 a 34 ticks y se sigue viendo después de los rayos. Comprobá también el cegamiento de Flashbang. El comando de partículas no activa habilidades, daño ni sonido.
+
 ## Espacio para aparición y conversión
 
 - **Compilación e instalación.** `gradlew.bat --offline build` terminó correctamente con Gradle 9.3.1 y Temurin 21.0.13.1. El JAR local `build/libs/hardcore-creepers-1.0.1.jar` y el instalado en el perfil de pruebas coinciden en SHA-256 `74f1dd0e9a6de7b0bca077675863216ec8d4cf7b06c442cf456fe443ce613e2f`.

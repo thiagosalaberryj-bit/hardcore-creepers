@@ -41,6 +41,7 @@ public final class Core {
 
     public Core(ModContainer container, IEventBus modBus) {
         Flashbang.register(modBus);
+        CreeperBlast.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, profiles.spec, "hardcore-creepers-server.toml");
         var bus = NeoForge.EVENT_BUS;
         bus.addListener(this::registerCommands);

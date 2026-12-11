@@ -1,5 +1,6 @@
 package ar.hardcorecreepers.core.mixin;
 
+import ar.hardcorecreepers.core.CreeperBlast;
 import ar.hardcorecreepers.core.CreeperPlayerTargetGoal;
 import ar.hardcorecreepers.core.Flashbang;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -188,17 +189,18 @@ abstract class CreeperMixin {
         target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFLnet/minecraft/world/level/Level$ExplosionInteraction;)Lnet/minecraft/world/level/Explosion;"))
     private Explosion hc5$explodeVariant(Level level, Entity source, double x, double y, double z,
                                         float power, Level.ExplosionInteraction interaction) {
-        if (level instanceof ServerLevel server && source.getTags().contains("hc5_ready")
-            && !source.getTags().contains("hc4_blast")) {
-            if (source.getTags().contains("hc4_tempestad")) {
-                hc52$boltRing(server, source.position(), 12, 4);
-            }
-            if (source.getTags().contains("hc4_flashbang")) {
-                return level.explode(source, Explosion.getDefaultDamageSource(level, source), null, x, y, z,
-                    power, false, interaction, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, Flashbang.EXPLOSION);
-            }
+        if (!(level instanceof ServerLevel server) || !source.getTags().contains("hc5_ready")) {
+            return level.explode(source, x, y, z, power, interaction);
         }
-        return level.explode(source, x, y, z, power, interaction);
+        CreeperBlast blast = CreeperBlast.fromTags(source.getTags(), power);
+        boolean lab = source.getTags().contains("hc4_blast");
+        if (!lab && blast.variant() == CreeperBlast.Variant.TEMPESTAD) {
+            hc52$boltRing(server, source.position(), 12, 4);
+        }
+        var sound = !lab && blast.variant() == CreeperBlast.Variant.FLASHBANG
+            ? Flashbang.EXPLOSION : SoundEvents.GENERIC_EXPLODE;
+        return level.explode(source, Explosion.getDefaultDamageSource(level, source), null, x, y, z,
+            power, false, interaction, blast, blast, sound);
     }
 
     @ModifyArg(method = "spawnLingeringCloud", at = @At(value = "INVOKE",
