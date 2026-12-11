@@ -20,7 +20,7 @@ Registro de diseño, compatibilidad y seguimiento de cambios.
 | D12 | Demoledor: rugido Ravager y latido continuo acelerado por distancia | Selección explícita. Intervalos2/1,5/1/0,5s son la concreción implementada de la propuesta. |
 | D13 | Tempestad combina trueno y tridente simultáneamente | Pedido explícito. Conservar partículas además de rayos reales visuales. |
 | D14 | Detonación irreversible: Normal, Acechador, Demoledor, Kamikaze y Corruptor | Regla >1s y excepción previa Kamikaze. Al morir antes de detonar no debe explotar. |
-| D15 | Tempestad cancelable y fuse30 ticks | La última instrucción del usuario en el mensaje contradictorio prevalece; se explicó y aceptó esa interpretación. |
+| D15 | Tempestad cancelable y mecha de 60 ticks | La carga eléctrica de tres segundos sustituye los 30 ticks anteriores. Sigue cancelable. |
 | D16 | Exposición mínima por variante | Tabla de propuesta V5 aceptada en conjunto; requiere validación de Core y de la cadena de daño original. |
 | D17 | Aparición Normal 0% desde dificultad 40 | Aplicado a las nuevas asignaciones y a los Normales administrados elegibles ya existentes. Ver O04. |
 | D18 | Escalado por dificultad opcional y únicamente sobre daño | Desactivado inicialmente; factores1/1,1/1,25/1,4/1,6. Persistir y permitir desactivar. No acumular multiplicaciones. |
@@ -56,7 +56,7 @@ Registro de diseño, compatibilidad y seguimiento de cambios.
 
 - Cazador: 0% de resistencia al empuje, sonido Zoglin; no 25/50%, no Warden.
 - Demoledor: potencia12 y seguimiento128; no potencia9 ni rango32/48 como versión final.
-- Tempestad: fuse30 y cancelable; no fuse50 o compromiso irreversible.
+- Tempestad: mecha de 60 ticks cancelable.
 - Fantasma: multiplicador5x y Vex ambient; no2,6x ni risa grave.
 - Kamikaze: multiplicador1,7x y empuje50%; no3x o85%.
 - Probabilidades: normales0% desde40; no límites70/85% de especiales de propuestas viejas.

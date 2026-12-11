@@ -9,3 +9,5 @@ execute if score #chosen hc4.sys matches -1 if score #roll hc4.sys <= #b5 hc4.sy
 execute if score #chosen hc4.sys matches -1 if score #roll hc4.sys <= #b6 hc4.sys run scoreboard players set #chosen hc4.sys 6
 execute if score #chosen hc4.sys matches -1 if score #roll hc4.sys <= #b7 hc4.sys run scoreboard players set #chosen hc4.sys 7
 execute if score #chosen hc4.sys matches -1 run scoreboard players set #chosen hc4.sys 8
+execute if score #chosen hc4.sys matches 1..8 store result score #flashbang_roll hc4.sys run random value 1..5
+execute if score #chosen hc4.sys matches 1..8 if score #flashbang_roll hc4.sys matches 1 run scoreboard players set #chosen hc4.sys 9

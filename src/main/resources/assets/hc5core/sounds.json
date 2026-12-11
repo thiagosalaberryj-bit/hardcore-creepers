@@ -1,0 +1,24 @@
+{
+  "flashbang.warning": {
+    "subtitle": "subtitles.hc5core.flashbang.warning",
+    "sounds": [
+      "hc5core:flashbang/warning"
+    ]
+  },
+  "flashbang.ringing": {
+    "subtitle": "subtitles.hc5core.flashbang.ringing",
+    "sounds": [
+      "hc5core:flashbang/ringing"
+    ]
+  },
+  "flashbang.explosion": {
+    "subtitle": "subtitles.hc5core.flashbang.explosion",
+    "sounds": [
+      {
+        "name": "hc5core:flashbang/explosion",
+        "pitch": 1.4285714,
+        "attenuation_distance": 24
+      }
+    ]
+  }
+}

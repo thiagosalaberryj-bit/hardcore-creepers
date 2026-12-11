@@ -4,13 +4,13 @@
 
 <h1 align="center">Hardcore Creepers</h1>
 
-Hardcore Creepers agrega ocho variantes de creeper con habilidades propias y progresión por mundo. Está pensado para jugadores experimentados que buscan un desafío mayor sin perder la estética vanilla de Minecraft.
+Hardcore Creepers agrega variantes de creeper con habilidades propias y progresión por mundo. Está pensado para jugadores experimentados que buscan un desafío mayor sin perder la estética vanilla de Minecraft.
 
-**Versión local** · **1.0.1**
+**Próxima versión** · **1.1.0**
 
 **Compatible con** · Minecraft Java **1.21.1** · NeoForge **21.1.265** · Java **21**
 
-[CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) · [Descargar 1.0.0 en GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.0.0) · [Registro de cambios](CHANGELOG.md#101)
+[CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) · [Descargar 1.0.0 en GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.0.0) · [Registro de cambios](CHANGELOG.md)
 
 ## Instalar
 
@@ -39,7 +39,7 @@ javac -version
 .\gradlew.bat build
 ```
 
-El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El artefacto se genera en `build/libs/hardcore-creepers-1.0.1.jar`.
+El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El artefacto se genera en `build/libs/hardcore-creepers-1.1.0.jar`.
 
 ## Documentación
 

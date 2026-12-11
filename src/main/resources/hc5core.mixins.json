@@ -9,6 +9,9 @@
     "CreeperMixin",
     "LightningMixin"
   ],
+  "client": [
+    "FlashbangRenderMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

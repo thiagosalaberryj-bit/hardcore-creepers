@@ -1,10 +1,10 @@
 # Diseño de Hardcore Creepers
 
-Reglas de las variantes, progresión y configuración de 1.0.1. Las referencias al prototipo identifican el origen de mecánicas y pruebas.
+Reglas vigentes de las variantes, progresión y configuración. Las referencias al prototipo identifican el origen de mecánicas y pruebas.
 
 ## 1. Alcance
 
-El mod agrega ocho variantes de creeper y progresión por mundo para jugadores experimentados que buscan más dificultad. Consultá el [registro de decisiones](DECISIONS.md) para cuestiones abiertas y la [guía de pruebas](TESTING.md) para resultados comprobables.
+El mod agrega nueve variantes especiales de creeper y progresión por mundo para jugadores experimentados que buscan más dificultad. Consultá el [registro de decisiones](DECISIONS.md) para cuestiones abiertas y la [guía de pruebas](TESTING.md) para resultados comprobables.
 
 ## 2. Identidad, plataforma y contexto de equilibrio
 
@@ -24,7 +24,7 @@ Los nombres `hc4`, `hc5`, `hc5core`, las etiquetas de variantes, los scoreboards
 
 ## 3. Reglas globales de diseño
 
-- Ocho variantes especiales, además del creeper normal durante la etapa inicial.
+- Nueve variantes especiales, además del creeper normal durante la etapa inicial.
 - Ningún creeper, normal ni especial, debe recibir ni usar armas, armaduras, escudos, ender pearls, otros objetos o monturas por los sistemas de equipamiento.
 - Los demás enemigos conservan las funcionalidades de Improved Mobs configuradas para el modpack.
 - El daño configurable puede ser letal. No se fuerza un límite en función de la vida del jugador.
@@ -51,6 +51,7 @@ La vida se expresa en corazones; en código, 1 corazón corresponde a 2 HP. La v
 | Fantasma | 12 | 24 | 0,4 | 160% | 48 bloques | 0,55x | 0% |
 | Corruptor | 35 | 70 | 0,325 | 130% | 32 bloques | 1,3x | 25% |
 | Tempestad | 50 | 100 | 0,3375 | 135% | 48 bloques | 1,5x | 50% |
+| Flashbang | 0,5 | 1 | 0,75 | 300% | 128 bloques | 1x | 0% |
 
 El Normal usa 1,5× de daño explosivo. Desde V5.4 conserva la curva heredada de vida y velocidad mediante modificadores propios al clasificarlo. A dificultad 25 empieza con 20,4 puntos de vida máxima y velocidad 0,26.
 
@@ -63,14 +64,15 @@ El usuario pidió explícitamente Cazador con empuje 0%, Acechador 60%, Kamikaze
 | Variante | Potencia efectiva | Multiplicador base | Fuse | Segundos a 20 TPS | Puede cancelar al alejarse |
 |---|---:|---:|---:|---:|---|
 | Normal | 3 | 1,5x | 30 ticks | 1,5 | No |
-| Acechador | 4 | 1,8x | 60 ticks | 3 | No |
+| Acechador | 4 | 1,8x | 40 ticks | 2 | No |
 | Emboscador | 4 | 2,3x | 20 ticks | 1 | Sí |
 | Demoledor | 12 | 4,5x | 60 ticks | 3 | No |
 | Cazador | 5 | 2,4x | 15 ticks | 0,75 | Sí |
 | Kamikaze | 6 | 1,7x | 10 ticks | 0,5 | No |
 | Fantasma | 3 | 5x | 5 ticks | 0,25 | Sí |
 | Corruptor | 5 | 2,3x | 40 ticks | 2 | No |
-| Tempestad | 10 | 1,5x | 30 ticks | 1,5 | Sí |
+| Tempestad | 10 | 1,5x | 60 ticks | 3 | Sí |
+| Flashbang | 1 | 0,25x | 5 ticks | 0,25 | Sí |
 
 Los multiplicadores fueron elegidos expresamente por el usuario. La potencia del Demoledor pasó después de 9 a 12 en la revisión aceptada. No restaurar la potencia 9 por copiar una tabla antigua.
 
@@ -78,13 +80,17 @@ Tempestad usa `ExplosionRadius:5b` y `powered:1b`: su potencia efectiva es 10. N
 
 ### Detonación irreversible
 
-La regla aceptada es que los creepers de fuse mayor a un segundo se comprometan con la explosión una vez que realmente se haya activado. Kamikaze también conserva esta propiedad pese a su fuse corto. Tempestad es la excepción: la última indicación expresa fue que pueda cancelarse y que su tiempo sea el vanilla de 30 ticks.
+Los creepers de mecha mayor a un segundo se comprometen con la explosión al activarla. Kamikaze también conserva esta propiedad pese a su mecha corta. Tempestad puede cancelar la detonación durante sus 60 ticks de carga.
 
 Una vez comprometido, alejarse no cancela la cuenta regresiva; matar al creeper antes de terminarla sí debe impedir la explosión. La distancia todavía reduce el daño recibido.
 
 El fallback del datapack consulta el objetivo de IA a menos de 3 bloques y escribe `ignited`; no conoce de forma exacta el estado del fuse o la línea de visión. El Core intenta utilizar el estado real de la IA. No anunciar equivalencia entre ambos comportamientos sin una prueba.
 
 ### Alcance y destrucción
+
+El Acechador conserva la explosión de potencia 4 para el daño a entidades. Solo puede romper bloques cuyo centro esté a 2,5 bloques o menos del punto de detonación. Flashbang conserva todos los bloques.
+
+Minecraft puede generar una nube de poción cuando detona un creeper con efectos activos. En los creepers administrados, esa nube deja de mostrar los remolinos vanilla. El polvo morado del Corruptor se genera por separado y sigue marcando su área.
 
 Como referencia teórica del cálculo vanilla, el alcance de daño a entidades se relaciona con el doble de la potencia efectiva. Para Demoledor potencia 12 esto sugiere hasta 24 bloques de alcance, **no un cráter de radio 24**. La destrucción depende de materiales, geometría y reglas del mundo. La potencia aumenta más que un aspecto del comportamiento; no confundirla con un simple multiplicador de daño.
 
@@ -105,6 +111,7 @@ El usuario observó que un bloque delante del jugador o un desnivel pequeño red
 | Fantasma | 90% |
 | Corruptor | 50% |
 | Tempestad | 80% |
+| Flashbang | Comportamiento vanilla |
 
 El objetivo es aplicar un suelo a la exposición utilizada para la explosión original. No crear un segundo impacto, no ejecutar `/damage` a ciegas y no convertirlo en daño que ignore armadura. El alcance, la distancia y las defensas deben seguir funcionando.
 
@@ -117,13 +124,14 @@ Hay código de Core preparado para elevar el daño bruto mínimo de la explosió
 - Persigue desde lejos, con alta velocidad y tamaño pequeño.
 - Nombre amarillo y polvo amarillo.
 - Resiste/elimina Lentitud para conservar su propósito de persecución.
-- Fuse irreversible de 3 segundos y vida relativamente baja como debilidades.
+- Mecha irreversible de 2 segundos y vida relativamente baja.
+- El valor predeterminado es 40 ticks. En perfiles con una configuración previa, el valor de `[acechador].fuseTicks` conserva el ajuste escrito en el archivo TOML.
 - El prototipo elimina Lentitud periódicamente; eso no constituye inmunidad absoluta a nivel de motor. Registrar qué semántica se conserva al migrar.
 
 ### Emboscador
 
 - Nombre verde oscuro, tamaño compacto y partículas verdes discretas.
-- Al acercarse a 4 bloques: Lentitud IV durante 4 segundos y Ceguera durante 3 segundos.
+- Al acercarse a 4 bloques: Lentitud IV durante 4 segundos, Ceguera durante 3 segundos y Veneno II durante 12 segundos.
 - Recarga de 15 segundos.
 - Empuje normal; puede frenarse en combate.
 - La función actual también reproduce un ambiente de araña al aplicar la habilidad; no fue una selección sonora explícita como la del Cazador o Fantasma.
@@ -187,7 +195,6 @@ El usuario pidió la relación entre cercanía y ritmo; esos intervalos son la p
 
 | Efecto | Nivel | Duración por aplicación |
 |---|---:|---:|
-| Veneno | III | 12 s |
 | Lentitud | IV | 8 s |
 | Debilidad | III | 15 s |
 | Hambre | III | 15 s |
@@ -202,35 +209,42 @@ El prototipo identifica la nube vanilla con un efecto marcador de suerte de ampl
 - 50% de resistencia al empuje.
 - Su explosión aplica Lentitud III 6 s y Oscuridad 8 s a quien reciba el impacto.
 - Rayos como entidades visuales auténticas de Minecraft, además de conservar las partículas que le gustaron al usuario.
-- Durante la persecución, si se mueve con el objetivo a 20 bloques o menos, cae un rayo sobre el Tempestad y cinco en un círculo de radio 3,5. Los seis salen en el mismo tick y la ráfaga tiene una recarga de 80 ticks.
-- Durante el fuse: descargas en ticks 0, 6, 12, 18 y 24; explosión en tick 30.
+- Durante la persecución, con un jugador como objetivo a 20 bloques o menos, cae un rayo sobre el Tempestad y cinco en un círculo de radio 3,5. Los seis salen en el mismo tick. El intervalo entre ráfagas baja de 48 a 13 ticks en tramos de 7 ticks.
+- Cada 40 ticks de persecución cercana se acorta la mecha. Con el valor predeterminado los tramos son 60, 52, 44, 36, 28 y 20 ticks. Los rayos de la mecha se concentran al final, con un mínimo de 3 ticks entre ellos. El siseo es el normal del creeper.
+- Cancelar la mecha conserva el tiempo acumulado. El contador se reinicia tras 100 ticks sin perseguir a un jugador a 20 bloques o menos. `[tempestad].fuseTicks` sigue definiendo la mecha inicial.
 - Al explotar, salen 12 rayos en un círculo de radio 4.
 - Si se cancela su detonación, debe cancelarse la secuencia pendiente.
-- Cada ráfaga y cada descarga de la mecha combinan los sonidos de tridente y trueno.
+- Los rayos centrales y los de la mecha conservan los sonidos de tridente y trueno de Minecraft. Los rayos de los anillos son silenciosos y la detonación usa el sonido normal del creeper.
 - Las pruebas aisladas de daño pueden suprimir rayos y debuffs para medir únicamente la explosión.
 
 La restricción vigente es que los rayos no dañen por sí mismos, no incendien y no transformen otras entidades. “No pasa nada si hace más cosas” no es una aprobación clara de abandonar esa restricción. Si se quieren rayos dañinos, registrarlo como un cambio explícito.
 
 El Core gestiona las descargas, la mecha real y la sobrecarga del Tempestad. El fallback del datapack usa partículas cuando el Core está ausente. Quedan por comprobar posibles reacciones a los rayos de otros mods del modpack.
 
+### Flashbang
+
+- Nombre blanco, 1 HP y velocidad base de 0,75. Su alcance de seguimiento es de 128 bloques.
+- El aviso empieza al detectar a un jugador visible aunque el creeper todavía esté buscando una ruta. Puede continuar hasta 2 segundos si pierde la vista del jugador. Se repite cada 2 s a más de 60 bloques, cada segundo entre 41 y 60 bloques, cada 0,5 s a más de 20 y hasta 40 bloques y cada 0,2 s a 20 bloques o menos. El volumen sube de 0,25 a 60 bloques o más hasta 1,4 a quemarropa. La mezcla usa el control de criaturas hostiles.
+- Mecha de 5 ticks y potencia 1. Al detonar, aplica pantalla blanca y un pitido continuo durante 5 segundos a jugadores en supervivencia expuestos hasta a 5 bloques del centro.
+- El destello aparece de golpe sobre toda la pantalla, incluido el chat, y se desvanece en el último segundo. El pitido dura todo el efecto. Una nueva detonación que renueva el efecto extiende el mismo tono. El terreno queda intacto.
+
 ## 8. Sonidos seleccionados
 
 | Variante/uso | Evento | Volumen | Pitch |
 |---|---|---:|---:|
-| Cazador, aceleración | `minecraft:entity.zoglin.angry` | 1,5 | 0,85 |
-| Fantasma, proximidad | `minecraft:entity.vex.ambient` | 1,5 | 1,2 |
-| Demoledor, aviso | `minecraft:entity.ravager.roar` | 2 | 0,6 |
-| Demoledor, latido | `minecraft:entity.warden.heartbeat` | 1,5 | 0,7 |
-| Tempestad, descarga 1 | `minecraft:item.trident.thunder` | 2 | 1,3 |
-| Tempestad, descarga 2 simultánea | `minecraft:entity.lightning_bolt.thunder` | 2 | 0,8 |
+| Flashbang, aviso de persecución | `hc5core:flashbang.warning` | 0,25–1,4 | 1 |
+| Flashbang, pitido del efecto | `hc5core:flashbang.ringing` | 0,7 | 1 |
+| Flashbang, detonación | `hc5core:flashbang.explosion` | Volumen de explosión vanilla | Variación vanilla compensada en el recurso |
 
-Estas selecciones están respaldadas por mensajes explícitos del usuario. El Cazador final sustituye al Warden anteriormente elegido. Los sonidos deben emitirse desde posiciones coherentes para orientar al jugador. Un rayo visual puede además reproducir sonido vanilla en el cliente: auditar duplicaciones y volumen, no afirmar que existe una sola reproducción por descarga sin escucharlo.
+Las demás variantes usan la mecha y la explosión normales del creeper, junto con los sonidos de Minecraft que acompañan sus habilidades.
 
 ## 9. Sobrecarga eléctrica del Tempestad
 
 En V5.2 el rayo central de cada ráfaga de persecución añade 0,05 a la velocidad base de 0,3375, hasta cinco cargas. El Core guarda el aumento como un modificador permanente del mismo atributo, de modo que se conserva al perder el objetivo y al guardar el mundo.
 
 La carga está ligada al rayo central propio. Los rayos del anillo, la mecha, la detonación y los rayos naturales quedan fuera del conteo. La carga modifica únicamente la velocidad y es independiente del escalado de daño por dificultad.
+
+El Tempestad emite 5 chispas cada 5 ticks más 4 por cada carga acumulada. La densidad va de 5 chispas sin carga a 25 con las cinco cargas.
 
 | Cargas | Velocidad | Respecto a 0,25 vanilla |
 |---|---:|---:|
@@ -244,6 +258,8 @@ La carga está ligada al rayo central propio. Los rayos del anillo, la mecha, la
 ## 10. Aparición de variantes
 
 Cada porcentaje se refiere al conjunto de creepers elegibles. No se multiplica otra vez por un porcentaje separado de especiales.
+
+La tabla muestra el reparto base. Después del sorteo, un 20% de los resultados especiales pasa a Flashbang. El peso del Normal conserva su valor. Flashbang representa el 15% del total en el índice 25 y el 20% desde el índice 40, donde todos los resultados son especiales.
 
 Antes de aplicar la variante sorteada, se comprueba si su caja de colisión cabe en la posición actual. El Demoledor predeterminado mide aproximadamente 3,06 bloques de alto por 1,08 de ancho. Si la variante no cabe, un Normal existente conserva su estado y un creeper sin clasificar pasa a Normal si ese perfil cabe. Los ejemplares elegibles se vuelven a evaluar en recorridos posteriores. Las revisiones del perfil de un creeper existente esperan espacio para aplicar sus dimensiones configuradas. Las invocaciones del laboratorio avisan si el punto de prueba no tiene espacio para la variante solicitada.
 
@@ -289,7 +305,7 @@ Desde 0.5.4 un mundo nuevo empieza en dificultad 0. El reloj acumula ticks del t
 
 Abrí el mundo una vez para generar `config/hardcore-creepers-server.toml` en el perfil de Minecraft. Con el mundo cerrado, editá la sección de la variante y volvé a entrar. Para cambiarlo solo en una partida, copiá el archivo a `saves/<mundo>/serverconfig/` y editá esa copia. En un servidor dedicado las rutas equivalentes son `config/` y `<mundo>/serverconfig/`. [Configuración de NeoForge](https://docs.neoforged.net/docs/1.21.1/misc/config/#configuration-types)
 
-Hay nueve secciones, de `[normal]` a `[tempestad]`. Cada una empieza con los valores base de las tablas de esta especificación.
+Hay diez secciones, de `[normal]` a `[flashbang]`. Cada una empieza con los valores base de las tablas de esta especificación.
 
 | Clave | Qué controla |
 |---|---|
@@ -362,6 +378,7 @@ El Normal usa 1,5× de daño explosivo hasta convertirse en una variante especia
 | Fantasma | 15 |
 | Corruptor | 18 |
 | Tempestad | 40 |
+| Flashbang | 5 |
 
 Recompensar muertes válidas a manos del jugador, no explosión, despawn o eliminación administrativa. Conservar el loot habitual; no hay objetos exclusivos aprobados. El prototipo entrega directamente `XP objetivo − 5`, además del XP vanilla. Otros mods pueden alterar el total; no presentarlo como exacto sin medirlo. Probar muertes con arco, melee, mascotas si corresponden, y evitar duplicaciones.
 
@@ -411,7 +428,7 @@ Pruebas que importan:
 7. Cazador realmente empujable y restauración de velocidad tras acelerar.
 8. Aura y latido por jugador, sin duplicación con varios Demoledores.
 9. Ignición real, alejamiento, bloqueo de visión y muerte previa a la explosión.
-10. Tempestad cancelable a 30 ticks, secuencias de rayos y ausencia de daño/fuego/transformaciones por rayos cosméticos.
+10. Tempestad cancelable con mecha inicial de 60 ticks. Comprobar que la persecución acorte la mecha y los intervalos entre rayos. Los anillos son silenciosos y los rayos cosméticos no dañan, incendian ni transforman.
 11. Nube del Corruptor solo por explosión y ausencia del marcador de suerte en jugadores.
 12. Cero selecciones normales desde 40; interpolación y tormenta con suma 100%.
 13. XP solo por muertes válidas.

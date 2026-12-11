@@ -5,7 +5,7 @@ license="MIT"
 modId="hc5core"
 version="${modVersion}"
 displayName="Hardcore Creepers"
-description='''Eight creeper variants with world progression, explosive abilities and a test laboratory.
+description='''Nine creeper variants with world progression, explosive abilities and a test laboratory.
 '''
 [[mixins]]
 config="hc5core.mixins.json"

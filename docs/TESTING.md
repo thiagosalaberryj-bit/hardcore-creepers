@@ -11,6 +11,18 @@ La evidencia de compilación y carga está en el [registro del hito 1](MILESTONE
 - **Comportamiento.** Se comprobaron los nueve perfiles de fábrica bajo un techo de dos bloques. Cupieron Normal, Acechador, Emboscador, Kamikaze y Fantasma. Con tres bloques de altura libre, un candidato a Demoledor se conservó como Normal sin recuperar salud. El Demoledor también quedó bloqueado en un pasillo de un bloque de ancho y se aplicó donde había cuatro bloques de altura y suficiente ancho. Al retirar el techo se pudo convertir al mismo ejemplar. Un cambio de escala por configuración quedó pendiente hasta retirar el techo. El laboratorio rechazó la invocación y la prueba de explosión en el punto obstruido.
 - **Otros mobs.** En el recorrido de clasificación con Improved Mobs instalado, un zombi y un devastador conservaron su escala base y quedaron fuera de la clasificación. Los 42 ajustes de escala del datapack histórico de Improved Mobs tienen valor cero. Los registros locales están en `build/collision-qa-standalone.log` y `build/collision-qa.log`.
 
+## Mecha del Acechador
+
+La compilación local `1.0.2-dev` pasó `gradlew.bat --offline build` con Gradle 9.3.1 y Temurin 21.0.13.1. En un mundo descartable con NeoForge 21.1.265, Improved Mobs y TenshiLib, un Acechador nuevo tenía `Fuse:40s`. Un ejemplar preparado con `Fuse:60s` quedó en `Fuse:40s` al actualizar su perfil y conservó la mecha irreversible. También se ajustó `[acechador].fuseTicks` a 40 en la configuración del perfil de pruebas. El registro del servidor está en `build/collision-qa.log`.
+
+## Pruebas pendientes de Flashbang y efectos de variantes
+
+- En el mundo descartable, abrir `/function hc5:lab/preparar` y probar `/function hc5:lab/spawn/flashbang`. Comprobar que el aviso se oye desde su dirección al adquirirte como objetivo con línea de visión. Al acercarse, el volumen sube gradualmente y el intervalo cae a 3 s, 2 s, 1 s y 0,2 s. Con `/function hc5:lab/muestra`, comprobar que Flashbang ocupa en torno al 20% de los sorteos de especiales.
+- En supervivencia, usar `/function hc5:lab/distancia/5` y `/function hc5:lab/blast/flashbang`. Comparar con una prueba fuera de alcance y otra con un muro sólido. Verificar pantalla blanca, tono continuo sin cortes durante 100 ticks, daño bajo y terreno intacto. Quitar el efecto antes del final y confirmar que el sonido se corta. Renovar el efecto con otra detonación y comprobar que el tono se prolonga sin duplicarse.
+- Con Tempestad, observar las chispas antes y después de una y cinco cargas. Confirmar que los rayos alrededor son silenciosos y que siguen sin causar daño, prender fuego o aumentar la velocidad.
+- Comprobar Veneno II del Emboscador y Wither II del Corruptor. Con `mobGriefing` activo, probar en terreno homogéneo que el Acechador conserva el daño a entidades y deja intactos los bloques cuyo centro esté a más de 2,5 bloques.
+- Detonar un Normal administrado con una poción activa y comparar con un creeper vanilla en la misma condición. Verificar que el primero suprima el remolino de color y que la nube conserve su efecto. Repetir con el Corruptor y comprobar el polvo morado y Wither II.
+
 ## Verificación de distribución de 1.0.0
 
 `gradlew.bat build --offline` terminó correctamente con Gradle 9.3.1 y Java 21. El JAR declara la versión 1.0.0 y conserva el identificador `hc5core`. Se normalizaron los finales de línea de los datos del mod para reproducir el JAR desde las fuentes de GitHub. SHA-256 de `hardcore-creepers-1.0.0.jar` `0a42ac0b5c14bf856415de7c8b2ba2fc9fa6978db8d51dcad6d37fb4666727be`.
@@ -153,14 +165,14 @@ Se verificaron la conversión a dificultad 100, la limpieza de equipo y montura 
 | Distribución | Revisar anclas y sumas; observar una muestra suficiente para detectar fallos de selección. No exigir que una muestra finita coincida exactamente con los porcentajes. |
 | Equipo | Ningún creeper recibe o usa equipo, perlas ni monturas con Improved Mobs activo. Probar aparición y recarga; otros mobs mantienen su configuración. |
 | Cazador | Atributo final de resistencia al empuje 0, sonido Zoglin, aceleración temporal y efectos previstos. |
-| Mechas | Normal/Acechador/Demoledor/Corruptor/Kamikaze continúan la detonación tras iniciarse; matar al creeper la impide. Tempestad puede cancelar con fuse 30. |
+| Mechas | Normal/Acechador/Demoledor/Corruptor/Kamikaze continúan la detonación tras iniciarse; matar al creeper la impide. Tempestad puede cancelar con mecha de 60 ticks. |
 | Explosión | Un único evento de daño efectivo, atribución correcta, radio/potencia y multiplicador comprobados. Tempestad ya está cargado: no duplicar nuevamente la potencia. |
 | Cobertura | Comparar exposición libre, un bloque de cobertura y desnivel manteniendo distancia/posición registradas. Confirmar exposición mínima sin anular armadura. |
 | Escalado OFF/ON | A dificultad 250 Demoledor 4.5x/7.2x y Fantasma 5x/8x en el multiplicador previsto. No cambian vida, velocidad, radio, tamaño, efectos ni probabilidades por ese interruptor. |
 | Demoledor | Aura y latido en cuatro bandas; acercarse acelera el latido. Dos Demoledores no suman niveles propios. Revisar transición de niveles y salida del aura. |
 | Fantasma | Invisibilidad intermitente, partículas, sonido y efectos. Probar que se pueda reconocer antes de la detonación rápida. |
 | Corruptor | Nube al explotar, no al morir por ataque. Radio/duración y renovación de efectos previstos; no dejar marcador de suerte como beneficio accidental. |
-| Tempestad | En persecución, un rayo central y cinco alrededor en el mismo tick. En la mecha, un rayo cada seis ticks. Al explotar, doce rayos alrededor. Cancelar y reactivar no duplica secuencias indebidamente. |
+| Tempestad | En persecución, comprobar que las ráfagas se aceleren de 48 a 13 ticks y que a los 10 s la mecha quede en 20 ticks. Cortar y retomar la mecha antes de 5 s para comprobar que conserva la presión. Al explotar, doce rayos silenciosos alrededor y el sonido normal de detonación. |
 | Rayos cosméticos | Se ven en cliente y no dañan, incendian, cargan otros creepers ni alteran pararrayos/cobre. Probar las reacciones relevantes del modpack. |
 | Persistencia | Guardar/cargar y descargar/recargar chunks conserva variante/atributos y evita acumulación de modificadores, reaparición de equipo o estados rotos. |
 | Sobrecarga eléctrica | Velocidad inicial 0,3375. El rayo central propio suma 0,05, hasta 0,5875. La carga persiste al perder el objetivo y al guardar y reabrir. |

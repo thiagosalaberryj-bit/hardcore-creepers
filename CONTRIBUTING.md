@@ -27,4 +27,4 @@ El proyecto usa Minecraft Java 1.21.1, NeoForge 21.1.265 y JDK 21. [Compilación
 
 ## Versiones
 
-Cada JAR que se distribuye con cambios lleva una versión nueva en `build.gradle`. Para correcciones compatibles se incrementa el último número, como de 1.0.0 a 1.0.1. El [historial alfa](docs/ALPHA_HISTORY.md) registra las versiones de desarrollo y el [registro público](CHANGELOG.md) comienza en 1.0.0.
+Cada JAR que se distribuye con cambios lleva una versión nueva en `build.gradle`. Para correcciones compatibles se incrementa el último número, como de 1.0.0 a 1.0.1. El [registro público](CHANGELOG.md) comienza en 1.0.0.

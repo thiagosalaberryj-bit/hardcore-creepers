@@ -28,7 +28,8 @@
       "knockback_resistance": 0.6,
       "effective_power": 4,
       "damage_multiplier": 1.8,
-      "fuse_ticks": 60,
+      "fuse_ticks": 40,
+      "block_break_distance": 2.5,
       "total_xp_target": 8,
       "penetration_floor": 0.25,
       "irreversible": true
@@ -140,10 +141,36 @@
       "knockback_resistance": 0.5,
       "effective_power": 10,
       "damage_multiplier": 1.5,
-      "fuse_ticks": 30,
+      "fuse_ticks": 60,
       "total_xp_target": 40,
       "penetration_floor": 0.8,
       "irreversible": false
+    },
+    {
+      "id": "flashbang",
+      "name": "Flashbang",
+      "color": "white",
+      "hearts": 0.5,
+      "speed": 0.75,
+      "range": 128,
+      "scale": 1,
+      "knockback_resistance": 0,
+      "effective_power": 1,
+      "damage_multiplier": 0.25,
+      "fuse_ticks": 5,
+      "total_xp_target": 5,
+      "penetration_floor": 0,
+      "irreversible": false,
+      "block_break_distance": 0,
+      "flash_range": 5,
+      "flash_ticks": 100,
+      "warning_sound": "hc5core:flashbang.warning",
+      "ringing_sound": "hc5core:flashbang.ringing",
+      "warning_distance_thresholds": [10, 20, 40],
+      "warning_intervals_ticks": [4, 20, 40, 60],
+      "warning_volume_near": 1.4,
+      "warning_volume_far": 0.25,
+      "warning_volume_falloff_blocks": 60
     }
   ],
   "difficulty_stages": [
@@ -155,7 +182,7 @@
     250,
     500
   ],
-  "appearance_note": "La progresión empieza en 0, avanza +0,45 por día del Overworld y solo cambia la aparición desde 250.",
+  "appearance_note": "La progresión empieza en 0, avanza +0,45 por día del Overworld y solo cambia la aparición desde 250. El 20% de los resultados especiales se reemplaza por Flashbang después de aplicar el reparto base y la tormenta.",
   "weights_percent": [
     [
       100,
@@ -166,77 +193,84 @@
       0,
       0,
       0,
+      0,
       0
     ],
     [
       25,
-      23,
-      20,
-      12,
-      9,
-      7,
+      18.4,
+      16,
+      9.6,
+      7.2,
+      5.6,
       0,
+      3.2,
+      0,
+      15
+    ],
+    [
+      0,
+      22.4,
+      20,
+      13.6,
+      9.6,
+      8,
+      0.8,
+      5.6,
+      0,
+      20
+    ],
+    [
+      0,
+      17.6,
+      16,
+      13.6,
+      11.2,
+      9.6,
       4,
-      0
+      6.4,
+      1.6,
+      20
     ],
     [
       0,
-      28,
-      25,
-      17,
+      14.4,
+      13.6,
+      13.6,
       12,
-      10,
-      1,
-      7,
-      0
+      11.2,
+      4.8,
+      7.2,
+      3.2,
+      20
     ],
     [
       0,
-      22,
-      20,
-      17,
-      14,
+      11.2,
+      11.2,
+      13.6,
+      12.8,
       12,
-      5,
+      6.4,
+      7.2,
+      5.6,
+      20
+    ],
+    [
+      0,
       8,
-      2
-    ],
-    [
-      0,
-      18,
-      17,
-      17,
-      15,
-      14,
-      6,
-      9,
-      4
-    ],
-    [
-      0,
-      14,
-      14,
-      17,
-      16,
-      15,
-      8,
-      9,
-      7
-    ],
-    [
-      0,
-      10,
-      9,
-      17,
-      16,
-      15,
+      7.2,
+      13.6,
+      12.8,
       12,
-      9,
-      12
+      9.6,
+      7.2,
+      9.6,
+      20
     ]
   ],
-  "normal_note": "El Normal usa 1,5× de daño explosivo. Los Normales administrados elegibles se convierten en especiales una vez desde dificultad 40.",
-  "version": "1.0.0",
+  "normal_note": "El Normal usa 1,5× de daño explosivo. Los Normales administrados elegibles pueden convertirse en especiales desde dificultad 40 si hay espacio.",
+  "version": "1.0.2-dev",
   "configuration_note": "Los valores base son los predeterminados. Cada variante tiene una sección propia en hardcore-creepers-server.toml.",
   "damage_scaling": {
     "default": false,
@@ -270,24 +304,24 @@
     ]
   },
   "tempestad_sequence": {
-    "fuse_ticks": 30,
+    "fuse_ticks": 60,
     "pursuit": {
       "central_bolts": 1,
       "ring_bolts": 5,
       "ring_radius": 3.5,
-      "cooldown_ticks": 80,
+      "cooldown_ticks_by_stage": [48, 41, 34, 27, 20, 13],
       "target_range": 20,
       "simultaneous": true
     },
     "explosion_ring_bolts": 12,
     "explosion_ring_radius": 4,
-    "flash_ticks": [
-      0,
-      6,
-      12,
-      18,
-      24
-    ],
+    "ring_silent": true,
+    "pressure_stage_ticks": 40,
+    "pressure_reset_ticks": 100,
+    "default_fuse_ticks_by_stage": [60, 52, 44, 36, 28, 20],
+    "fuse_flash_interval": "Un cuarto del tiempo restante, redondeado hacia arriba, con un mínimo de 3 ticks.",
+    "charge_sound": "minecraft:entity.creeper.primed",
+    "explosion_sound": "minecraft:entity.generic.explode",
     "cancellable": true,
     "visual_only": true,
     "selected_sounds": [
@@ -316,6 +350,7 @@
     "speed_per_charge": 0.05,
     "max_charges": 5,
     "charges_per_pursuit_volley": 1,
+    "sparks_per_charge": 4,
     "charge_source": "Rayo central propio durante la persecución",
     "persists_after_losing_target": true,
     "persists_after_save": true

@@ -10,9 +10,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
@@ -22,6 +25,8 @@ import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.level.ExplosionKnockbackEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -34,7 +39,8 @@ public final class Core {
     private final Progression progression = new Progression();
     private int profileRevision;
 
-    public Core(ModContainer container) {
+    public Core(ModContainer container, IEventBus modBus) {
+        Flashbang.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, profiles.spec, "hardcore-creepers-server.toml");
         var bus = NeoForge.EVENT_BUS;
         bus.addListener(this::registerCommands);
@@ -44,6 +50,52 @@ public final class Core {
         bus.addListener(this::mount);
         bus.addListener(this::useItem);
         bus.addListener(this::equipmentChanged);
+        bus.addListener(this::detonate);
+        bus.addListener(this::explosionKnockback);
+    }
+
+    private void detonate(ExplosionEvent.Detonate event) {
+        var explosion = event.getExplosion();
+        if (!(explosion.getDirectSourceEntity() instanceof Creeper creeper)
+            || !creeper.getTags().contains("hc5_ready")) return;
+
+        if (creeper.getTags().contains("hc4_acechador")) {
+            event.getAffectedBlocks().removeIf(pos -> Vec3.atCenterOf(pos).distanceToSqr(explosion.center()) > 6.25);
+        } else if (creeper.getTags().contains("hc4_flashbang")) {
+            event.getAffectedBlocks().clear();
+            Flashbang.detonate(event.getLevel(), explosion);
+        }
+    }
+
+    private void explosionKnockback(ExplosionKnockbackEvent event) {
+        if (!(event.getAffectedEntity() instanceof Player player) || !player.isAlive()
+            || player.isSpectator() || player.getAbilities().flying
+            || !(event.getExplosion().getDirectSourceEntity() instanceof Creeper creeper)
+            || !creeper.getTags().contains("hc5_ready")) return;
+
+        var tags = creeper.getTags();
+        double sideways;
+        double vertical;
+        if (tags.contains("hc4_demoledor")) {
+            sideways = 4.60;
+            vertical = 1.30;
+        } else if (tags.contains("hc4_tempestad")) {
+            sideways = 3.90;
+            vertical = 1.20;
+        } else if (tags.contains("hc4_kamikaze")) {
+            sideways = 2.70;
+            vertical = 0.70;
+        } else {
+            return;
+        }
+
+        // The original impulse magnitude includes distance, cover and explosion resistance.
+        Vec3 original = event.getKnockbackVelocity();
+        double strength = original.length();
+        if (strength == 0) return;
+        // Use the player's feet so an explosion on the same floor pushes horizontally.
+        Vec3 away = player.position().subtract(event.getExplosion().center()).normalize();
+        event.setKnockbackVelocity(away.multiply(sideways, vertical, sideways).scale(strength));
     }
 
     private void registerCommands(RegisterCommandsEvent event) {
