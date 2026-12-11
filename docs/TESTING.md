@@ -1,8 +1,15 @@
 # Laboratorio y pruebas
 
-Para **1.0.0**, instalá el [JAR único](../README.md#instalar). En un mundo nuevo, `/function hc5:diagnostico` debe indicar progreso inicial 0 y Core activo. Comprobá también la [configuración de variantes](DESIGN_SPEC.md#configuración-de-variantes) y la [migración](DESIGN_SPEC.md#migración-desde-versiones-anteriores). Las rutas y los comandos de Improved Mobs de las secciones históricas reproducen **V5.3 + Core V5.2**.
+Para **1.0.1**, usá el JAR local `build/libs/hardcore-creepers-1.0.1.jar` en el perfil de pruebas **hardcore - desarrollo creepers**. En un mundo nuevo, `/function hc5:diagnostico` debe indicar progreso inicial 0 y Core activo. Comprobá también la [configuración de variantes](DESIGN_SPEC.md#configuración-de-variantes) y la [migración](DESIGN_SPEC.md#migración-desde-versiones-anteriores). Las rutas y los comandos de Improved Mobs de las secciones históricas reproducen **V5.3 + Core V5.2**.
 
 La evidencia de compilación y carga está en el [registro del hito 1](MILESTONE_1.md). Las [pruebas del hito 2](MILESTONE_2.md) cubren mechas, daño, rayos y equipo. Las [pruebas de V5.3](V5_3.md) cubren la conversión de Normales, el tope de estadísticas y el despawn en CurseForge.
+
+## Espacio para aparición y conversión
+
+- **Compilación e instalación.** `gradlew.bat --offline build` terminó correctamente con Gradle 9.3.1 y Temurin 21.0.13.1. El JAR local `build/libs/hardcore-creepers-1.0.1.jar` y el instalado en el perfil de pruebas coinciden en SHA-256 `74f1dd0e9a6de7b0bca077675863216ec8d4cf7b06c442cf456fe443ce613e2f`.
+- **Carga.** `runServer` abrió mundos descartables en Minecraft 1.21.1 y NeoForge 21.1.265. Las pruebas iniciales se ejecutaron con el mod solo y con Improved Mobs 1.16.1 más TenshiLib 2.4.0. La versión 1.0.1 repitió la prueba con ambos complementos del perfil, con 21 verificaciones satisfactorias. La apertura del cliente completo de CurseForge queda pendiente.
+- **Comportamiento.** Se comprobaron los nueve perfiles de fábrica bajo un techo de dos bloques. Cupieron Normal, Acechador, Emboscador, Kamikaze y Fantasma. Con tres bloques de altura libre, un candidato a Demoledor se conservó como Normal sin recuperar salud. El Demoledor también quedó bloqueado en un pasillo de un bloque de ancho y se aplicó donde había cuatro bloques de altura y suficiente ancho. Al retirar el techo se pudo convertir al mismo ejemplar. Un cambio de escala por configuración quedó pendiente hasta retirar el techo. El laboratorio rechazó la invocación y la prueba de explosión en el punto obstruido.
+- **Otros mobs.** En el recorrido de clasificación con Improved Mobs instalado, un zombi y un devastador conservaron su escala base y quedaron fuera de la clasificación. Los 42 ajustes de escala del datapack histórico de Improved Mobs tienen valor cero. Los registros locales están en `build/collision-qa-standalone.log` y `build/collision-qa.log`.
 
 ## Verificación de distribución de 1.0.0
 

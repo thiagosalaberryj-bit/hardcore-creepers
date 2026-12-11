@@ -32,7 +32,11 @@ final class VariantProfiles {
         var storage = server.getCommandStorage();
         CompoundTag previous = storage.get(STORAGE);
         CompoundTag values = new CompoundTag();
-        profiles.forEach((id, settings) -> values.put(id, settings.toTag()));
+        profiles.forEach((id, settings) -> {
+            var profile = settings.toTag();
+            profile.putString("variant", id);
+            values.put(id, profile);
+        });
         int revision = previous.getInt("revision");
         if (revision > 0 && values.equals(previous.getCompound("values"))) return revision;
 

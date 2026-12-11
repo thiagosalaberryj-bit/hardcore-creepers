@@ -1,8 +1,14 @@
 package ar.hardcorecreepers.core;
 
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import net.minecraft.commands.Commands;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.ScoreHolder;
@@ -11,6 +17,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
@@ -21,6 +28,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @Mod("hc5core")
 public final class Core {
     static final String SYSTEM = "hc4.sys";
+    private static final ResourceLocation IMPROVED_MOBS_MODIFIER =
+        ResourceLocation.fromNamespaceAndPath("improvedmobs", "attribute_modifiers");
     private final VariantProfiles profiles = new VariantProfiles();
     private final Progression progression = new Progression();
     private int profileRevision;
@@ -28,12 +37,39 @@ public final class Core {
     public Core(ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, profiles.spec, "hardcore-creepers-server.toml");
         var bus = NeoForge.EVENT_BUS;
+        bus.addListener(this::registerCommands);
         bus.addListener(this::start);
         bus.addListener(this::tick);
         bus.addListener(this::damage);
         bus.addListener(this::mount);
         bus.addListener(this::useItem);
         bus.addListener(this::equipmentChanged);
+    }
+
+    private void registerCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("hc5core_fits")
+            .requires(source -> source.hasPermission(2))
+            .then(Commands.argument("scale", DoubleArgumentType.doubleArg(0.0625, 4))
+                .executes(context -> context.getSource().getEntity() instanceof Creeper creeper
+                    && fits(creeper, DoubleArgumentType.getDouble(context, "scale")) ? 1 : 0))
+            .then(Commands.literal("spawn")
+                .then(Commands.argument("scale", DoubleArgumentType.doubleArg(0.0625, 4)).executes(context -> {
+                    var source = context.getSource();
+                    float scale = (float) DoubleArgumentType.getDouble(context, "scale");
+                    var bounds = EntityType.CREEPER.getDimensions().scale(scale).makeBoundingBox(source.getPosition());
+                    return source.getLevel().noBlockCollision(null, bounds) ? 1 : 0;
+                }))));
+    }
+
+    private static boolean fits(Creeper creeper, double baseScale) {
+        // Preview the attribute changes in profile/apply without resizing the live creeper.
+        var scale = new AttributeInstance(Attributes.SCALE, attribute -> {});
+        scale.replaceFrom(creeper.getAttribute(Attributes.SCALE));
+        scale.removeModifier(IMPROVED_MOBS_MODIFIER);
+        scale.setBaseValue(baseScale);
+        var bounds = creeper.getType().getDimensions().scale((float) scale.getValue())
+            .makeBoundingBox(creeper.position());
+        return creeper.level().noBlockCollision(creeper, bounds);
     }
 
     private void start(ServerStartedEvent event) {

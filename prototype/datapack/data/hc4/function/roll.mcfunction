@@ -1,10 +1,10 @@
 function hc4:prob/draw
-execute if score #chosen hc4.sys matches 0 run function hc4:variant/normal
-execute if score #chosen hc4.sys matches 1 run function hc4:variant/acechador
-execute if score #chosen hc4.sys matches 2 run function hc4:variant/emboscador
-execute if score #chosen hc4.sys matches 3 run function hc4:variant/demoledor
-execute if score #chosen hc4.sys matches 4 run function hc4:variant/cazador
-execute if score #chosen hc4.sys matches 5 run function hc4:variant/kamikaze
-execute if score #chosen hc4.sys matches 6 run function hc4:variant/fantasma
-execute if score #chosen hc4.sys matches 7 run function hc4:variant/corruptor
-execute if score #chosen hc4.sys matches 8 run function hc4:variant/tempestad
+execute if score #chosen hc4.sys matches 1 run function hc4:variant/try_special with storage hc4:variant_profiles values.acechador
+execute if score #chosen hc4.sys matches 2 run function hc4:variant/try_special with storage hc4:variant_profiles values.emboscador
+execute if score #chosen hc4.sys matches 3 run function hc4:variant/try_special with storage hc4:variant_profiles values.demoledor
+execute if score #chosen hc4.sys matches 4 run function hc4:variant/try_special with storage hc4:variant_profiles values.cazador
+execute if score #chosen hc4.sys matches 5 run function hc4:variant/try_special with storage hc4:variant_profiles values.kamikaze
+execute if score #chosen hc4.sys matches 6 run function hc4:variant/try_special with storage hc4:variant_profiles values.fantasma
+execute if score #chosen hc4.sys matches 7 run function hc4:variant/try_special with storage hc4:variant_profiles values.corruptor
+execute if score #chosen hc4.sys matches 8 run function hc4:variant/try_special with storage hc4:variant_profiles values.tempestad
+execute unless entity @s[tag=hc4_managed] run function hc4:variant/try_normal with storage hc4:variant_profiles values.normal

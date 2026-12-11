@@ -2,6 +2,10 @@
 
 El registro de versiones públicas empieza con 1.0.0. Las versiones de desarrollo están en el [historial alfa](docs/ALPHA_HISTORY.md).
 
+## 1.0.1
+
+- La aparición natural, la transformación y las invocaciones del laboratorio comprueban la caja de colisión completa de la variante. Esto evita que el Demoledor quede metido en techos bajos o pasillos estrechos. Los aumentos de tamaño por configuración también esperan a que haya espacio.
+
 ## 1.0.0
 
 - Ocho variantes especiales de creeper con habilidades propias y efectos de estética vanilla.

@@ -1,6 +1,6 @@
 # Diseño de Hardcore Creepers
 
-Reglas de las variantes, progresión y configuración de 1.0.0. Las referencias al prototipo identifican el origen de mecánicas y pruebas.
+Reglas de las variantes, progresión y configuración de 1.0.1. Las referencias al prototipo identifican el origen de mecánicas y pruebas.
 
 ## 1. Alcance
 
@@ -244,6 +244,8 @@ La carga está ligada al rayo central propio. Los rayos del anillo, la mecha, la
 ## 10. Aparición de variantes
 
 Cada porcentaje se refiere al conjunto de creepers elegibles. No se multiplica otra vez por un porcentaje separado de especiales.
+
+Antes de aplicar la variante sorteada, se comprueba si su caja de colisión cabe en la posición actual. El Demoledor predeterminado mide aproximadamente 3,06 bloques de alto por 1,08 de ancho. Si la variante no cabe, un Normal existente conserva su estado y un creeper sin clasificar pasa a Normal si ese perfil cabe. Los ejemplares elegibles se vuelven a evaluar en recorridos posteriores. Las revisiones del perfil de un creeper existente esperan espacio para aplicar sus dimensiones configuradas. Las invocaciones del laboratorio avisan si el punto de prueba no tiene espacio para la variante solicitada.
 
 | Variante | Aparición 0 | Aparición 25 | Aparición 40 | Aparición 100 | Aparición 175 | Aparición 250 | Aparición 500 |
 |---|---:|---:|---:|---:|---:|---:|---:|
