@@ -5,7 +5,7 @@ license="MIT"
 modId="hc5core"
 version="${modVersion}"
 displayName="Hardcore Creepers"
-description='''Face nine special creeper variants as your world ages. Tune progression, biome preferences, abilities and loot, or test each variant in the built-in lab. Explosion visuals and sound are configurable per player.
+description='''Adds nine creeper variants with different attacks, movement and explosions. Choose a balance profile with /hc5_profile. Adjust progression, spawn rates and abilities per world. Test variants with /function hc5:lab/menu. Improved Mobs is optional.
 '''
 [[mixins]]
 config="hc5core.mixins.json"

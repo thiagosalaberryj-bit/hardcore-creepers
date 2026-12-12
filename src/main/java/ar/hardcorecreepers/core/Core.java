@@ -4,6 +4,9 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -44,10 +47,13 @@ public final class Core {
     private final Progression progression = new Progression(profiles);
     private volatile boolean profilesChanged;
     private int profileRevision;
+    private boolean setupPending;
 
     public Core(ModContainer container, IEventBus modBus) {
         Flashbang.register(modBus);
         modBus.addListener(HunterAlert::register);
+        modBus.addListener(StormFuseSync::register);
+        modBus.addListener(ProfileMenu::register);
         CreeperBlast.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, profiles.spec, "hardcore-creepers-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, BlastPreferences.SPEC, "hardcore-creepers-client.toml");
@@ -55,6 +61,9 @@ public final class Core {
         var bus = NeoForge.EVENT_BUS;
         bus.addListener(this::registerCommands);
         bus.addListener(this::start);
+        bus.addListener(this::login);
+        bus.addListener(StormFuseSync::tracking);
+        bus.addListener(this::translateLegacyName);
         bus.addListener(this::tick);
         bus.addListener(this::damage);
         bus.addListener(this::drops);
@@ -93,7 +102,7 @@ public final class Core {
     }
 
     public static float coverPenetration(Creeper creeper) {
-        return combat(creeper).penetration();
+        return (float)(combat(creeper).penetration() * profiles.balance.penetration);
     }
 
     private void drops(LivingDropsEvent event) {
@@ -118,7 +127,7 @@ public final class Core {
             event.getAffectedBlocks().removeIf(pos -> Vec3.atCenterOf(pos).distanceToSqr(explosion.center()) > 6.25);
         } else if (creeper.getTags().contains("hc4_flashbang")) {
             event.getAffectedBlocks().clear();
-            Flashbang.detonate(event.getLevel(), explosion, combat(creeper));
+            Flashbang.detonate(event.getLevel(), explosion, combat(creeper), profiles.balance);
         }
     }
 
@@ -156,6 +165,25 @@ public final class Core {
     }
 
     private void registerCommands(RegisterCommandsEvent event) {
+        var menu = Commands.literal("hc5_profile").requires(source -> source.hasPermission(2)
+            || source.getEntity() instanceof ServerPlayer p && source.getServer().isSingleplayerOwner(p.getGameProfile()))
+            .executes(ctx -> {
+                ProfileMenu.open(ctx.getSource().getPlayerOrException(), profiles.balance);
+                return 1;
+            });
+        for (Balance choice : Balance.values()) {
+            menu.then(Commands.literal(choice.id()).executes(ctx -> {
+                var source = ctx.getSource();
+                choice.save(source.getServer());
+                setupPending = false;
+                profiles.balance = choice;
+                profileRevision = profiles.publish(source.getServer());
+                source.sendSuccess(() -> Component.translatable("hc5core.profile.applied",
+                    Component.translatable("hc5core.profile." + choice.id())), true);
+                return 1;
+            }));
+        }
+        event.getDispatcher().register(menu);
         AiLab.register(event, profiles);
         event.getDispatcher().register(Commands.literal("hc5core_choose")
             .requires(source -> source.hasPermission(2))
@@ -190,8 +218,31 @@ public final class Core {
     }
 
     private void start(ServerStartedEvent event) {
+        setupPending = Balance.needsSetup(event.getServer());
+        profiles.balance = Balance.load(event.getServer());
         profileRevision = profiles.publish(event.getServer());
         progression.start(event.getServer());
+    }
+
+    private void translateLegacyName(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide || !(event.getEntity() instanceof Creeper creeper)
+            || !creeper.getTags().contains("hc5_ready") || !creeper.getTags().contains("hc4_managed")) return;
+        var name = creeper.getCustomName();
+        if (name == null || !name.getStyle().isBold() || !name.getSiblings().isEmpty()
+            || !(name.getContents() instanceof net.minecraft.network.chat.contents.PlainTextContents)) return;
+        String id = CreeperBlast.Variant.of(creeper.getTags()).getSerializedName();
+        if (!id.equals("normal") && name.getString().equalsIgnoreCase(id)) {
+            creeper.setCustomName(Component.translatable("hc5core.variant." + id).setStyle(name.getStyle()));
+        }
+    }
+
+    private void login(PlayerEvent.PlayerLoggedInEvent event) {
+        if (setupPending && event.getEntity() instanceof ServerPlayer player
+            && (player.server.isSingleplayerOwner(player.getGameProfile()) || player.hasPermissions(2))) {
+            profiles.balance.save(player.server);
+            setupPending = false;
+            ProfileMenu.open(player, profiles.balance);
+        }
     }
 
     private void tick(ServerTickEvent.Pre event) {

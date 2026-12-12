@@ -29,12 +29,12 @@ public final class Flashbang {
         SOUNDS.register(modBus);
     }
 
-    static void detonate(Level level, Explosion explosion, CombatSettings settings) {
+    static void detonate(Level level, Explosion explosion, CombatSettings settings, Balance balance) {
         if (!(level instanceof ServerLevel server) || settings.duration() == 0 || settings.range() == 0) return;
         for (var player : server.getPlayers(player -> player.isAlive() && !player.isSpectator() && !player.isCreative()
             && player.distanceToSqr(explosion.center()) <= settings.range() * settings.range()
             && Explosion.getSeenPercent(explosion.center(), player) > 0)) {
-            player.addEffect(new MobEffectInstance(FLASHED, settings.duration(), 0, false, false, false));
+            player.addEffect(new MobEffectInstance(FLASHED, balance.time(settings.duration()), 0, false, false, false));
         }
     }
 }

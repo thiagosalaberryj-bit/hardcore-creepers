@@ -85,7 +85,7 @@ public final class CreeperTactics extends Goal {
                     blockedSince = now;
                     anchor = mob.position();
                 } else if (now - blockedSince >= 30) {
-                    return hold("Obstáculo confirmado · mecha encendida", 1);
+                    return hold("wall", 1);
                 }
             } else blockedSince = 0;
             return false;
@@ -108,7 +108,7 @@ public final class CreeperTactics extends Goal {
                     && other.isAlive() && other.getTarget() == p);
                 if (group.isEmpty()) yield false;
                 double offset = group.getFirst().position().subtract(mob.position()).dot(across) > 0 ? -2 : 2;
-                yield route(mob.position().add(forward.scale(4)).add(across.scale(offset)), 1, 10, "Abriendo espacio");
+                yield route(mob.position().add(forward.scale(4)).add(across.scale(offset)), 1, 10, "split");
             }
             case ACECHADOR -> {
                 Vec3 facing = horizontal(p.getLookAngle()).normalize();
@@ -116,7 +116,7 @@ public final class CreeperTactics extends Goal {
                 // Always gain ground, even if the player turns during the approach.
                 nextCheck = now + 24;
                 Vec3 point = mob.position().add(forward.scale(Math.min(6, d - 2))).add(across.scale(3));
-                yield route(point, 1, 12, "Rodeando por el flanco");
+                yield route(point, 1, 12, "flank");
             }
             case EMBOSCADOR -> {
                 if (mob.hurtTime > 0 || d <= 7 || now >= waitUntil && waitUntil > 0) ambushSpent = true;
@@ -126,23 +126,23 @@ public final class CreeperTactics extends Goal {
                     if (!nearLeaves()) yield false;
                     waitUntil = now + 60;
                 }
-                yield hold("Al acecho entre las hojas", waitUntil - now);
+                yield hold("hide", waitUntil - now);
             }
             case DEMOLEDOR, CAZADOR, TEMPESTAD -> false;
-            case KAMIKAZE -> d <= 7 && now >= nextDash && route(lastSeen, 1.45, 12, "Kamikaze · Embestida");
+            case KAMIKAZE -> d <= 7 && now >= nextDash && route(lastSeen, 1.45, 12, "dash");
             case FANTASMA -> {
                 if (!mob.isInvisible() || d < 5) yield false;
                 side *= -1;
-                yield route(mob.position().add(forward.scale(4)).add(across.scale(2.5)), 1, 12, "Desvío invisible");
+                yield route(mob.position().add(forward.scale(4)).add(across.scale(2.5)), 1, 12, "shift");
             }
             case CORRUPTOR -> {
                 if (previous == null || elapsed <= 0 || elapsed > 16) yield false;
                 Vec3 movement = horizontal(lastSeen.subtract(previous)).scale(1.0 / elapsed);
                 if (movement.lengthSqr() < 0.003 || movement.lengthSqr() > 1) yield false;
                 Vec3 lead = movement.scale(Math.min(12, 3 / movement.length()));
-                yield route(lastSeen.add(lead), 1, 10, "Interceptando tu carrera");
+                yield route(lastSeen.add(lead), 1, 10, "intercept");
             }
-            case FLASHBANG -> fighting(p) && route(lastSeen, 1, 10, "Objetivo en combate");
+            case FLASHBANG -> fighting(p) && route(lastSeen, 1, 10, "fight");
         };
     }
 
@@ -193,7 +193,7 @@ public final class CreeperTactics extends Goal {
             routedPosition = null;
             if (variant == Variant.CAZADOR) {
                 mob.level().playSound(null, mob.blockPosition(), SoundEvents.WOLF_GROWL, SoundSource.HOSTILE, .9f, .75f);
-                announce("Cazador · Te perdió de vista. Busca tu última posición");
+                announce("lost");
             }
             return;
         }
@@ -208,9 +208,9 @@ public final class CreeperTactics extends Goal {
         announce(action);
     }
 
-    private void announce(String text) {
+    private void announce(String key, Object... args) {
         if (mob.getTags().contains("hc5_ai_demo") && mob.getTarget() instanceof Player p) {
-            p.displayClientMessage(net.minecraft.network.chat.Component.literal("IA · " + text), true);
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("hc5core.ai." + key, args), true);
         }
     }
 
@@ -250,7 +250,7 @@ public final class CreeperTactics extends Goal {
             }
             nextRoute = mob.tickCount + (mob.distanceToSqr(p) > 1024 ? 20 : 10);
             if (mob.getTags().contains("hc5_ai_demo")) {
-                announce("Flashbang · Te rastrea sin verte a " + Math.round(mob.distanceTo(p)) + " bloques");
+                announce("track", Math.round(mob.distanceTo(p)));
             }
         } else if (variant == Variant.KAMIKAZE) {
             ((ServerLevel)mob.level()).sendParticles(ParticleTypes.SMALL_FLAME, mob.getX(), mob.getY() + .15,
@@ -273,7 +273,7 @@ public final class CreeperTactics extends Goal {
             ((ServerLevel)mob.level()).sendParticles(ParticleTypes.ANGRY_VILLAGER,
                 lastSeen.x, lastSeen.y + .4, lastSeen.z, 2, .15, .1, .15, 0);
             int remaining = Core.hunterMemoryTicks() - (mob.tickCount - sightTick);
-            announce("Cazador · Última posición marcada · " + Math.ceilDiv(remaining, 20) + " s");
+            announce("marker", Math.ceilDiv(remaining, 20));
         }
     }
 

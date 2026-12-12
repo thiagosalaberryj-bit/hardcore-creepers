@@ -4,7 +4,7 @@ tag @s add hc4_fullskill
 tag @s add hc4_fantasma
 team join hc4_fantasma @s
 function hc4:gear/clear
-data merge entity @s {CustomName:'{"text":"Fantasma","color":"aqua","bold":true}',CustomNameVisible:1b,powered:0b,Glowing:0b,IMFlags:{ModifiedAttributes:1b,Attributes:{MAGIC_RESISTANCE:0d,PROJECTILE_DAMAGE_MULTIPLIER:1d}}}
+data merge entity @s {CustomName:'{"translate":"hc5core.variant.fantasma","color":"aqua","bold":true}',CustomNameVisible:1b,powered:0b,Glowing:0b,IMFlags:{ModifiedAttributes:1b,Attributes:{MAGIC_RESISTANCE:0d,PROJECTILE_DAMAGE_MULTIPLIER:1d}}}
 scoreboard players set @s hc4.cd 0
 scoreboard players set @s hc4.warn 0
 scoreboard players set @s hc4.burst 0

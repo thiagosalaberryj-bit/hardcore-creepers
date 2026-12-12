@@ -4,7 +4,7 @@ tag @s add hc4_fullskill
 tag @s add hc4_cazador
 team join hc4_cazador @s
 function hc4:gear/clear
-data merge entity @s {CustomName:'{"text":"Cazador","color":"red","bold":true}',CustomNameVisible:1b,powered:0b,Glowing:1b,IMFlags:{ModifiedAttributes:1b,Attributes:{MAGIC_RESISTANCE:0d,PROJECTILE_DAMAGE_MULTIPLIER:1d}}}
+data merge entity @s {CustomName:'{"translate":"hc5core.variant.cazador","color":"red","bold":true}',CustomNameVisible:1b,powered:0b,Glowing:1b,IMFlags:{ModifiedAttributes:1b,Attributes:{MAGIC_RESISTANCE:0d,PROJECTILE_DAMAGE_MULTIPLIER:1d}}}
 scoreboard players set @s hc4.cd 0
 scoreboard players set @s hc4.warn 0
 scoreboard players set @s hc4.burst 0

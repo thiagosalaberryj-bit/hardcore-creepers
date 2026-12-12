@@ -40,7 +40,7 @@ final class Progression {
             // Carry fractional ticks across saves. Changing the rate never rescales past progress.
             int limit = ticksAt(profiles.appearanceCap.get());
             if (ticks < limit) {
-                long scaled = delta * Math.round(profiles.progressionRate.get() * 1000)
+                long scaled = delta * Math.round(profiles.progressionRate.get() * profiles.balance.rate * 1000)
                     + Core.read(board, "#progress_fraction", 0);
                 ticks = (int) Math.min(limit, ticks + scaled / 1000);
                 Core.write(board, "#progress_fraction", ticks == limit ? 0 : (int) (scaled % 1000));
@@ -49,7 +49,7 @@ final class Progression {
         Core.write(board, "#progress_ticks", ticks);
         int appearance = (int) ((long) ticks * PROGRESS_PER_INTERVAL / (1000 * TICKS_PER_INTERVAL));
         Core.write(board, "#auto_appearance", Math.min(appearance, profiles.appearanceCap.get()));
-        Core.write(board, "#stat_cap", profiles.difficultyCap.get());
+        Core.write(board, "#stat_cap", Math.min(profiles.balance.cap, profiles.difficultyCap.get()));
     }
 
     private static int migratePrototype(Scoreboard board, boolean automatic, int initial) {

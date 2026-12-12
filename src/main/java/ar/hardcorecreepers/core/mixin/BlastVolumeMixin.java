@@ -17,4 +17,14 @@ abstract class BlastVolumeMixin {
         }
         return original;
     }
+
+    @ModifyArg(method = "finalizeExplosion", index = 6, at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/level/Level;playLocalSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"))
+    private float hc5$blastPitch(float original) {
+        if (((Explosion) (Object) this).getSmallExplosionParticles() instanceof CreeperBlast blast
+            && blast.variant() == CreeperBlast.Variant.DEMOLEDOR) {
+            return original * .72f;
+        }
+        return original;
+    }
 }

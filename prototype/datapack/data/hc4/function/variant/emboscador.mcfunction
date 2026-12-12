@@ -4,7 +4,7 @@ tag @s add hc4_fullskill
 tag @s add hc4_emboscador
 team join hc4_emboscador @s
 function hc4:gear/clear
-data merge entity @s {CustomName:'{"text":"Emboscador","color":"dark_green","bold":true}',CustomNameVisible:1b,powered:0b,Glowing:0b,IMFlags:{ModifiedAttributes:1b,Attributes:{MAGIC_RESISTANCE:0d,PROJECTILE_DAMAGE_MULTIPLIER:1d}}}
+data merge entity @s {CustomName:'{"translate":"hc5core.variant.emboscador","color":"dark_green","bold":true}',CustomNameVisible:1b,powered:0b,Glowing:0b,IMFlags:{ModifiedAttributes:1b,Attributes:{MAGIC_RESISTANCE:0d,PROJECTILE_DAMAGE_MULTIPLIER:1d}}}
 scoreboard players set @s hc4.cd 0
 scoreboard players set @s hc4.warn 0
 scoreboard players set @s hc4.burst 0

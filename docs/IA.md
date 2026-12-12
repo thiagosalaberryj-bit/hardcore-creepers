@@ -51,6 +51,6 @@ En un servidor se usan `enhancedAI` en `[ai]` y `variantAI` en `[nombre.abilitie
 
 ## Probar los intervalos del Tempestad
 
-Con la IA activa, la primera carga llega tras 0,4 segundos de persecución cercana. El intervalo posterior es fijo y se puede ajustar en **Tempestad → Habilidades → Segundos entre cargas**. La opción predeterminada es 4 segundos. Probá 3 si querés un ritmo más rápido. La mecha conserva sus rayos visuales independientes.
+Con la IA activa, la primera carga llega tras 0,4 segundos de persecución cercana. El intervalo posterior es fijo y se puede ajustar en **Tempestad → Habilidades → Segundos entre cargas**. La opción predeterminada es 4 segundos. Probá 3 si querés un ritmo más rápido. Para probar la mecha, acercate hasta que caiga el primer rayo, alejate hasta que veas la bocanada de humo y volvé a acercarte mientras sigue persiguiéndote. Repetilo cuatro veces. Mirá el contador junto al nombre. El máximo baja de 4 a 2 segundos. El aro celeste y los tres signos rojos anuncian el último medio segundo.
 
-El salto necesita línea de visión, terreno firme y espacio para todo el cuerpo. Si un lado está obstruido intenta el otro. No salta mientras la mecha está encendida ni si su objetivo está a menos de 5 bloques. Al llegar a cinco cargas, cesan los saltos y las ráfagas de persecución hasta que pierda la bonificación.
+El salto necesita línea de visión, terreno firme y espacio para todo el cuerpo. Si un lado está obstruido intenta el otro. No salta mientras la mecha está encendida ni si su objetivo está a menos de 5 bloques. Al llegar a cinco cargas, sigue intentando saltar a cada intervalo y alterna el lado preferido. El contador del laboratorio permanece en 5/5 y las siguientes descargas de persecución no suman velocidad ni daño.

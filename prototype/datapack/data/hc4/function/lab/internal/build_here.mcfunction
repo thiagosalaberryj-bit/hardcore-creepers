@@ -19,4 +19,4 @@ setblock ~8 ~-1 ~ minecraft:gold_block
 setblock ~10 ~-1 ~ minecraft:redstone_block
 setblock ~15 ~-1 ~ minecraft:gold_block
 setblock ~ ~-1 ~ minecraft:diamond_block
-tellraw @s {"text":"Laboratorio: diamante = origen de explosiones; marcas +X a 2,5,8,10,15,20,25 bloques. Norte azul = control; sur gris = combate; oeste violeta = probabilidades. El menu invoca desde TU posicion.","color":"green"}
+tellraw @s {"translate":"hc5core.lab.arena","color":"green"}

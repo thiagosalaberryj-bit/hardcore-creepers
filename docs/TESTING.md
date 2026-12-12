@@ -1,6 +1,57 @@
 # Laboratorio y pruebas
 
-Para la versión 1.4.0, usá `build/libs/hardcore-creepers-1.4.0.jar`. El [laboratorio de IA](IA.md) incluye las diez comparaciones y los controles para volver al comportamiento anterior.
+Para la versión 1.5.0, usá `build/libs/hardcore-creepers-1.5.0.jar`. El [laboratorio de IA](IA.md) incluye las diez comparaciones y los controles para volver al comportamiento anterior.
+
+## Verificación final de la 1.5.0
+
+El 12 de diciembre de 2026 se verificó el mismo JAR en cinco entornos aislados con Minecraft 1.21.1 y NeoForge 21.1.265. Su SHA-256 es `8ef11312d62484f8fa0532df2a32f0f2653959a88be37ffc28fb66b3baa3143f`.
+
+La compilación incluyó `checkLanguage` y `checkStormFuse`. Las 142 comprobaciones en Minecraft pasaron sin fallos.
+
+| Escenario | Sin Improved Mobs | Con Improved Mobs 1.16.1 y TenshiLib 2.4.0 |
+| --- | ---: | ---: |
+| Perfiles, progreso, laboratorio y daño con armadura | 34 | 35 |
+| Saltos laterales del Tempestad, obstáculos y límite de velocidad | 33 | — |
+| Mecha del Tempestad, rayos, reactivación y avisos al jugador | — | 19 |
+| Servidor dedicado, configuración, biomas y dimensiones | 21 | — |
+
+En ambas pruebas de perfiles, la explosión a cinco bloques con armadura de diamante causó 7,44 PV en Vanilla, 24,15 PV en Avanzado y 163,49 PV en Hardcore. Estos valores corresponden al escenario de prueba.
+
+## Pruebas previas de la 1.5.0
+
+### Saltos del Tempestad con cinco cargas
+
+El JAR con SHA-256 `fd8c90ca6087585a12bb8ea65e338afd97c3ef781a3d7b166d6cb0391fed4f01` superó 33 comprobaciones en un cliente aislado sin Improved Mobs. Se inmovilizó la marcha del Tempestad para medir cada salto y se comprobó la elección de flanco con paredes y huecos. Para las descargas quinta a octava se volvió a colocar al jugador a cinco bloques del Tempestad sobre suelo plano antes de cada descarga.
+
+La quinta carga causó 1 PV de daño y completó la bonificación de velocidad de 0,10. La sexta, séptima y octava descarga produjeron saltos de cinco bloques cada 80 ticks, alternando lados, con la misma bonificación y sin daño adicional. Se verificó la desaparición y reaparición en el cliente.
+
+### Mecha progresiva del Tempestad
+
+El JAR de desarrollo con SHA-256 `14bd1ee8b0ad4d73778c732246572a1625dd3d63550ae682703730155abe4b77` pasó la prueba de encendidos controlados en Minecraft con Improved Mobs 1.16.1 y las 21 verificaciones del servidor local sin Improved Mobs. Se controló la dirección de la mecha por código con la IA de navegación inmovilizada para medir los ticks exactos.
+
+- Duraciones máximas observadas en seis activaciones consecutivas del mismo ejemplar, con enfriamiento completo entre encendidos, de 80, 70, 60, 50, 40 y 40 ticks.
+- Con 40 ticks se registró un rayo cada 4 ticks durante el primer segundo y cada 2 ticks durante el último. El reinicio tras 100 ticks sin persecución devolvió la duración a 80 ticks.
+- Se verificaron la reactivación parcial cerca del final, el aviso rojo en el cliente y la cuenta regresiva en español en el laboratorio. Para repetirlo jugando, seguí [los escenarios de IA](IA.md).
+- Gradle ejecuta `checkStormFuse` como parte de `check`. Cubre los intervalos de rayos, el enfriamiento, la persecución sostenida, la reactivación parcial y las mechas personalizadas cortas.
+
+### Perfiles de balance
+
+El 12 de diciembre de 2026 se probó `build/libs/hardcore-creepers-1.5.0-dev.jar` en Minecraft 1.21.1 con NeoForge 21.1.265 y Java 21. SHA-256 `a33130d0944a0508a84de06523a71ce750b2a02c7f62b55b409cd94af4546db6`.
+
+1. En una partida de prueba, abrí `/hc5_profile`. Al entrar por primera vez en un mundo nuevo, comprobá que aparezca el selector. Al actualizar uno existente, comprobá que mantenga Personalizado.
+2. Anotá el progreso con `/function hc5:diagnostico`. Cambiá de perfil y volvé a consultar el progreso. El contador debe conservar el avance anterior. Reiniciá el mundo y verificá el perfil activo.
+3. En un mundo de pruebas plano, prepará el laboratorio, elegí el perfil y usá **Equipo**. Comprobá la vida máxima y la armadura. Cambiar el perfil por sí solo conserva tu vida. Volvé a usar **Equipo** en cada prueba.
+4. Para medir el Demoledor, usá dificultad Normal de Minecraft, nivel manual 0 del laboratorio y una explosión fija a cinco bloques sobre piedra, sin cobertura, bloqueo ni curación. Usá netherita completa con Protección IV. En la prueba automatizada se subió la vida del jugador de ensayo a 1000 PV después de comprobar el kit para poder medir también impactos letales.
+
+| Perfil | Vida del kit | Daño sin Improved Mobs | Daño con Improved Mobs 1.16.1 y TenshiLib 2.4.0 |
+|---|---:|---:|---:|
+| Vanilla | 10 ♥ | 7,44 PV | 7,44 PV |
+| Avanzado | 20 ♥ | 24,15 PV | 24,15 PV |
+| Hardcore | 30 ♥ | 163,49 PV | 163,49 PV |
+
+Dos PV equivalen a un corazón. Es una medición puntual. La distancia, el equipo, la dificultad y la cobertura modifican el resultado. El impacto en Hardcore sigue siendo letal a esa distancia.
+
+En cliente se verificaron los cuatro perfiles, los topes, los efectos del Emboscador, la vida del Demoledor y el daño con y sin Improved Mobs. En servidor dedicado local pasaron 21 comprobaciones de configuración, progresión, dimensiones, clima y apariciones. Se verificó aparte que un mundo nuevo guardara el perfil y el progreso al reiniciar. La tarea `checkLanguage` de Gradle comprueba la correspondencia de claves y argumentos entre inglés y español, además de las traducciones usadas en las funciones del juego.
 
 ## Verificación de la 1.4.0
 

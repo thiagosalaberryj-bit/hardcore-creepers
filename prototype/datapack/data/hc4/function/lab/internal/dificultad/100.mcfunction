@@ -1,3 +1,3 @@
 scoreboard players set #override hc4.sys 100
 function hc4:prob/update_difficulty
-tellraw @s {"text":"Dificultad manual fijada en 100. Para probar auto, usa /function hc4:auto.","color":"green"}
+tellraw @s {"translate":"hc5core.lab.level.100","color":"green"}

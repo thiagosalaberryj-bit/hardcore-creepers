@@ -13,6 +13,7 @@ final class VariantProfiles {
     private static final ResourceLocation STORAGE = ResourceLocation.fromNamespaceAndPath("hc4", "variant_profiles");
 
     final ModConfigSpec spec;
+    Balance balance = Balance.CUSTOM;
     final ModConfigSpec.BooleanValue enhancedAI;
     final ModConfigSpec.IntValue initialDifficulty;
     final ModConfigSpec.IntValue difficultyCap;
@@ -45,7 +46,7 @@ final class VariantProfiles {
         profiles.put("kamikaze", new Settings(builder, "kamikaze", 60, 0.5, 64, 1.1, 0.5, 1.7, 6, 10));
         profiles.put("fantasma", new Settings(builder, "fantasma", 24, 0.4, 48, 0.55, 0, 5, 3, 5));
         profiles.put("corruptor", new Settings(builder, "corruptor", 70, 0.325, 32, 1.3, 0.25, 2.3, 5, 40));
-        profiles.put("tempestad", new Settings(builder, "tempestad", 100, 0.3375, 48, 1.5, 0.5, 1.5, 5, 60));
+        profiles.put("tempestad", new Settings(builder, "tempestad", 100, 0.3375, 48, 1.5, 0.5, 1.5, 5, 80));
         profiles.put("flashbang", new Settings(builder, "flashbang", 1, 0.75, 128, 1, 0, 0.25, 1, 5));
         spec = builder.build();
     }
@@ -69,8 +70,10 @@ final class VariantProfiles {
         CompoundTag abilities = new CompoundTag();
         profiles.forEach((id, settings) -> {
             settings.spawning.reload();
-            abilities.put(id, settings.combat.toTag());
+            var effects = settings.combat.toTag();
             var profile = settings.toTag();
+            balance.tune(id, profile, effects);
+            abilities.put(id, effects);
             profile.putString("variant", id);
             values.put(id, profile);
         });
@@ -106,7 +109,11 @@ final class VariantProfiles {
                 case 9 -> 10000 - normal;
                 default -> (bound - previous) * 4;
             };
-            if (settings.enabled.get() && weight > 0) total += weight * (i == 0 ? normalWeight : settings.spawning.at(context));
+            if (settings.enabled.get() && weight > 0) {
+                double adjustment = i == 0 ? 1 : balance.specials;
+                if (i == 3 || i == 8) adjustment *= balance.specials;
+                total += weight * adjustment * (i == 0 ? normalWeight : settings.spawning.at(context));
+            }
             cumulative[i++] = total;
             previous = bound;
         }

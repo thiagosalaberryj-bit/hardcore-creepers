@@ -17,14 +17,14 @@ import net.minecraft.world.phys.Vec3;
 public final class StormBlink {
     private StormBlink() {}
 
-    public static void tryShift(ServerLevel level, Creeper c, int charge) {
+    public static void tryShift(ServerLevel level, Creeper c, int attempt, int charge) {
         if (!(c.getTarget() instanceof Player p) || !c.onGround() || c.isPassenger() || c.isVehicle()
             || c.isLeashed() || c.isInvisible() || c.isInWaterOrBubble() || c.isInLava()
             || c.distanceToSqr(p) < 25 || !c.hasLineOfSight(p)) return;
 
         Vec3 direction = p.position().subtract(c.position()).multiply(1, 0, 1);
         if (direction.lengthSqr() < 16) return;
-        int side = ((c.getId() + charge) & 1) == 0 ? 1 : -1;
+        int side = ((c.getId() + attempt) & 1) == 0 ? 1 : -1;
         Vec3 offset = new Vec3(-direction.z, 0, direction.x).normalize().scale(5 * side);
         if (!clear(level, c, offset)) {
             offset = offset.reverse();
@@ -38,7 +38,7 @@ public final class StormBlink {
         c.teleportTo(dest.x, dest.y, dest.z);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, dest.x, dest.y + 1, dest.z, 16, .25, .55, .25, .06);
         if (c.getTags().contains("hc5_ai_demo")) {
-            p.displayClientMessage(Component.literal("Tempestad · Salto lateral · Carga " + charge + "/5"), true);
+            p.displayClientMessage(Component.translatable("hc5core.ai.blink", charge), true);
         }
     }
 

@@ -12,7 +12,7 @@ public final class BlastPreferences {
         var builder = new ModConfigSpec.Builder();
         for (Variant variant : Variant.values()) {
             builder.push(variant.getSerializedName());
-            PROFILES.put(variant, new BlastPreferences(builder));
+            PROFILES.put(variant, new BlastPreferences(builder, variant));
             builder.pop();
         }
         SPEC = builder.build();
@@ -21,7 +21,10 @@ public final class BlastPreferences {
     private final ModConfigSpec.DoubleValue amount, size, duration, volume;
     private final ModConfigSpec.ConfigValue<String> color;
 
-    private BlastPreferences(ModConfigSpec.Builder builder) {
+    private final ModConfigSpec.DoubleValue cameraShake;
+
+    private BlastPreferences(ModConfigSpec.Builder builder, Variant variant) {
+        cameraShake = variant == Variant.DEMOLEDOR ? builder.defineInRange("cameraShake", 0.0, 0, 1) : null;
         amount = builder.defineInRange("particleAmount", 1.0, 0, 2);
         size = builder.defineInRange("particleSize", 1.0, .25, 3);
         duration = builder.defineInRange("particleDuration", 1.0, .25, 3);
@@ -38,6 +41,7 @@ public final class BlastPreferences {
     public float amount() { return amount.get().floatValue(); }
     public float size() { return size.get().floatValue(); }
     public float duration() { return duration.get().floatValue(); }
+    public float shake() { return cameraShake == null ? 0 : cameraShake.get().floatValue(); }
     public float volume() { return volume.get().floatValue(); }
     public int color() {
         String rgb = color.get();

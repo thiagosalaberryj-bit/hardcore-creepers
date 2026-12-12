@@ -8,5 +8,5 @@ gamerule mobGriefing false
 gamerule doImmediateRespawn false
 scoreboard players set #override hc4.sys 0
 function hc4:prob/update_difficulty
-tellraw @s {"text":"Laboratorio preparado. Explosiones conservan dano a jugadores, no al terreno. Solo en mundo de pruebas.","color":"green"}
+tellraw @s {"translate":"hc5core.lab.ready","color":"green"}
 function hc4:lab/menu

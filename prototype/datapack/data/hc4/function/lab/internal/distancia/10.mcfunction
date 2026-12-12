@@ -1,2 +1,2 @@
 scoreboard players set #distance hc4.sys 10
-tellraw @s {"text":"Distancia de explosion fija: 10 bloques (+X).","color":"green"}
+tellraw @s {"translate":"hc5core.lab.distance.10","color":"green"}

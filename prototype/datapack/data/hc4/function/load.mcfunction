@@ -37,7 +37,7 @@ team add hc4_tempestad
 team modify hc4_tempestad color blue
 team add hc4_flashbang
 team modify hc4_flashbang color white
-tellraw @a {"text":"Hardcore Creepers cargado. Estado: /function hc5:estado. Laboratorio: /function hc5:lab/menu","color":"gold"}
+tellraw @a {"translate":"hc5core.lab.loaded","color":"gold"}
 
 scoreboard objectives add hc5.base dummy
 scoreboard objectives add hc5.profile dummy

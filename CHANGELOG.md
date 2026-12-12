@@ -1,5 +1,32 @@
 # Registro de cambios
 
+## 1.5.0 — 12 de diciembre de 2026
+
+Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+
+### Balance por mundo
+
+- Elegí Vanilla (10 corazones), Avanzado (20), Hardcore (30) o Personalizado al iniciar un mundo o con `/hc5_profile`. Los corazones indican para qué jugador está pensado el perfil. Tu vida y tu armadura se mantienen.
+- Los perfiles ajustan el daño, la vida de los creepers, la potencia de explosión, la cobertura, los efectos, las apariciones y la progresión. Las partidas existentes conservan su configuración y su progreso en Personalizado.
+- En los tres perfiles predefinidos, el Acechador tiene un alcance máximo de 48 bloques. El Emboscador deja de cegar y el Kamikaze y el Fantasma dejan de ralentizar con sus habilidades de proximidad.
+
+### Tempestad y Demoledor
+
+- La mecha del Tempestad dura 4 segundos por defecto. Cada reactivación consecutiva resta medio segundo hasta un mínimo de 2. Recupera la duración inicial tras 5 segundos sin persecución cercana y con la mecha apagada.
+- Los rayos siguen el tiempo restante incluso si interrumpís la mecha. Un aro celeste y tres signos rojos junto al nombre avisan del último medio segundo.
+- Con la IA por variante, el Tempestad sigue intentando saltos laterales de 5 bloques después de alcanzar las cinco cargas. Las descargas posteriores no añaden velocidad ni daño eléctrico.
+- El Demoledor genera una onda rápida de humo, fragmentos del terreno y una nube en forma de hongo. El polvo queda sobre el suelo hasta que se disipa la nube. La explosión suena más grave y el temblor de cámara es opcional.
+
+### Idiomas y laboratorio
+
+- Nombres, avisos, descripción de NeoForge y laboratorio en español e inglés según el idioma de cada jugador. Se conservan los comandos existentes.
+- El laboratorio incorpora el selector de balance, una cuenta regresiva para el Tempestad en combate y un kit de 10, 20 o 30 corazones con la misma armadura.
+
+### Al actualizar
+
+- Instalá la misma versión en cliente y servidor. Improved Mobs sigue siendo opcional.
+- Si tu configuración anterior conserva otra duración de mecha, usá `fuseTicks = 80` en `[tempestad]` para empezar con 4 segundos.
+
 ## 1.4.0 — 12 de diciembre de 2026
 
 Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21

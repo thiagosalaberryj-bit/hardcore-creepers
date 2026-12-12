@@ -1,6 +1,29 @@
 # Personalización de Hardcore Creepers
 
-La versión 1.4.0 conserva los ajustes de la 1.3.0 y agrega [tácticas de persecución y escenarios de comparación](IA.md).
+## Perfiles por mundo
+
+En la 1.5 el dueño de una partida nueva o el primer operador que entra en un servidor nuevo recibe el selector. También podés abrirlo con `/hc5_profile` o desde **Balance del mundo** en el laboratorio. Elegí un perfil y pulsá **Aplicar al mundo**. Esc conserva el perfil actual. Si actualizás una partida, se mantiene **Personalizado** sin abrir el menú.
+
+Los corazones son una referencia de diseño para jugadores con armadura. El perfil se aplica a todos en ese mundo. No altera la vida, el equipo ni la dificultad de Minecraft. En el laboratorio, **Equipo** sí cambia tu vida máxima y te entrega la misma armadura de netherita con Protección IV en todos los perfiles.
+
+| Perfil | Vida de referencia | Ritmo de avance | Tope automático de estadísticas | Duración de efectos configurables | Comando de operador o consola |
+|---|---:|---:|---:|---:|---|
+| Vanilla | 10 ♥ | 65 % | 100 | 55 % | `/hc5_profile vanilla` |
+| Avanzado | 20 ♥ | 85 % | 175 | 78 % | `/hc5_profile advanced` |
+| Hardcore | 30 ♥ | 100 % | 250 | 100 % | `/hc5_profile hardcore` |
+| Personalizado | Según tu mundo | 100 % | 250 | 100 % | `/hc5_profile custom` |
+
+Los porcentajes multiplican los valores del TOML. Si configuraste un tope menor, se respeta. El progreso acumulado y los ajustes del archivo se conservan al cambiar. El límite de estadísticas es independiente de los desbloqueos. Los niveles manuales del laboratorio permiten probar niveles por encima del tope automático.
+
+En Vanilla y Avanzado cada variante tiene su propio ajuste de daño. El daño a través de cobertura se reduce al bajar la penetración mínima al 35 % o 68 % de la configurada. El peso de las variantes especiales se multiplica por 0,68 o 0,85. El Demoledor y el Tempestad reciben este ajuste dos veces. Los pesos se vuelven a repartir entre las variantes disponibles.
+
+En los tres perfiles predefinidos, el Acechador tiene un alcance máximo de 48 bloques. El Emboscador conserva veneno y lentitud sin ceguera. El Kamikaze depende de su embestida y el Fantasma de sus efectos visuales. Ninguno de estos dos aplica lentitud con su habilidad de proximidad. Para usar directamente todos los valores configurados, elegí Personalizado. El kit en ese perfil conserva los 30 corazones de la 1.4.
+
+El Demoledor lanza una onda rápida de humo que atraviesa al jugador. Pequeñas nubes de polvo se quedan cerca del centro y más lejos sobre el terreno hasta que se disipa el hongo. Con la duración predeterminada, el hongo de humo permanece formado más de tres segundos antes de disiparse. El temblor se ajusta en **Imagen y sonido locales → Demoledor** con `cameraShake` entre 0 y 1. Empieza apagado y se omite con partículas mínimas. Los fragmentos son visuales, sin objetos nuevos.
+
+## Inteligencia artificial
+
+[Pruebas de persecución y escenarios de comparación](IA.md)
 
 En **Ajustes del mundo → Inteligencia artificial**, desactivá **IA por variante** para recuperar la persecución de la 1.3.0. En el archivo del servidor corresponde a `enhancedAI = false` dentro de `[ai]`. Para desactivar solo una variante, entrá en sus **Habilidades** y apagá **Usar táctica propia**. Por ejemplo, usá `variantAI = false` en la sección existente `[demoledor.abilities]`. Ambos ajustes están activos por defecto.
 
@@ -70,7 +93,13 @@ Las listas usan una regla por fila en el menú, con el formato `namespace:id=pes
 
 Con **IA por variante** activa, el Cazador necesita verte para detectarte. Si te ocultás, busca tu última posición visible durante 5 segundos. Podés ajustar **Cazador → Habilidades → Segundos de búsqueda** entre 1 y 30 segundos con `searchSeconds` en `[cazador.abilities]`. El Flashbang te detecta y te sigue por distancia aunque haya obstáculos. Ambos usan el alcance de seguimiento de su variante (`followRange`, de base 80 y 128 bloques respectivamente).
 
-El Tempestad inicia las cargas tras 8 ticks de persecución cercana con la IA activa. Ajustá **Segundos entre cargas** en sus habilidades, o `chargeIntervalSeconds` en `[tempestad.abilities]` del servidor. Admite 3, 4 o 5 segundos, con 4 como valor inicial. El salto lateral de 5 bloques se intenta al recibir una carga y no aplica daño al llegar. El modo clásico conserva el ritmo progresivo anterior sin saltos.
+El Tempestad inicia las cargas tras 8 ticks de persecución cercana con la IA activa. Ajustá **Segundos entre cargas** en sus habilidades, o `chargeIntervalSeconds` en `[tempestad.abilities]` del servidor. Admite 3, 4 o 5 segundos, con 4 como valor inicial. El Tempestad intenta un salto lateral de 5 bloques en cada descarga de persecución. Sigue saltando con cinco cargas, sin sumar más velocidad ni causar daño eléctrico adicional. El salto no aplica daño al llegar. El modo clásico conserva el ritmo progresivo anterior sin saltos.
+
+**Mecha del Tempestad.** Con `fuseTicks = 80` en `[tempestad]`, los encendidos consecutivos del mismo ejemplar duran como máximo **4 → 3,5 → 3 → 2,5 → 2 segundos**. Las activaciones siguientes mantienen ese mínimo. Cinco segundos con la mecha apagada y sin perseguir a nadie a 20 bloques o menos restauran la duración inicial. El tiempo de persecución por sí solo no la acorta. Si usás un valor personalizado, se descuentan como máximo 40 ticks y se respetan las mechas inferiores a 40 ticks.
+
+Al alejarte, el progreso retrocede. Una bocanada de humo indica que llegó a cero. Si volvés antes, el Tempestad retoma el tiempo que quedaba con el nuevo máximo y deja al menos medio segundo de aviso con la configuración predeterminada. Cada reactivación tiene un rayo inmediato. En una mecha de 2 segundos, el intervalo entre rayos pasa de 0,2 segundos en el primer segundo a 0,1 en el último.
+
+Cuando falte medio segundo, buscá el aro celeste que se cierra y los **!!!** rojos junto al nombre. En el laboratorio, usá **Combate** o `/hc5_ia tempestad actual` para ver también la cuenta regresiva. La explosión fija omite estas señales.
 
 El Tempestad puede acumular cinco cargas de velocidad de 0,02 cada una. Tras cinco segundos sin perseguir a un jugador a 20 bloques o menos las pierde. Cada carga nueva causa 1 punto de daño eléctrico base a jugadores visibles a cinco bloques o menos. Los rayos de la mecha y de los anillos siguen siendo visuales y ninguna de estas descargas genera fuego.
 
@@ -104,6 +133,7 @@ En el TOML de cliente, cada variante tiene controles para la explosión. Los avi
 | `particleSize` | 0.25 a 3 | Tamaño visual de las partículas. |
 | `particleDuration` | 0.25 a 3 | Duración de las partículas de humo y estelas. |
 | `particleColor` | `"default"` o RGB | Paleta original o seis dígitos hexadecimales sin numeral. Algunas texturas conservan parte de su tono. |
+| `cameraShake` | 0 a 1 | Solo en `[demoledor]`. Temblor local al explotar cerca, con valor inicial 0. |
 | `explosionVolume` | 0 a 1 | Multiplicador de volumen de la detonación. 0 la silencia. |
 
 Los multiplicadores predeterminados valen 1. Para probar una calavera verde, usá `particleColor = "49FF70"` en `[corruptor]` del archivo de cliente. Volvé a `"default"` para restaurar el violeta.

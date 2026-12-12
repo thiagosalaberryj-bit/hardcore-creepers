@@ -1,6 +1,6 @@
 # Guía visual de Hardcore Creepers
 
-Las capturas muestran las diez variantes en Minecraft 1.21.1 con Hardcore Creepers 1.3.0. La cámara se acerca a los más chicos para que se vean sus partículas. **El tamaño indica la escala respecto de un creeper vanilla** y la vida se expresa en puntos antes de aplicar la progresión. Dos puntos equivalen a un corazón.
+Las capturas muestran las diez variantes en Minecraft 1.21.1 con Hardcore Creepers 1.3.0. La cámara se acerca a los más chicos para que se vean sus partículas. **El tamaño indica la escala respecto de un creeper vanilla** y la vida se expresa en puntos antes de aplicar la progresión. Dos puntos equivalen a un corazón. La tabla muestra los valores de Personalizado con los ajustes originales. [Ver cambios según el perfil de la 1.5](PERSONALIZACION.md#perfiles-por-mundo).
 
 | Variante | Tamaño y vida base | Cómo reconocerla |
 |:---|:---|:---|

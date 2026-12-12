@@ -71,7 +71,7 @@ El usuario pidió explícitamente Cazador con empuje 0%, Acechador 60%, Kamikaze
 | Kamikaze | 6 | 1,7x | 10 ticks | 0,5 | No |
 | Fantasma | 3 | 5x | 5 ticks | 0,25 | Sí |
 | Corruptor | 5 | 2,3x | 40 ticks | 2 | No |
-| Tempestad | 10 | 1,5x | 60 ticks | 3 | Sí |
+| Tempestad | 10 | 1,5x | 80 ticks | 4 | Sí |
 | Flashbang | 1 | 0,25x | 5 ticks | 0,25 | Sí |
 
 Los multiplicadores fueron elegidos expresamente por el usuario. La potencia del Demoledor pasó después de 9 a 12 en la revisión aceptada. No restaurar la potencia 9 por copiar una tabla antigua.
@@ -80,7 +80,7 @@ Tempestad usa `ExplosionRadius:5b` y `powered:1b`: su potencia efectiva es 10. N
 
 ### Detonación irreversible
 
-Los creepers de mecha mayor a un segundo se comprometen con la explosión al activarla. Kamikaze también conserva esta propiedad pese a su mecha corta. Tempestad puede cancelar la detonación durante sus 60 ticks de carga.
+Los creepers de mecha mayor a un segundo se comprometen con la explosión al activarla. Kamikaze también conserva esta propiedad pese a su mecha corta. Tempestad puede cancelar la detonación durante sus 80 ticks de carga predeterminados.
 
 Una vez comprometido, alejarse no cancela la cuenta regresiva; matar al creeper antes de terminarla sí debe impedir la explosión. La distancia todavía reduce el daño recibido.
 
@@ -211,9 +211,11 @@ El prototipo identifica la nube vanilla con un efecto marcador de suerte de ampl
 - 50% de resistencia al empuje.
 - Su explosión aplica Lentitud III 6 s y Oscuridad 8 s a quien reciba el impacto.
 - Rayos como entidades visuales auténticas de Minecraft, además de conservar las partículas que le gustaron al usuario.
-- Durante la persecución, con un jugador como objetivo a 20 bloques o menos, cae un rayo sobre el Tempestad y cinco en un círculo de radio 3,5. Los seis salen en el mismo tick. Con la IA por variante, la primera carga llega tras 8 ticks y las siguientes cada 80 ticks por defecto (configurable de 60 a 100 en pasos de 20). Cada carga permite un salto lateral de 5 bloques con desaparición breve. Las ráfagas de persecución se detienen al completar cinco cargas. En modo clásico el intervalo baja de 48 a 13 ticks en tramos de 7 ticks y no hay saltos.
-- Cada 40 ticks de persecución cercana se acorta la mecha. Con el valor predeterminado los tramos son 60, 52, 44, 36, 28 y 20 ticks. Los rayos de la mecha se concentran al final, con un mínimo de 3 ticks entre ellos. El siseo es el normal del creeper.
-- Cancelar la mecha conserva el tiempo acumulado. El contador se reinicia tras 100 ticks sin perseguir a un jugador a 20 bloques o menos. `[tempestad].fuseTicks` sigue definiendo la mecha inicial.
+- Durante la persecución, con un jugador como objetivo a 20 bloques o menos, cae un rayo sobre el Tempestad y cinco en un círculo de radio 3,5. Los seis salen en el mismo tick. Con la IA por variante, la primera carga llega tras 8 ticks y las siguientes cada 80 ticks por defecto (configurable de 60 a 100 en pasos de 20). Cada ráfaga permite un salto lateral de 5 bloques con desaparición breve. Al completar cinco cargas continúan las ráfagas y los intentos de salto, alternando el lado preferido sin sumar velocidad ni daño eléctrico. En modo clásico el intervalo baja de 48 a 13 ticks en tramos de 7 ticks y no hay saltos.
+- El primer encendido usa la mecha configurada. Las cuatro reactivaciones siguientes del mismo Tempestad restan 10 ticks cada una hasta un mínimo de 40 ticks. Si el archivo define una mecha inferior, se respeta. Los 100 ticks sin perseguir a un jugador a 20 bloques o menos y con la mecha apagada reinician las activaciones.
+- Al reactivar una mecha parcialmente descargada, se conserva el menor tiempo entre el que quedaba y la nueva duración máxima, dejando al menos 10 ticks de aviso si la configuración lo permite. La bocanada de humo indica progreso cero y no borra la penalización. La mecha se guarda sin recortes en el NBT.
+- Un rayo anuncia cada activación. El tiempo que queda decide el intervalo hasta el siguiente rayo. Con más de 60 ticks son 10 ticks, por encima de 42 son 6, por encima de 22 son 4 y en el tramo final son 2. Con 40 ticks se oyen primero intervalos de 0,2 segundos y luego de 0,1.
+- El cliente sincroniza el progreso y la duración al activarse la mecha o empezar a observar al creeper. En los últimos 10 ticks aparece un aro celeste y tres signos rojos junto al nombre. Los ejemplares de combate del laboratorio muestran también el tiempo restante en décimas.
 - Al explotar, salen 12 rayos en un círculo de radio 4.
 - Si se cancela su detonación, debe cancelarse la secuencia pendiente.
 - Los rayos centrales y los de la mecha conservan los sonidos de tridente y trueno de Minecraft. Los rayos de los anillos son silenciosos y la detonación usa el sonido normal del creeper.
@@ -431,7 +433,7 @@ Pruebas que importan:
 7. Cazador realmente empujable y restauración de velocidad tras acelerar.
 8. Aura y latido por jugador, sin duplicación con varios Demoledores.
 9. Ignición real, alejamiento, bloqueo de visión y muerte previa a la explosión.
-10. Tempestad cancelable con mecha inicial de 60 ticks. Comprobar que la persecución acorte la mecha y los intervalos entre rayos. Los anillos son silenciosos y los rayos cosméticos no dañan, incendian ni transforman.
+10. Tempestad cancelable con mecha inicial de 80 ticks. Probar cinco encendidos sucesivos con 80, 70, 60, 50 y 40 ticks máximos. Tras cinco segundos sin persecución cercana, comprobar que vuelve a 80. Los anillos son silenciosos y los rayos cosméticos no dañan, incendian ni transforman.
 11. Nube del Corruptor solo por explosión y ausencia del marcador de suerte en jugadores.
 12. Cero selecciones normales desde 40; interpolación y tormenta con suma 100%.
 13. XP solo por muertes válidas.

@@ -10,6 +10,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.NoRenderParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,6 +29,22 @@ public final class BlastEmitter extends NoRenderParticle {
     private static final DustParticleOptions GREEN = new DustParticleOptions(new Vector3f(.1f, .6f, .12f), 1.6f);
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(.95f, .08f, .04f), 1.4f);
     private static final DustParticleOptions PURPLE = new DustParticleOptions(new Vector3f(.58f, .08f, .7f), 1.8f);
+
+    private static long shakeStart;
+    private static float impulse;
+
+    @SubscribeEvent
+    public static void camera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        ClientLevel world = Minecraft.getInstance().level;
+        if (impulse <= 0 || world == null) return;
+        double elapsed = world.getGameTime() - shakeStart + event.getPartialTick();
+        if (elapsed >= 8 || elapsed < 0) {
+            impulse = 0;
+            return;
+        }
+        double decay = 1 - elapsed / 8;
+        event.setRoll(event.getRoll() + (float)(impulse * Math.sin(elapsed * 1.8) * decay * decay));
+    }
 
     private final Variant variant;
     private final SpriteSet cloudSprites;
@@ -75,11 +93,22 @@ public final class BlastEmitter extends NoRenderParticle {
             case CAZADOR -> 6;
             case NORMAL, EMBOSCADOR -> 7;
             case FANTASMA, TEMPESTAD, CORRUPTOR -> 9;
-            case DEMOLEDOR -> 11;
+            case DEMOLEDOR -> 13;
         };
 
         // Don't wait for the first particle tick or bury the initial frame at foot level.
         puff(0, 1.15 * size, 0, size * 1.15f, 0xFFFFFF);
+        if (variant == Variant.DEMOLEDOR && !minimal) {
+            puff(0, .55, 0, size * 1.7f, 0xFFF4D7);
+            if (preferences.shake() > 0) {
+                var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+                double distance = camera.getPosition().distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
+                if (distance < radius * 2) {
+                    shakeStart = level.getGameTime();
+                    impulse = (float)(.6 * preferences.shake() * (1 - distance / (radius * 2)));
+                }
+            }
+        }
         if (variant == Variant.FLASHBANG && !minimal) {
             level.addParticle(ParticleTypes.FLASH, x, y + .9, z, 0, 0, 0);
         }
@@ -97,10 +126,18 @@ public final class BlastEmitter extends NoRenderParticle {
             if (age == 0 || age == 2) fireRing();
             if (age == 1) puff(0, 1.45 * size, 0, size * 1.25f, 0xFFF2B5);
         }
+        if (!minimal && variant == Variant.DEMOLEDOR) {
+            front *= 1.28;
+            if (age == 0) SmokeWave.release(level, cloudSprites, new net.minecraft.world.phys.Vec3(x, y, z),
+                radius, spokes, rotation);
+            if (age == 3) DemolisherSmoke.release(level, cloudSprites, new net.minecraft.world.phys.Vec3(x, y, z),
+                radius * 1.21, spokes);
+        }
         if (!minimal && variant == Variant.DEMOLEDOR && age % 2 == 0) {
-            // A bright rising column stays behind as the darker outer puffs spread.
-            puff(random.nextDouble() - .5, 1 + radius * t * .65, random.nextDouble() - .5,
-                size * (float) (1.55 - .65 * t), t < .5 ? 0xFFFFFF : 0xD6D0C9);
+            double drift = radius * t * .24;
+            double angle = rotation + age * 2.4 + random.nextDouble();
+            puff(Math.cos(angle) * drift, 1 + radius * t * .78, Math.sin(angle) * drift,
+                size * (float)(1.55 - .75 * t), t < .35 ? 0xFFF2DE : 0xB5ACA1);
         }
         for (int i = 0; i < spokes; i++) {
             double angle = rotation + Math.TAU * (i + random.nextDouble() * .25) / spokes;
@@ -134,7 +171,7 @@ public final class BlastEmitter extends NoRenderParticle {
                 tint = 0xCEE6C9;
             }
             case DEMOLEDOR -> {
-                height += random.nextDouble() * reach * .5;
+                height = .24 + random.nextDouble() * .42 + t * t * size;
                 scale *= 1.35f;
                 tint = t < .35 ? 0xFFF2D7 : 0xC5BFB7;
             }
@@ -189,7 +226,8 @@ public final class BlastEmitter extends NoRenderParticle {
                 }
             }
             case DEMOLEDOR -> {
-                if ((age + i) % 2 == 0) {
+                if (age == 0) debris(dx, dz);
+                if (age >= 5 && (age + i) % 3 == 0) {
                     trail(ParticleTypes.LARGE_SMOKE, dx, dz, reach * .65, .5 + lift * 2, .08, .15 + lift * .15);
                 }
             }
@@ -217,6 +255,27 @@ public final class BlastEmitter extends NoRenderParticle {
             case CORRUPTOR -> trail(PURPLE, dx, dz, reach, .2 + lift * .55, .07, .025);
             case TEMPESTAD -> trail(ParticleTypes.ELECTRIC_SPARK, dx, dz, reach, .35 + lift * reach * .7, .07, .08 + lift * .07);
             case FLASHBANG -> trail(ParticleTypes.END_ROD, dx, dz, reach, .6 + lift, .12, (lift - .4) * .25);
+        }
+    }
+
+    // Read only loaded terrain. Near a crater, sample progressively farther out to its rim.
+    private void debris(double dx, double dz) {
+        for (int ring = 1; ring <= 3; ring++) {
+            double r = radius * ring * .36;
+            BlockPos pos = BlockPos.containing(x + dx * r, y - .2, z + dz * r);
+            if (!level.hasChunkAt(pos)) return;
+            var state = level.getBlockState(pos);
+            if (!state.isSolidRender(level, pos)) continue;
+            var material = new BlockParticleOption(ParticleTypes.BLOCK, state);
+            for (int j = 0; j < 2; j++) {
+                Particle shard = spawn(material, dx * r, .24, dz * r);
+                if (shard == null) continue;
+                double speed = .11 + random.nextDouble() * .23;
+                shard.setParticleSpeed(dx * speed, .21 + random.nextDouble() * .38, dz * speed);
+                shard.scale(.85f + random.nextFloat() * .8f);
+                shard.setLifetime(ticks(13 + random.nextInt(12)));
+            }
+            return;
         }
     }
 

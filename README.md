@@ -4,9 +4,9 @@
 
 <h1 align="center">Hardcore Creepers</h1>
 
-Hardcore Creepers agrega variantes de creeper con habilidades propias y progresión por mundo. Está pensado para jugadores experimentados que buscan un desafío mayor sin perder la estética vanilla de Minecraft.
+Hardcore Creepers agrega nueve variantes de creeper. Cada una tiene su propia forma de perseguirte, atacar y explotar. El mundo empieza con creepers normales y desbloquea las variantes a medida que avanza la partida.
 
-**Versión 1.4.0** · [Probá los diez escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md) · [Personalizá tu mundo](docs/PERSONALIZACION.md)
+**Versión 1.5.0** · [Elegí un perfil de balance](docs/PERSONALIZACION.md#perfiles-por-mundo) · [Probá los diez escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md) · [Personalizá tu mundo](docs/PERSONALIZACION.md)
 
 **Compatible con** · Minecraft Java **1.21.1** · NeoForge **21.1.265** · Java **21**
 
@@ -23,6 +23,8 @@ El JAR incluye variantes, progresión y laboratorio. **Improved Mobs es opcional
 Si actualizás una partida, hacé una copia y reemplazá el JAR anterior. Si usabas un ZIP separado de Hardcore Creepers, retirá también ese ZIP de la copia. El avance se conserva. [Detalles de migración](docs/DESIGN_SPEC.md#migración-desde-versiones-anteriores)
 
 ## Personalización
+
+En la 1.5, usá `/hc5_profile` para elegir entre Vanilla (10 corazones), Avanzado (20), Hardcore (30) y Personalizado. Los corazones indican la vida para la que se diseñó cada perfil. Al actualizar una partida, se conserva el balance anterior en Personalizado.
 
 Cada variante tiene una táctica de persecución propia. El Cazador busca donde te vio por última vez, el Tempestad cambia de flanco y el Flashbang puede seguirte detrás de un muro. Podés volver a la persecución de la 1.3.0 desde **Ajustes del mundo → Inteligencia artificial** o desactivar una sola táctica en las habilidades de esa variante.
 
@@ -45,7 +47,7 @@ javac -version
 .\gradlew.bat build
 ```
 
-El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El JAR se genera en `build/libs/hardcore-creepers-1.4.0.jar`.
+El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El JAR se genera en `build/libs/hardcore-creepers-1.5.0.jar`.
 
 ## Documentación
 

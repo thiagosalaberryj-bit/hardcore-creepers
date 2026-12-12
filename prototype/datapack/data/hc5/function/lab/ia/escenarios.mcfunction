@@ -1,6 +1,6 @@
-execute unless score #lab hc4.sys matches 1 run return run tellraw @s {"text":"Primero usá /function hc5:lab/preparar en un mundo de pruebas.","color":"red"}
-tellraw @s {"text":"Estas opciones colocan bloques permanentes en el aire. Usá una zona plana y vacía para cada escenario. Limpiar solo retira entidades.","color":"yellow"}
-tellraw @s [{"text":"[Colocar hojas] ","color":"green","underlined":true,"clickEvent":{"action":"run_command","value":"/function hc5:lab/ia/hojas"}},{"text":"Emboscador. Creá una mata a dos bloques del punto de aparición. No te muevas al invocarlo."}]
-tellraw @s [{"text":"[Colocar muro] ","color":"red","underlined":true,"clickEvent":{"action":"run_command","value":"/function hc5:lab/ia/muro"}},{"text":"Invocalos de a uno. El Flashbang te detecta detrás del muro. Para que el Cazador te persiga, asomate primero."}]
-tellraw @s [{"text":"[Construir pasillo] ","color":"gold","underlined":true,"clickEvent":{"action":"run_command","value":"/function hc5:lab/ia/pasillo"}},{"text":"Demoledor y Cazador. Dejá libre una franja de 19 × 5 hacia +X. Invocá desde donde estás y, cuando se acerque a 7 bloques, pulsá Cerrar pasillo."}]
-tellraw @s {"text":"[Volver a las pruebas de IA]","color":"aqua","underlined":true,"clickEvent":{"action":"run_command","value":"/hc5_ia"}}
+execute unless score #lab hc4.sys matches 1 run return run tellraw @s {"translate":"hc5core.lab.prepareAI","color":"red"}
+tellraw @s {"translate":"hc5core.lab.permanent","color":"yellow"}
+tellraw @s [{"translate":"hc5core.lab.leaves","color":"green","underlined":true,"clickEvent":{"action":"run_command","value":"/function hc5:lab/ia/hojas"}},{"translate":"hc5core.lab.leavesHint"}]
+tellraw @s [{"translate":"hc5core.lab.wall","color":"red","underlined":true,"clickEvent":{"action":"run_command","value":"/function hc5:lab/ia/muro"}},{"translate":"hc5core.lab.wallHint"}]
+tellraw @s [{"translate":"hc5core.lab.hall","color":"gold","underlined":true,"clickEvent":{"action":"run_command","value":"/function hc5:lab/ia/pasillo"}},{"translate":"hc5core.lab.hallHint"}]
+tellraw @s {"translate":"hc5core.lab.back","color":"aqua","underlined":true,"clickEvent":{"action":"run_command","value":"/hc5_ia"}}

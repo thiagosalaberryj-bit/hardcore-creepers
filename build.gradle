@@ -3,13 +3,19 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'ar.hardcorecreepers'
-version = '1.4.0'
+version = '1.5.0'
 def modVersion = version.toString()
 base { archivesName = 'hardcore-creepers' }
 tasks.named('processResources') {
     inputs.property('modVersion', modVersion)
     filesMatching('META-INF/neoforge.mods.toml') { expand modVersion: modVersion }
     from('prototype/datapack') { include 'data/**' }
+    ['es_es','es_mx','es_cl','es_ec','es_uy','es_ve'].each { locale ->
+        from('src/main/resources/assets/hc5core/lang/es_ar.json') {
+            into 'assets/hc5core/lang'
+            rename { locale + '.json' }
+        }
+    }
 }
 tasks.named('jar', Jar) {
     from('LICENSE') { into 'META-INF' }
@@ -24,3 +30,37 @@ neoForge {
     }
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Check both languages and all translated datapack messages as part of the normal build.
+def checkLanguage = tasks.register('checkLanguage') {
+    def lang = file('src/main/resources/assets/hc5core/lang')
+    def functions = fileTree('prototype/datapack/data') { include '**/*.mcfunction' }
+    inputs.dir(lang)
+    inputs.files(functions)
+    doLast {
+        def parse = { locale -> new groovy.json.JsonSlurper().parse(new File(lang, locale + '.json'), 'UTF-8') }
+        def en = parse('en_us')
+        def es = parse('es_ar')
+        def placeholders = { text -> (text =~ /%s/).count }
+        (en.keySet() + es.keySet()).each { key ->
+            if (!en[key] || !es[key] || placeholders(en[key]) != placeholders(es[key])) {
+                throw new GradleException("Missing or incompatible translation for ${key}")
+            }
+        }
+        functions.each { fn ->
+            (fn.getText('UTF-8') =~ /"translate"\s*:\s*"(hc5core\.[^"]+)"/).each { match, key ->
+                if (!en[key]) throw new GradleException("Unknown translation ${key} in ${fn.name}")
+            }
+        }
+    }
+}
+sourceSets {
+    fuseCheck { compileClasspath += sourceSets.main.output }
+}
+def checkStormFuse = tasks.register('checkStormFuse', JavaExec) {
+    dependsOn tasks.named('fuseCheckClasses')
+    classpath = sourceSets.fuseCheck.output + sourceSets.main.output
+    mainClass = 'ar.hardcorecreepers.core.StormFuseCheck'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn checkLanguage, checkStormFuse }

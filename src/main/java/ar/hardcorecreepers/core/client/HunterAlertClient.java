@@ -39,9 +39,10 @@ public final class HunterAlertClient {
     public static void name(RenderNameTagEvent event) {
         if (event.getEntity().getId() != hunter || !(event.getEntity() instanceof Creeper c)) return;
         long age = c.level().getGameTime() - started;
-        if (age < 0 || age >= 14 || !event.getContent().getString().equals("Cazador")) return;
+        if (age < 0 || age >= 14) return;
+        String text = Component.translatable("hc5core.variant.cazador").getString();
+        if (!event.getContent().getString().equals(text)) return;
         // Resolve the scrambled letters from left to right without changing the actual name.
-        String text = "Cazador";
         int cut = Math.min(text.length(), (int)age);
         var label = Component.literal(text.substring(0, cut)).withStyle(ChatFormatting.BOLD, ChatFormatting.RED);
         if (cut < text.length()) {
