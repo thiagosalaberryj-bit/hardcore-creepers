@@ -9,9 +9,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.phys.Vec3;
@@ -19,10 +22,12 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
@@ -35,24 +40,53 @@ public final class Core {
     static final String SYSTEM = "hc4.sys";
     private static final ResourceLocation IMPROVED_MOBS_MODIFIER =
         ResourceLocation.fromNamespaceAndPath("improvedmobs", "attribute_modifiers");
-    private final VariantProfiles profiles = new VariantProfiles();
-    private final Progression progression = new Progression();
+    private static final VariantProfiles profiles = new VariantProfiles();
+    private final Progression progression = new Progression(profiles);
+    private volatile boolean profilesChanged;
     private int profileRevision;
 
     public Core(ModContainer container, IEventBus modBus) {
         Flashbang.register(modBus);
         CreeperBlast.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, profiles.spec, "hardcore-creepers-server.toml");
+        container.registerConfig(ModConfig.Type.CLIENT, BlastPreferences.SPEC, "hardcore-creepers-client.toml");
+        modBus.addListener(this::reload);
         var bus = NeoForge.EVENT_BUS;
         bus.addListener(this::registerCommands);
         bus.addListener(this::start);
         bus.addListener(this::tick);
         bus.addListener(this::damage);
+        bus.addListener(this::drops);
         bus.addListener(this::mount);
         bus.addListener(this::useItem);
         bus.addListener(this::equipmentChanged);
         bus.addListener(this::detonate);
         bus.addListener(this::explosionKnockback);
+    }
+
+    private static CombatSettings combat(Creeper creeper) {
+        return profiles.combat(CreeperBlast.fromTags(creeper.getTags(), 1).variant());
+    }
+
+    public static boolean cancelable(Creeper creeper) {
+        return combat(creeper).cancelable();
+    }
+
+    public static float coverPenetration(Creeper creeper) {
+        return combat(creeper).penetration();
+    }
+
+    private void drops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof Creeper creeper) || creeper.level().isClientSide()
+            || !creeper.getTags().contains("hc5_ready") || creeper.getTags().contains("hc4_blast")
+            || !(event.getSource().getEntity() instanceof Player)
+            || !creeper.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) return;
+        int extra = profiles.gunpowderBonus(CreeperBlast.fromTags(creeper.getTags(), 1).variant());
+        if (extra == 0) return;
+        var drop = new ItemEntity(creeper.level(), creeper.getX(), creeper.getY(), creeper.getZ(),
+            new ItemStack(Items.GUNPOWDER, extra));
+        drop.setDefaultPickUpDelay();
+        event.getDrops().add(drop);
     }
 
     private void detonate(ExplosionEvent.Detonate event) {
@@ -64,7 +98,7 @@ public final class Core {
             event.getAffectedBlocks().removeIf(pos -> Vec3.atCenterOf(pos).distanceToSqr(explosion.center()) > 6.25);
         } else if (creeper.getTags().contains("hc4_flashbang")) {
             event.getAffectedBlocks().clear();
-            Flashbang.detonate(event.getLevel(), explosion);
+            Flashbang.detonate(event.getLevel(), explosion, combat(creeper));
         }
     }
 
@@ -75,6 +109,7 @@ public final class Core {
             || !creeper.getTags().contains("hc5_ready")) return;
 
         var tags = creeper.getTags();
+        double multiplier = combat(creeper).knockback();
         double sideways;
         double vertical;
         if (tags.contains("hc4_demoledor")) {
@@ -87,6 +122,7 @@ public final class Core {
             sideways = 2.70;
             vertical = 0.70;
         } else {
+            if (multiplier != 1) event.setKnockbackVelocity(event.getKnockbackVelocity().scale(multiplier));
             return;
         }
 
@@ -96,10 +132,13 @@ public final class Core {
         if (strength == 0) return;
         // Use the player's feet so an explosion on the same floor pushes horizontally.
         Vec3 away = player.position().subtract(event.getExplosion().center()).normalize();
-        event.setKnockbackVelocity(away.multiply(sideways, vertical, sideways).scale(strength));
+        event.setKnockbackVelocity(away.multiply(sideways, vertical, sideways).scale(strength * multiplier));
     }
 
     private void registerCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("hc5core_choose")
+            .requires(source -> source.hasPermission(2))
+            .executes(context -> profiles.choose(context.getSource())));
         event.getDispatcher().register(Commands.literal("hc5core_fits")
             .requires(source -> source.hasPermission(2))
             .then(Commands.argument("scale", DoubleArgumentType.doubleArg(0.0625, 4))
@@ -125,6 +164,10 @@ public final class Core {
         return creeper.level().noBlockCollision(creeper, bounds);
     }
 
+    private void reload(ModConfigEvent.Reloading event) {
+        if (event.getConfig().getSpec() == profiles.spec) profilesChanged = true;
+    }
+
     private void start(ServerStartedEvent event) {
         profileRevision = profiles.publish(event.getServer());
         progression.start(event.getServer());
@@ -133,6 +176,10 @@ public final class Core {
     private void tick(ServerTickEvent.Pre event) {
         MinecraftServer server = event.getServer();
         if (server.getScoreboard().getObjective(SYSTEM) == null) return;
+        if (profilesChanged) {
+            profilesChanged = false;
+            profileRevision = profiles.publish(server);
+        }
         write(server.getScoreboard(), "#core", 1);
         write(server.getScoreboard(), "#profile_revision", profileRevision);
         progression.update(server);

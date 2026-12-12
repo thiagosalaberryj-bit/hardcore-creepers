@@ -1,5 +1,6 @@
 package ar.hardcorecreepers.core.mixin;
 
+import ar.hardcorecreepers.core.Core;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
@@ -17,12 +18,8 @@ abstract class ExplosionDamageMixin {
     @Inject(method="getEntityDamageAmount", at=@At("RETURN"), cancellable=true)
     private void hc5$floor(Explosion explosion, Entity victim, CallbackInfoReturnable<Float> cir) {
         if (!(victim instanceof Player) || !(explosion.getDirectSourceEntity() instanceof Creeper c)
-            || !c.getTags().contains("hc5_ready") || !c.getTags().contains("hc4_special")) return;
-        var tags = c.getTags();
-        float floor = tags.contains("hc4_acechador") ? .25f : tags.contains("hc4_emboscador") ? .40f :
-            tags.contains("hc4_demoledor") ? .80f : tags.contains("hc4_cazador") ? .50f :
-            tags.contains("hc4_kamikaze") ? .65f : tags.contains("hc4_fantasma") ? .90f :
-            tags.contains("hc4_corruptor") ? .50f : tags.contains("hc4_tempestad") ? .80f : 0f;
+            || !c.getTags().contains("hc5_ready") || c.level().isClientSide()) return;
+        float floor = Core.coverPenetration(c);
         if (floor <= 0) return;
         double reach = explosion.radius() * 2.0;
         if (reach <= 0) return;

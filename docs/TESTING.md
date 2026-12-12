@@ -1,8 +1,24 @@
 # Laboratorio y pruebas
 
-Para **1.2.0**, usá el JAR local `build/libs/hardcore-creepers-1.2.0.jar` en el perfil de pruebas **hardcore - desarrollo creepers**. En un mundo nuevo, `/function hc5:diagnostico` debe indicar progreso inicial 0 y Core activo. Comprobá también la [configuración de variantes](DESIGN_SPEC.md#configuración-de-variantes) y la [migración](DESIGN_SPEC.md#migración-desde-versiones-anteriores). Las rutas y los comandos de Improved Mobs de las secciones históricas reproducen **V5.3 + Core V5.2**.
+Para probar la versión 1.3.0, usá el JAR local `build/libs/hardcore-creepers-1.3.0.jar` en el perfil de pruebas **hardcore - desarrollo creepers**. En un mundo nuevo con los valores predeterminados, `/function hc5:diagnostico` debe indicar progreso inicial 0 y Core activo. Comprobá también la [configuración de variantes](DESIGN_SPEC.md#configuración-de-variantes) y la [migración](DESIGN_SPEC.md#migración-desde-versiones-anteriores). Las rutas y los comandos de Improved Mobs de las secciones históricas reproducen **V5.3 + Core V5.2**.
 
 La evidencia de compilación y carga está en el [registro del hito 1](MILESTONE_1.md). Las [pruebas del hito 2](MILESTONE_2.md) cubren mechas, daño, rayos y equipo. Las [pruebas de V5.3](V5_3.md) cubren la conversión de Normales, el tope de estadísticas y el despawn en CurseForge.
+
+## Personalización
+
+Usá un perfil aislado con una partida descartable y comandos habilitados. Restaurá cada ajuste de la [guía](PERSONALIZACION.md) después de la prueba.
+
+1. Antes de crear el mundo, elegí progreso inicial 127 y tope de estadísticas 55. En automático, el diagnóstico debe mostrar esos dos valores por separado. Bajá el tope de progreso a 30 y volvé a 500. El progreso anterior debe recuperarse. Con el ciclo de día detenido y velocidad 0.5, avanzar 1000 ticks con `/time add 1000` debe sumar 500 a `#progress_ticks`.
+2. Desde el menú del mundo, cambiá la vida del Normal a 39 y salí con Aceptar. Verificá el TOML y `/data get storage hc4:variant_profiles values.normal.maxHealth`. Restaurá el valor predeterminado.
+3. A nivel 127 dejá solo el Flashbang activo. Probá `/function hc4:prob/draw` y `/scoreboard players get #chosen hc4.sys`. Esperá 9. Con peso 0 en el bioma actual esperá -1. Repetí con la dimensión y el clima. Si queda solo el Normal, esperá 0.
+4. Aplicá el ejemplo del Emboscador. En supervivencia, a siete bloques, comprobá Veneno III durante nueve segundos, ausencia de ceguera y una recarga inicial de 185 ticks. Repetí fuera del radio.
+5. En el cliente, cambiá solo el color del Corruptor a `49FF70`. Comprobá que la calavera se vea verde y que la zona persistente siga violeta. Probá el silencio de la detonación con volumen 0 y restaurá los ajustes.
+
+## Biomas, recompensas y Tempestad
+
+- En una partida de prueba, fijá la dificultad del laboratorio en 250 y tomá una muestra de 1000 elecciones en bosque y en desierto. El peso del Emboscador sube en el primero y el del Kamikaze en el segundo. Para comprobar el Normal, usá dificultad 25. Con las reglas predeterminadas, el sorteo en el Nether y el End debe dar `#chosen = -1`.
+- Al matar cada variante como jugador, compará el extra con la [tabla de pólvora](PERSONALIZACION.md#biomas-preferidos-y-pólvora). Con `doMobLoot false` no debe caer pólvora.
+- Esperá a que termine la protección de entrada al mundo. Con un Tempestad inmóvil que persiga a un jugador sin armadura a cuatro bloques, verificá que pierda 1 punto de salud por cada carga nueva, hasta cinco. Mantené al jugador en el lugar otras dos ráfagas. No debe seguir perdiendo salud ni aparecer fuego. Repetí a siete bloques y detrás de una pared.
 
 ## Animaciones de explosión
 
@@ -184,7 +200,7 @@ Se verificaron la conversión a dificultad 100, la limpieza de equipo y montura 
 | Tempestad | En persecución, comprobar que las ráfagas se aceleren de 48 a 13 ticks y que a los 10 s la mecha quede en 20 ticks. Cortar y retomar la mecha antes de 5 s para comprobar que conserva la presión. Al explotar, doce rayos silenciosos alrededor y el sonido normal de detonación. |
 | Rayos cosméticos | Se ven en cliente y no dañan, incendian, cargan otros creepers ni alteran pararrayos/cobre. Probar las reacciones relevantes del modpack. |
 | Persistencia | Guardar/cargar y descargar/recargar chunks conserva variante/atributos y evita acumulación de modificadores, reaparición de equipo o estados rotos. |
-| Sobrecarga eléctrica | Velocidad inicial 0,3375. El rayo central propio suma 0,05, hasta 0,5875. La carga persiste al perder el objetivo y al guardar y reabrir. |
+| Sobrecarga eléctrica | Velocidad inicial 0,3375. El rayo central propio suma 0,02, hasta 0,4375. Tras cinco segundos sin persecución cercana se pierde el bono. Al cargar un mundo con un bono antiguo mayor de 0,10 se limita al nuevo máximo. |
 | Multijugador/rendimiento | Dos jugadores no duplican habilidades o XP. Medir costo con varios creepers antes de prometer rendimiento. |
 
 ## 6. Mediciones de daño

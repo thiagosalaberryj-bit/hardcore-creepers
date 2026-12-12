@@ -1,5 +1,7 @@
 package ar.hardcorecreepers.core.client;
 
+import ar.hardcorecreepers.core.BlastPreferences;
+import ar.hardcorecreepers.core.CreeperBlast.Variant;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -17,6 +19,7 @@ final class SkullPuff extends TextureSheetParticle {
     private final float opacity;
     private final float spin;
     private final int riseTicks;
+    private final float duration;
 
     static void release(ClientLevel level, SpriteSet sprites, double x, double y, double z, float size) {
         Vec3 center = new Vec3(x, y + 2.9 * size, z);
@@ -86,14 +89,16 @@ final class SkullPuff extends TextureSheetParticle {
         super(cloud.level, cloud.center.x, cloud.center.y, cloud.center.z);
         hasPhysics = false;
         float size = cloud.size;
+        var preferences = BlastPreferences.of(Variant.CORRUPTOR);
+        duration = preferences.duration();
         boolean shadow = layer == Layer.SHADOW;
         double depth = layer.depth + random.nextDouble() * .25;
         target = cloud.center.add(offset.add(cloud.forward.scale(depth))
             .offsetRandom(random, shadow ? .11f : .19f).scale(size));
         lift = offset.scale(.48).add(0, 1.45, 0).offsetRandom(random, .9f).scale(size);
         riseTicks = 6 + random.nextInt(5);
-        lifetime = shadow ? 27 + random.nextInt(4) : 26 + random.nextInt(9);
-        radius = width * size * (.84f + random.nextFloat() * .32f);
+        lifetime = Math.round(duration * (shadow ? 27 + random.nextInt(4) : 26 + random.nextInt(9)));
+        radius = width * size * preferences.size() * (.84f + random.nextFloat() * .32f);
         opacity = .64f + random.nextFloat() * .22f;
         spin = (random.nextFloat() - .5f) * .17f;
         roll = oRoll = random.nextFloat() * Mth.TWO_PI;
@@ -102,6 +107,11 @@ final class SkullPuff extends TextureSheetParticle {
             case SHADOW -> setColor(.38f, .08f, .55f);
             case MIST -> setColor(.83f, .42f, 1);
             case RIM -> setColor(.85f * light, .6f * light, light);
+        }
+        int rgb = preferences.color();
+        if (rgb >= 0) {
+            float shade = (shadow ? .45f : light) / 255;
+            setColor((rgb >> 16) * shade, (rgb >> 8 & 255) * shade, (rgb & 255) * shade);
         }
         int sprite = switch (layer) {
             case SHADOW -> 1;
@@ -128,16 +138,17 @@ final class SkullPuff extends TextureSheetParticle {
         yo = y;
         zo = z;
         oRoll = roll;
-        roll += spin;
+        roll += spin / duration;
         // The initial updraft slows, then the edges break away at different times.
-        float rise = Math.min(1, (float) age / riseTicks);
+        float t = age / duration;
+        float rise = Math.min(1, t / riseTicks);
         float remaining = (1 - rise) * (1 - rise);
-        float fade = Math.max(0, 1 - (lifetime - age) / 10f);
-        float drift = age * .065f + fade * fade * 11;
+        float fade = Math.max(0, 1 - (lifetime - age) / (10 * duration));
+        float drift = t * .065f + fade * fade * 11;
         setPos(target.x - lift.x * remaining + xd * drift,
-            target.y - lift.y * remaining + age * .026 + yd * drift,
+            target.y - lift.y * remaining + t * .026 + yd * drift,
             target.z - lift.z * remaining + zd * drift);
-        quadSize = radius * (.75f + age * .018f + fade * .5f);
+        quadSize = radius * (.75f + t * .018f + fade * .5f);
         setAlpha(opacity * Math.min(1, rise * 1.6f) * (1 - fade));
     }
 

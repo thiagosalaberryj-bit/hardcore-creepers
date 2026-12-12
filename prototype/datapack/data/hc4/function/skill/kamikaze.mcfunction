@@ -1,2 +1,3 @@
-effect give @a[gamemode=survival,distance=..4] minecraft:slowness 3 2 true
-scoreboard players set @s hc4.cd 300
+$execute unless entity @a[gamemode=survival,distance=..$(range)] run return 0
+$execute if data storage hc4:variant_profiles abilities.kamikaze.slowness run effect give @a[gamemode=survival,distance=..$(range)] minecraft:slowness $(slownessSeconds) $(slownessAmplifier) true
+$scoreboard players set @s hc4.cd $(cooldown)

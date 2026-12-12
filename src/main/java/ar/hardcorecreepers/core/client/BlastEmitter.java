@@ -1,5 +1,6 @@
 package ar.hardcorecreepers.core.client;
 
+import ar.hardcorecreepers.core.BlastPreferences;
 import ar.hardcorecreepers.core.CreeperBlast;
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
 import javax.annotation.Nullable;
@@ -34,6 +35,8 @@ public final class BlastEmitter extends NoRenderParticle {
     private final float size;
     private final int spokes;
     private final boolean minimal;
+    private final BlastPreferences preferences;
+    private final int color;
 
     @SubscribeEvent
     public static void register(RegisterParticleProvidersEvent event) {
@@ -44,6 +47,8 @@ public final class BlastEmitter extends NoRenderParticle {
     private BlastEmitter(CreeperBlast blast, ClientLevel level, double x, double y, double z, SpriteSet sprites) {
         super(level, x, y, z);
         variant = blast.variant();
+        preferences = BlastPreferences.of(variant);
+        color = preferences.color();
         cloudSprites = sprites;
         // Visual footprint only. Bound the cost even at maximum charged power.
         double power = Mth.clamp(blast.power(), 1, 16);
@@ -53,11 +58,16 @@ public final class BlastEmitter extends NoRenderParticle {
         ParticleStatus setting = Minecraft.getInstance().options.particles().get();
         minimal = setting == ParticleStatus.MINIMAL;
         int count = 4 + (int) Math.ceil(power * .75);
-        spokes = switch (setting) {
+        int baseCount = switch (setting) {
             case ALL -> count;
             case DECREASED -> (count + 1) / 2;
             case MINIMAL -> 3;
         };
+        spokes = minimal ? baseCount : Math.max(1, Math.round(baseCount * preferences.amount()));
+        if (preferences.amount() == 0) {
+            remove();
+            return;
+        }
         lifetime = switch (variant) {
             case FLASHBANG -> 3;
             case ACECHADOR -> 4;
@@ -77,6 +87,7 @@ public final class BlastEmitter extends NoRenderParticle {
 
     @Override
     public void tick() {
+        if (!isAlive()) return;
         double t = (age + 1.0) / lifetime;
         double front = radius * (1 - (1 - t) * (1 - t));
         if (!minimal && variant == Variant.CORRUPTOR && age == lifetime - 1) {
@@ -172,8 +183,8 @@ public final class BlastEmitter extends NoRenderParticle {
                         double drift = .045 + lift * .06;
                         leaf.setParticleSpeed(dx * drift, -.035 - random.nextDouble() * .06, dz * drift);
                         leaf.scale(2.6f);
-                        leaf.setColor(lift < .5 ? .22f : .42f, 1, .12f);
-                        leaf.setLifetime(26 + random.nextInt(13));
+                        if (color < 0) leaf.setColor(lift < .5 ? .22f : .42f, 1, .12f);
+                        leaf.setLifetime(ticks(26 + random.nextInt(13)));
                     }
                 }
             }
@@ -192,7 +203,7 @@ public final class BlastEmitter extends NoRenderParticle {
                         1 + t * 1.65, Math.sin(angle) * reach * .8);
                     if (slash != null) {
                         slash.scale(1.35f);
-                        slash.setColor(1, .22f, .12f);
+                        if (color < 0) slash.setColor(1, .22f, .12f);
                     }
                 }
             }
@@ -221,13 +232,24 @@ public final class BlastEmitter extends NoRenderParticle {
 
     @Nullable
     private Particle spawn(ParticleOptions type, double dx, double height, double dz) {
-        return Minecraft.getInstance().particleEngine.createParticle(type, x + dx, y + height, z + dz, 0, 0, 0);
+        Particle particle = Minecraft.getInstance().particleEngine.createParticle(type, x + dx, y + height, z + dz, 0, 0, 0);
+        if (particle != null) {
+            if (preferences.size() != 1) particle.scale(preferences.size());
+            if (preferences.duration() != 1) particle.setLifetime(ticks(particle.getLifetime()));
+            if (color >= 0) particle.setColor((color >> 16) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f);
+        }
+        return particle;
+    }
+
+    private int ticks(int original) {
+        return Math.max(1, Math.round(original * preferences.duration()));
     }
 
     private void puff(double dx, double height, double dz, float scale, int tint) {
         Particle puff = spawn(ParticleTypes.EXPLOSION, dx, height, dz);
         if (puff == null) return;
         puff.scale(scale);
+        if (color >= 0) tint = color;
         float light = (tint == 0xFFFFFF ? 1 : .68f + random.nextFloat() * .32f) / 255;
         puff.setColor((tint >> 16) * light, (tint >> 8 & 255) * light, (tint & 255) * light);
     }
@@ -239,11 +261,11 @@ public final class BlastEmitter extends NoRenderParticle {
         particle.setParticleSpeed(dx * speed, rise, dz * speed);
         if (type == ParticleTypes.SOUL_FIRE_FLAME) particle.scale(1.65f);
         if (type == ParticleTypes.FLAME) particle.scale(2.2f);
-        particle.setLifetime(switch (variant) {
+        particle.setLifetime(ticks(switch (variant) {
             case KAMIKAZE -> type == ParticleTypes.FLAME ? 12 + random.nextInt(4) : 14 + random.nextInt(7);
             case TEMPESTAD -> 24 + random.nextInt(11);
             case CORRUPTOR, DEMOLEDOR -> 18 + random.nextInt(10);
             default -> 7 + random.nextInt(6);
-        });
+        }));
     }
 }

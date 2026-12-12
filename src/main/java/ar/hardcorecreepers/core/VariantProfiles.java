@@ -5,16 +5,32 @@ import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.world.scores.Scoreboard;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 final class VariantProfiles {
     private static final ResourceLocation STORAGE = ResourceLocation.fromNamespaceAndPath("hc4", "variant_profiles");
 
     final ModConfigSpec spec;
+    final ModConfigSpec.IntValue initialDifficulty;
+    final ModConfigSpec.IntValue difficultyCap;
+    final ModConfigSpec.IntValue appearanceCap;
+    final ModConfigSpec.DoubleValue progressionRate;
     private final Map<String, Settings> profiles = new LinkedHashMap<>();
 
     VariantProfiles() {
         var builder = new ModConfigSpec.Builder();
+        builder.push("progression");
+        initialDifficulty = builder.comment("Starting progress for new worlds only.")
+            .defineInRange("initialDifficulty", 0, 0, 500);
+        difficultyCap = builder.comment("Automatic difficulty limit for statistics.")
+            .defineInRange("difficultyCap", 250, 0, 250);
+        appearanceCap = builder.comment("Automatic progress limit for variant selection.")
+            .defineInRange("appearanceCap", 500, 0, 500);
+        progressionRate = builder.comment("Multiplier for future progression. 0 pauses it, 1 is normal.")
+            .defineInRange("progressionRate", 1.0, 0, 100);
+        builder.pop();
         // HP, speed, follow range, scale, knockback resistance, damage, base power, fuse ticks.
         profiles.put("normal", new Settings(builder, "normal", 20, 0.25, 16, 1, 0, 1.5, 3, 30));
         profiles.put("acechador", new Settings(builder, "acechador", 30, 0.5, 96, 0.65, 0.6, 1.8, 4, 40));
@@ -29,26 +45,75 @@ final class VariantProfiles {
         spec = builder.build();
     }
 
+    CombatSettings combat(CreeperBlast.Variant variant) {
+        return profiles.get(variant.getSerializedName()).combat;
+    }
+
+    int gunpowderBonus(CreeperBlast.Variant variant) {
+        return profiles.get(variant.getSerializedName()).gunpowderBonus.get();
+    }
+
     int publish(MinecraftServer server) {
         var storage = server.getCommandStorage();
         CompoundTag previous = storage.get(STORAGE);
         CompoundTag values = new CompoundTag();
+        CompoundTag abilities = new CompoundTag();
         profiles.forEach((id, settings) -> {
+            settings.spawning.reload();
+            abilities.put(id, settings.combat.toTag());
             var profile = settings.toTag();
             profile.putString("variant", id);
             values.put(id, profile);
         });
         int revision = previous.getInt("revision");
-        if (revision > 0 && values.equals(previous.getCompound("values"))) return revision;
+        if (revision < 1 || !values.equals(previous.getCompound("values"))) revision = Math.max(0, revision) + 1;
+        else if (abilities.equals(previous.getCompound("abilities"))) return revision;
 
         var root = new CompoundTag();
         root.put("values", values);
-        root.putInt("revision", Math.max(0, revision) + 1);
+        root.put("abilities", abilities);
+        root.putInt("revision", revision);
         storage.set(STORAGE, root);
         return root.getInt("revision");
     }
 
+    // Bounds #b0..#b7 already include progression and storm modifiers. The original
+    // second roll gives Flashbang one fifth of all special outcomes.
+    int choose(CommandSourceStack source) {
+        Scoreboard board = source.getServer().getScoreboard();
+        var context = SpawnWeights.Context.at(source);
+        var normalSettings = profiles.get("normal");
+        double normalWeight = normalSettings.enabled.get() ? normalSettings.spawning.at(context) : 0;
+        Core.write(board, "#normal_enabled", normalWeight > 0 ? 1 : 0);
+        int normal = Core.read(board, "#b0", 10000);
+        int previous = 0;
+        double total = 0;
+        double[] cumulative = new double[profiles.size()];
+        int i = 0;
+        for (Settings settings : profiles.values()) {
+            int bound = i < 8 ? Core.read(board, "#b" + i, 10000) : 10000;
+            int weight = switch (i) {
+                case 0 -> normal * 5;
+                case 9 -> 10000 - normal;
+                default -> (bound - previous) * 4;
+            };
+            if (settings.enabled.get() && weight > 0) total += weight * (i == 0 ? normalWeight : settings.spawning.at(context));
+            cumulative[i++] = total;
+            previous = bound;
+        }
+        // Natural rolls fall back to Normal if no available special has weight.
+        if (total == 0) return normalWeight > 0 ? 0 : -1;
+        double roll = source.getLevel().random.nextDouble() * total;
+        for (int id = 0; id < cumulative.length; id++) {
+            if (roll < cumulative[id]) return id;
+        }
+        return -1;
+    }
+
     private static final class Settings {
+        private final SpawnWeights spawning;
+        private final CombatSettings combat;
+        private final ModConfigSpec.BooleanValue enabled;
         private final ModConfigSpec.DoubleValue maxHealth;
         private final ModConfigSpec.DoubleValue movementSpeed;
         private final ModConfigSpec.DoubleValue followRange;
@@ -57,10 +122,13 @@ final class VariantProfiles {
         private final ModConfigSpec.DoubleValue damageMultiplier;
         private final ModConfigSpec.IntValue baseExplosionPower;
         private final ModConfigSpec.IntValue fuseTicks;
+        private final ModConfigSpec.IntValue gunpowderBonus;
 
         Settings(ModConfigSpec.Builder builder, String id, double health, double speed, double range,
                  double size, double knockback, double damage, int power, int fuse) {
             builder.push(id);
+            enabled = builder.comment("Include this variant in natural rolls. Explicit lab summons still work.")
+                .define("enabled", true);
             maxHealth = builder.comment("Base maximum health in HP. One heart equals 2 HP.")
                 .defineInRange("maxHealth", health, 1, 1024);
             movementSpeed = builder.comment("Base movement speed before modifiers.")
@@ -77,6 +145,17 @@ final class VariantProfiles {
                 .defineInRange("baseExplosionPower", power, 1, 32);
             fuseTicks = builder.comment("Fuse length in game ticks. 20 ticks equal one second at normal speed.")
                 .defineInRange("fuseTicks", fuse, 1, 1200);
+            int extra = switch (id) {
+                case "acechador", "emboscador" -> 1;
+                case "fantasma", "corruptor" -> 2;
+                case "cazador", "demoledor", "kamikaze" -> 3;
+                case "tempestad" -> 4;
+                default -> 0;
+            };
+            gunpowderBonus = builder.comment("Extra gunpowder on player kills, on top of the normal loot roll.")
+                .defineInRange("gunpowderBonus", extra, 0, 64);
+            spawning = new SpawnWeights(builder, id);
+            combat = new CombatSettings(builder, id);
             builder.pop();
         }
 

@@ -1,6 +1,7 @@
 package ar.hardcorecreepers.core.mixin;
 
 import ar.hardcorecreepers.core.CreeperBlast;
+import ar.hardcorecreepers.core.Core;
 import ar.hardcorecreepers.core.CreeperPlayerTargetGoal;
 import ar.hardcorecreepers.core.Flashbang;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -43,8 +44,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class CreeperMixin {
     @Unique private static final ResourceLocation hc52$SPEED_CHARGE =
         ResourceLocation.fromNamespaceAndPath("hc5core", "tempestad_charge");
-    @Unique private static final double hc52$SPEED_PER_CHARGE = 0.05;
-    @Unique private static final double hc52$MAX_SPEED_BONUS = 0.25;
+    @Unique private static final double hc52$SPEED_PER_CHARGE = 0.02;
+    @Unique private static final double hc52$MAX_SPEED_BONUS = 5 * hc52$SPEED_PER_CHARGE;
     @Unique private static final int hc52$PRESSURE_STAGE_TICKS = 40;
     @Unique private static final int hc52$MAX_PRESSURE_STAGE = 5;
     @Unique private static final int hc52$PRESSURE_RESET_TICKS = 100;
@@ -65,7 +66,7 @@ abstract class CreeperMixin {
         Creeper c = (Creeper)(Object)this;
         if (!(c.level() instanceof ServerLevel level) || !c.isAlive() || !c.getTags().contains("hc5_ready") || c.getTags().contains("hc4_blast")) return;
         // Lock only after vanilla AI has actually started the fuse.
-        if (c.getTags().contains("hc5_irreversible") && c.getSwellDir() > 0 && !c.isIgnited()) c.ignite();
+        if (c.getSwellDir() > 0 && !c.isIgnited() && !Core.cancelable(c)) c.ignite();
         if (c.getTags().contains("hc4_flashbang")) hc5$warnFlashbangTarget(level, c);
         if (!c.getTags().contains("hc4_tempestad")) return;
         hc52$tickTempestad(level, c);
@@ -73,6 +74,13 @@ abstract class CreeperMixin {
 
     @Unique
     private void hc52$tickTempestad(ServerLevel level, Creeper c) {
+        var speed = c.getAttribute(Attributes.MOVEMENT_SPEED);
+        var charge = speed == null ? null : speed.getModifier(hc52$SPEED_CHARGE);
+        // Older worlds can contain a permanent +0.25 modifier.
+        if (charge != null && charge.amount() > hc52$MAX_SPEED_BONUS) {
+            speed.addOrReplacePermanentModifier(new AttributeModifier(hc52$SPEED_CHARGE,
+                hc52$MAX_SPEED_BONUS, AttributeModifier.Operation.ADD_VALUE));
+        }
         boolean pursuing = c.getTarget() instanceof Player player && player.isAlive() && c.canAttack(player)
             && c.distanceToSqr(player) <= 400;
         if (pursuing) {
@@ -80,6 +88,7 @@ abstract class CreeperMixin {
             hc52$pressureTicks = Math.min(hc52$pressureTicks + 1, hc52$PRESSURE_STAGE_TICKS * hc52$MAX_PRESSURE_STAGE);
         } else if (c.tickCount - hc52$lastPressureTick >= hc52$PRESSURE_RESET_TICKS) {
             hc52$pressureTicks = 0;
+            if (charge != null) speed.removeModifier(hc52$SPEED_CHARGE);
         }
 
         if (c.tickCount % 5 == 0) hc52$showCharges(level, c);
@@ -99,7 +108,15 @@ abstract class CreeperMixin {
         int interval = hc52$FIRST_PURSUIT_INTERVAL - 7 * hc52$pressureStage();
         if (pursuing && swell == 0 && c.tickCount - hc52$lastPursuitBolt >= interval) {
             Vec3 center = c.position();
-            if (hc52$visualBolt(level, center, true)) hc52$charge(c);
+            if (hc52$visualBolt(level, center, true) && hc52$charge(c)) {
+                // Apply damage once per new charge. The actual bolt stays visual-only.
+                for (ServerPlayer nearby : level.players()) {
+                    if (nearby.isAlive() && !nearby.isSpectator() && !nearby.isCreative()
+                        && c.distanceToSqr(nearby) <= 25 && c.hasLineOfSight(nearby)) {
+                        nearby.hurt(level.damageSources().lightningBolt(), 1.0f);
+                    }
+                }
+            }
             hc52$boltRing(level, center, 5, 3.5);
             hc51$sound(level, center);
             hc52$lastPursuitBolt = c.tickCount;
@@ -215,15 +232,16 @@ abstract class CreeperMixin {
     }
 
     @Unique
-    private void hc52$charge(Creeper creeper) {
+    private boolean hc52$charge(Creeper creeper) {
         AttributeInstance speed = creeper.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed == null) return;
+        if (speed == null) return false;
         AttributeModifier charge = speed.getModifier(hc52$SPEED_CHARGE);
         double bonus = charge == null ? 0 : charge.amount();
-        if (bonus >= hc52$MAX_SPEED_BONUS) return;
+        if (bonus >= hc52$MAX_SPEED_BONUS) return false;
 
         speed.addOrReplacePermanentModifier(new AttributeModifier(hc52$SPEED_CHARGE,
             Math.min(bonus + hc52$SPEED_PER_CHARGE, hc52$MAX_SPEED_BONUS), AttributeModifier.Operation.ADD_VALUE));
+        return true;
     }
 
     @Unique

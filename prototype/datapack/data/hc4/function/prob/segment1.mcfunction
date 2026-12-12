@@ -1,4 +1,4 @@
-scoreboard players operation #offset hc4.sys = #d hc4.sys
+scoreboard players operation #offset hc4.sys = #appearance_d hc4.sys
 scoreboard players remove #offset hc4.sys 40
 scoreboard players set #width hc4.sys 60
 scoreboard players set #b0 hc4.sys 0

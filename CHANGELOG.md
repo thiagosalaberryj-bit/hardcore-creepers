@@ -1,5 +1,28 @@
 # Registro de cambios
 
+## 1.3.0 — 12 de diciembre de 2026
+
+Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+
+### Personalización
+
+- Abrí **Esc → Mods → Hardcore Creepers → Configurar** en una partida individual. Podés ajustar el avance de la dificultad, sus límites y el momento en que aparecen nuevas variantes.
+- Elegí qué variantes participan del sorteo y ajustá sus estadísticas, habilidades, mecha, empuje y daño a través de cobertura. En multijugador, el administrador controla los ajustes del mundo.
+- Cada jugador puede cambiar la cantidad, tamaño, duración y color de las partículas de cada explosión, además de su volumen.
+
+### Biomas y recompensas
+
+- Las variantes desbloqueadas tienen biomas preferidos. Un Emboscador es más probable en un bosque y un Kamikaze en el desierto. Ambos pueden aparecer en otros biomas. Los pesos se pueden ajustar por clima, bioma y dimensión.
+- Por defecto se asignan variantes solo en el Overworld. Habilitar otra dimensión requiere que allí también haya creepers disponibles.
+- Al matar a un creeper, el jugador puede recibir de 0 a 4 unidades de pólvora adicionales según la variante. El botín conserva la tirada de Saqueo. Las detonaciones no otorgan la bonificación.
+
+### Combate
+
+- El Tempestad acumula hasta cinco cargas de velocidad y pierde la bonificación tras cinco segundos sin perseguir a un jugador cercano. Cada carga nueva causa 1 punto de daño base a jugadores visibles a cinco bloques o menos. Los rayos de la mecha son visuales y las descargas no generan fuego.
+- El polvo violeta del Corruptor delimita la zona de efecto. Se ocultan los remolinos de poción de las nubes de los creepers administrados.
+
+Usá la misma versión en cliente y servidor. Improved Mobs sigue siendo opcional. Consultá la [guía de ajustes](docs/PERSONALIZACION.md) y la [guía visual de variantes](docs/VARIANTES.md).
+
 ## 1.2.0 — 11 de diciembre de 2026
 
 Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21

@@ -9,6 +9,7 @@ scoreboard players set #count6 hc4.sys 0
 scoreboard players set #count7 hc4.sys 0
 scoreboard players set #count8 hc4.sys 0
 scoreboard players set #count9 hc4.sys 0
+scoreboard players set #skipped hc4.sys 0
 function hc4:lab/internal/sample_loop
 tellraw @s {"text":"Muestra aleatoria de 1000 elecciones (sin invocar entidades).","color":"gold"}
 tellraw @s [{"text":"Normal: ","color":"gray"},{"score":{"name":"#count0","objective":"hc4.sys"}}]
@@ -21,3 +22,4 @@ tellraw @s [{"text":"Fantasma: ","color":"aqua"},{"score":{"name":"#count6","obj
 tellraw @s [{"text":"Corruptor: ","color":"dark_purple"},{"score":{"name":"#count7","objective":"hc4.sys"}}]
 tellraw @s [{"text":"Tempestad: ","color":"blue"},{"score":{"name":"#count8","objective":"hc4.sys"}}]
 tellraw @s [{"text":"Flashbang: ","color":"white"},{"score":{"name":"#count9","objective":"hc4.sys"}}]
+execute if score #skipped hc4.sys matches 1.. run tellraw @s [{"text":"Sin variante elegible: ","color":"gray"},{"score":{"name":"#skipped","objective":"hc4.sys"}}]

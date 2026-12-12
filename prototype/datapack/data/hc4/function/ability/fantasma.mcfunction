@@ -3,6 +3,6 @@ execute if score @s hc4.phase matches 0 run effect give @s minecraft:invisibilit
 execute if score @s hc4.phase matches 100 run effect clear @s minecraft:invisibility
 scoreboard players add @s hc4.phase 5
 execute if score @s hc4.phase matches 160.. run scoreboard players set @s hc4.phase 0
-execute unless entity @s[tag=hc4_blast] if score @s hc4.cd matches ..0 if entity @a[gamemode=survival,distance=..6] run function hc4:skill/fantasma
+execute unless entity @s[tag=hc4_blast] if score @s hc4.cd matches ..0 run function hc4:skill/fantasma with storage hc4:variant_profiles abilities.fantasma
 
 execute if score @s hc4.warn matches ..0 if entity @a[distance=..24,gamemode=survival] run function hc4:v5/fantasma_sound

@@ -217,7 +217,7 @@ El prototipo identifica la nube vanilla con un efecto marcador de suerte de ampl
 - Los rayos centrales y los de la mecha conservan los sonidos de tridente y trueno de Minecraft. Los rayos de los anillos son silenciosos y la detonación usa el sonido normal del creeper.
 - Las pruebas aisladas de daño pueden suprimir rayos y debuffs para medir únicamente la explosión.
 
-La restricción vigente es que los rayos no dañen por sí mismos, no incendien y no transformen otras entidades. “No pasa nada si hace más cosas” no es una aprobación clara de abandonar esa restricción. Si se quieren rayos dañinos, registrarlo como un cambio explícito.
+Cuando el rayo central de persecución agrega una carga de velocidad, se aplica una sola descarga de 1 punto de daño eléctrico base a cada jugador visible a 5 bloques o menos, salvo creativo y espectador. Los rayos siguen siendo visuales para evitar incendios, transformaciones de criaturas e interacciones con pararrayos o cobre. Los anillos, la mecha y los rayos posteriores al tope de velocidad no causan este daño.
 
 El Core gestiona las descargas, la mecha real y la sobrecarga del Tempestad. El fallback del datapack usa partículas cuando el Core está ausente. Quedan por comprobar posibles reacciones a los rayos de otros mods del modpack.
 
@@ -240,26 +240,26 @@ Las demás variantes usan la mecha y la explosión normales del creeper, junto c
 
 ## 9. Sobrecarga eléctrica del Tempestad
 
-En V5.2 el rayo central de cada ráfaga de persecución añade 0,05 a la velocidad base de 0,3375, hasta cinco cargas. El Core guarda el aumento como un modificador permanente del mismo atributo, de modo que se conserva al perder el objetivo y al guardar el mundo.
+El rayo central de cada ráfaga de persecución añade 0,02 a la velocidad base de 0,3375, hasta cinco cargas. El modificador se guarda con la entidad. Tras 100 ticks sin perseguir a un jugador a 20 bloques o menos se eliminan las cargas. Los bonos guardados superiores a 0,10 se reducen a ese máximo.
 
-La carga está ligada al rayo central propio. Los rayos del anillo, la mecha, la detonación y los rayos naturales quedan fuera del conteo. La carga modifica únicamente la velocidad y es independiente del escalado de daño por dificultad.
+La carga está ligada al rayo central propio. Los rayos del anillo, la mecha, la detonación y los rayos naturales quedan fuera del conteo. La descarga y la velocidad son independientes del escalado de daño explosivo por dificultad.
 
 El Tempestad emite 5 chispas cada 5 ticks más 4 por cada carga acumulada. La densidad va de 5 chispas sin carga a 25 con las cinco cargas.
 
 | Cargas | Velocidad | Respecto a 0,25 vanilla |
 |---|---:|---:|
 | 0 | 0,3375 | 135% |
-| 1 | 0,3875 | 155% |
-| 2 | 0,4375 | 175% |
-| 3 | 0,4875 | 195% |
-| 4 | 0,5375 | 215% |
-| 5 | 0,5875 | 235% |
+| 1 | 0,3575 | 143% |
+| 2 | 0,3775 | 151% |
+| 3 | 0,3975 | 159% |
+| 4 | 0,4175 | 167% |
+| 5 | 0,4375 | 175% |
 
 ## 10. Aparición de variantes
 
 Cada porcentaje se refiere al conjunto de creepers elegibles. No se multiplica otra vez por un porcentaje separado de especiales.
 
-La tabla muestra el reparto base. Después del sorteo, un 20% de los resultados especiales pasa a Flashbang. El peso del Normal conserva su valor. Flashbang representa el 15% del total en el índice 25 y el 20% desde el índice 40, donde todos los resultados son especiales.
+La tabla muestra el reparto base. El Core reserva al Flashbang el 20 % del peso de las variantes especiales antes de aplicar las [afinidades de bioma y reglas de aparición](PERSONALIZACION.md#biomas-preferidos-y-pólvora). Los pesos se normalizan después de aplicar los ajustes. Las dimensiones distintas del Overworld requieren una regla explícita por variante.
 
 Antes de aplicar la variante sorteada, se comprueba si su caja de colisión cabe en la posición actual. El Demoledor predeterminado mide aproximadamente 3,06 bloques de alto por 1,08 de ancho. Si la variante no cabe, un Normal existente conserva su estado y un creeper sin clasificar pasa a Normal si ese perfil cabe. Los ejemplares elegibles se vuelven a evaluar en recorridos posteriores. Las revisiones del perfil de un creeper existente esperan espacio para aplicar sus dimensiones configuradas. Las invocaciones del laboratorio avisan si el punto de prueba no tiene espacio para la variante solicitada.
 
@@ -278,7 +278,7 @@ Antes de aplicar la variante sorteada, se comprueba si su caja de colisión cabe
 
 - Interpolación gradual entre anclas, con redondeo que preserve suma y no genere pesos negativos.
 - Cero nuevas selecciones normales desde dificultad 40.
-- Durante tormenta se duplica la probabilidad del Tempestad redistribuyendo entre otros especiales y conservando la proporción de normales. Pasa de 7% a 14% en 250 y de 12% a 24% en 500.
+- Durante la tormenta se duplica el peso base del Tempestad antes de reservar la parte del Flashbang y aplicar los ajustes locales. Pasa de 7 % a 14 % en 250 y de 12 % a 24 % en 500 en la tabla base.
 - Las variantes especiales ya asignadas conservan su identidad al cambiar la dificultad.
 - El prototipo también puede clasificar creepers antiguos que no tengan nombre y no hayan sido procesados; el origen natural, spawner o comando no está identificado perfectamente.
 - Los creepers previamente nombrados y las variantes de prototipos antiguos tienen exclusiones que deben conservarse o migrarse de forma explícita.
@@ -305,7 +305,7 @@ Desde 0.5.4 un mundo nuevo empieza en dificultad 0. El reloj acumula ticks del t
 
 Abrí el mundo una vez para generar `config/hardcore-creepers-server.toml` en el perfil de Minecraft. Con el mundo cerrado, editá la sección de la variante y volvé a entrar. Para cambiarlo solo en una partida, copiá el archivo a `saves/<mundo>/serverconfig/` y editá esa copia. En un servidor dedicado las rutas equivalentes son `config/` y `<mundo>/serverconfig/`. [Configuración de NeoForge](https://docs.neoforged.net/docs/1.21.1/misc/config/#configuration-types)
 
-Hay diez secciones, de `[normal]` a `[flashbang]`. Cada una empieza con los valores base de las tablas de esta especificación.
+Además de `[progression]`, hay diez secciones de variante, de `[normal]` a `[flashbang]`. Cada una empieza con los valores base de las tablas de esta especificación. La [guía de personalización](PERSONALIZACION.md) detalla el menú, los límites de progresión, los pesos de aparición, las habilidades y las preferencias locales.
 
 | Clave | Qué controla |
 |---|---|

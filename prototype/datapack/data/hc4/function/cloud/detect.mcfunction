@@ -1,7 +1,7 @@
-execute unless entity @s[tag=hc4_cloud] if data entity @s potion_contents.custom_effects[{id:"minecraft:luck",amplifier:116}] run function hc4:cloud/convert
-execute unless entity @s[tag=hc4_cloud] if data entity @s potion_contents.custom_effects[{id:"minecraft:luck",amplifier:116b}] run function hc4:cloud/convert
-execute unless entity @s[tag=hc4_cloud] if data entity @s effects[{id:"minecraft:luck",amplifier:116}] run function hc4:cloud/convert
-execute unless entity @s[tag=hc4_cloud] if data entity @s effects[{id:"minecraft:luck",amplifier:116b}] run function hc4:cloud/convert
+execute unless entity @s[tag=hc4_cloud] if data entity @s potion_contents.custom_effects[{id:"minecraft:luck",amplifier:116}] run function hc4:cloud/convert with storage hc4:variant_profiles abilities.corruptor
+execute unless entity @s[tag=hc4_cloud] if data entity @s potion_contents.custom_effects[{id:"minecraft:luck",amplifier:116b}] run function hc4:cloud/convert with storage hc4:variant_profiles abilities.corruptor
+execute unless entity @s[tag=hc4_cloud] if data entity @s effects[{id:"minecraft:luck",amplifier:116}] run function hc4:cloud/convert with storage hc4:variant_profiles abilities.corruptor
+execute unless entity @s[tag=hc4_cloud] if data entity @s effects[{id:"minecraft:luck",amplifier:116b}] run function hc4:cloud/convert with storage hc4:variant_profiles abilities.corruptor
 execute unless entity @s[tag=hc4_cloud] if data entity @s potion_contents.custom_effects[{id:"minecraft:luck",amplifier:117}] run function hc4:cloud/remove
 execute unless entity @s[tag=hc4_cloud] if data entity @s potion_contents.custom_effects[{id:"minecraft:luck",amplifier:117b}] run function hc4:cloud/remove
 execute unless entity @s[tag=hc4_cloud] if data entity @s effects[{id:"minecraft:luck",amplifier:117}] run function hc4:cloud/remove

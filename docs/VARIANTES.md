@@ -1,0 +1,18 @@
+# Guía visual de Hardcore Creepers
+
+Las capturas muestran las diez variantes en Minecraft 1.21.1 con Hardcore Creepers 1.3.0. La cámara se acerca a los más chicos para que se vean sus partículas. **El tamaño indica la escala respecto de un creeper vanilla** y la vida se expresa en puntos antes de aplicar la progresión. Dos puntos equivalen a un corazón.
+
+| Variante | Tamaño y vida base | Cómo reconocerla |
+|:---|:---|:---|
+| <img src="../assets/variantes/normal.png" width="164" alt="Normal en el juego"> | **Normal**<br>1× · 20 PV | Aparece desde el primer día. Una vez que enciende la mecha, alejarte ya no la apaga. Es más frecuente en llanuras y praderas. |
+| <img src="../assets/variantes/acechador.png" width="164" alt="Acechador en el juego"> | **Acechador**<br>0,65× · 30 PV | Buscá las chispas doradas entre los abetos de la taiga. Es pequeño, corre al doble de la velocidad base y puede seguirte desde lejos. |
+| <img src="../assets/variantes/emboscador.png" width="164" alt="Emboscador en el juego"> | **Emboscador**<br>0,85× · 40 PV | Se confunde con el verde del bosque. De cerca te envenena, te ralentiza y te deja a oscuras. |
+| <img src="../assets/variantes/demoledor.png" width="164" alt="Demoledor en el juego"> | **Demoledor**<br>1,8× · 120 PV | El latido se acelera cuando se acerca. Es el más grande y el que más empuja. Frecuenta las tierras baldías y las cuevas de espeleotemas. |
+| <img src="../assets/variantes/cazador.png" width="164" alt="Cazador en el juego"> | **Cazador**<br>1,2× · 80 PV | Un gruñido de zoglin anuncia su carrera. Te debilita si llega a corta distancia. Es más común en la selva. |
+| <img src="../assets/variantes/kamikaze.png" width="164" alt="Kamikaze en el juego"> | **Kamikaze**<br>1,1× · 60 PV | Ralentiza a quien se le acerca y detona en medio segundo. Mantené distancia en desiertos y sabanas. |
+| <img src="../assets/variantes/fantasma.png" width="164" alt="Fantasma en el juego"> | **Fantasma**<br>0,55× · 24 PV | Las llamas de alma delatan al más chico del grupo incluso cuando se vuelve invisible. Puede causar oscuridad. Frecuenta las cuevas frondosas y la oscuridad profunda. |
+| <img src="../assets/variantes/corruptor.png" width="164" alt="Corruptor en el juego"> | **Corruptor**<br>1,3× · 70 PV | Después de la explosión, el polvo violeta marca una nube que dura 15 segundos. Salí de la zona para evitar que se renueven sus efectos. Prefiere pantanos y manglares. |
+| <img src="../assets/variantes/tempestad.png" width="164" alt="Tempestad en el juego"> | **Tempestad**<br>1,5× · 100 PV | El aura eléctrica lo delata en las montañas. Gana velocidad con cada carga y puede dañar a jugadores cercanos sin prender fuego al terreno. |
+| <img src="../assets/variantes/flashbang.png" width="164" alt="Flashbang en el juego"> | **Flashbang**<br>1× · 1 PV | Corre al triple de la velocidad base. Un pitido avisa que se acerca. El destello afecta la vista y el oído, pero deja el terreno intacto. Prefiere zonas nevadas. |
+
+Los biomas aumentan la probabilidad de encontrar una variante desbloqueada. Podés cambiar esas preferencias, el tamaño, la vida y las habilidades desde el [menú de personalización](PERSONALIZACION.md).

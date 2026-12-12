@@ -1,0 +1,104 @@
+package ar.hardcorecreepers.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Server abilities. Only bounded numbers and fixed tokens enter the datapack macros. */
+final class CombatSettings {
+    private final ModConfigSpec.BooleanValue cancelable;
+    private final ModConfigSpec.DoubleValue knockback, penetration;
+    private final List<Effect> effects = new ArrayList<>();
+    private ModConfigSpec.IntValue range, cooldown, duration;
+
+    CombatSettings(ModConfigSpec.Builder builder, String id) {
+        builder.push("abilities");
+        cancelable = builder.define("cancelableFuse", switch (id) {
+            case "normal", "acechador", "demoledor", "kamikaze", "corruptor" -> false;
+            default -> true;
+        });
+        knockback = builder.defineInRange("blastKnockback", 1.0, 0, 5);
+        double floor = switch (id) {
+            case "acechador" -> .25;
+            case "emboscador" -> .40;
+            case "demoledor", "tempestad" -> .80;
+            case "cazador", "corruptor" -> .50;
+            case "kamikaze" -> .65;
+            case "fantasma" -> .90;
+            default -> 0;
+        };
+        penetration = builder.defineInRange("coverPenetration", floor, 0, 1);
+        switch (id) {
+            case "emboscador" -> {
+                proximity(builder, 4, 300);
+                effect(builder, "slowness", 4, 4);
+                effect(builder, "blindness", 3, 1);
+                effect(builder, "poison", 12, 2);
+            }
+            case "cazador" -> {
+                proximity(builder, 4, 240);
+                effect(builder, "weakness", 6, 2);
+            }
+            case "kamikaze" -> {
+                proximity(builder, 4, 300);
+                effect(builder, "slowness", 3, 3);
+            }
+            case "fantasma" -> {
+                proximity(builder, 6, 400);
+                effect(builder, "darkness", 12, 1);
+                effect(builder, "blindness", 4, 1);
+                effect(builder, "slowness", 5, 2);
+            }
+            case "corruptor" -> {
+                range = builder.defineInRange("abilityRange", 6, 1, 32);
+                duration = builder.defineInRange("cloudTicks", 300, 20, 2400);
+                effect(builder, "slowness", 8, 4);
+                effect(builder, "weakness", 15, 3);
+                effect(builder, "hunger", 15, 3);
+                effect(builder, "nausea", 8, 1);
+                effect(builder, "wither", 5, 2);
+            }
+            case "flashbang" -> {
+                range = builder.defineInRange("abilityRange", 5, 0, 32);
+                duration = builder.defineInRange("flashTicks", 100, 0, 1200);
+            }
+        }
+        builder.pop();
+    }
+
+    private void proximity(ModConfigSpec.Builder builder, int radius, int ticks) {
+        range = builder.defineInRange("abilityRange", radius, 1, 32);
+        cooldown = builder.defineInRange("cooldownTicks", ticks, 5, 12000);
+    }
+
+    private record Effect(String name, ModConfigSpec.IntValue seconds, ModConfigSpec.IntValue level) {}
+
+    private void effect(ModConfigSpec.Builder builder, String name, int seconds, int level) {
+        builder.push(name);
+        effects.add(new Effect(name, builder.defineInRange("effectSeconds", seconds, 1, 600),
+            builder.defineInRange("effectLevel", level, 0, 10)));
+        builder.pop();
+    }
+
+    CompoundTag toTag() {
+        CompoundTag tag = new CompoundTag();
+        if (range != null) tag.putInt("range", range.get());
+        if (cooldown != null) tag.putInt("cooldown", cooldown.get());
+        if (duration != null) tag.putInt("duration", duration.get());
+        for (Effect effect : effects) {
+            String key = effect.name();
+            int level = effect.level().get();
+            if (level > 0) tag.putBoolean(key, true);
+            tag.putInt(key + "Seconds", effect.seconds().get());
+            tag.putInt(key + "Amplifier", Math.max(0, level - 1));
+        }
+        return tag;
+    }
+
+    boolean cancelable() { return cancelable.get(); }
+    double knockback() { return knockback.get(); }
+    float penetration() { return penetration.get().floatValue(); }
+    int range() { return range.get(); }
+    int duration() { return duration.get(); }
+}
