@@ -1,6 +1,25 @@
 # Registro de cambios
 
-## 1.1.0 — 11 de diciembre de 2026 (publicación prevista)
+## 1.2.0 — 11 de diciembre de 2026
+
+Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+
+### Explosiones por variante
+
+- **Normal.** El destello inicial aparece por encima del suelo y se expande en una nube gris. Se ve incluso con la destrucción de bloques desactivada o con las partículas al mínimo.
+- **Corruptor.** Una calavera de humo violeta se forma sobre el cráter, flota durante un segundo y se disipa. El polvo a ras del suelo sigue marcando la zona de efecto.
+- **Kamikaze.** Un anillo de fuego se expande cerca del suelo mientras las brasas suben en arco y dejan estelas de humo. El efecto no incendia bloques.
+- **Acechador y Emboscador.** El Acechador deja trazos dorados bajos. El Emboscador levanta polvo verde y hojas que giran al caer.
+- **Cazador y Fantasma.** El Cazador produce tres pares de barridos rojos. Las llamas de alma del Fantasma son un 65 % más grandes durante la explosión y se dispersan hacia afuera.
+- **Demoledor y Tempestad.** El Demoledor levanta una columna central de humo. Tempestad deja una espiral de chispas que permanecen entre 1,2 y 1,7 segundos.
+- **Flashbang.** La detonación muestra un destello blanco y chispas breves.
+
+### Rendimiento y compatibilidad
+
+- El cliente genera las animaciones con partículas de Minecraft. El tamaño visual crece con la potencia efectiva hasta 16. Con las partículas reducidas se emiten menos efectos. Con las mínimas se conservan el centro y tres bocanadas, sin calavera ni anillo de fuego.
+- Se mantienen el daño, el empuje, la destrucción de bloques, las habilidades y los sonidos de la versión 1.1.0. En multijugador usá la misma versión del mod en el cliente y en el servidor.
+
+## 1.1.0 — 11 de diciembre de 2026
 
 ### Nueva variante
 

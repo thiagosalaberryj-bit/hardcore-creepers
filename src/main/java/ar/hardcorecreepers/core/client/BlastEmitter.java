@@ -8,6 +8,7 @@ import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.NoRenderParticle;
 import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,6 +28,7 @@ public final class BlastEmitter extends NoRenderParticle {
     private static final DustParticleOptions PURPLE = new DustParticleOptions(new Vector3f(.58f, .08f, .7f), 1.8f);
 
     private final Variant variant;
+    private final SpriteSet cloudSprites;
     private final double radius;
     private final double rotation;
     private final float size;
@@ -35,13 +37,14 @@ public final class BlastEmitter extends NoRenderParticle {
 
     @SubscribeEvent
     public static void register(RegisterParticleProvidersEvent event) {
-        event.registerSpecial(CreeperBlast.TYPE.get(), (blast, level, x, y, z, dx, dy, dz) ->
-            new BlastEmitter(blast, level, x, y, z));
+        event.registerSpriteSet(CreeperBlast.TYPE.get(), sprites -> (blast, level, x, y, z, dx, dy, dz) ->
+            new BlastEmitter(blast, level, x, y, z, sprites));
     }
 
-    private BlastEmitter(CreeperBlast blast, ClientLevel level, double x, double y, double z) {
+    private BlastEmitter(CreeperBlast blast, ClientLevel level, double x, double y, double z, SpriteSet sprites) {
         super(level, x, y, z);
         variant = blast.variant();
+        cloudSprites = sprites;
         // Visual footprint only. Bound the cost even at maximum charged power.
         double power = Mth.clamp(blast.power(), 1, 16);
         radius = .45 + .66 * power;
@@ -76,8 +79,12 @@ public final class BlastEmitter extends NoRenderParticle {
     public void tick() {
         double t = (age + 1.0) / lifetime;
         double front = radius * (1 - (1 - t) * (1 - t));
-        if (!minimal && variant == Variant.KAMIKAZE && age < 3) {
-            puff(0, .85 + age * size, 0, size * (1.1f - .15f * age), age == 0 ? 0xFFF8C4 : 0xFFAC54);
+        if (!minimal && variant == Variant.CORRUPTOR && age == lifetime - 1) {
+            SkullPuff.release(level, cloudSprites, x, y, z, size);
+        }
+        if (!minimal && variant == Variant.KAMIKAZE) {
+            if (age == 0 || age == 2) fireRing();
+            if (age == 1) puff(0, 1.45 * size, 0, size * 1.25f, 0xFFF2B5);
         }
         if (!minimal && variant == Variant.DEMOLEDOR && age % 2 == 0) {
             // A bright rising column stays behind as the darker outer puffs spread.
@@ -126,8 +133,9 @@ public final class BlastEmitter extends NoRenderParticle {
                 tint = t < .5 ? 0xFFE2D8 : 0xDE9E91;
             }
             case KAMIKAZE -> {
-                height += random.nextDouble() * t * 1.7;
-                tint = t < .5 ? 0xFFE4A3 : 0xFFAC69;
+                reach *= .7;
+                height = .75 + .85 * (1 - t);
+                tint = t < .5 ? 0xFFF1B0 : 0xFF823D;
             }
             case FANTASMA -> {
                 height += t * 1.8;
@@ -189,14 +197,25 @@ public final class BlastEmitter extends NoRenderParticle {
                 }
             }
             case KAMIKAZE -> {
-                trail(ParticleTypes.FLAME, dx, dz, reach * .65, .55 + lift, .24, .12 + lift * .24);
-                if (age == 1) trail(ParticleTypes.LAVA, dx, dz, reach * .45, .8, .18 + lift * .1, .23 + lift * .2);
+                if (age == 1) trail(ParticleTypes.LAVA, dx, dz, radius * .12, .9, .09 + lift * .13, .3 + lift * .2);
+                if (age == 2) trail(ParticleTypes.LARGE_SMOKE, dx, dz, radius * .22, .85, .065, .12 + lift * .1);
+                if (age == 4) trail(ParticleTypes.SMALL_FLAME, dx, dz, radius * .4, 1 + lift, .095, .1 + lift * .13);
             }
             case FANTASMA -> trail(ParticleTypes.SOUL_FIRE_FLAME, dx, dz, reach * (.55 + lift * .45),
                 .5 + lift * 1.3, .04 + random.nextDouble() * .09, .045 + (1 - lift) * .14);
             case CORRUPTOR -> trail(PURPLE, dx, dz, reach, .2 + lift * .55, .07, .025);
             case TEMPESTAD -> trail(ParticleTypes.ELECTRIC_SPARK, dx, dz, reach, .35 + lift * reach * .7, .07, .08 + lift * .07);
             case FLASHBANG -> trail(ParticleTypes.END_ROD, dx, dz, reach, .6 + lift, .12, (lift - .4) * .25);
+        }
+    }
+
+    private void fireRing() {
+        // The trailing flames rise as the leading edge skims the ground.
+        int count = spokes * 3;
+        for (int i = 0; i < count; i++) {
+            double angle = rotation + Math.TAU * (i + (age == 0 ? 0 : .5)) / count;
+            trail(ParticleTypes.FLAME, Math.cos(angle), Math.sin(angle), radius * .31, .35 + random.nextDouble() * .22,
+                radius * .071, age == 0 ? .012 : .075 + random.nextDouble() * .06);
         }
     }
 
@@ -219,9 +238,9 @@ public final class BlastEmitter extends NoRenderParticle {
         if (particle == null) return;
         particle.setParticleSpeed(dx * speed, rise, dz * speed);
         if (type == ParticleTypes.SOUL_FIRE_FLAME) particle.scale(1.65f);
-        if (type == ParticleTypes.FLAME) particle.scale(1.35f);
+        if (type == ParticleTypes.FLAME) particle.scale(2.2f);
         particle.setLifetime(switch (variant) {
-            case KAMIKAZE -> type == ParticleTypes.LAVA ? 15 + random.nextInt(7) : 7 + random.nextInt(6);
+            case KAMIKAZE -> type == ParticleTypes.FLAME ? 12 + random.nextInt(4) : 14 + random.nextInt(7);
             case TEMPESTAD -> 24 + random.nextInt(11);
             case CORRUPTOR, DEMOLEDOR -> 18 + random.nextInt(10);
             default -> 7 + random.nextInt(6);

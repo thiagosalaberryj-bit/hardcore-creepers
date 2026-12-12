@@ -6,16 +6,16 @@
 
 Hardcore Creepers agrega variantes de creeper con habilidades propias y progresión por mundo. Está pensado para jugadores experimentados que buscan un desafío mayor sin perder la estética vanilla de Minecraft.
 
-**Próxima versión** · **1.1.0**
+**Versión del repositorio** · **1.2.0**
 
 **Compatible con** · Minecraft Java **1.21.1** · NeoForge **21.1.265** · Java **21**
 
-[CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) · [Descargar 1.0.0 en GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.0.0) · [Registro de cambios](CHANGELOG.md)
+[CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) · [Descargas en CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/all) · [Registro de cambios](CHANGELOG.md)
 
 ## Instalar
 
 1. Creá un perfil de Minecraft Java **1.21.1** con **NeoForge 21.1.265**.
-2. En la app de CurseForge, abrí el perfil y buscá **Hardcore Creepers** en **Add Content**. Si todavía está en revisión, descargá `hardcore-creepers-1.0.0.jar` desde GitHub y colocalo en `mods/`. [Release de GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.0.0)
+2. En la app de CurseForge, abrí el perfil y buscá **Hardcore Creepers** en **Add Content**. Para instalarlo manualmente, descargá el JAR de CurseForge y colocalo en `mods/`.
 3. Para jugar en un servidor, instalá la misma versión del JAR en el cliente y en el servidor.
 
 El JAR incluye variantes, progresión y laboratorio. **Improved Mobs es opcional.** Para agregar dificultad al resto de los enemigos, instalá Improved Mobs **1.16.1** para NeoForge con TenshiLib **2.4.0**.
@@ -39,7 +39,7 @@ javac -version
 .\gradlew.bat build
 ```
 
-El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El artefacto se genera en `build/libs/hardcore-creepers-1.1.0.jar`.
+El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El artefacto se genera en `build/libs/hardcore-creepers-1.2.0.jar`.
 
 ## Documentación
 
