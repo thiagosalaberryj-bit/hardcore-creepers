@@ -6,7 +6,7 @@
 
 Hardcore Creepers agrega variantes de creeper con habilidades propias y progresión por mundo. Está pensado para jugadores experimentados que buscan un desafío mayor sin perder la estética vanilla de Minecraft.
 
-**Versión 1.3.0** · [Conocé las diez variantes](docs/VARIANTES.md) · [Personalizá tu mundo](docs/PERSONALIZACION.md)
+**Versión 1.4.0** · [Probá los diez escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md) · [Personalizá tu mundo](docs/PERSONALIZACION.md)
 
 **Compatible con** · Minecraft Java **1.21.1** · NeoForge **21.1.265** · Java **21**
 
@@ -23,6 +23,8 @@ El JAR incluye variantes, progresión y laboratorio. **Improved Mobs es opcional
 Si actualizás una partida, hacé una copia y reemplazá el JAR anterior. Si usabas un ZIP separado de Hardcore Creepers, retirá también ese ZIP de la copia. El avance se conserva. [Detalles de migración](docs/DESIGN_SPEC.md#migración-desde-versiones-anteriores)
 
 ## Personalización
+
+Cada variante tiene una táctica de persecución propia. El Cazador busca donde te vio por última vez, el Tempestad cambia de flanco y el Flashbang puede seguirte detrás de un muro. Podés volver a la persecución de la 1.3.0 desde **Ajustes del mundo → Inteligencia artificial** o desactivar una sola táctica en las habilidades de esa variante.
 
 En una partida individual, abrí **Esc → Mods → Hardcore Creepers → Configurar**. En **Ajustes del mundo** podés modificar la progresión, las estadísticas, los sorteos y las habilidades. En **Imagen y sonido locales** elegís cómo se ven y suenan las explosiones en tu equipo. [Guía de personalización](docs/PERSONALIZACION.md)
 
@@ -43,7 +45,7 @@ javac -version
 .\gradlew.bat build
 ```
 
-El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El JAR se genera en `build/libs/hardcore-creepers-1.3.0.jar`.
+El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El JAR se genera en `build/libs/hardcore-creepers-1.4.0.jar`.
 
 ## Documentación
 

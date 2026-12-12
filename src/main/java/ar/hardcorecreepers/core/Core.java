@@ -47,6 +47,7 @@ public final class Core {
 
     public Core(ModContainer container, IEventBus modBus) {
         Flashbang.register(modBus);
+        modBus.addListener(HunterAlert::register);
         CreeperBlast.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, profiles.spec, "hardcore-creepers-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, BlastPreferences.SPEC, "hardcore-creepers-client.toml");
@@ -70,6 +71,25 @@ public final class Core {
 
     public static boolean cancelable(Creeper creeper) {
         return combat(creeper).cancelable();
+    }
+
+    static boolean tacticsEnabled(Creeper creeper, CreeperBlast.Variant variant) {
+        var tags = creeper.getTags();
+        return tags.contains("hc5_ready") && !tags.contains("hc4_blast")
+            && !tags.contains("hc5_classic_ai") && !creeper.isNoAi()
+            && profiles.enhancedAI.get() && profiles.combat(variant).variantAI.get();
+    }
+
+    public static boolean tacticsEnabled(Creeper creeper) {
+        return tacticsEnabled(creeper, CreeperBlast.Variant.of(creeper.getTags()));
+    }
+
+    public static int stormChargeTicks() {
+        return profiles.combat(CreeperBlast.Variant.TEMPESTAD).chargeIntervalSeconds.get() * 20;
+    }
+
+    static int hunterMemoryTicks() {
+        return profiles.combat(CreeperBlast.Variant.CAZADOR).searchSeconds.get() * 20;
     }
 
     public static float coverPenetration(Creeper creeper) {
@@ -136,6 +156,7 @@ public final class Core {
     }
 
     private void registerCommands(RegisterCommandsEvent event) {
+        AiLab.register(event, profiles);
         event.getDispatcher().register(Commands.literal("hc5core_choose")
             .requires(source -> source.hasPermission(2))
             .executes(context -> profiles.choose(context.getSource())));

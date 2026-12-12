@@ -3,7 +3,9 @@ package ar.hardcorecreepers.core.mixin;
 import ar.hardcorecreepers.core.CreeperBlast;
 import ar.hardcorecreepers.core.Core;
 import ar.hardcorecreepers.core.CreeperPlayerTargetGoal;
+import ar.hardcorecreepers.core.CreeperTactics;
 import ar.hardcorecreepers.core.Flashbang;
+import ar.hardcorecreepers.core.StormBlink;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -56,10 +58,16 @@ abstract class CreeperMixin {
     @Unique private int hc5$nextFlash;
     @Unique private int hc52$pressureTicks;
     @Unique private int hc52$lastPressureTick;
-    @Unique private int hc52$lastPursuitBolt = -hc52$FIRST_PURSUIT_INTERVAL;
+    @Unique private int hc52$lastPursuitBolt = -100;
     @Unique private ServerPlayer hc5$flashbangListener;
     @Unique private int hc5$flashbangLastSeen;
     @Unique private int hc5$lastFlashbangWarning;
+
+    @Inject(method="registerGoals", at=@At("TAIL"))
+    private void hc5$addTactics(CallbackInfo ci) {
+        Creeper creeper = (Creeper)(Object)this;
+        creeper.goalSelector.addGoal(3, new CreeperTactics(creeper));
+    }
 
     @Inject(method="tick", at=@At("HEAD"))
     private void hc5$tick(CallbackInfo ci) {
@@ -91,7 +99,7 @@ abstract class CreeperMixin {
             if (charge != null) speed.removeModifier(hc52$SPEED_CHARGE);
         }
 
-        if (c.tickCount % 5 == 0) hc52$showCharges(level, c);
+        if (c.tickCount % 5 == 0 && !c.isInvisible()) hc52$showCharges(level, c);
         if (swell == 0) hc5$nextFlash = 0;
         if (c.getSwellDir() > 0 || c.isIgnited()) {
             int fuse = hc52$effectiveFuse(maxSwell);
@@ -105,8 +113,12 @@ abstract class CreeperMixin {
             return;
         }
 
-        int interval = hc52$FIRST_PURSUIT_INTERVAL - 7 * hc52$pressureStage();
-        if (pursuing && swell == 0 && c.tickCount - hc52$lastPursuitBolt >= interval) {
+        if (!pursuing || swell != 0) return;
+        boolean enhanced = Core.tacticsEnabled(c);
+        // Let a newly spawned creeper land and show its approach before its first shift.
+        if (enhanced && (hc52$pressureTicks < 8 || (charge != null && charge.amount() >= hc52$MAX_SPEED_BONUS))) return;
+        int interval = enhanced ? Core.stormChargeTicks() : hc52$FIRST_PURSUIT_INTERVAL - 7 * hc52$pressureStage();
+        if (c.tickCount - hc52$lastPursuitBolt >= interval) {
             Vec3 center = c.position();
             if (hc52$visualBolt(level, center, true) && hc52$charge(c)) {
                 // Apply damage once per new charge. The actual bolt stays visual-only.
@@ -115,6 +127,11 @@ abstract class CreeperMixin {
                         && c.distanceToSqr(nearby) <= 25 && c.hasLineOfSight(nearby)) {
                         nearby.hurt(level.damageSources().lightningBolt(), 1.0f);
                     }
+                }
+                // Damage belongs to the original strike, never to the landing point.
+                if (enhanced) {
+                    int count = charge == null ? 1 : 1 + (int)Math.round(charge.amount() / hc52$SPEED_PER_CHARGE);
+                    StormBlink.tryShift(level, c, count);
                 }
             }
             hc52$boltRing(level, center, 5, 3.5);

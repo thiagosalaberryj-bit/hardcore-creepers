@@ -1,5 +1,30 @@
 # Laboratorio y pruebas
 
+Para la versión 1.4.0, usá `build/libs/hardcore-creepers-1.4.0.jar`. El [laboratorio de IA](IA.md) incluye las diez comparaciones y los controles para volver al comportamiento anterior.
+
+## Verificación de la 1.4.0
+
+El 12 de diciembre de 2026 se probó el mismo JAR en Minecraft 1.21.1 con NeoForge 21.1.265 y Java 21. SHA-256 `08139619cdc062d8847cbd78230ad9a30ca957637334488af898ce30fd6f6eb8`.
+
+| Prueba en mundos aislados | Comprobaciones superadas |
+|---|---:|
+| Diez variantes con IA actual y clásica | 20 |
+| Rastreo, cobertura y aviso del Cazador sin Improved Mobs | 40 |
+| Mismos escenarios con Improved Mobs 1.16.1 y TenshiLib 2.4.0, con rotura de bloques desactivada | 40 |
+| Cargas, salto lateral y reaparición del Tempestad | 17 |
+| Servidor dedicado local, progresión, habilidades y reglas de aparición | 21 |
+
+En la primera corrida, el Emboscador se desplazó 0,27 bloques desde el punto de aparición y superó el umbral de 0,2 de la prueba. Para distinguir el movimiento inicial de la espera efectiva, se midió la duración de la táctica y se comprobó que retomara la persecución. La segunda corrida registró 60 ticks de espera, sin desplazamiento durante la medición, y más de cuatro bloques de avance posterior.
+
+### Rastreo detrás de obstáculos
+
+1. En un mundo de prueba, prepará el laboratorio en supervivencia. En `/hc5_ia` elegí **Escenarios con bloques → Colocar muro** antes de invocar al Cazador y al Flashbang por separado.
+2. El Cazador debe detectarte recién cuando te asomes. Verificá la distorsión del nombre y el aviso rojo **TE VIO**. Escondete y movete a un costado. Comprobá que la marca roja queda fija, que te pierde tras 5 segundos y que retoma la persecución si te volvés a mostrar antes.
+3. El Flashbang debe detectarte sin haberte visto y rodear el muro sin encender la mecha mientras te cubre. Repetí a dos bloques de distancia con piedra en el medio. Dejalo inmóvil y movete sin salir de la cobertura. Debe actualizar su ruta y mantenerte como objetivo más de diez segundos. Al salir del alcance o pasar a creativo o espectador, debe perderte.
+4. Repetí la aparición detrás del muro con **1.3** y con el Normal. No deberían detectarte mientras sigas oculto. Probá con y sin Improved Mobs.
+
+En la prueba aislada con Improved Mobs 1.16.1 y `"Breaker Chance" = "0.3"`, un Normal detectó al jugador oculto. Con el valor del laboratorio (`"0"`) y sin Improved Mobs, el Normal esperó a tener visión. Para comparar los resultados, registrá también el valor de `"Breaker Sight Ignore"` en `config/improvedmobs/common.toml`.
+
 Para probar la versión 1.3.0, usá el JAR local `build/libs/hardcore-creepers-1.3.0.jar` en el perfil de pruebas **hardcore - desarrollo creepers**. En un mundo nuevo con los valores predeterminados, `/function hc5:diagnostico` debe indicar progreso inicial 0 y Core activo. Comprobá también la [configuración de variantes](DESIGN_SPEC.md#configuración-de-variantes) y la [migración](DESIGN_SPEC.md#migración-desde-versiones-anteriores). Las rutas y los comandos de Improved Mobs de las secciones históricas reproducen **V5.3 + Core V5.2**.
 
 La evidencia de compilación y carga está en el [registro del hito 1](MILESTONE_1.md). Las [pruebas del hito 2](MILESTONE_2.md) cubren mechas, daño, rayos y equipo. Las [pruebas de V5.3](V5_3.md) cubren la conversión de Normales, el tope de estadísticas y el despawn en CurseForge.
@@ -197,7 +222,7 @@ Se verificaron la conversión a dificultad 100, la limpieza de equipo y montura 
 | Demoledor | Aura y latido en cuatro bandas; acercarse acelera el latido. Dos Demoledores no suman niveles propios. Revisar transición de niveles y salida del aura. |
 | Fantasma | Invisibilidad intermitente, partículas, sonido y efectos. Probar que se pueda reconocer antes de la detonación rápida. |
 | Corruptor | Nube al explotar, no al morir por ataque. Radio/duración y renovación de efectos previstos; no dejar marcador de suerte como beneficio accidental. |
-| Tempestad | En persecución, comprobar que las ráfagas se aceleren de 48 a 13 ticks y que a los 10 s la mecha quede en 20 ticks. Cortar y retomar la mecha antes de 5 s para comprobar que conserva la presión. Al explotar, doce rayos silenciosos alrededor y el sonido normal de detonación. |
+| Tempestad | Con IA activa, probar el intervalo predeterminado de 80 ticks y los otros ajustes de 60 y 100 ticks. Verificar el máximo de cinco cargas y los saltos de cinco bloques sobre piso firme, con un lado obstruido y con ambos lados cerrados. En modo clásico verificar la aceleración de 48 a 13 ticks sin saltos. En ambos casos, a los 10 s la mecha debe quedar en 20 ticks. Cortar y retomar la mecha antes de 5 s para comprobar que conserva la presión. Al explotar, doce rayos silenciosos alrededor y el sonido normal de detonación. |
 | Rayos cosméticos | Se ven en cliente y no dañan, incendian, cargan otros creepers ni alteran pararrayos/cobre. Probar las reacciones relevantes del modpack. |
 | Persistencia | Guardar/cargar y descargar/recargar chunks conserva variante/atributos y evita acumulación de modificadores, reaparición de equipo o estados rotos. |
 | Sobrecarga eléctrica | Velocidad inicial 0,3375. El rayo central propio suma 0,02, hasta 0,4375. Tras cinco segundos sin persecución cercana se pierde el bono. Al cargar un mundo con un bono antiguo mayor de 0,10 se limita al nuevo máximo. |

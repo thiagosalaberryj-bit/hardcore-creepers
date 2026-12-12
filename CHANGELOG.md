@@ -1,5 +1,30 @@
 # Registro de cambios
 
+## 1.4.0 — 12 de diciembre de 2026
+
+Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+
+### Una táctica para cada creeper
+
+- **Normal y Acechador.** Reaccionan más rápido al verte. Los normales se separan cuando persiguen juntos al mismo jugador. El Acechador se abre en diagonal y va directo al acercarse.
+- **Emboscador.** Puede esperar hasta 3 segundos entre las hojas. Si te acercás o lo golpeás, sale de su escondite.
+- **Demoledor.** Si te vio y queda bloqueado junto a un muro durante 1,5 segundos, puede encender la mecha. Requiere la mecha no cancelable.
+- **Cazador.** Tiene que verte para iniciar la persecución. Su nombre se distorsiona y aparece el aviso rojo **TE VIO**. Si te escondés, busca el último lugar donde te vio durante 5 segundos por defecto. Si volvés a asomarte, retoma la persecución.
+- **Kamikaze.** Entre 7 y 3 bloques de distancia puede acelerar un 45 % durante 0,6 segundos. Un sonido y una estela de llamas anuncian la embestida sin incendiar el terreno.
+- **Fantasma y Corruptor.** El Fantasma alterna diagonales mientras está invisible. El Corruptor intenta interceptarte si corrés de costado.
+- **Tempestad.** Al cargarse puede desaparecer brevemente y reaparecer 5 bloques a un costado. Si no hay un destino seguro, conserva la carga y sigue a pie. Las cargas se repiten cada 4 segundos por defecto, hasta un máximo de cinco.
+- **Flashbang.** Puede detectarte detrás de obstáculos y rodearlos para seguirte. Al elegir entre jugadores cercanos, da prioridad a quien está en combate.
+
+### Configuración y laboratorio
+
+- Las tácticas vienen activadas. En **Ajustes del mundo → Inteligencia artificial** podés volver a la persecución de la 1.3.0. También podés desactivar cada táctica por separado en las habilidades de la variante.
+- Ajustá el tiempo de búsqueda del Cazador entre 1 y 30 segundos y el intervalo de carga del Tempestad entre 3 y 5 segundos.
+- En un mundo de prueba con comandos, usá `/function hc5:lab/preparar`, luego `/function hc5:lab/supervivencia` y abrí `/hc5_ia`. Compará las diez variantes con la versión anterior y probá los escenarios con hojas, muro y pasillo. Los bloques colocados permanecen en el mundo.
+
+Instalá la misma versión en cliente y servidor. Improved Mobs sigue siendo opcional.
+
+[Guía de IA](docs/IA.md) · [Guía de ajustes](docs/PERSONALIZACION.md)
+
 ## 1.3.0 — 12 de diciembre de 2026
 
 Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21

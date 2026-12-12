@@ -22,6 +22,13 @@ public record CreeperBlast(Variant variant, float power) implements ParticleOpti
         NORMAL, ACECHADOR, EMBOSCADOR, DEMOLEDOR, CAZADOR, KAMIKAZE, FANTASMA, CORRUPTOR, TEMPESTAD, FLASHBANG;
 
         private final String id = name().toLowerCase(Locale.ROOT);
+        private final String tag = "hc4_" + id;
+        private static final Variant[] ALL = values();
+
+        public static Variant of(Set<String> tags) {
+            for (Variant variant : ALL) if (tags.contains(variant.tag)) return variant;
+            return NORMAL;
+        }
 
         @Override
         public String getSerializedName() {
@@ -55,10 +62,7 @@ public record CreeperBlast(Variant variant, float power) implements ParticleOpti
     }
 
     public static CreeperBlast fromTags(Set<String> tags, float power) {
-        for (Variant variant : Variant.values()) {
-            if (tags.contains("hc4_" + variant.id)) return new CreeperBlast(variant, power);
-        }
-        return new CreeperBlast(Variant.NORMAL, power);
+        return new CreeperBlast(Variant.of(tags), power);
     }
 
     @Override

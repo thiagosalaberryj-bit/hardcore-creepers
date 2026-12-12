@@ -13,6 +13,7 @@ final class VariantProfiles {
     private static final ResourceLocation STORAGE = ResourceLocation.fromNamespaceAndPath("hc4", "variant_profiles");
 
     final ModConfigSpec spec;
+    final ModConfigSpec.BooleanValue enhancedAI;
     final ModConfigSpec.IntValue initialDifficulty;
     final ModConfigSpec.IntValue difficultyCap;
     final ModConfigSpec.IntValue appearanceCap;
@@ -21,6 +22,10 @@ final class VariantProfiles {
 
     VariantProfiles() {
         var builder = new ModConfigSpec.Builder();
+        builder.push("ai");
+        enhancedAI = builder.comment("Enable variant tactics. Off restores 1.3.0 pursuit for every variant.")
+            .define("enhancedAI", true);
+        builder.pop();
         builder.push("progression");
         initialDifficulty = builder.comment("Starting progress for new worlds only.")
             .defineInRange("initialDifficulty", 0, 0, 500);
@@ -47,6 +52,10 @@ final class VariantProfiles {
 
     CombatSettings combat(CreeperBlast.Variant variant) {
         return profiles.get(variant.getSerializedName()).combat;
+    }
+
+    double scale(CreeperBlast.Variant variant) {
+        return profiles.get(variant.getSerializedName()).scale.get();
     }
 
     int gunpowderBonus(CreeperBlast.Variant variant) {

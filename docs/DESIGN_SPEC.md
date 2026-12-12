@@ -158,6 +158,8 @@ El usuario pidió la relación entre cercanía y ritmo; esos intervalos son la p
 ### Cazador
 
 - Nombre y contorno rojos, partículas de ira.
+- Con IA por variante necesita ver al jugador para detectarlo (80 bloques de alcance base). Si lo pierde de vista, busca la última posición observada durante 5 segundos de base. Al recuperar el contacto visual, vuelve a perseguirlo.
+- El jugador detectado ve una distorsión breve en el nombre del Cazador y el aviso **TE VIO** durante 26 ticks. Hay una pausa mínima de 3 segundos entre avisos para evitar repeticiones al asomarse o al aparecer varios cazadores.
 - Velocidad base 0,4375.
 - Aceleración adicional del 30% respecto a su velocidad habitual durante 3 segundos; recarga de 12 segundos.
 - La implementación actual usa presencia de jugador en 32 bloques para iniciar la aceleración, no un evento exacto de inicio de persecución.
@@ -209,7 +211,7 @@ El prototipo identifica la nube vanilla con un efecto marcador de suerte de ampl
 - 50% de resistencia al empuje.
 - Su explosión aplica Lentitud III 6 s y Oscuridad 8 s a quien reciba el impacto.
 - Rayos como entidades visuales auténticas de Minecraft, además de conservar las partículas que le gustaron al usuario.
-- Durante la persecución, con un jugador como objetivo a 20 bloques o menos, cae un rayo sobre el Tempestad y cinco en un círculo de radio 3,5. Los seis salen en el mismo tick. El intervalo entre ráfagas baja de 48 a 13 ticks en tramos de 7 ticks.
+- Durante la persecución, con un jugador como objetivo a 20 bloques o menos, cae un rayo sobre el Tempestad y cinco en un círculo de radio 3,5. Los seis salen en el mismo tick. Con la IA por variante, la primera carga llega tras 8 ticks y las siguientes cada 80 ticks por defecto (configurable de 60 a 100 en pasos de 20). Cada carga permite un salto lateral de 5 bloques con desaparición breve. Las ráfagas de persecución se detienen al completar cinco cargas. En modo clásico el intervalo baja de 48 a 13 ticks en tramos de 7 ticks y no hay saltos.
 - Cada 40 ticks de persecución cercana se acorta la mecha. Con el valor predeterminado los tramos son 60, 52, 44, 36, 28 y 20 ticks. Los rayos de la mecha se concentran al final, con un mínimo de 3 ticks entre ellos. El siseo es el normal del creeper.
 - Cancelar la mecha conserva el tiempo acumulado. El contador se reinicia tras 100 ticks sin perseguir a un jugador a 20 bloques o menos. `[tempestad].fuseTicks` sigue definiendo la mecha inicial.
 - Al explotar, salen 12 rayos en un círculo de radio 4.
@@ -224,6 +226,7 @@ El Core gestiona las descargas, la mecha real y la sobrecarga del Tempestad. El 
 ### Flashbang
 
 - Nombre blanco, 1 HP y velocidad base de 0,75. Su alcance de seguimiento es de 128 bloques.
+- Con IA por variante detecta y sigue a los jugadores aunque estén ocultos. Conserva la preferencia por jugadores en combate y necesita ver al objetivo para encender la mecha.
 - El aviso empieza al detectar a un jugador visible aunque el creeper todavía esté buscando una ruta. Puede continuar hasta 2 segundos si pierde la vista del jugador. Se repite cada 2 s a más de 60 bloques, cada segundo entre 41 y 60 bloques, cada 0,5 s a más de 20 y hasta 40 bloques y cada 0,2 s a 20 bloques o menos. El volumen sube de 0,25 a 60 bloques o más hasta 1,4 a quemarropa. La mezcla usa el control de criaturas hostiles.
 - Mecha de 5 ticks y potencia 1. Al detonar, aplica pantalla blanca y un pitido continuo durante 5 segundos a jugadores en supervivencia expuestos hasta a 5 bloques del centro.
 - El destello aparece de golpe sobre toda la pantalla, incluido el chat, y se desvanece en el último segundo. El pitido dura todo el efecto. Una nueva detonación que renueva el efecto extiende el mismo tono. El terreno queda intacto.

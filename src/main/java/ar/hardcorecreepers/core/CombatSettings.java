@@ -8,12 +8,16 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Server abilities. Only bounded numbers and fixed tokens enter the datapack macros. */
 final class CombatSettings {
     private final ModConfigSpec.BooleanValue cancelable;
+    final ModConfigSpec.BooleanValue variantAI;
     private final ModConfigSpec.DoubleValue knockback, penetration;
     private final List<Effect> effects = new ArrayList<>();
     private ModConfigSpec.IntValue range, cooldown, duration;
+    ModConfigSpec.IntValue chargeIntervalSeconds, searchSeconds;
 
     CombatSettings(ModConfigSpec.Builder builder, String id) {
         builder.push("abilities");
+        variantAI = builder.comment("Use this variant's tactics when enhancedAI is enabled.")
+            .define("variantAI", true);
         cancelable = builder.define("cancelableFuse", switch (id) {
             case "normal", "acechador", "demoledor", "kamikaze", "corruptor" -> false;
             default -> true;
@@ -30,6 +34,9 @@ final class CombatSettings {
         };
         penetration = builder.defineInRange("coverPenetration", floor, 0, 1);
         switch (id) {
+            case "tempestad" -> chargeIntervalSeconds = builder
+                .comment("Seconds between Tempestad pursuit charges with variant AI. First charge on contact.")
+                .defineInRange("chargeIntervalSeconds", 4, 3, 5);
             case "emboscador" -> {
                 proximity(builder, 4, 300);
                 effect(builder, "slowness", 4, 4);
@@ -37,6 +44,8 @@ final class CombatSettings {
                 effect(builder, "poison", 12, 2);
             }
             case "cazador" -> {
+                searchSeconds = builder.comment("Seconds spent searching the last visible position after losing sight.")
+                    .defineInRange("searchSeconds", 5, 1, 30);
                 proximity(builder, 4, 240);
                 effect(builder, "weakness", 6, 2);
             }

@@ -1,6 +1,8 @@
 # Personalización de Hardcore Creepers
 
-Esta guía corresponde a la versión 1.3.0. Los nuevos valores predeterminados incluyen afinidades de bioma, botín adicional y cambios de equilibrio del Tempestad.
+La versión 1.4.0 conserva los ajustes de la 1.3.0 y agrega [tácticas de persecución y escenarios de comparación](IA.md).
+
+En **Ajustes del mundo → Inteligencia artificial**, desactivá **IA por variante** para recuperar la persecución de la 1.3.0. En el archivo del servidor corresponde a `enhancedAI = false` dentro de `[ai]`. Para desactivar solo una variante, entrá en sus **Habilidades** y apagá **Usar táctica propia**. Por ejemplo, usá `variantAI = false` en la sección existente `[demoledor.abilities]`. Ambos ajustes están activos por defecto.
 
 En una partida individual, abrí **Esc → Mods → Hardcore Creepers → Configurar**. En cada sección, **Undo** deshace cambios y **Reset** restaura los valores originales. Volvé con **Aceptar** hasta salir de la configuración para guardar. Los campos decimales usan punto.
 
@@ -65,6 +67,10 @@ dimensionWeights = ["minecraft:the_nether=0.5"]
 Las listas usan una regla por fila en el menú, con el formato `namespace:id=peso`. Si repetís una clave se aplica la última. Una regla explícita de bioma reemplaza su afinidad. Las dimensiones sin regla usan 1 para el Overworld y 0 para el resto. Estas reglas clasifican creepers que ya existen. Para que aparezcan en otras dimensiones también debe haber una fuente de creepers. La tormenta eléctrica tiene su propio valor, además de la bonificación original del Tempestad.
 
 ## Habilidades
+
+Con **IA por variante** activa, el Cazador necesita verte para detectarte. Si te ocultás, busca tu última posición visible durante 5 segundos. Podés ajustar **Cazador → Habilidades → Segundos de búsqueda** entre 1 y 30 segundos con `searchSeconds` en `[cazador.abilities]`. El Flashbang te detecta y te sigue por distancia aunque haya obstáculos. Ambos usan el alcance de seguimiento de su variante (`followRange`, de base 80 y 128 bloques respectivamente).
+
+El Tempestad inicia las cargas tras 8 ticks de persecución cercana con la IA activa. Ajustá **Segundos entre cargas** en sus habilidades, o `chargeIntervalSeconds` en `[tempestad.abilities]` del servidor. Admite 3, 4 o 5 segundos, con 4 como valor inicial. El salto lateral de 5 bloques se intenta al recibir una carga y no aplica daño al llegar. El modo clásico conserva el ritmo progresivo anterior sin saltos.
 
 El Tempestad puede acumular cinco cargas de velocidad de 0,02 cada una. Tras cinco segundos sin perseguir a un jugador a 20 bloques o menos las pierde. Cada carga nueva causa 1 punto de daño eléctrico base a jugadores visibles a cinco bloques o menos. Los rayos de la mecha y de los anillos siguen siendo visuales y ninguna de estas descargas genera fuego.
 
