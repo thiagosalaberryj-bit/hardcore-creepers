@@ -36,7 +36,9 @@ team modify hc4_corruptor color dark_purple
 team add hc4_tempestad
 team modify hc4_tempestad color blue
 team add hc4_flashbang
+team add hc4_singularidad
 team modify hc4_flashbang color white
+team modify hc4_singularidad color light_purple
 tellraw @a {"translate":"hc5core.lab.loaded","color":"gold"}
 
 scoreboard objectives add hc5.base dummy

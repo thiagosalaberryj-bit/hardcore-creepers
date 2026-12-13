@@ -1,6 +1,6 @@
-# Hardcore Creepers · 40 logros y recompensas
+# Hardcore Creepers · 43 logros y recompensas
 
-Borrador de diseño para discutir antes de programar. El catálogo incluye 37 logros públicos y 3 secretos. Los premios se expresan en niveles completos. Cada jugador cobra una sola vez por mundo.
+Catálogo de desarrollo tras la revisión de la etapa 6 con los valores predeterminados de `GoalSettings` y `GoalRewards`. Hay 40 logros públicos y 3 secretos. Cada jugador cobra una vez por mundo y recibe niveles completos. El servidor puede personalizar los premios.
 
 [Ver los conceptos de la portada, las fichas y los trofeos](CONCEPTOS_BESTIARIO.md)
 
@@ -10,67 +10,69 @@ Borrador de diseño para discutir antes de programar. El catálogo incluye 37 lo
 |---|---|---|
 | 1 | Fichas con barras, comparación de daño en corazones, detalles y progreso de estudio en el Diario | Implementada en desarrollo. [Guía y capturas](BESTIARIO.md) |
 | 2 | Portada en píxeles, marcadores del libro, estadísticas personales y navegación de logros | Implementada en desarrollo. [Guía y capturas](BESTIARIO.md#marcadores) |
-| 3 | Guardado por jugador, cobro único, niveles completos, objetos e iconos propios | Implementada en desarrollo. Activos los logros 1 a 17. El certificado ya se entrega como libro firmado. |
+| 3 | Guardado por jugador, cobro único, niveles completos, objetos e iconos propios | Implementada en desarrollo. Activos los logros 1 a 17. El diploma se entrega al cobrar el logro 7. |
 | 4 | Supervivencia, desafíos de variante, temporizadores y condiciones alternativas según la configuración | Implementada en desarrollo. Se pueden cobrar los logros 18 a 37. La reserva del trofeo se guarda por separado. |
-| 5 | Diez trofeos a escala, partículas y placas doradas con contador sincronizado | Pendiente |
-| 6 | Los tres secretos, Tempestad dorado, disco original, cuadro y acabado visual del certificado | Pendiente |
+| 5 | Diez trofeos a escala, partículas y placas doradas con contador sincronizado | Implementada en desarrollo. [Cómo cobrarlos y colocarlos](BESTIARIO.md#trofeos). |
+| 6 | Los tres secretos, Tempestad dorado, disco original, cuadro y diploma de pared | Implementada en desarrollo. Los 43 logros están activos. |
 | 7 | Pruebas completas en cliente y servidor, partidas existentes, traducciones y balance de premios | Pendiente |
 
-En cada etapa se comprueban las traducciones y las funciones incorporadas. Ninguna etapa pendiente entrega premios en la versión de prueba actual.
+Los 43 logros suman **470 niveles completos**. Descubrimiento aporta 68, combate 121, supervivencia 76, desafíos 102, secretos 45 y Singularidad 58. Los premios se cobran en el libro y conservan la fracción de la barra de experiencia.
 
 ## 1. Descubrimiento · 7
 
-| Nº | Logro | Objetivo | Premio propuesto |
+| Nº | Logro | Objetivo | Premio |
 |---:|---|---|---|
 | 01 | Primeras páginas | Fabricá el bestiario. | +1 nivel |
 | 02 | ¿Qué fue eso? | Descubrí tu primera variante especial. | +2 niveles |
 | 03 | Naturalista | Descubrí 5 variantes. | +5 niveles |
 | 04 | Investigador | Estudiá 3 variantes. | +5 niveles |
-| 05 | Especialista de campo | Estudiá 5 variantes. | +10 niveles y 5 esmeraldas |
-| 06 | Los conozco a todos | Descubrí las 10 variantes. | +15 niveles y una cabeza de creeper |
-| 07 | Experto en explosivos | Estudiá las 10 variantes. | +30 niveles y certificado de maestría |
+| 05 | Especialista de campo | Estudiá 5 variantes. | +10 niveles y 8 esmeraldas |
+| 06 | Los conozco a todos | Descubrí las 11 variantes. | +15 niveles y una cabeza de creeper |
+| 07 | Experto en explosivos | Estudiá las 11 variantes. | +30 niveles y diploma de maestría |
 
-El Normal cuenta entre las diez fichas. Estudiar exige tres bajas por defecto y respeta el requisito elegido en el servidor.
+El Normal cuenta entre las once fichas. Estudiar exige tres bajas por defecto y respeta el requisito elegido en el servidor.
 
 ## 2. Combate · 10
 
-| Nº | Logro | Objetivo | Premio propuesto |
+| Nº | Logro | Objetivo | Premio |
 |---:|---|---|---|
 | 08 | Primera sangre | Derrotá a tu primer creeper. | +1 nivel |
 | 09 | Exterminador | Derrotá a 50 creepers. | +5 niveles y 16 de pólvora |
 | 10 | Control de plagas | Derrotá a 100 creepers. | +10 niveles y 32 de pólvora |
-| 11 | Enemigo público | Derrotá a 250 creepers. | +15 niveles y 10 esmeraldas |
-| 12 | Extinción verde | Derrotá a 500 creepers. | +20 niveles y 3 diamantes |
-| 13 | Pesadilla de los creepers | Derrotá a 1.000 creepers. | +30 niveles, 5 diamantes y 64 de pólvora |
+| 11 | Enemigo público | Derrotá a 250 creepers. | +15 niveles y 16 esmeraldas |
+| 12 | Extinción verde | Derrotá a 500 creepers. | +20 niveles y 1 lingote de netherita |
+| 13 | Pesadilla de los creepers | Derrotá a 1.000 creepers. | +30 niveles, 3 lingotes de netherita y 64 de pólvora |
 | 14 | Desde la otra punta | Derrotá a un creeper desde al menos 50 bloques. Medí la distancia al lanzar el proyectil. | +5 niveles |
-| 15 | David contra Goliat | Derrotá a un Demoledor sin llevar armadura durante el combate. | +10 niveles y un libro de Protección contra explosiones IV |
-| 16 | Intocable | Derrotá a 10 creepers consecutivos sin recibir daño de ninguna fuente. | +10 niveles y una manzana dorada |
-| 17 | Contrarreloj | Derrotá a un creeper con la mecha encendida. | +3 niveles |
+| 15 | David contra Goliat | Derrotá a un Demoledor sin armadura en todo el combate. El golpe final debe ser directo con espada. | +10 niveles y un libro de Protección contra explosiones IV |
+| 16 | Intocable | Derrotá a 10 creepers consecutivos sin recibir daño de creepers. | +10 niveles y 1 manzana dorada encantada |
+| 17 | Antes del trueno | Derrotá a un Tempestad mientras carga su explosión, con la mecha encendida. | +15 niveles y 1 tridente con Lealtad III e Irrompibilidad III |
 
 ## 3. Supervivencia · 10
 
-| Nº | Logro | Objetivo | Premio propuesto |
+| Nº | Logro | Objetivo | Premio |
 |---:|---|---|---|
-| 18 | Por los pelos | Sobreviví a una explosión de creeper con medio corazón, sin activar un tótem. | +10 niveles y 2 manzanas doradas |
+| 18 | Por los pelos | Sobreviví a una explosión de creeper con medio corazón, sin activar un tótem. | +10 niveles y 5 manzanas doradas |
 | 19 | ¡Mis oídos! | Sobreviví hasta que termine el efecto de un Flashbang. | +2 niveles |
-| 20 | A oscuras | Derrotá a un Fantasma mientras sufrís oscuridad. | +8 niveles y 5 esmeraldas |
-| 21 | Tierra contaminada | Pasá 10 segundos seguidos dentro de una nube de Corruptor y sobreviví. | +5 niveles y una manzana dorada |
+| 20 | A oscuras | Derrotá a un Fantasma mientras sufrís oscuridad. | +8 niveles y 8 esmeraldas |
+| 21 | Tierra contaminada | Pasá 10 segundos seguidos dentro de una nube de Corruptor y sobreviví. | +5 niveles y 5 manzanas doradas |
 | 22 | A corazón lleno | Recuperá toda tu vida después de perder corazones por la explosión de cualquier creeper, sin morir en el intento. | +5 niveles |
-| 23 | Pararrayos | Sobreviví a cinco cargas que te alcancen del mismo Tempestad. | +10 niveles y 2 diamantes |
+| 23 | Pararrayos | Sobreviví a cinco cargas que te alcancen del mismo Tempestad. | +10 niveles y 1 lingote de netherita |
 | 24 | Antibombas | Activá un tótem de inmortalidad por la explosión de un creeper. | +5 niveles y un tótem de inmortalidad |
 | 25 | Una noche movida | Sobreviví a explosiones de tres variantes distintas durante una misma noche. | +8 niveles y un libro de Caída de pluma IV |
-| 26 | ¿Otra vez vos? | Morí cinco veces por la misma variante. En mundos con muerte permanente, sobreviví cinco veces con dos corazones o menos frente a esa variante. | +3 niveles |
-| 27 | Superviviente | Sobreviví a 100 explosiones de creepers. | +20 niveles y 15 esmeraldas |
+| 26 | ¿Otra vez vos? | Sobreviví cinco veces a explosiones de una misma variante. Perdé vida sin bloquear, quedá con 2 corazones o menos y seguí vivo 5 segundos. Igual en ambos modos. | +3 niveles |
+| 27 | Superviviente | Sobreviví a 100 explosiones de creepers. | +20 niveles y 24 esmeraldas |
+
+Una explosión del propio creeper no cuenta como una baja para el jugador. En Intocable, el daño de otros mobs y las caídas no interrumpen la racha. Sí cuentan el daño de creepers, las cargas del Tempestad y la descomposición de la nube del Corruptor.
 
 Para acumular explosiones sobrevividas hay que recibir daño o empuje y seguir vivo cinco segundos después. Cada explosión cuenta una sola vez. El 22 tiene su propia condición. Se inicia cuando la explosión resta vida real y se completa al volver a la vida máxima por cualquier método. No hay límite de tiempo. Morir cancela el intento.
 
 ## 4. Desafíos de variante · 10
 
-Cada uno entrega el trofeo de la variante indicada, además de los niveles. La idea es que se pueda ganar por habilidad aunque todavía falten bajas para completar la ficha.
+Estudiá primero la variante correspondiente. La baja que completa el estudio todavía no sirve para el desafío. Los contadores de bajas de estos desafíos empiezan después del estudio. Cada uno entrega el trofeo de su variante, además de los niveles. Los trofeos que ya habías ganado siguen siendo tuyos.
 
 | Nº | Variante | Logro | Objetivo | Niveles |
 |---:|---|---|---|---:|
-| 28 | Normal | Viejo conocido | Derrotá a 25 normales. | +5 |
+| 28 | Normal | Viejo conocido | Derrotá a 25 normales después del estudio. | +5 |
 | 29 | Acechador | Te vi venir | Derrotalo durante el flanqueo o hasta 3 segundos después. | +8 |
 | 30 | Emboscador | Emboscada fallida | Derrotalo en los 10 segundos posteriores a que abandone su escondite entre las hojas. | +8 |
 | 31 | Demoledor | Demolición controlada | Derrotalo mientras tiene la mecha encendida. | +12 |
@@ -93,13 +95,23 @@ Cada uno entrega el trofeo de la variante indicada, además de los niveles. La i
 
 Ocultar título, condición y premio hasta conseguirlos. Mostrar solamente tres casillas con interrogaciones en el libro. Las pistas siguientes son opcionales.
 
-| Nº | Secreto | Objetivo | Premio propuesto | Pista |
+| Nº | Secreto | Objetivo | Premio | Pista |
 |---:|---|---|---|---|
 | 38 | Lado B | Conseguí que una flecha de esqueleto dé el golpe final a un creeper especial que te estaba persiguiendo. | +10 niveles y el disco original «Último siseo» | A veces el mejor músico del mundo tiene huesos. |
 | 39 | Foto de familia | Con el bestiario en la mano, mantené a tres variantes especiales distintas a 12 bloques o menos durante 5 segundos y sobreviví. | +15 niveles y un cuadro exclusivo con las diez variantes | Para la foto tienen que salir todos juntos. |
-| 40 | Museo de la pólvora | Reclamá tus diez trofeos, colocá uno de cada tipo a 8 bloques o menos de vos y abrí el bestiario en medio de la colección. | +20 niveles y un Tempestad dorado con detalles eléctricos | Diez pedestales y un libro abierto. |
+| 40 | Museo de la pólvora | Reclamá tus once trofeos, colocá uno de cada tipo a 8 bloques o menos de vos y abrí el bestiario en medio de la colección. | +20 niveles, un Tempestad dorado y una estrella del Nether | Once pedestales y un libro abierto. |
 
-El disco se suma al botín habitual. Para el secreto 38, gana el jugador perseguido al morir el creeper. El 40 exige los diez desafíos propios y diez trofeos distintos colocados. Mover un trofeo no elimina un logro ya obtenido.
+El disco se suma al botín habitual. Para el secreto 38, gana el jugador perseguido al morir el creeper. El 40 exige los once desafíos propios y once trofeos distintos colocados. Mover un trofeo no elimina un logro ya obtenido.
+
+## Singularidad
+
+| ID | Logro | Condición | Premio |
+|---|---|---|---|
+| 41 | Horizonte de sucesos | Después de estudiarlo, derrotalo con espada bajo la atracción en el último 20 % de la mecha. | +25 niveles y trofeo de Singularidad |
+| 42 | Velocidad de escape | En la segunda mitad de la mecha, salí del campo con una perla de ender y sobreviví al viaje. | +15 niveles y 16 perlas de ender |
+| 43 | Órbita imposible | Bajo la atracción, derrotalo con una flecha desde al menos 6 bloques en la primera mitad de la mecha. | +18 niveles y una manzana dorada encantada |
+
+La variante se puede debilitar antes de la activación. Si el servidor desactiva su táctica se aplica la alternativa de cinco bajas. El trofeo requiere completar primero el estudio y empieza a contar después. Los secretos conservan sus identificadores 38, 39 y 40. El cuadro mantiene el diseño con los diez originales.
 
 ## 6. Objetos y presentación
 
@@ -109,7 +121,7 @@ La portada de 16 × 16 píxeles muestra de frente la tapa verde bosque y la cara
 
 ### Atributos y daño estimado
 
-Conservar el libro abierto, el modelo de la izquierda y las cuatro pestañas. Desde la primera derrota, acompañar los valores de vida, velocidad, potencia y mecha inicial con barras de diez segmentos. Cada barra compara ese atributo con el valor más alto entre las diez variantes para el perfil y la dificultad actuales. Una mecha más larga representa más tiempo para reaccionar. Los números conservan su precisión. Un botón «Detalles» permite consultar tamaño, detección, multiplicador de daño, cancelación de la mecha y penetración.
+Conservar el libro abierto, el modelo de la izquierda y las cuatro pestañas. Desde la primera derrota, acompañar los valores de vida, velocidad, potencia y mecha inicial con barras de diez segmentos. Cada barra compara ese atributo con el valor más alto entre las once variantes para el perfil y la dificultad actuales. Una mecha más larga representa más tiempo para reaccionar. Los números conservan su precisión. Un botón «Detalles» permite consultar tamaño, detección, multiplicador de daño, cancelación de la mecha y penetración.
 
 En «Daño estimado», mostrar cuántos corazones perderías a 3, 5 y 8 bloques en terreno abierto. Ofrecer «Tu equipo» y «Sin armadura». Conservar la tabla «Distancia / Daño / Te quedan» para todas las variantes y cantidades de daño. Usar un solo icono junto a cada cifra y mostrar la vida actual.
 
@@ -127,14 +139,14 @@ La cuenta se haría con las reglas de daño del servidor, el perfil, la dificult
 
 ### Trofeos colocables
 
-- Registrar diez bloques decorativos y una edición dorada, cada uno con su objeto de inventario. Compartir la geometría del pedestal y el código de dibujo.
+- Registrar once bloques decorativos y una edición dorada, cada uno con su objeto de inventario. Compartir la geometría del pedestal y el código de dibujo.
 - Diez bases iguales de piedra oscura con placa de oro envejecido, remaches y letras oscuras. Las miniaturas conservan sus colores originales y se orientan al colocarlas. La única figura completamente dorada es el Tempestad de «Museo de la pólvora». El Tempestad común sigue verde con electricidad celeste.
 - Usar el modelo que Minecraft ya tiene cargado, como en el bestiario. Dibujar la miniatura sobre el pedestal sin invocar una criatura. La figura queda quieta, sin IA, daño, sonidos de combate ni cuenta para el límite de criaturas.
 - Partículas locales de baja frecuencia cerca del jugador. Por ejemplo, chispas amarillas para el Acechador, llamas de alma para el Fantasma, polvo violeta para el Corruptor y electricidad para el Tempestad. Respetar los ajustes gráficos.
 - La placa muestra siempre el nombre traducido arriba y las bajas de esa variante abajo. Medir el texto con la fuente activa. Si no entra «1.234 bajas», quitar la palabra y conservar «1.234». Para cifras de cinco dígitos o más usar «12,3 mil», «1,2 M» o «1,2 mil M» según corresponda. Truncar a una decimal para evitar anticipar hitos. Al apuntar, mostrar el nombre, el dueño y la cifra exacta, por ejemplo «12.345 bajas». Respetar el idioma del jugador y el singular.
 - Propuesta para multijugador. Vincular cada premio a quien lo ganó. El servidor actualiza las placas desde su diario con cada nueva baja, incluyendo las anteriores al premio. Los visitantes ven la misma cifra. Al mover el bloque, recargar la zona o desconectarse el dueño se conservan la identidad y el último total. Ambos Tempestad comparten contador.
 
-Escalas propuestas para las figuras, relativas al trofeo Normal. El Flashbang comparte tamaño con el Normal en el mundo. Solo su miniatura se reduce para distinguirlos. El Tempestad dorado conserva la altura del común.
+Escalas de las figuras, relativas al trofeo Normal. El Flashbang comparte tamaño con el Normal en el mundo. Solo su miniatura se reduce para distinguirlos. El Tempestad dorado conserva la altura del común.
 
 | Figura | Escala | Figura | Escala |
 |---|---:|---|---:|
@@ -143,22 +155,25 @@ Escalas propuestas para las figuras, relativas al trofeo Normal. El Flashbang co
 | Emboscador | 85 % | Corruptor | 130 % |
 | Flashbang | 95 % | Tempestad | 150 % |
 | Normal | 100 % | Demoledor | 180 % |
+| Singularidad | 40 % | | |
 
 ### Disco original «Último siseo»
 
-Componer una pista propia de unos 2 minutos. Empezar con percusión de madera y notas suaves, introducir un siseo rítmico grabado o sintetizado por nosotros y desarrollar una melodía de campanas con un final de tormenta. Evitar sonidos que se confundan con avisos reales durante el juego. Registrar el disco para la tocadiscos de Minecraft 1.21.1, con portada, título y créditos. Música pendiente de composición.
+La [pista original](../assets/musica/Ultimo-siseo.mp3) dura dos minutos. Tiene 48 compases a 96 pulsos por minuto, percusión de madera, siseo rítmico, campanas y tormenta sintetizada. El [generador](../design/ultimo_siseo.py) produce el MP3 estéreo y el OGG mono para el tocadiscos. El comparador emite una señal de 12.
 
-### Certificado y cuadro
+Como alternativa para escuchar, [Punto de fuga](../assets/musica/Punto-de-fuga.mp3) dura 2 min 43 s a 113 pulsos por minuto. El [generador](../design/punto_de_fuga.py) produce la mezcla y las cinco pistas sincronizadas. El disco del juego mantiene «Último siseo».
 
-El certificado muestra nombre del jugador, día, bajas, muertes y perfil activo al reconocer el estudio completo. El cuadro sería una ilustración original para la sala de trofeos. No otorgan ventajas de combate.
+### Diploma y cuadro
+
+El diploma muestra nombre del jugador, día, bajas, muertes y perfil activo al reconocer el estudio completo. En Logros → Descubrimiento → Experto en explosivos podés reponerlo con los datos originales. Los 30 niveles se entregan una sola vez. El cuadro muestra las diez variantes en dos filas simétricas con partículas animadas.
 
 ## 7. Libro, avances y cobro
 
 - Tres marcadores laterales sobre el libro actual. Verde para Bestiario, dorado para Logros y rojo para Estadísticas.
-- En Logros, mostrar total sobre 40, progreso por categoría, secretos ocultos y cantidad de premios pendientes. Cada ficha incluye requisito, avance, dificultad y premio. Integrar una pestaña propia en los avances de Minecraft.
+- En Logros, mostrar total sobre 43, progreso por categoría, secretos ocultos y cantidad de premios pendientes. Cada ficha incluye requisito, avance, dificultad y premio. Integrar una pestaña propia en los avances de Minecraft.
 - En Estadísticas, resumir bajas, muertes, variante más derrotada, encuentros y trofeos obtenidos. Mantener el detalle individual en cada ficha.
 - Clasificar como avance los objetivos sencillos, desafío los de habilidad y legendario los hitos mayores. Usar principalmente niveles en los sencillos, niveles y objetos vanilla en los intermedios, y coleccionables exclusivos en los especiales.
 - Cobro manual por defecto. El servidor valida el logro y entrega niveles completos conservando la fracción de barra. Si falta espacio, dejar todo el premio pendiente. Impedir el doble cobro al repetir clic, reconectar, morir o cambiar de libro.
 - Guardar por jugador y mundo el avance, la fecha, el estado de cobro y la recompensa pendiente. Reconocer el historial del diario cuando demuestre un objetivo. Los desafíos que necesiten una secuencia de eventos empiezan a medirse desde la actualización.
-- Configuración del servidor para activar premios, ajustar niveles y requisitos, habilitar objetos y trofeos, elegir cobro automático y excluir creativo y laboratorio por defecto. Si se desactivan trofeos, proponer que Museo de la pólvora se complete al reunir los diez desafíos y abrir el libro.
-- Revisar la economía antes de programar. Los niveles completos valen más a niveles altos. Las cifras de esta lista son propuestas y se acumulan entre categorías. Los premios exclusivos se obtienen a través del libro, sin añadir drops especiales a los creepers.
+- El servidor permite ajustar niveles y algunos requisitos, habilitar objetos y trofeos, y elegir cobro automático. Por defecto se excluyen creativo y laboratorio. Sin objetos o trofeos, Museo de la pólvora se completa al reunir los once desafíos y abrir el libro. En ese caso solo otorga niveles.
+- El balance queda pendiente para la etapa 7. Los niveles completos valen más a niveles altos. Las recompensas se acumulan entre categorías. Los premios exclusivos se obtienen a través del libro, sin añadir drops especiales a los creepers.

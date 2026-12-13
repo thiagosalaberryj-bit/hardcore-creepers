@@ -1,0 +1,187 @@
+package ar.hardcorecreepers.core;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** One server-side field per fuse. Never persist growth, exposure or an unfinished escape. */
+public final class Singularity {
+    static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, "hc5core");
+    private static final Holder<SoundEvent> PULSE = SOUNDS.register("singularity.pulse", SoundEvent::createVariableRangeEvent);
+    private static final Holder<SoundEvent> COLLAPSE = SOUNDS.register("singularity.collapse", SoundEvent::createVariableRangeEvent);
+    public static final Holder<SoundEvent> IMPACT = SOUNDS.register("singularity.impact", SoundEvent::createVariableRangeEvent);
+    private static final String REMAINING = "hc5core:collapse_ticks";
+    public static final int OPEN_TICKS = 13;
+    public static final int CLOSE_TICKS = 5;
+    private static final int HOLD_TICKS = 20;
+    private static final int COLLAPSE_TICKS = OPEN_TICKS + HOLD_TICKS + CLOSE_TICKS;
+    private static final ResourceLocation GROWTH = ResourceLocation.parse("hc5core:collapse");
+    private static final Map<Creeper, Singularity> active = new WeakHashMap<>();
+    private static final Map<ServerPlayer, Escape> escapes = new WeakHashMap<>();
+    private record Escape(Vec3 center, int radius, long tick, ResourceLocation dimension) {}
+    private final Map<ServerPlayer, Long> pulled = new WeakHashMap<>();
+    private double progress;
+    private int nextPulse;
+
+    private static boolean valid(ServerPlayer p) {
+        return p.isAlive() && !p.isCreative() && !p.isSpectator() && !p.getAbilities().flying;
+    }
+
+    public static boolean collapsing(Creeper c) {
+        return c.getPersistentData().contains(REMAINING);
+    }
+
+    // Retain the real source until vanilla can detonate it once. Persist the countdown
+    // so reloading the chunk neither resets the fuse nor skips straight to damage.
+    public static boolean hold(Creeper c, ServerLevel world, int power) {
+        var data = c.getPersistentData();
+        if (collapsing(c)) {
+            int ticks = data.getInt(REMAINING) - 1;
+            data.putInt(REMAINING, ticks);
+            return ticks > 0;
+        }
+        data.putInt(REMAINING, COLLAPSE_TICKS);
+        active.remove(c);
+        c.ignite();
+        c.setNoAi(true);
+        c.setNoGravity(true);
+        c.setInvulnerable(true);
+        c.setInvisible(true);
+        c.setCustomNameVisible(false);
+        c.setDeltaMovement(Vec3.ZERO);
+        var scale = c.getAttribute(Attributes.SCALE);
+        if (scale != null) {
+            scale.removeModifier(GROWTH);
+            scale.setBaseValue(.0625);
+        }
+        world.sendParticles(CreeperBlast.HORIZON.get(), c.getX(), c.getY() + 1.65, c.getZ(),
+            0, power, COLLAPSE_TICKS, 0, 1);
+        world.playSound(null, c.blockPosition(), COLLAPSE.value(), SoundSource.HOSTILE, 1.6f, 1f);
+        return true;
+    }
+
+    public static void tick(Creeper c, ServerLevel world, int elapsed, int limit) {
+        var scale = c.getAttribute(Attributes.SCALE);
+        var settings = Core.combat(c);
+        boolean enabled = Core.tacticsEnabled(c);
+        if (enabled && !c.isIgnited() && c.getTarget() instanceof ServerPlayer target && valid(target)
+            && c.distanceToSqr(target) <= Math.pow(settings.triggerDistance.get(), 2) && c.hasLineOfSight(target)) {
+            c.setSwellDir(1);
+            if (!Core.cancelable(c)) c.ignite();
+        }
+        if (!enabled || !c.isIgnited() && c.getSwellDir() <= 0) {
+            if (scale != null) scale.removeModifier(GROWTH);
+            active.remove(c);
+            if (enabled && c.tickCount % 8 == 0)
+                world.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL,
+                    c.getX(), c.getY(.5), c.getZ(), 4, .25, .25, .25, .025);
+            return;
+        }
+        c.getNavigation().stop();
+        var field = active.computeIfAbsent(c, ignored -> new Singularity());
+        field.progress = (elapsed + 1.0) / Math.max(1, limit);
+        double t = Math.min(1, field.progress);
+        if (scale != null && elapsed % 2 == 0) {
+            double growth = elapsed + 2 >= limit ? 1 : t * t;
+            double add = Math.max(0, settings.finalScale.get() - scale.getBaseValue()) * growth;
+            double size = scale.getBaseValue() + add;
+            // Low ceilings cap physical growth. The field continues to charge.
+            if (world.noCollision(c, AABB.ofSize(c.position().add(0, .85 * size, 0), .6 * size, 1.7 * size, .6 * size)))
+                scale.addOrUpdateTransientModifier(new AttributeModifier(GROWTH, add, AttributeModifier.Operation.ADD_VALUE));
+        }
+        // Overlap the original pulse so the field sounds continuous as it accelerates.
+        if (elapsed >= field.nextPulse && (elapsed == 0 || limit - elapsed >= 4)) {
+            world.playSound(null, c.blockPosition(), PULSE.value(), SoundSource.HOSTILE, 1.3f, (float)(.8 + .5 * t));
+            field.nextPulse = elapsed + (int)Math.round(8 - 4 * t);
+        }
+        int radius = settings.range();
+        if (elapsed % 3 == 0)
+            PacketDistributor.sendToPlayersTrackingEntity(c, new GravityWave(c.getId(), radius, elapsed, (float)t));
+        if (elapsed < Math.min(10, limit / 5)) return;
+        for (ServerPlayer p : world.getEntitiesOfClass(ServerPlayer.class, c.getBoundingBox().inflate(radius), Singularity::valid)) {
+            if (p.distanceToSqr(c) > radius * radius || !c.hasLineOfSight(p)) continue;
+            Vec3 offset = c.position().subtract(p.position()).multiply(1, 0, 1);
+            if (offset.lengthSqr() > .36) {
+                double force = settings.gravity.get() * (.60 + .90 * t);
+                Vec3 inward = offset.normalize();
+                // Bend the existing pull without adding speed. Ease back to radial inside sword reach.
+                double turn = Math.clamp((offset.length() - 2.5) / 3, 0, 1) * (.66 + .24 * t);
+                Vec3 pull = inward.yRot((float)turn);
+                double impulse = Math.min(force, .39 - p.getDeltaMovement().dot(pull));
+                if (impulse > 0) {
+                    p.push(pull.x * impulse, 0, pull.z * impulse);
+                    p.hurtMarked = true;
+                }
+            }
+            if (elapsed % 4 == 0 || !p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN))
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, settings.slowLevel.get() - 1, false, false, true), c);
+            if (SurvivalChallenges.allowed(p, c)) field.pulled.put(p, world.getGameTime());
+        }
+    }
+
+    private boolean affected(ServerPlayer p) {
+        return pulled.getOrDefault(p, -10L) >= p.level().getGameTime() - 1;
+    }
+
+    static void kill(ServerPlayer p, Creeper c, DamageSource source, CompoundTag state) {
+        var field = active.get(c);
+        if (field == null || !field.affected(p) || !SurvivalChallenges.allowed(p, c)) return;
+        if (field.progress >= .8 && source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == p
+            && p.getMainHandItem().is(ItemTags.SWORDS) && BestiaryGoals.studied(state, CreeperBlast.Variant.SINGULARIDAD))
+            state.putInt("goal41", 1);
+        if (source.getDirectEntity() instanceof Arrow arrow && arrow.getOwner() == p
+            && p.distanceToSqr(c) >= 36 && field.progress <= .5) state.putInt("goal43", 1);
+    }
+
+    static void pearl(EntityTeleportEvent.EnderPearl event) {
+        var p = event.getPlayer();
+        if (event.isCanceled() || !valid(p)) return;
+        for (var entry : active.entrySet()) {
+            var c = entry.getKey();
+            var field = entry.getValue();
+            if (c == null || !c.isAlive() || c.level() != p.level() || field.progress < .5
+                || !field.affected(p) || !SurvivalChallenges.allowed(p, c)) continue;
+            int radius = Core.combat(c).range();
+            if (p.distanceToSqr(c) <= radius * radius && c.distanceToSqr(event.getTargetX(), event.getTargetY(), event.getTargetZ()) > radius * radius) {
+                escapes.put(p, new Escape(c.position(), radius, p.level().getGameTime(), p.level().dimension().location()));
+                return;
+            }
+        }
+    }
+
+    static void checkEscape(ServerPlayer p) {
+        var escape = escapes.get(p);
+        if (escape == null) return;
+        long age = p.level().getGameTime() - escape.tick;
+        if (age == 0) return;
+        escapes.remove(p);
+        if (age > 2 || !valid(p) || !BestiaryGoals.eligible(p) || !escape.dimension.equals(p.level().dimension().location())
+            || p.distanceToSqr(escape.center) <= escape.radius * escape.radius) return;
+        var state = BestiaryGoals.ledger(p);
+        state.putInt("goal42", 1);
+        BestiaryGoals.update(p, state);
+    }
+
+    private Singularity() {}
+}

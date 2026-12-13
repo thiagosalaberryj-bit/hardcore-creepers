@@ -13,6 +13,42 @@ Pruebas locales de desarrollo en Minecraft 1.21.1 con NeoForge 21.1.265 y Java 2
 5. En automático comprobá los días 1, 2, 3, 4, 6, 8, 10, 12, 15, 18 y 21. La cantidad desbloqueada debe ser 1, 1, 2, 3, 4, 5, 6, 7, 8, 9 y 10. Probá editar el día de desbloqueo, el número de bajas y un peso cero. Verificá que el laboratorio mantenga normales incluso en el día 150.
 6. Verificá que una muerte por explosión, una carga letal del Tempestad y la descomposición de la nube del Corruptor actualicen las fichas correctas. Un rayo natural debe dejar intacto el diario.
 
+### Singularidad
+
+[Resultados](pruebas/singularidad.txt) de 44 controles del cliente con Improved Mobs y 36 del servidor dedicado local sin Improved Mobs. JAR de desarrollo con SHA-256 `68df4a9b372805254a72f48acfb03e7c9eb24011de0d6cf7fc35320b0bcac500`.
+
+En una partida aislada se verificaron el encendido, el aviso inicial, el crecimiento físico, el cambio de posición por atracción, Lentitud y la detonación. En la [prueba del tirón](../assets/bestiario/Singularidad-tiron.mp4), el jugador empezó quieto a 10 bloques. A los 60 ticks se había desviado 3,2 bloques de la línea de piedra y a los 83 estaba a 0,64 bloques del creeper, dentro del alcance de la espada. La orientación de la cámara se mantuvo. Las filas ARC registran ticks, X, Z, distancia y ángulo horizontal. Para las condiciones de los logros se usaron daño de prueba, avance controlado de la mecha y un evento de perla simulado con comprobación de posición posterior. También se probó que cobrar el trofeo dos veces falla. Se verificó que el objetivo seguía ileso durante el colapso y que hubo una única detonación al cabo de 38 ticks. En otra prueba con el perfil Avanzado y daño al terreno activado, se midió un [cráter](../assets/bestiario/crater-singularidad.png) de 11 × 11 bloques, 4 de profundidad y 286 bloques retirados sobre pasto, tierra y piedra. El resultado varía según los materiales y la potencia. El [video](../assets/bestiario/Singularidad-polvo-cosmico.mp4) combina capturas del cliente a 20 fotogramas por segundo con los tres sonidos del mod sincronizados en edición. La [repetición a media velocidad](../assets/bestiario/Singularidad-polvo-cosmico.gif) muestra el frente de la onda y cómo se dispersa el polvo cósmico desde el suelo y desde arriba. Con la duración predeterminada, el aro se abre en 13 ticks, permanece abierto 20 y se comprime en 5. El destello alcanza su máximo en 7 ticks y se desvanece durante los 39 siguientes.
+
+En el día 24 se midió el daño a un jugador de prueba con 500 PV en dificultad Normal, sin equipo ni efectos. Se usaron explosiones de Singularidad con la potencia publicada por cada perfil. A 3, 5 y 8 bloques la pérdida de vida coincidió con la estimación sin equipo del bestiario. También se verificó que a un bloque más del radio de cada perfil no hubiera daño directo. [Tabla por distancia](BESTIARIO.md#singularidad).
+
+En el servidor se probaron la selección en los días 23 y 24, la afinidad en cuevas de espeleotemas, los cuatro perfiles y el requisito de once desafíos para el museo. Queda pendiente evaluar el balance en combate libre y con dos jugadores reales.
+
+### Etapa 6 · Secretos y coleccionables
+
+La revisión del diploma pasó [110 controles en cliente y 27 en cada servidor de prueba](pruebas/bestiario-diploma.txt), en Supervivencia y Hardcore. Se comprobó el rechazo del bloqueo con escudo, las cinco explosiones de una misma variante y el tiempo de supervivencia. El [diploma](../assets/bestiario/diploma.png) conservó sus datos al romperlo y volver a colocarlo. Se revisaron la [reposición](../assets/bestiario/reponer-diploma.png) y el [cuadro](../assets/bestiario/foto-familia.png) en el cliente. SHA-256 del JAR de desarrollo `de0fbefec87ca4265e07ebee6822a7549a48e79c2a9e7a067fb9cd984823f6ef`.
+
+El 13 de diciembre se revisaron los logros y el material del trofeo dorado. [Resultados de la revisión](pruebas/bestiario-revision-premios.txt) con 102 controles en cliente y 24 en servidor Hardcore, en entornos locales de prueba. El JAR de desarrollo de esta revisión tiene SHA-256 `1a80ebac4dd608229c487b28500165980ac2da8440c39fb143def98034584886`.
+
+Se comprobaron las bajas por espada, hacha y proyectil, la detonación sin baja, el daño de otro mob, las diez condiciones de estudio, la entrega de la estrella y cinco impactos de explosión tras la protección inicial en Hardcore. Se revisaron [el candado de estudio](../assets/bestiario/desafio-bloqueado.png), [Antes del trueno](../assets/bestiario/antes-del-trueno.png), [el certificado](../assets/bestiario/certificado.png) y [el nombre del dueño](../assets/bestiario/propietario.png). La verificación con dos clientes reales sigue pendiente.
+
+[Resultados de 77 controles en cliente y 14 en servidor](pruebas/bestiario-etapa-6.txt). Se repitieron tras el ajuste visual con los mismos resultados. JAR de desarrollo con SHA-256 `58f0c7c4d5ec7ea8f2b0ec336a064bab9499fa9df5504d5b8329761e4a6a8ed8`. Quedan pendientes las pruebas con dos clientes reales y el balance final.
+
+Se revisaron las [figuras con partículas](../assets/bestiario/coleccion-etapa6.png) y el [aura de los dos Tempestad](../assets/bestiario/tempestad-dorado.png). Dos capturas del [cuadro](../assets/bestiario/foto-familia.png) separadas por diez ticks mostraron movimiento de las partículas sobre el paisaje fijo. El lienzo tiene 20 fotogramas de tres ticks cada uno.
+
+El 12 de diciembre de 2026 se probaron las nuevas figuras en una copia de desarrollo con Improved Mobs y TenshiLib. Se prepararon los diez desafíos, una muerte por flecha de esqueleto con y sin persecución y varias combinaciones de criaturas cercanas. Se verificaron el reinicio de la foto al soltar el libro, la exclusión de trofeos ajenos, la entrega única, la conservación del cuadro al moverlo y el contador compartido entre ambos Tempestad.
+
+El tocadiscos aceptó el disco y empezó la reproducción con señal de comparador 12. FFmpeg decodificó completos el MP3 estéreo y el OGG mono de 120 segundos. El servidor dedicado sin Improved Mobs se probó con objetos habilitados y trofeos desactivados, dos jugadores simulados y un inventario lleno. La tarea Gradle `checkCollectibles` comprueba los recursos del disco, del cuadro y de los avances secretos.
+
+### Etapa 5 · Colección de trofeos
+
+El 12 de diciembre de 2026 pasaron 57 controles en cliente con Improved Mobs y TenshiLib y 15 en servidor dedicado local sin ambos mods. [Resultados de la etapa 5](pruebas/bestiario-etapa-5.txt) y [captura del contador de colección](../assets/bestiario/coleccion.png).
+
+Se prepararon diez desafíos completos, uno con los niveles ya cobrados. Se probaron el inventario lleno, el cobro único, la colocación, la actualización de la placa tras derrotar a un Fantasma y la lectura de datos guardados. Al romper el Fantasma por la base y el Demoledor por arriba se obtuvo un objeto por figura que retuvo los datos al colocarlo de nuevo. Se usaron contadores de prueba para comprobar las abreviaturas y el valor completo al apuntar.
+
+Con dos jugadores simulados se verificaron el cobro automático, la independencia del progreso y la colocación por otro jugador con el dueño fuera de línea. Se comprobó que el trofeo y el registro de bajas se conservan al reiniciar el servidor. Queda pendiente una sesión con dos clientes reales.
+
+La tarea `checkTrophies` valida recursos, orientación, iconos y componentes de las tablas de botín de los diez trofeos. SHA-256 del JAR de desarrollo sin las clases de prueba `ac1a64adb8d815e535e126294047298570fd5f990c602c6932bbc04edb900c46`.
+
 ### Etapa 4 · Supervivencia y desafíos
 
 El 12 de diciembre de 2026 pasaron 47 controles en cliente con Improved Mobs y TenshiLib y 18 en servidor dedicado local sin esos mods. [Resultados de la etapa 4](pruebas/bestiario-etapa-4.txt). En el segundo caso Mixin avisó de la ausencia de la clase opcional de Improved Mobs y el servidor arrancó correctamente.

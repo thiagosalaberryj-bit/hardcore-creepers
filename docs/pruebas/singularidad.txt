@@ -1,0 +1,143 @@
+Cliente local con Improved Mobs
+BOOKCHECK tenNotMaster true
+BOOKCHECK studyLock true
+BOOKCHECK tags true
+BOOKCHECK tiny true
+BOOKCHECK advanced true
+BOOKCHECK outside true
+BOOKCHECK trigger true
+BOOKCHECK warning true
+BOOKCHECK slow true
+BOOKCHECK pull true
+BOOKCHECK growth true
+BOOKCHECK earlyArrow true
+BOOKCHECK earlyStudyNoTrophy true
+BOOKCHECK elevenMaster true
+BOOKCHECK earlySwordFails true
+BOOKCHECK trophy true
+BOOKCHECK prize true
+BOOKCHECK curvedPull true
+BOOKCHECK cameraUnchanged true
+BOOKCHECK escape true
+BOOKCHECK stillOpen true
+BOOKCHECK noEarlyHit true
+BOOKCHECK exploded true
+BOOKCHECK singleHit true
+BOOKCHECK oneTerrainBlast true
+BOOKCHECK crater 11x11 depth 4 blocks 286
+BOOKCHECK terrain true
+RADIO vanilla day=24 d=40 factor=1000 power=6 damage=0.4 diff=NORMAL armor=0
+BOOKCHECK day24-vanilla true
+RANGE vanilla 1 14.958328 hearts
+RANGE vanilla 3 11.225006 hearts book=11.225
+BOOKCHECK book-vanilla-3 true
+RANGE vanilla 5 7.9583282 hearts book=7.9583335
+BOOKCHECK book-vanilla-5 true
+RANGE vanilla 8 3.9333344 hearts book=3.9333332
+BOOKCHECK book-vanilla-8 true
+RANGE vanilla 10 1.8333282 hearts
+RANGE vanilla 11 0.95832825 hearts
+RANGE vanilla 12 0.19999695 hearts
+RANGE vanilla 13 0.0 hearts
+BOOKCHECK outside-vanilla true
+RANGE vanilla 14 0.0 hearts
+RANGE vanilla 15 0.0 hearts
+RANGE vanilla 16 0.0 hearts
+RANGE vanilla 17 0.0 hearts
+RADIO advanced day=24 d=55 factor=1000 power=7 damage=0.83 diff=NORMAL armor=0
+BOOKCHECK day24-advanced true
+RANGE advanced 1 36.831253 hearts
+RANGE advanced 3 28.946259 hearts book=28.94625
+BOOKCHECK book-advanced-3 true
+RANGE advanced 5 21.89125 hearts book=21.89125
+BOOKCHECK book-advanced-5 true
+RANGE advanced 8 12.8650055 hearts book=12.865
+BOOKCHECK book-advanced-8 true
+RANGE advanced 10 7.8849945 hearts
+RANGE advanced 11 5.706253 hearts
+RANGE advanced 12 3.7350006 hearts
+RANGE advanced 13 1.9712524 hearts
+RANGE advanced 14 0.4149933 hearts
+RANGE advanced 15 0.0 hearts
+BOOKCHECK outside-advanced true
+RANGE advanced 16 0.0 hearts
+RANGE advanced 17 0.0 hearts
+RADIO hardcore day=24 d=63 factor=1000 power=8 damage=1.65 diff=NORMAL armor=0
+BOOKCHECK day24-hardcore true
+RANGE hardcore 1 84.742966 hearts
+RANGE hardcore 3 68.861725 hearts book=68.86172
+BOOKCHECK book-hardcore-3 true
+RANGE hardcore 5 54.424225 hearts book=54.424217
+BOOKCHECK book-hardcore-5 true
+RANGE hardcore 8 35.475006 hearts book=35.475
+BOOKCHECK book-hardcore-8 true
+RANGE hardcore 10 24.646881 hearts
+RANGE hardcore 11 19.774216 hearts
+RANGE hardcore 12 15.262497 hearts
+RANGE hardcore 13 11.111725 hearts
+RANGE hardcore 14 7.321869 hearts
+RANGE hardcore 15 3.8929749 hearts
+RANGE hardcore 16 0.82499695 hearts
+RANGE hardcore 17 0.0 hearts
+BOOKCHECK outside-hardcore true
+ARC 0 0.5 0.5 10.0 24.0
+ARC 20 1.1343750000000001 1.2868750000000002 9.23494 24.0
+ARC 40 2.8705 4.0440000000000005 6.877442 24.0
+BOOKCHECK sidewaysFromRest true
+ARC 60 3.7438154983669514 7.696165540382267 4.2876368 24.0
+ARC 70 2.847758479848504 9.369448560073971 2.6057854 24.0
+ARC 83 0.6922064553052187 10.421920321322977 0.6366215 24.0
+BOOKCHECK swordReach true
+BOOKCHECK aimPreserved true
+BOOKRESULT 44 passed 0 failed
+Servidor dedicado con jugadores simulados, sin Improved Mobs
+BOOKMODE hardcore=true
+BOOKCHECK noLegacyDeaths true
+BOOKCHECK usingShield true
+BOOKCHECK strikeReward true
+BOOKCHECK blast0 true
+BOOKCHECK blast1 true
+BOOKCHECK blast2 true
+BOOKCHECK blast3 true
+BOOKCHECK blast4 true
+BOOKCHECK mustSurvive true
+BOOKCHECK shieldCannotWin true
+BOOKCHECK sameVariant true
+BOOKCHECK survivedFive true
+BOOKCHECK noKills true
+BOOKCHECK trophiesOff true
+BOOKCHECK hidden true
+BOOKCHECK unearned true
+BOOKCHECK nine true
+BOOKCHECK tenNotEnough true
+BOOKCHECK labExcluded true
+BOOKCHECK altMuseum true
+BOOKCHECK altXP true
+BOOKCHECK once true
+BOOKCHECK separate true
+BOOKCHECK elevenEntries true
+BOOKCHECK day23 true
+BOOKCHECK day24 true
+BOOKCHECK affinity true
+PLANET VANILLA 24 0.025436712150925963 0.0819461017710093
+PLANET VANILLA 26 0.014526262880120638 0.04747563246084767
+PLANET VANILLA 50 0.022930441682094686 0.06975808614493376
+BOOKCHECK base-VANILLA true
+PLANET ADVANCED 24 0.035858303865004035 0.11087665451755226
+PLANET ADVANCED 26 0.02034494896163323 0.06435570071258907
+PLANET ADVANCED 50 0.03029879433863358 0.08902656078860899
+BOOKCHECK base-ADVANCED true
+PLANET HARDCORE 24 0.045390070921985826 0.13559322033898308
+PLANET HARDCORE 26 0.02564102564102564 0.07894736842105264
+PLANET HARDCORE 50 0.036585365853658534 0.10465116279069767
+BOOKCHECK base-HARDCORE true
+PLANET CUSTOM 24 0.045390070921985826 0.13559322033898308
+PLANET CUSTOM 26 0.02564102564102564 0.07894736842105264
+PLANET CUSTOM 50 0.036585365853658534 0.10465116279069767
+BOOKCHECK base-CUSTOM true
+BOOKCHECK song true
+BOOKCHECK painting true
+BOOKCHECK full true
+BOOKCHECK disc true
+BOOKCHECK paid true
+BOOKRESULT 36 passed 0 failed

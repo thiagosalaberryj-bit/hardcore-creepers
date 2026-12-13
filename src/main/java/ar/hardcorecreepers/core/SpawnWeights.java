@@ -28,13 +28,15 @@ final class SpawnWeights {
             case "fantasma" -> Set.of("deep_dark", "lush_caves", "grove");
             case "corruptor" -> Set.of("swamp", "mangrove_swamp");
             case "tempestad" -> Set.of("jagged_peaks", "frozen_peaks", "stony_peaks", "windswept_hills");
+            case "singularidad" -> Set.of("dripstone_caves", "stony_peaks", "windswept_gravelly_hills");
             case "flashbang" -> Set.of("snowy_plains", "ice_spikes", "snowy_slopes");
             default -> Set.of();
         };
         builder.push("spawning");
-        base = builder.defineInRange("spawnWeight", 1.0, 0, 100);
+        base = builder.defineInRange("spawnWeight", id.equals("singularidad") ? .5 : 1.0, 0, 100);
         double bonus = switch (id) {
             case "normal" -> 1.25;
+            case "singularidad" -> 3.0;
             case "tempestad", "demoledor", "kamikaze", "flashbang" -> 1.5;
             default -> 1.75;
         };
@@ -86,7 +88,7 @@ final class SpawnWeights {
             .map(e -> e.getKey().toString()).sorted().limit(128).toList();
     }
 
-    // Resolve the creeper's biome only once for all ten entries in a roll.
+    // Resolve the creeper's biome only once for all entries in a roll.
     record Context(ResourceLocation dimension, ResourceLocation biome, boolean raining, boolean thundering) {
         static Context at(CommandSourceStack source) {
             var level = source.getLevel();

@@ -6,7 +6,7 @@
 
 Hardcore Creepers agrega nueve variantes de creeper. Cada una tiene su propia forma de perseguirte, atacar y explotar. El mundo empieza con creepers normales y desbloquea las variantes a medida que avanza la partida.
 
-**2.0.0 — The Bestiary Update** · [Abrí el bestiario](docs/BESTIARIO.md) · [Elegí un perfil de balance](docs/PERSONALIZACION.md#perfiles-por-mundo) · [Probá los diez escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md)
+**2.0.0 — The Bestiary Update** · [Abrí el bestiario](docs/BESTIARIO.md) · [Elegí un perfil de balance](docs/PERSONALIZACION.md#perfiles-por-mundo) · [Probá los once escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md)
 
 **Compatible con** · Minecraft Java **1.21.1** · NeoForge **21.1.265** · Java **21**
 
@@ -24,7 +24,7 @@ Si actualizás una partida, hacé una copia y reemplazá el JAR anterior. Si usa
 
 ## Bestiario de creepers
 
-Combiná **un libro y una pólvora** en cualquier orden, incluso en el inventario. Abrilo con clic derecho para consultar la progresión y las diez fichas. Mirá hacia una variante para identificarla, derrotala una vez para consultar sus habilidades y tres veces en total para completar tu diario. Cada jugador conserva sus propios descubrimientos aunque pierda el libro. [Guía del bestiario](docs/BESTIARIO.md)
+Combiná **un libro y una pólvora** en cualquier orden, incluso en el inventario. Abrilo con clic derecho para consultar la progresión y las once fichas. Mirá hacia una variante para identificarla, derrotala una vez para consultar sus habilidades y tres veces en total para completar tu diario. Cada jugador conserva sus propios descubrimientos aunque pierda el libro. [Guía del bestiario](docs/BESTIARIO.md)
 
 ## Personalización
 

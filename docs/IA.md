@@ -1,4 +1,4 @@
-# Pruebas de IA · 1.4.0
+# Pruebas de IA · 2.0.0
 
 ## Cómo comparar
 
@@ -24,6 +24,7 @@ Los botones **Actual** y **1.3** también se pueden usar por comando, por ejempl
 | Fantasma | Mirá las llamas de alma mientras está invisible. | Avanza alternando diagonales. Al volver a ser visible retoma la persecución habitual. |
 | Corruptor | Corré perpendicularmente a su avance, hacia +Z o −Z. | Apunta hasta 3 bloques por delante de tu recorrido. Si te quedás quieto, vuelve a apuntar hacia vos. |
 | Tempestad | Empezá sobre suelo plano con 6 bloques libres a ambos lados. Alejate para mantenerlo entre 5 y 20 bloques. | Al cargar se oculta unas tres décimas de segundo y reaparece 5 bloques a un costado. Probá luego en un corredor estrecho. Mantiene la carga aunque no tenga espacio para saltar. |
+| Singularidad | Probá `/hc5_ia singularidad actual` en el laboratorio, en terreno despejado. | Acercate a 12 bloques. Tras medio segundo se activa el campo de 16 bloques. Desde 10 bloques, quedate quieto y observá la curva del tirón. Comprobá que podés apuntar libremente y que el giro cede al acercarte. Probá cortar la visión, atacar o salir con una perla. En la prueba clásica conserva el tamaño inicial y la persecución normal. |
 | Flashbang | Invocalo detrás del muro. Si juegan dos personas, que la más alejada golpee a otro mob en los 5 segundos anteriores. | Te detecta por distancia con un alcance base de 128 bloques. Prefiere al jugador en combate si está a 24 bloques o menos y el desvío no supera 8 bloques. |
 
 ## Muro para el Cazador y el Flashbang
@@ -44,7 +45,7 @@ Si querés repetirlo, usá otra franja vacía o retirá manualmente la pared fro
 
 En una partida individual, abrí **Esc → Mods → Hardcore Creepers → Configurar → Ajustes del mundo**.
 
-- **Inteligencia artificial → IA por variante** controla las diez variantes. Al apagarlo, todas recuperan la persecución de la 1.3.0.
+- **Inteligencia artificial → IA por variante** controla las once variantes. Al apagarlo, todas recuperan la persecución de la 1.3.0.
 - **Variante → Habilidades → Usar táctica propia** permite desactivar una sola sin afectar a las demás.
 
 En un servidor se usan `enhancedAI` en `[ai]` y `variantAI` en `[nombre.abilities]` del [archivo de configuración](PERSONALIZACION.md). Ambos valen `true` por defecto. El interruptor general tiene prioridad. Apagar una táctica no revierte una mecha que ya se encendió. Los cambios de IA no alteran la distancia normal de inicio de mecha, el daño, el botín ni la progresión.

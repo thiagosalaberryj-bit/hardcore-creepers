@@ -1,0 +1,13 @@
+{
+  "parent": "hc5core:bestiary/goal_1",
+  "display": {
+    "icon": {"id":"hc5core:ultimo_siseo"},
+    "title": {"translate":"hc5core.book.goal.38.name"},
+    "description": {"translate":"hc5core.book.advancement"},
+    "frame": "challenge",
+    "hidden": true,
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {"earned":{"trigger":"minecraft:impossible"}}
+}

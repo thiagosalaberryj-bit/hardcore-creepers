@@ -42,10 +42,10 @@ def checkLanguage = tasks.register('checkLanguage') {
         def en = parse('en_us')
         def es = parse('es_ar')
         def placeholders = { text -> (text =~ /%s/).count }
-        (1..37).each { index ->
+        (1..43).each { index ->
             ['name', 'task', 'reward'].each { field ->
                 if (!en["hc5core.book.goal.${index}.${field}"]) {
-                    throw new GradleException("Missing public achievement ${index} ${field}")
+                    throw new GradleException("Missing achievement ${index} ${field}")
                 }
             }
         }
@@ -98,15 +98,15 @@ def checkGoalIcons = tasks.register('checkGoalIcons') {
     doLast {
         def json = new groovy.json.JsonSlurper()
         def models = json.parse(new File(root,'models/item/bestiary.json')).overrides
-        (1..38).each { id ->
-            def model = models[id - 1]
+        ((1..38) + (41..43)).each { id ->
+            def model = models[id < 41 ? id - 1 : id - 3]
             def sprite = javax.imageio.ImageIO.read(new File(root, "textures/item/goals/${id}.png"))
             def layer = json.parse(new File(root, "models/item/goals/${id}.json")).textures.layer0
             if (model.predicate.custom_model_data != id || model.model != "hc5core:item/goals/${id}" ||
                 layer != model.model || sprite.width != 16 || sprite.height != 16) {
                 throw new GradleException("Invalid icon for goal ${id}")
             }
-            if (id <= 37) {
+            if (id != 38) {
                 def entry = json.parse(new File(goals,"goal_${id}.json"))
                 if (entry.display.icon.id != 'hc5core:bestiary' ||
                     entry.display.icon.components['minecraft:custom_model_data'] != id || entry.rewards) {
@@ -116,4 +116,56 @@ def checkGoalIcons = tasks.register('checkGoalIcons') {
         }
     }
 }
-tasks.named('check') { dependsOn checkLanguage, checkStormFuse, checkWorldDays, checkBestiaryStats, checkGoalIcons }
+def checkTrophies = tasks.register('checkTrophies') {
+    def root = file('src/main/resources/assets/hc5core')
+    def loot = file('src/main/resources/data/hc5core/loot_table/blocks')
+    inputs.dir(root)
+    inputs.dir(loot)
+    doLast {
+        def json = new groovy.json.JsonSlurper()
+        def lang = json.parse(new File(root, 'lang/en_us.json'), 'UTF-8')
+        def variants = ['normal', 'acechador', 'emboscador', 'demoledor', 'cazador',
+                        'kamikaze', 'fantasma', 'corruptor', 'tempestad', 'flashbang', 'singularidad']
+        variants.eachWithIndex { variant, index ->
+            def name = "trophy_${variant}"
+            def entry = json.parse(new File(loot, "${name}.json")).pools[0].entries[0]
+            def icon = json.parse(new File(root, "models/item/${name}.json"))
+            def states = json.parse(new File(root, "blockstates/${name}.json")).variants
+            if (!lang["block.hc5core.${name}"] || icon.parent != "hc5core:item/goals/${index == 10 ? 41 : index + 28}" ||
+                entry.name != "hc5core:${name}" || entry.functions[0].function != 'minecraft:copy_components' ||
+                entry.functions[0].source != 'block_entity' || entry.functions[0].include != ['minecraft:custom_data'] ||
+                !['north', 'east', 'south', 'west'].every { states["facing=${it}"]?.model == 'hc5core:block/trophy' }) {
+                throw new GradleException("Invalid trophy resources for ${variant}")
+            }
+        }
+    }
+}
+def checkCollectibles = tasks.register('checkCollectibles') {
+    def assets = file('src/main/resources/assets/hc5core')
+    def data = file('src/main/resources/data/hc5core')
+    inputs.dir(assets)
+    inputs.dir(data)
+    doLast {
+        def json = new groovy.json.JsonSlurper()
+        ['ultimo_siseo', 'family', 'trophy_tempestad_gold'].eachWithIndex { name, i ->
+            def goal = json.parse(new File(data, "advancement/bestiary/goal_${38 + i}.json"))
+            def item = json.parse(new File(assets, "models/item/${name}.json"))
+            def sprite = javax.imageio.ImageIO.read(new File(assets, "textures/item/${name}.png"))
+            if (!goal.display.hidden || goal.rewards || goal.display.icon.id != "hc5core:${name}" ||
+                item.textures.layer0 != "hc5core:item/${name}" || sprite.width != 16 || sprite.height != 16)
+                throw new GradleException("Invalid secret achievement for ${name}")
+        }
+        def song = json.parse(new File(data, 'jukebox_song/ultimo_siseo.json'))
+        def audio = json.parse(new File(assets, 'sounds.json'))['music.ultimo_siseo'].sounds[0]
+        def picture = json.parse(new File(data, 'painting_variant/family.json'))
+        def canvas = javax.imageio.ImageIO.read(new File(assets, 'textures/painting/family.png'))
+        def animation = json.parse(new File(assets, 'textures/painting/family.png.mcmeta')).animation
+        if (!audio.stream || audio.name != 'hc5core:music/ultimo_siseo' || song.length_in_seconds != 120 ||
+            song.sound_event != 'hc5core:music.ultimo_siseo' || !new File(assets, 'sounds/music/ultimo_siseo.ogg').isFile() ||
+            picture.asset_id != 'hc5core:family' || picture.width != 4 || picture.height != 2 ||
+            animation.width != 2 * animation.height || canvas.width != animation.width ||
+            animation.frametime < 1 || canvas.height < animation.height * 2 || canvas.height % animation.height != 0)
+            throw new GradleException('Invalid collectible assets')
+    }
+}
+tasks.named('check') { dependsOn checkLanguage, checkStormFuse, checkWorldDays, checkBestiaryStats, checkGoalIcons, checkTrophies, checkCollectibles }

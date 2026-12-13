@@ -28,7 +28,7 @@ public final class BlastEmitter extends NoRenderParticle {
     private static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1, .8f, .05f), 1.4f);
     private static final DustParticleOptions GREEN = new DustParticleOptions(new Vector3f(.1f, .6f, .12f), 1.6f);
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(.95f, .08f, .04f), 1.4f);
-    private static final DustParticleOptions PURPLE = new DustParticleOptions(new Vector3f(.58f, .08f, .7f), 1.8f);
+    static final DustParticleOptions PURPLE = new DustParticleOptions(new Vector3f(.58f, .08f, .7f), 1.8f);
 
     private static long shakeStart;
     private static float impulse;
@@ -58,6 +58,8 @@ public final class BlastEmitter extends NoRenderParticle {
 
     @SubscribeEvent
     public static void register(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(CreeperBlast.HORIZON.get(), sprites -> (type, level, x, y, z, power, duration, unused) ->
+            EventHorizon.create(level, x, y, z, sprites, power, (int)duration));
         event.registerSpriteSet(CreeperBlast.TYPE.get(), sprites -> (blast, level, x, y, z, dx, dy, dz) ->
             new BlastEmitter(blast, level, x, y, z, sprites));
     }
@@ -87,6 +89,7 @@ public final class BlastEmitter extends NoRenderParticle {
             return;
         }
         lifetime = switch (variant) {
+            case SINGULARIDAD -> ticks(22);
             case FLASHBANG -> 3;
             case ACECHADOR -> 4;
             case KAMIKAZE -> 5;
@@ -96,6 +99,10 @@ public final class BlastEmitter extends NoRenderParticle {
             case DEMOLEDOR -> 13;
         };
 
+        if (variant == Variant.SINGULARIDAD) {
+            Minecraft.getInstance().particleEngine.createParticle(CreeperBlast.HORIZON.get(), x, y + 1.65, z, power, 0, 0);
+            return;
+        }
         // Don't wait for the first particle tick or bury the initial frame at foot level.
         puff(0, 1.15 * size, 0, size * 1.15f, 0xFFFFFF);
         if (variant == Variant.DEMOLEDOR && !minimal) {
@@ -118,6 +125,11 @@ public final class BlastEmitter extends NoRenderParticle {
     public void tick() {
         if (!isAlive()) return;
         double t = (age + 1.0) / lifetime;
+        if (variant == Variant.SINGULARIDAD) {
+            singularityRing(t);
+            if (++age >= lifetime) remove();
+            return;
+        }
         double front = radius * (1 - (1 - t) * (1 - t));
         if (!minimal && variant == Variant.CORRUPTOR && age == lifetime - 1) {
             SkullPuff.release(level, cloudSprites, x, y, z, size);
@@ -153,6 +165,30 @@ public final class BlastEmitter extends NoRenderParticle {
             if (!minimal) accent(dx, dz, reach, t, i);
         }
         if (++age >= lifetime) remove();
+    }
+
+    private void singularityRing(double t) {
+        // Broken, staggered fronts leave gaps for the stars and the terrain behind them.
+        int n = minimal ? 3 : Math.min(40, spokes * 2);
+        for (int wave = 0; wave < (minimal ? 1 : 3); wave++) {
+            double u = (t - wave * .12) / .76;
+            if (u <= 0 || u >= 1) continue;
+            double front = radius * (1.85 - .30 * wave) * (1 - Math.pow(1 - u, 2.3));
+            for (int i = 0; i < n; i++) {
+                double a = rotation + Math.TAU * (i + .28 * age) / n;
+                if (Math.sin(6*a + wave*2) + .61*Math.cos(9*a + wave) < -.55) continue;
+                double r = front * (1 + .08*Math.sin(7*a + wave) + .065*Math.cos(11*a) - random.nextDouble()*.11);
+                double dx = Math.cos(a), dz = Math.sin(a);
+                double height = 2.4 - u + r * (.09 * dz + .05 * Math.sin(5*a + wave));
+                boolean spark = random.nextInt(4) == 0;
+                var p = spawn(spark ? ParticleTypes.END_ROD : PURPLE, dx*r, height, dz*r);
+                if (p == null) continue;
+                if (color < 0 && !spark) p.setColor(.85f - .3f * (float)u, .68f - .36f * (float)u, 1f);
+                p.setLifetime(ticks(4 + random.nextInt(5)));
+                p.scale(spark ? .9f : (float)(.48 + .25 * u));
+                p.setParticleSpeed(dx * .14, random.nextDouble() * .12 - .04, dz * .14);
+            }
+        }
     }
 
     private void wave(double dx, double dz, double reach, double t) {

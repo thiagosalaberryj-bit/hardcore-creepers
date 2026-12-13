@@ -6,6 +6,7 @@ import ar.hardcorecreepers.core.Core;
 import ar.hardcorecreepers.core.CreeperPlayerTargetGoal;
 import ar.hardcorecreepers.core.CreeperTactics;
 import ar.hardcorecreepers.core.Flashbang;
+import ar.hardcorecreepers.core.Singularity;
 import ar.hardcorecreepers.core.StormBlink;
 import ar.hardcorecreepers.core.StormFuse;
 import ar.hardcorecreepers.core.StormFuseSync;
@@ -60,6 +61,7 @@ abstract class CreeperMixin implements StormFuseSync.View {
 
     @Shadow private int swell;
     @Shadow private int maxSwell;
+    @Shadow private int explosionRadius;
     @Shadow private int oldSwell;
     @Unique private StormFuse hc5$fuse;
     @Unique private boolean hc5$cooling;
@@ -84,11 +86,19 @@ abstract class CreeperMixin implements StormFuseSync.View {
     @Inject(method="tick", at=@At("HEAD"))
     private void hc5$tick(CallbackInfo ci) {
         Creeper c = (Creeper)(Object)this;
+        if (!c.level().isClientSide && c.getTags().contains("hc4_singularidad") && Singularity.collapsing(c)) {
+            swell = maxSwell - 1;
+            c.setSwellDir(1);
+            c.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         if (hc5$clientStorm && c.level().isClientSide && c.isAlive()
             && (c.getSwellDir() > 0 || c.isIgnited()) && maxSwell - swell <= 10 && swell < maxSwell) {
             hc5$warningRing(c, maxSwell - swell);
         }
         if (!(c.level() instanceof ServerLevel level) || !c.isAlive() || !c.getTags().contains("hc5_ready") || c.getTags().contains("hc4_blast")) return;
+        if (c.getTags().contains("hc4_singularidad"))
+            Singularity.tick(c, level, swell, maxSwell);
         // Lock only after vanilla AI has actually started the fuse.
         if (c.getSwellDir() > 0 && !c.isIgnited() && !Core.cancelable(c)) c.ignite();
         if (c.getTags().contains("hc4_flashbang")) hc5$warnFlashbangTarget(level, c);
@@ -276,6 +286,13 @@ abstract class CreeperMixin implements StormFuseSync.View {
         return new CreeperPlayerTargetGoal((Creeper) (Object) this);
     }
 
+    @Inject(method = "explodeCreeper", at = @At("HEAD"), cancellable = true)
+    private void hc5$collapse(CallbackInfo ci) {
+        Creeper c = (Creeper)(Object)this;
+        if (c.level() instanceof ServerLevel server && c.getTags().contains("hc5_ready")
+            && c.getTags().contains("hc4_singularidad") && Singularity.hold(c, server, explosionRadius * (c.isPowered() ? 2 : 1))) ci.cancel();
+    }
+
     @Redirect(method = "explodeCreeper", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFLnet/minecraft/world/level/Level$ExplosionInteraction;)Lnet/minecraft/world/level/Explosion;"))
     private Explosion hc5$explodeVariant(Level level, Entity source, double x, double y, double z,
@@ -288,7 +305,8 @@ abstract class CreeperMixin implements StormFuseSync.View {
         if (!lab && blast.variant() == CreeperBlast.Variant.TEMPESTAD) {
             hc52$boltRing(server, source.position(), 12, 4);
         }
-        var sound = !lab && blast.variant() == CreeperBlast.Variant.FLASHBANG
+        var sound = blast.variant() == CreeperBlast.Variant.SINGULARIDAD ? Singularity.IMPACT
+            : !lab && blast.variant() == CreeperBlast.Variant.FLASHBANG
             ? Flashbang.EXPLOSION : SoundEvents.GENERIC_EXPLODE;
         return level.explode(source, Explosion.getDefaultDamageSource(level, source), null, x, y, z,
             power, false, interaction, blast, blast, sound);

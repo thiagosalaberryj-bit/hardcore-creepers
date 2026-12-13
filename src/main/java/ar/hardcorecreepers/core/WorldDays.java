@@ -22,6 +22,7 @@ final class WorldDays {
             case "corruptor" -> 15;
             case "fantasma" -> 18;
             case "tempestad" -> 21;
+            case "singularidad" -> 24;
             default -> throw new IllegalArgumentException(variant);
         };
     }

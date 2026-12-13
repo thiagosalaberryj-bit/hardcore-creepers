@@ -3,8 +3,8 @@ package ar.hardcorecreepers.core;
 public final class WorldDaysCheck {
     public static void main(String[] args) {
         String[] ids = {"normal", "acechador", "emboscador", "demoledor", "flashbang", "kamikaze",
-            "cazador", "corruptor", "fantasma", "tempestad"};
-        int[] days = {1, 3, 4, 6, 8, 10, 12, 15, 18, 21};
+            "cazador", "corruptor", "fantasma", "tempestad", "singularidad"};
+        int[] days = {1, 3, 4, 6, 8, 10, 12, 15, 18, 21, 24};
         for (int i = 0; i < days.length; i++) check(WorldDays.unlock(ids[i]) == days[i], ids[i]);
         int[][] levels = {{1,0}, {5,10}, {10,25}, {15,40}, {20,55}, {30,75}, {50,100},
             {75,150}, {100,200}, {150,250}};

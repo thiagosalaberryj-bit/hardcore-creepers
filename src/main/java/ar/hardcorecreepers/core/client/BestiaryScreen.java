@@ -40,7 +40,7 @@ import org.lwjgl.glfw.GLFW;
 public final class BestiaryScreen extends Screen {
     private static final Variant[] ORDER = { Variant.NORMAL, Variant.ACECHADOR, Variant.EMBOSCADOR,
         Variant.DEMOLEDOR, Variant.FLASHBANG, Variant.KAMIKAZE, Variant.CAZADOR, Variant.CORRUPTOR,
-        Variant.FANTASMA, Variant.TEMPESTAD };
+        Variant.FANTASMA, Variant.TEMPESTAD, Variant.SINGULARIDAD };
     private static final int INK = 0xff392519, RED = 0xff842f21, GREEN = 0xff26533c, FADED = 0xff785237;
     private static final int[] STAGES = {FADED, 0xff27536b, RED, GREEN};
     private static final int LINES = 11;
@@ -51,7 +51,7 @@ public final class BestiaryScreen extends Screen {
     private boolean details, bare;
     private Section section = Section.GUIDE;
     private int category, goal;
-    private static final int[] START = {1, 8, 18, 28, 38, 41};
+    private static final int[] START = {1, 8, 18, 28, 38, 41, 44};
     private static final int[] BAR_COLORS = {0xffc23c32, 0xff689329, 0xffde731d, 0xffedb527};
     private static final ResourceLocation HEART = ResourceLocation.withDefaultNamespace("hud/heart/full");
     private static final ResourceLocation OUTLINE = ResourceLocation.withDefaultNamespace("hud/heart/container");
@@ -165,7 +165,7 @@ public final class BestiaryScreen extends Screen {
                 String id = ORDER[i].getSerializedName();
                 int stage = data.getCompound(id).getInt("stage");
                 int target = i + 1;
-                addRenderableWidget(new Link(right, top + 34 + 16 * i, span, 15, name(id, stage),
+                addRenderableWidget(new Link(right, top + 32 + 15 * i, span, 14, name(id, stage),
                     status(data.getCompound(id)), STAGES[stage], i % 2 == 0, () -> turn(target, 0, 0)));
             }
         } else {
@@ -239,7 +239,7 @@ public final class BestiaryScreen extends Screen {
     }
 
     private Component goalName(int index) {
-        return index >= START[4] ? Component.literal("?????") : tr("goal." + index + ".name");
+        return index >= START[4] && index < START[5] && !earned(award(index)) ? Component.literal("?????") : tr("goal." + index + ".name");
     }
 
     private CompoundTag award(int index) {
@@ -252,7 +252,11 @@ public final class BestiaryScreen extends Screen {
         int levels = award.getInt("levels");
         var text = tr(levels == 1 ? "oneLevel" : "levelsAward", levels).copy();
         if (award.getBoolean("items")) text.append(" · ").append(tr("items." + goal));
-        if (award.getBoolean("trophyPending")) text.append(" · ").append(tr("reserved"));
+        if (award.getBoolean("trophyPending") || award.getBoolean("trophyClaimed")) {
+            var item = Component.translatable("block.hc5core.trophy_" + award.getString("trophy"));
+            if (award.getBoolean("trophyOnly")) return item;
+            text.append(" · ").append(item);
+        }
         return text;
     }
 
@@ -262,7 +266,7 @@ public final class BestiaryScreen extends Screen {
             int index = i;
             int done = 0;
             for (int j = START[i]; j < START[i + 1]; j++) if (earned(award(j))) done++;
-            addRenderableWidget(new Link(left, top + 36 + i * 19, span, 17, tr("category." + i),
+            addRenderableWidget(new Link(left, top + 32 + i * 16, span, 15, tr("category." + i),
                 Component.literal(done + "/" + (START[i + 1] - START[i])), i == category ? GREEN : FADED,
                 i == category, () -> selectCategory(index)));
         }
@@ -272,12 +276,15 @@ public final class BestiaryScreen extends Screen {
                 int index = i;
                 var a = award(i);
                 Component status = earned(a) ? tr(a.getBoolean("paid") ? "paid" : "claim")
+                    : a.contains("studyFirst") ? tr("studyLock")
                     : a.isEmpty() ? Component.literal("—") : Component.literal(a.getInt("progress") + "/" + a.getInt("target"));
                 addRenderableWidget(new Link(right, top + 34 + (i - start) * 16, span, 15, goalName(i),
                     status, earned(a) ? a.getBoolean("paid") ? GREEN : RED : FADED, i % 2 == 0, () -> selectGoal(index), i));
             }
         } else {
-            if (earned(award(goal)) && !award(goal).getBoolean("paid") && goals.getBoolean("eligible")
+            if (goal == 7 && goals.getBoolean("reprint")) {
+                link(left, 179, span, tr("reprint"), true, () -> Bestiary.claim(Bestiary.REPRINT));
+            } else if (earned(award(goal)) && !award(goal).getBoolean("paid") && goals.getBoolean("eligible")
                 && goals.getBoolean("rewards")) {
                 link(left, 179, span, tr("claim"), true, () -> Bestiary.claim(goal));
             }
@@ -302,35 +309,42 @@ public final class BestiaryScreen extends Screen {
         row(g, 146, "pending", goals.getInt("pending"));
         boolean active = !a.isEmpty();
         if (active) {
-            if (data.getInt("failed") == goal && !a.getBoolean("paid"))
+            if (data.getInt("failed") == goal && !a.getBoolean("paid")
+                || goal == 7 && data.getInt("failed") == Bestiary.REPRINT && goals.getBoolean("reprint"))
                 center(g, tr("full"), left + span / 2, top + 162, RED);
+            else if (a.contains("studyFirst")) row(g, 160, "studyRemaining", a.getInt("studyRemaining"));
             else if (earned(a)) row(g, 160, "earned", tr("level", a.getLong("day")));
             else row(g, 160, "goalProgress", a.getInt("progress") + "/" + a.getInt("target"));
         }
-        if (a.getBoolean("paid")) center(g, tr("paid"), left + span / 2, top + 183, GREEN);
-        else if (category >= 4) wrapped(g, tr("preview"), left, 162, FADED);
+        if (a.getBoolean("paid")) {
+            if (goal != 7 || !goals.getBoolean("reprint"))
+                center(g, tr("paid"), left + span / 2, top + 183, GREEN);
+        }
+        else if (category == 4 && goal != 0 && !active) wrapped(g, tr("secretLocked"), left, 162, FADED);
         else if (!goals.getBoolean("eligible") || !goals.getBoolean("rewards"))
             center(g, tr(!goals.getBoolean("eligible") ? "pausedGoals" : "noRewards"), left + span / 2, top + 181, RED);
         else if (!active) wrapped(g, tr("howToClaim"), left, 162, GREEN);
+        else if (a.contains("studyFirst")) wrapped(g, tr("studyFirst",
+            Component.translatable("hc5core.variant." + a.getString("studyFirst"))), left, 175, RED);
         else if (!earned(a)) meter(g, left, top + 180, span, Math.min(9,
             BestiaryStats.segments(a.getInt("progress"), a.getInt("target"))), GREEN);
         center(g, tr("category." + category).copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
         center(g, tr("page", category + 1, START.length - 1), right + span / 2, top + 205, FADED);
         if (goal == 0) return;
-        g.renderFakeItem(GoalIcons.at(goal), right, top + 35);
+        g.renderFakeItem(GoalIcons.at(active && !a.contains("studyFirst") ? goal : 0), right, top + 35);
         int y = 36;
         for (var line : font.split(goalName(goal).copy().withStyle(ChatFormatting.BOLD), span - 20)) {
             g.drawString(font, line, right + 20, top + y, GREEN, false);
             y += 10;
         }
         y = Math.max(56, y + 4);
-        if (goal >= START[4]) {
+        if (goal >= START[4] && goal < START[5] && !active) {
             wrapped(g, tr("secret"), right, y, FADED);
             return;
         }
-        var task = a.contains("alternative")
+        var task = a.getBoolean("noMuseum") ? tr("noMuseum") : a.contains("alternative")
             ? tr("alternative", Component.translatable("hc5core.variant." + a.getString("alternative")), a.getInt("target"))
-            : tr(goal == 26 && goals.getBoolean("hardcore") ? "hardcore26" : "goal." + goal + ".task", a.getInt("target"));
+            : tr("goal." + goal + ".task", a.getInt("target"));
         y = wrapped(g, task, right, y, INK) + 8;
         y = wrapped(g, tr(active ? "reward" : "prize").copy().withStyle(ChatFormatting.BOLD), right, y, RED) + 2;
         wrapped(g, active ? reward(a) : tr("goal." + goal + ".reward"), right, y, INK);
@@ -344,7 +358,7 @@ public final class BestiaryScreen extends Screen {
             int stage = p.getInt("stage");
             var history = p.getCompound("history");
             String stats = stage == 3 ? history.getInt("kills") + " / " + history.getInt("deaths") : "—";
-            var link = new Link(right, top + 34 + 16 * i, span, 15, name(id, stage),
+            var link = new Link(right, top + 32 + 15 * i, span, 14, name(id, stage),
                 Component.literal(stats), STAGES[stage], i % 2 == 0, () -> turn(target, stage >= 2 ? 3 : 0, 0));
             if (stage < 3) link.setTooltip(Tooltip.create(tr("study", data.getInt("study"))));
             addRenderableWidget(link);
@@ -359,14 +373,15 @@ public final class BestiaryScreen extends Screen {
         row(g, 75, "deaths", totals.getLong("deaths"));
         row(g, 88, "encounters", totals.getLong("encounters"));
         row(g, 101, "studied", data.getInt("studied") + "/" + ORDER.length);
-        g.fill(left, top + 114, left + span, top + 115, 0xffbc905e);
-        int y = 121;
+        row(g, 114, "trophies", data.getCompound("goals").getInt("trophies") + "/" + ORDER.length);
+        g.fill(left, top + 126, left + span, top + 127, 0xffbc905e);
+        int y = 131;
         for (String key : new String[]{"top", "first", "last"}) {
             g.drawString(font, tr(key), left, top + y, FADED, false);
             Component value = !totals.contains(key) ? Component.literal("—")
                 : key.equals("top") ? name(totals.getString(key), 1) : time(totals.getLong(key));
             g.drawString(font, value, left, top + y + 10, GREEN, false);
-            y += 25;
+            y += 23;
         }
         center(g, tr("byVariant").copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
         center(g, tr("counts"), right + span / 2, top + 205, FADED);
@@ -408,7 +423,8 @@ public final class BestiaryScreen extends Screen {
                 center(g, label, x + w / 2, y + 4, hover ? 0xffffedc2 : color);
             } else {
                 g.fill(x, y + 3, x + 2, y + h - 3, color);
-                if (icon != 0) g.renderFakeItem(GoalIcons.at(icon), x + 3, y);
+                if (icon != 0) g.renderFakeItem(GoalIcons.at(earned(award(icon))
+                    || (icon < START[4] || icon >= START[5]) && !award(icon).contains("studyFirst") ? icon : 0), x + 3, y);
                 int inset = icon == 0 ? 5 : 21;
                 boolean badge = icon != 0 && earned(award(icon));
                 int space = w - (badge ? 9 : font.width(extra)) - inset - 7;
@@ -469,7 +485,14 @@ public final class BestiaryScreen extends Screen {
                 var effects = p.getCompound("effects");
                 boolean hasEffects = effects.getAllKeys().stream().anyMatch(k -> effects.contains(k, Tag.TAG_BYTE) && effects.getBoolean(k));
                 boolean flash = id().equals("flashbang") && effects.getInt("duration") > 0 && effects.getInt("range") > 0;
-                if (hasEffects || flash) {
+                if (effects.contains("trigger")) {
+                    if (p.getBoolean("tactics")) {
+                        field("trigger", effects.getInt("trigger"));
+                        field("range", effects.getInt("range"));
+                        field("slow", effects.getInt("slow"));
+                        field("growth", number(p.getDouble("size")) + " → " + number(Math.max(p.getDouble("size"), effects.getDouble("finalScale"))));
+                    }
+                } else if (hasEffects || flash) {
                     field("range", effects.getInt("range"));
                     if (effects.contains("duration")) field("duration", number(effects.getInt("duration") / 20.0) + " s");
                     if (effects.contains("cooldown")) field("cooldown", number(effects.getInt("cooldown") / 20.0) + " s");
@@ -749,6 +772,7 @@ public final class BestiaryScreen extends Screen {
                 case FANTASMA -> 0xff199ba9;
                 case CORRUPTOR -> 0xff8e41ab;
                 case TEMPESTAD -> 0xff357ccb;
+                case SINGULARIDAD -> 0xff5325b5;
                 default -> 0xffffffff;
             };
             for (int i = 0; i < 13; i++) {

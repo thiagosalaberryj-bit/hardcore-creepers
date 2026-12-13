@@ -5,7 +5,7 @@ license="MIT"
 modId="hc5core"
 version="${modVersion}"
 displayName="Hardcore Creepers"
-description='''Combine a book and gunpowder to craft the bestiary. Discover ten creeper types, study their abilities and track world progression. Choose a balance profile with /hc5_profile. Improved Mobs is optional.
+description='''Combine a book and gunpowder to craft the bestiary. Discover eleven creeper types, study their abilities and track world progression. Choose a balance profile with /hc5_profile. Improved Mobs is optional.
 '''
 [[mixins]]
 config="hc5core.mixins.json"

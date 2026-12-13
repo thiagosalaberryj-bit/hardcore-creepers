@@ -12,6 +12,8 @@ final class CombatSettings {
     private final ModConfigSpec.DoubleValue knockback, penetration;
     private final List<Effect> effects = new ArrayList<>();
     private ModConfigSpec.IntValue range, cooldown, duration;
+    ModConfigSpec.IntValue triggerDistance, slowLevel;
+    ModConfigSpec.DoubleValue gravity, finalScale;
     ModConfigSpec.IntValue chargeIntervalSeconds, searchSeconds;
 
     CombatSettings(ModConfigSpec.Builder builder, String id) {
@@ -19,7 +21,7 @@ final class CombatSettings {
         variantAI = builder.comment("Use this variant's tactics when enhancedAI is enabled.")
             .define("variantAI", true);
         cancelable = builder.define("cancelableFuse", switch (id) {
-            case "normal", "acechador", "demoledor", "kamikaze", "corruptor" -> false;
+            case "normal", "acechador", "demoledor", "kamikaze", "corruptor", "singularidad" -> false;
             default -> true;
         });
         knockback = builder.defineInRange("blastKnockback", 1.0, 0, 5);
@@ -34,6 +36,13 @@ final class CombatSettings {
         };
         penetration = builder.defineInRange("coverPenetration", floor, 0, 1);
         switch (id) {
+            case "singularidad" -> {
+                triggerDistance = builder.defineInRange("triggerDistance", 12, 3, 32);
+                range = builder.defineInRange("abilityRange", 16, 4, 40);
+                gravity = builder.defineInRange("gravity", .17, .01, .4);
+                finalScale = builder.defineInRange("finalScale", 2.1, .4, 4);
+                slowLevel = builder.defineInRange("slowLevel", 3, 1, 5);
+            }
             case "tempestad" -> chargeIntervalSeconds = builder
                 .comment("Seconds between Tempestad pursuit charges with variant AI. First charge on contact.")
                 .defineInRange("chargeIntervalSeconds", 4, 3, 5);
@@ -93,6 +102,11 @@ final class CombatSettings {
     CompoundTag toTag() {
         CompoundTag tag = new CompoundTag();
         if (range != null) tag.putInt("range", range.get());
+        if (triggerDistance != null) {
+            tag.putInt("trigger", triggerDistance.get());
+            tag.putInt("slow", slowLevel.get());
+            tag.putDouble("finalScale", finalScale.get());
+        }
         if (cooldown != null) tag.putInt("cooldown", cooldown.get());
         if (duration != null) tag.putInt("duration", duration.get());
         for (Effect effect : effects) {

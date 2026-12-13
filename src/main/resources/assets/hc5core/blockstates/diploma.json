@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hc5core:block/diploma",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hc5core:block/diploma",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hc5core:block/diploma",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hc5core:block/diploma",
+      "y": 270
+    }
+  }
+}

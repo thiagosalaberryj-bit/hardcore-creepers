@@ -1,0 +1,57 @@
+package ar.hardcorecreepers.core;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.decoration.Painting;
+import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class Collectibles {
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("hc5core");
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, "hc5core");
+    public static final ResourceKey<PaintingVariant> FAMILY =
+        ResourceKey.create(Registries.PAINTING_VARIANT, ResourceLocation.parse("hc5core:family"));
+    public static final DeferredItem<Item> DISC = ITEMS.register("ultimo_siseo", () -> new Item(
+        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(
+            ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.parse("hc5core:ultimo_siseo")))));
+    private static final DeferredItem<Item> ART = ITEMS.register("family", () -> new Item(
+        new Item.Properties().stacksTo(1).rarity(Rarity.RARE)) {
+        @Override
+        public InteractionResult useOn(UseOnContext ctx) {
+            var side = ctx.getClickedFace();
+            var pos = ctx.getClickedPos().relative(side);
+            var world = ctx.getLevel();
+            var player = ctx.getPlayer();
+            var stack = ctx.getItemInHand();
+            if (side.getAxis().isVertical() || player != null && !player.mayUseItemAt(pos, side, stack))
+                return InteractionResult.FAIL;
+            var picture = new Painting(world, pos, side, world.registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT).getOrThrow(FAMILY));
+            if (!picture.survives()) return InteractionResult.FAIL;
+            if (!world.isClientSide()) {
+                if (!world.addFreshEntity(picture)) return InteractionResult.FAIL;
+                picture.playPlacementSound();
+                world.gameEvent(player, GameEvent.ENTITY_PLACE, picture.position());
+                stack.consume(1, player);
+            }
+            return InteractionResult.sidedSuccess(world.isClientSide());
+        }
+    });
+
+    public static ItemStack painting() { return ART.toStack(); }
+
+    static void register(IEventBus bus) {
+        SOUNDS.register("music.ultimo_siseo", SoundEvent::createVariableRangeEvent);
+        SOUNDS.register(bus);
+        ITEMS.register(bus);
+    }
+}

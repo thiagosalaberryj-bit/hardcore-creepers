@@ -4,6 +4,7 @@
   "package": "ar.hardcorecreepers.core.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "FamilyPaintingMixin",
     "ExplosionDamageMixin",
     "ImprovedMobsDamageMixin",
     "CreeperMixin",

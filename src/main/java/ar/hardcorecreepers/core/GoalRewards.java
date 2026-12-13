@@ -2,15 +2,11 @@ package ar.hardcorecreepers.core;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.EnchantedBookItem;
@@ -19,46 +15,46 @@ import net.minecraft.world.item.EnchantedBookItem;
 final class GoalRewards {
     static boolean hasItems(int id) {
         return switch (id) {
-            case 5, 6, 7, 9, 10, 11, 12, 13, 15, 16, 18, 20, 21, 23, 24, 25, 27 -> true;
+            case 5, 6, 7, 9, 10, 11, 12, 13, 15, 16, 17, 18, 20, 21, 23, 24, 25, 27, 38, 39, 40, 42, 43 -> true;
             default -> false;
         };
     }
 
-    private static ItemStack certificate(CompoundTag award) {
-        var item = new ItemStack(Items.WRITTEN_BOOK);
-        var title = Component.translatable("hc5core.book.certificate");
-        var page = title.copy().append("\n\n").append(award.getString("owner")).append("\n\n")
-            .append(Component.translatable("hc5core.book.level", award.getLong("day"))).append("\n")
-            .append(Component.translatable("hc5core.profile." + award.getString("profile"))).append("\n\n")
-            .append(Component.translatable("hc5core.book.kills")).append(" " + award.getLong("kills") + "\n")
-            .append(Component.translatable("hc5core.book.deaths")).append(" " + award.getLong("deaths"));
-        item.set(DataComponents.CUSTOM_NAME, title);
-        item.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Hardcore Creepers"),
-            award.getString("owner"), 0, List.of(Filterable.passThrough(page)), true));
-        return item;
+    private static ItemStack trident(ServerPlayer player) {
+        var trident = new ItemStack(Items.TRIDENT);
+        var enchants = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        trident.enchant(enchants.getOrThrow(Enchantments.LOYALTY), 3);
+        trident.enchant(enchants.getOrThrow(Enchantments.UNBREAKING), 3);
+        return trident;
     }
 
     private static List<ItemStack> items(ServerPlayer player, int id, CompoundTag award) {
+        if (award.getBoolean("trophyPending")) return List.of(Trophies.prize(player, id));
         if (!award.getBoolean("items")) return List.of();
         return switch (id) {
-            case 5 -> List.of(new ItemStack(Items.EMERALD, 5));
+            case 5, 20 -> List.of(new ItemStack(Items.EMERALD, 8));
             case 6 -> List.of(new ItemStack(Items.CREEPER_HEAD));
-            case 7 -> List.of(certificate(award));
+            case 7 -> List.of(Diploma.create(award));
             case 9 -> List.of(new ItemStack(Items.GUNPOWDER, 16));
             case 10 -> List.of(new ItemStack(Items.GUNPOWDER, 32));
-            case 11 -> List.of(new ItemStack(Items.EMERALD, 10));
-            case 12 -> List.of(new ItemStack(Items.DIAMOND, 3));
-            case 13 -> List.of(new ItemStack(Items.DIAMOND, 5), new ItemStack(Items.GUNPOWDER, 64));
+            case 11 -> List.of(new ItemStack(Items.EMERALD, 16));
+            case 12 -> List.of(new ItemStack(Items.NETHERITE_INGOT, 1));
+            case 13 -> List.of(new ItemStack(Items.NETHERITE_INGOT, 3), new ItemStack(Items.GUNPOWDER, 64));
             case 15 -> List.of(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(
                 player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BLAST_PROTECTION), 4)));
-            case 16, 21 -> List.of(new ItemStack(Items.GOLDEN_APPLE));
-            case 18 -> List.of(new ItemStack(Items.GOLDEN_APPLE, 2));
-            case 20 -> List.of(new ItemStack(Items.EMERALD, 5));
-            case 23 -> List.of(new ItemStack(Items.DIAMOND, 2));
+            case 16 -> List.of(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
+            case 17 -> List.of(trident(player));
+            case 18, 21 -> List.of(new ItemStack(Items.GOLDEN_APPLE, 5));
+            case 23 -> List.of(new ItemStack(Items.NETHERITE_INGOT));
             case 24 -> List.of(new ItemStack(Items.TOTEM_OF_UNDYING));
             case 25 -> List.of(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(
                 player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FEATHER_FALLING), 4)));
-            case 27 -> List.of(new ItemStack(Items.EMERALD, 15));
+            case 27 -> List.of(new ItemStack(Items.EMERALD, 24));
+            case 38 -> List.of(Collectibles.DISC.toStack());
+            case 39 -> List.of(Collectibles.painting());
+            case 42 -> List.of(new ItemStack(Items.ENDER_PEARL, 16));
+            case 43 -> List.of(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
+            case 40 -> List.of(Trophies.prize(player, 40), new ItemStack(Items.NETHER_STAR));
             default -> List.of();
         };
     }
@@ -81,11 +77,16 @@ final class GoalRewards {
             }
             if (remaining > 0) return false;
         }
+        int levels = award.getBoolean("paid") ? 0 : award.getInt("levels");
         award.putBoolean("paid", true);
+        if (award.getBoolean("trophyPending")) {
+            award.remove("trophyPending");
+            award.putBoolean("trophyClaimed", true);
+            Trophies.Scores.get(player.server).update(player, Trophies.variant(id), true);
+        }
         for (int i = 0; i < plan.size(); i++)
             if (inventory.items.get(i) != plan.get(i)) inventory.setItem(i, plan.get(i));
         inventory.setChanged();
-        int levels = award.getInt("levels");
         if (levels > 0) player.giveExperienceLevels(levels);
         return true;
     }

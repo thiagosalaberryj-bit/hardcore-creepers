@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model":"hc5core:block/trophy"},
+    "facing=east": {"model":"hc5core:block/trophy","y":90},
+    "facing=south": {"model":"hc5core:block/trophy","y":180},
+    "facing=west": {"model":"hc5core:block/trophy","y":270}
+  }
+}

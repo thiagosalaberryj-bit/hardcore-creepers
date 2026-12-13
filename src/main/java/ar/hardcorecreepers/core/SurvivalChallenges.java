@@ -35,7 +35,7 @@ final class SurvivalChallenges {
     private static final Map<ServerPlayer, Run> runs = new WeakHashMap<>();
     private static final ResourceLocation CHARGE = ResourceLocation.parse("hc5core:tempestad_charge");
     private static VariantProfiles profiles;
-    private record Blast(long due, Variant variant, long night, float health, boolean damaged) {}
+    private record Blast(long due, Variant variant, long night, float health, boolean damaged, boolean unguarded) {}
     private record Window(int id, long end) {}
     private record Exposure(long last, int ticks) {}
     private static final class Run {
@@ -45,13 +45,14 @@ final class SurvivalChallenges {
         final Map<Holder<MobEffect>, Long> effects = new HashMap<>();
         final Map<UUID, Long> firstEffect = new HashMap<>();
         final Map<UUID, Exposure> clouds = new HashMap<>();
-        boolean recover, flashed;
+        boolean recover, flashed, flashChallenge;
         long milkDeadline, outsideUntil;
         long nextNotice;
     }
 
     static void register(IEventBus bus, VariantProfiles settings) {
         profiles = settings;
+        bus.addListener(EventPriority.LOWEST, Singularity::pearl);
         bus.addListener(SurvivalChallenges::damage);
         bus.addListener(EventPriority.LOWEST, SurvivalChallenges::push);
         bus.addListener(EventPriority.LOWEST, SurvivalChallenges::totem);
@@ -65,7 +66,7 @@ final class SurvivalChallenges {
 
     private static long now(ServerPlayer p) { return p.server.overworld().getGameTime(); }
     private static Run run(ServerPlayer p) { return runs.computeIfAbsent(p, k -> new Run()); }
-    private static boolean allowed(ServerPlayer p, Creeper c) {
+    static boolean allowed(ServerPlayer p, Creeper c) {
         return c != null && c.getTags().contains("hc4_managed") && c.getTags().contains("hc5_ready")
             && !c.getTags().contains("hc4_blast") && (!c.getTags().contains("hc4_test") || profiles.goals.laboratory.get())
             && eligible(p);
@@ -81,6 +82,7 @@ final class SurvivalChallenges {
             case 30 -> EMBOSCADOR;
             case 32 -> CAZADOR;
             case 33 -> KAMIKAZE;
+            case 41, 42, 43 -> SINGULARIDAD;
             default -> null;
         };
         if (ai != null) return profiles.enhancedAI.get() && profiles.combat(ai).variantAI.get() ? null : ai;
@@ -102,7 +104,7 @@ final class SurvivalChallenges {
     }
 
     static void progress(ServerPlayer p, CompoundTag state, int[] result) {
-        for (int i = 18; i <= 37; i++) result[i] = state.getInt("goal" + i);
+        for (int i = 18; i <= GoalSettings.COUNT; i++) result[i] = state.getInt("goal" + i);
         var r = runs.get(p);
         if (r != null) {
             for (var exposure : r.clouds.values()) result[21] = Math.max(result[21], exposure.ticks / 20);
@@ -110,6 +112,8 @@ final class SurvivalChallenges {
         }
         if (state.contains("night") && state.getLong("night") == night(p))
             result[25] = Math.max(result[25], Integer.bitCount(state.getInt("nightMask")));
+        // Old goal26 included deaths and knockback through shields. Keep earned awards only.
+        result[26] = state.getInt("unguardedBest");
         result[28] = state.getInt("normal");
     }
 
@@ -120,17 +124,11 @@ final class SurvivalChallenges {
         update(p, state);
     }
 
-    static void migrateDeaths(CompoundTag state, Variant v, int count) {
-        if (count <= 0) return;
-        state.putInt("deaths_" + v.getSerializedName(), count);
-        state.putInt("goal26", Math.max(count, state.getInt("goal26")));
-    }
-
-    static void countVariant(CompoundTag state, Variant v, boolean hardcore) {
-        String key = (hardcore ? "close_" : "deaths_") + v.getSerializedName();
+    private static void countCloseCall(CompoundTag state, Variant v) {
+        String key = "unguarded_" + v.getSerializedName();
         int count = state.getInt(key) + 1;
         state.putInt(key, count);
-        state.putInt("goal26", Math.max(count, state.getInt("goal26")));
+        state.putInt("unguardedBest", Math.max(count, state.getInt("unguardedBest")));
     }
 
     private static long night(ServerPlayer p) {
@@ -141,22 +139,22 @@ final class SurvivalChallenges {
 
     private static void damage(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer p && event.getNewDamage() > 0)
-            hit(p, Core.managedExplosion(event.getSource()), true);
+            hit(p, Core.managedExplosion(event.getSource()), true, !p.isBlocking() && event.getBlockedDamage() == 0);
     }
 
     private static void push(ExplosionKnockbackEvent event) {
         if (event.getAffectedEntity() instanceof ServerPlayer p && !p.getAbilities().flying
             && event.getExplosion().getDirectSourceEntity() instanceof Creeper c
-            && event.getKnockbackVelocity().lengthSqr() > 0) hit(p, c, false);
+            && event.getKnockbackVelocity().lengthSqr() > 0) hit(p, c, false, false);
     }
 
     // Damage and impulse are separate events for the very same explosion.
-    private static void hit(ServerPlayer p, Creeper c, boolean damaged) {
+    private static void hit(ServerPlayer p, Creeper c, boolean damaged, boolean unguarded) {
         if (!allowed(p, c)) return;
         Run r = run(p);
         if (damaged) r.recover = true;
         if (damaged || !r.blasts.containsKey(c.getUUID()))
-            r.blasts.put(c.getUUID(), new Blast(now(p) + 100, Variant.of(c.getTags()), night(p), p.getHealth(), damaged));
+            r.blasts.put(c.getUUID(), new Blast(now(p) + 100, Variant.of(c.getTags()), night(p), p.getHealth(), damaged, unguarded));
     }
 
     private static void totem(LivingUseTotemEvent event) {
@@ -168,7 +166,7 @@ final class SurvivalChallenges {
         var state = ledger(p);
         state.putInt("goal27", state.getInt("goal27") + 1);
         if (b.damaged && b.health > 0 && b.health <= 1) state.putInt("goal18", 1);
-        if (p.server.isHardcore() && b.health > 0 && b.health <= 4) countVariant(state, b.variant, true);
+        if (b.unguarded && b.damaged && b.health > 0 && b.health <= 4) countCloseCall(state, b.variant);
         if (b.night >= 0) {
             if (!state.contains("night") || state.getLong("night") != b.night) {
                 state.putLong("night", b.night);
@@ -187,7 +185,11 @@ final class SurvivalChallenges {
     }
 
     static void flashed(ServerPlayer p, Creeper source) {
-        if (allowed(p, source)) run(p).flashed = true;
+        if (allowed(p, source)) {
+            Run r = run(p);
+            r.flashed = true;
+            r.flashChallenge = studied(ledger(p), FLASHBANG);
+        }
     }
 
     private static void expired(MobEffectEvent.Expired event) {
@@ -233,7 +235,8 @@ final class SurvivalChallenges {
         var next = event.getEffectInstance();
         if (old != null && (old.getAmplifier() > next.getAmplifier()
             || old.getAmplifier() == next.getAmplifier() && old.getDuration() >= next.getDuration())) return;
-        if (!(event.getEffectSource() instanceof AreaEffectCloud cloud) || !inside(p, cloud) || !eligible(p)) {
+        if (!(event.getEffectSource() instanceof AreaEffectCloud cloud) || !inside(p, cloud) || !eligible(p)
+            || !studied(ledger(p), CORRUPTOR)) {
             var r = runs.get(p);
             if (r != null) r.effects.remove(next.getEffect());
             return;
@@ -269,7 +272,7 @@ final class SurvivalChallenges {
         };
         if (id == 0 || id == 32 && !starting) return;
         ServerPlayer p = level.getServer().getPlayerList().getPlayer(opponent);
-        if (p == null || !allowed(p, c) || ledger(p).contains(Integer.toString(id))) return;
+        if (p == null || !allowed(p, c) || ledger(p).contains(Integer.toString(id)) || !studied(ledger(p), variant)) return;
         Run r = run(p);
         if (id == 30 || id == 32) {
             String key = "hc5core:attempt_" + opponent;
@@ -288,14 +291,17 @@ final class SurvivalChallenges {
     static void kill(ServerPlayer p, Creeper c, CompoundTag state) {
         var r = runs.get(p);
         Window w = r == null ? null : r.windows.remove(c.getUUID());
-        if (w != null && now(p) < w.end) state.putInt("goal" + w.id, 1);
-        if (r != null && r.flashed && p.hasEffect(Flashbang.FLASHED)) state.putInt("goal37", 1);
-        switch (Variant.of(c.getTags())) {
+        if (w != null && now(p) < w.end && studied(state, Trophies.variant(w.id))) state.putInt("goal" + w.id, 1);
+        if (r != null && r.flashed && r.flashChallenge && p.hasEffect(Flashbang.FLASHED)) state.putInt("goal37", 1);
+        Variant variant = Variant.of(c.getTags());
+        if (variant == FANTASMA && p.hasEffect(MobEffects.DARKNESS)) state.putInt("goal20", 1);
+        // kill() runs before encounter() adds this kill, so the study kill cannot win the trophy.
+        if (!studied(state, variant)) return;
+        switch (variant) {
             case DEMOLEDOR -> {
                 if (c.isIgnited() || c.getSwellDir() > 0) state.putInt("goal31", 1);
             }
             case FANTASMA -> {
-                if (p.hasEffect(MobEffects.DARKNESS)) state.putInt("goal20", 1);
                 if (c.isInvisible()) state.putInt("goal34", 1);
             }
             case TEMPESTAD -> {
@@ -309,6 +315,7 @@ final class SurvivalChallenges {
 
     private static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        Singularity.checkEscape(p);
         Run r = runs.get(p);
         if (r == null) return;
         if (!p.isAlive() || !eligible(p)) {

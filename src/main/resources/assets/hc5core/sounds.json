@@ -1,4 +1,7 @@
 {
+  "music.ultimo_siseo": {
+    "sounds": [{"name": "hc5core:music/ultimo_siseo", "stream": true}]
+  },
   "flashbang.warning": {
     "subtitle": "subtitles.hc5core.flashbang.warning",
     "sounds": [
@@ -18,6 +21,33 @@
         "name": "hc5core:flashbang/explosion",
         "pitch": 1.4285714,
         "attenuation_distance": 24
+      }
+    ]
+  },
+  "singularity.pulse": {
+    "subtitle": "subtitles.hc5core.singularity.pulse",
+    "sounds": [
+      {
+        "name": "hc5core:singularity/pulse",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "singularity.collapse": {
+    "subtitle": "subtitles.hc5core.singularity.collapse",
+    "sounds": [
+      {
+        "name": "hc5core:singularity/collapse",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "singularity.impact": {
+    "subtitle": "subtitles.hc5core.singularity.impact",
+    "sounds": [
+      {
+        "name": "hc5core:singularity/impact",
+        "attenuation_distance": 32
       }
     ]
   }

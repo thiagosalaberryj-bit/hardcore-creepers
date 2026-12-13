@@ -66,6 +66,7 @@ public enum Balance {
             case "kamikaze" -> vanilla ? .40 : .70;
             case "fantasma" -> vanilla ? .28 : .60;
             case "corruptor" -> vanilla ? .32 : .65;
+            case "singularidad" -> vanilla ? .24 : .50;
             case "tempestad" -> vanilla ? .26 : .60;
             case "flashbang" -> vanilla ? .70 : .85;
             default -> 1;
@@ -92,7 +93,7 @@ public enum Balance {
             int power = stats.getInt("baseExplosionPower");
             double factor = switch (id) {
                 case "demoledor" -> this == VANILLA ? .58 : .83;
-                case "tempestad", "kamikaze", "corruptor", "cazador" -> this == VANILLA ? .75 : .90;
+                case "singularidad", "tempestad", "kamikaze", "corruptor", "cazador" -> this == VANILLA ? .75 : .90;
                 default -> 1;
             };
             stats.putInt("baseExplosionPower", Math.max(1, (int)Math.round(power * factor)));

@@ -58,6 +58,7 @@ final class VariantProfiles {
         profiles.put("corruptor", new Settings(builder, "corruptor", 70, 0.325, 32, 1.3, 0.25, 2.3, 5, 40));
         profiles.put("tempestad", new Settings(builder, "tempestad", 100, 0.3375, 48, 1.5, 0.5, 1.5, 5, 80));
         profiles.put("flashbang", new Settings(builder, "flashbang", 1, 0.75, 128, 1, 0, 0.25, 1, 5));
+        profiles.put("singularidad", new Settings(builder, "singularidad", 54, .29, 40, .4, .85, 1.65, 8, 100));
         spec = builder.build();
     }
 
@@ -148,7 +149,7 @@ final class VariantProfiles {
             double base = age < bonusDays.get() ? newVariantWeight.get() : 1;
             baseTotal += base;
             double adjustment = balance.specials;
-            if (id.equals("demoledor") || id.equals("tempestad")) adjustment *= balance.specials;
+            if (id.equals("singularidad") || id.equals("demoledor") || id.equals("tempestad")) adjustment *= balance.specials;
             if (id.equals("tempestad") && context.thundering()) adjustment *= 2;
             weights[i] = base * local * adjustment;
         }

@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -19,7 +20,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /** Travels in the original explosion packet, even when block damage is disabled. */
 public record CreeperBlast(Variant variant, float power) implements ParticleOptions {
     public enum Variant implements StringRepresentable {
-        NORMAL, ACECHADOR, EMBOSCADOR, DEMOLEDOR, CAZADOR, KAMIKAZE, FANTASMA, CORRUPTOR, TEMPESTAD, FLASHBANG;
+        NORMAL, ACECHADOR, EMBOSCADOR, DEMOLEDOR, CAZADOR, KAMIKAZE, FANTASMA, CORRUPTOR, TEMPESTAD, FLASHBANG, SINGULARIDAD;
 
         private final String id = name().toLowerCase(Locale.ROOT);
         private final String tag = "hc4_" + id;
@@ -56,6 +57,9 @@ public record CreeperBlast(Variant variant, float power) implements ParticleOpti
                 return STREAM_CODEC;
             }
         });
+
+    public static final Supplier<SimpleParticleType> HORIZON = TYPES.register("event_horizon",
+        () -> new SimpleParticleType(true) {});
 
     static void register(IEventBus modBus) {
         TYPES.register(modBus);

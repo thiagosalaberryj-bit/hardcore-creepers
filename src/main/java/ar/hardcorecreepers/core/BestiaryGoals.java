@@ -6,7 +6,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -30,6 +32,7 @@ final class BestiaryGoals {
         profiles = settings;
         config = settings.goals;
         SurvivalChallenges.register(bus, settings);
+        SecretGoals.register(bus, config);
         bus.addListener(BestiaryGoals::crafted);
         bus.addListener(BestiaryGoals::shot);
         bus.addListener(BestiaryGoals::damage);
@@ -55,7 +58,6 @@ final class BestiaryGoals {
             String key = v.getSerializedName();
             var entry = diary.getCompound(key);
             if (fresh && Bestiary.stage(entry) > 0) state.putInt(key, entry.getInt("kills"));
-            if (!player.server.isHardcore()) SurvivalChallenges.migrateDeaths(state, v, entry.getInt("deaths"));
         }
         if (fresh) state.putBoolean("crafted", player.getStats().getValue(Stats.ITEM_CRAFTED.get(Bestiary.BOOK.get())) > 0);
         state.putBoolean("survivalImported", true);
@@ -86,7 +88,6 @@ final class BestiaryGoals {
         if (!kill && !death && state.contains(id)) return;
         if (!eligible(player) || (mob != null && mob.getTags().contains("hc4_test") && !config.laboratory.get())) return;
         state.putInt(id, state.getInt(id) + (kill ? 1 : 0));
-        if (death && !player.server.isHardcore()) SurvivalChallenges.countVariant(state, variant, false);
         if (kill) state.putInt("streak", state.getInt("streak") + 1);
         update(player, state);
     }
@@ -104,7 +105,8 @@ final class BestiaryGoals {
 
     private static void damage(LivingDamageEvent.Post event) {
         if (event.getNewDamage() <= 0) return;
-        if (event.getEntity() instanceof ServerPlayer player) ledger(player).putInt("streak", 0);
+        if (event.getEntity() instanceof ServerPlayer player && Bestiary.creeperDamage(player, event.getSource()))
+            ledger(player).putInt("streak", 0);
         if (event.getEntity() instanceof Creeper mob && mob.getTags().contains("hc4_demoledor")
             && event.getSource().getEntity() instanceof ServerPlayer attacker && armored(attacker))
             mob.getPersistentData().putBoolean(ARMORED + attacker.getStringUUID(), true);
@@ -118,26 +120,33 @@ final class BestiaryGoals {
         shot.putDouble("x", player.getX());
         shot.putDouble("y", player.getY());
         shot.putDouble("z", player.getZ());
-        shot.putBoolean("armor", armored(player));
         projectile.getPersistentData().put(SHOT, shot);
     }
 
     static void kill(ServerPlayer player, Creeper mob, DamageSource source) {
         if (!eligible(player) || (mob.getTags().contains("hc4_test") && !config.laboratory.get())) return;
         var state = ledger(player);
-        boolean clean = !armored(player) && !mob.getPersistentData().getBoolean(ARMORED + player.getStringUUID());
         if (source.getDirectEntity() instanceof Projectile projectile) {
             var shot = projectile.getPersistentData().getCompound(SHOT);
             boolean own = shot.hasUUID("shooter") && player.getUUID().equals(shot.getUUID("shooter"));
-            clean &= own && !shot.getBoolean("armor");
             if (own) {
                 double distance = mob.distanceToSqr(shot.getDouble("x"), shot.getDouble("y"), shot.getDouble("z"));
                 state.putInt("range", Math.max(state.getInt("range"), (int) Math.sqrt(distance)));
             }
         }
-        if (clean && Variant.of(mob.getTags()) == Variant.DEMOLEDOR) state.putBoolean("unarmored", true);
-        if (mob.isIgnited() || mob.getSwellDir() > 0) state.putBoolean("fuse", true);
+        var variant = Variant.of(mob.getTags());
+        if (variant == Variant.DEMOLEDOR && source.is(DamageTypes.PLAYER_ATTACK)
+            && source.getDirectEntity() == player && player.getMainHandItem().is(ItemTags.SWORDS)
+            && !armored(player) && !mob.getPersistentData().getBoolean(ARMORED + player.getStringUUID()))
+            state.putBoolean("swordDuel", true);
+        if (variant == Variant.TEMPESTAD && (mob.isIgnited() || mob.getSwellDir() > 0))
+            state.putBoolean("stormFuse", true);
+        if (variant == Variant.SINGULARIDAD) Singularity.kill(player, mob, source, state);
         SurvivalChallenges.kill(player, mob, state);
+    }
+
+    static boolean studied(CompoundTag state, Variant variant) {
+        return state.getInt(variant.getSerializedName()) >= profiles.studyKills.get();
     }
 
     private static int[] progress(ServerPlayer player, CompoundTag state) {
@@ -152,7 +161,7 @@ final class BestiaryGoals {
         }
         int[] result = java.util.Arrays.copyOf(new int[]{0, state.getBoolean("crafted") ? 1 : 0, seen - (state.contains("normal") ? 1 : 0),
             seen, studied, studied, seen, studied, kills, kills, kills, kills, kills, kills,
-            state.getInt("range"), state.getBoolean("unarmored") ? 1 : 0, state.getInt("streak"), state.getBoolean("fuse") ? 1 : 0}, GoalSettings.COUNT + 1);
+            state.getInt("range"), state.getBoolean("swordDuel") ? 1 : 0, state.getInt("streak"), state.getBoolean("stormFuse") ? 1 : 0}, GoalSettings.COUNT + 1);
         SurvivalChallenges.progress(player, state, result);
         return result;
     }
@@ -160,16 +169,22 @@ final class BestiaryGoals {
     private record Requirement(int target, int count, Variant alternative) {
         static Requirement forGoal(ServerPlayer player, CompoundTag state, int id, int[] progress) {
             var variant = SurvivalChallenges.alternative(player, id);
-            return variant == null ? new Requirement(config.target(id), progress[id], null)
-                : new Requirement(5, state.getInt(variant.getSerializedName()), variant);
+            int target = variant == null ? config.target(id) : 5;
+            int count = variant == null ? progress[id] : state.getInt(variant.getSerializedName());
+            if (Trophies.challenge(id)) {
+                if (!studied(state, Trophies.variant(id))) count = 0;
+                else if (id == 28 || variant != null) count -= profiles.studyKills.get();
+            }
+            return new Requirement(target, Math.max(0, count), variant);
         }
 
         void describe(int id, CompoundTag tag) {
             tag.putInt("levels", config.levels(id));
             tag.putInt("target", target);
-            tag.putBoolean("items", config.items.get() && GoalRewards.hasItems(id));
+            tag.putBoolean("items", config.items.get() && GoalRewards.hasItems(id) && (id != 40 || config.trophies.get()));
+            if (id == 40 && (!config.trophies.get() || !config.items.get())) tag.putBoolean("noMuseum", true);
             if (alternative != null) tag.putString("alternative", alternative.getSerializedName());
-            if (id >= 28 && id <= 37 && config.items.get()) tag.putBoolean("trophyPending", true);
+            if (Trophies.challenge(id) && config.items.get() && config.trophies.get()) tag.putBoolean("trophyPending", true);
         }
     }
 
@@ -207,33 +222,62 @@ final class BestiaryGoals {
         int[] progress = progress(player, state);
         var result = new CompoundTag();
         result.putBoolean("eligible", allowed);
-        result.putBoolean("hardcore", player.server.isHardcore());
         result.putBoolean("rewards", config.rewards.get());
-        int completed = 0, pending = 0;
+        result.putBoolean("reprint", canReprint(player, state));
+        int completed = 0, pending = 0, trophies = 0;
         for (int id = 1; id <= GoalSettings.COUNT; id++) {
             String key = Integer.toString(id);
             var entry = state.getCompound(key).copy();
+            if (id >= 38 && id <= 40 && !state.contains(key)) continue;
             if (state.contains(key)) {
                 completed++;
+                if (entry.getBoolean("trophyClaimed")) trophies++;
+                // Stage 4 could pay levels before the physical trophy existed.
+                if (entry.getBoolean("trophyPending") && entry.getBoolean("paid")) {
+                    entry.putBoolean("paid", false);
+                    entry.putBoolean("trophyOnly", true);
+                }
                 if (!entry.getBoolean("paid")) pending++;
                 entry.putInt("progress", entry.getInt("target"));
             } else {
                 var rule = Requirement.forGoal(player, state, id, progress);
                 rule.describe(id, entry);
                 entry.putInt("progress", Math.min(rule.count, rule.target));
+                if (Trophies.challenge(id) && !studied(state, Trophies.variant(id))) {
+                    String variant = Trophies.variant(id).getSerializedName();
+                    entry.putString("studyFirst", variant);
+                    entry.putInt("studyRemaining", profiles.studyKills.get() - state.getInt(variant));
+                }
             }
+            if (entry.getBoolean("trophyPending") || entry.getBoolean("trophyClaimed"))
+                entry.putString("trophy", Trophies.variant(id).getSerializedName());
             result.put(key, entry);
         }
         result.putInt("completed", completed);
         result.putInt("pending", pending);
+        result.putInt("trophies", trophies);
         return result;
+    }
+
+    private static boolean canReprint(ServerPlayer player, CompoundTag state) {
+        var award = state.getCompound("7");
+        return award.contains("day") && award.getBoolean("paid") && award.getBoolean("items")
+            && config.items.get() && config.rewards.get() && eligible(player) && player.isAlive()
+            && !player.getInventory().contains(Diploma.create(award));
+    }
+
+    static boolean reprint(ServerPlayer player) {
+        var state = ledger(player);
+        if (!player.isHolding(Bestiary.BOOK.get()) || !canReprint(player, state)
+            || player.getInventory().getFreeSlot() < 0) return false;
+        return player.getInventory().add(Diploma.create(state.getCompound("7")));
     }
 
     static boolean claim(ServerPlayer player, int id, boolean automatic) {
         if (id < 1 || id > GoalSettings.COUNT || !player.isAlive() || !config.rewards.get() || !eligible(player)) return false;
         if (automatic ? !config.automatic.get() : !player.isHolding(Bestiary.BOOK.get())) return false;
         var award = ledger(player).getCompound(Integer.toString(id));
-        if (!award.contains("day") || award.getBoolean("paid")) return false;
+        if (!award.contains("day") || award.getBoolean("paid") && !award.getBoolean("trophyPending")) return false;
         boolean success = GoalRewards.give(player, id, award);
         if (success) player.displayClientMessage(Component.translatable("hc5core.book.received",
             Component.translatable("hc5core.book.goal." + id + ".name")), true);

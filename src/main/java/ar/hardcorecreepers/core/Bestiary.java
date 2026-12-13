@@ -80,6 +80,7 @@ public final class Bestiary extends Item {
         @Override public Type<Refresh> type() { return TYPE; }
     }
 
+    public static final int REPRINT = -7;
     private record Claim(int id) implements CustomPacketPayload {
         static final Type<Claim> TYPE = new Type<>(ResourceLocation.parse("hc5core:claim_goal"));
         @Override public Type<Claim> type() { return TYPE; }
@@ -89,11 +90,12 @@ public final class Bestiary extends Item {
         var registrar = event.registrar("3");
         registrar.playToServer(Claim.TYPE, ByteBufCodecs.VAR_INT.map(Claim::new, Claim::id), (request, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer player) || !player.isHolding(BOOK.get())
-                || request.id() < 1 || request.id() > GoalSettings.COUNT) return;
+                || (request.id() != REPRINT && (request.id() < 1 || request.id() > GoalSettings.COUNT))) return;
             int tick = player.server.getTickCount();
             if (tick - lastClaim.getOrDefault(player, -10) < 3) return;
             lastClaim.put(player, tick);
-            boolean paid = BestiaryGoals.claim(player, request.id(), false);
+            boolean paid = request.id() == REPRINT ? BestiaryGoals.reprint(player)
+                : BestiaryGoals.claim(player, request.id(), false);
             var data = snapshot(player);
             if (!paid) data.putInt("failed", request.id());
             PacketDistributor.sendToPlayer(player, new Pages(data));
@@ -114,7 +116,10 @@ public final class Bestiary extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (player instanceof ServerPlayer reader) send(reader, true);
+        if (player instanceof ServerPlayer reader) {
+            SecretGoals.open(reader);
+            send(reader, true);
+        }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
 
@@ -182,6 +187,16 @@ public final class Bestiary extends Item {
         } else player.getPersistentData().remove(CLOUD);
     }
 
+    static boolean creeperDamage(ServerPlayer player, DamageSource source) {
+        return source.getEntity() instanceof Creeper || source instanceof StormHit || corruptorDamage(player, source);
+    }
+
+    private static boolean corruptorDamage(ServerPlayer victim, DamageSource source) {
+        var effect = victim.getEffect(MobEffects.WITHER);
+        return source.is(DamageTypes.WITHER) && victim.getPersistentData().contains(CLOUD)
+            && effect != null && effect.getAmplifier() == victim.getPersistentData().getInt(CLOUD);
+    }
+
     private static void death(LivingDeathEvent event) {
         var source = event.getSource();
         if (event.getEntity() instanceof Creeper mob && managed(mob) && source.getEntity() instanceof ServerPlayer player) {
@@ -192,9 +207,7 @@ public final class Bestiary extends Item {
                 record(victim, Variant.of(mob.getTags()), mob, false, true);
             } else if (source instanceof StormHit) {
                 record(victim, Variant.TEMPESTAD, null, false, true);
-            } else if (source.is(DamageTypes.WITHER) && victim.getPersistentData().contains(CLOUD)
-                && victim.getEffect(MobEffects.WITHER) != null
-                && victim.getEffect(MobEffects.WITHER).getAmplifier() == victim.getPersistentData().getInt(CLOUD)) {
+            } else if (corruptorDamage(victim, source)) {
                 record(victim, Variant.CORRUPTOR, null, false, true);
             }
         }
@@ -217,7 +230,10 @@ public final class Bestiary extends Item {
             entry.putLong("encounters", entry.getLong("encounters") + 1);
         }
         entry.putLong("last", now);
-        if (kill) entry.putInt("kills", entry.getInt("kills") + 1);
+        if (kill) {
+            entry.putInt("kills", entry.getInt("kills") + 1);
+            Trophies.Scores.get(player.server).update(player, variant, false);
+        }
         if (death) entry.putInt("deaths", entry.getInt("deaths") + 1);
         int after = stage(entry);
         if (after == before || !profiles.notifications.get()) return;

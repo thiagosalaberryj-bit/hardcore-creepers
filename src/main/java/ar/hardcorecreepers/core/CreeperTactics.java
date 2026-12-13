@@ -128,7 +128,7 @@ public final class CreeperTactics extends Goal {
                 }
                 yield hold("hide", waitUntil - now);
             }
-            case DEMOLEDOR, CAZADOR, TEMPESTAD -> false;
+            case DEMOLEDOR, CAZADOR, TEMPESTAD, SINGULARIDAD -> false;
             case KAMIKAZE -> d <= 7 && now >= nextDash && route(lastSeen, 1.45, 12, "dash");
             case FANTASMA -> {
                 if (!mob.isInvisible() || d < 5) yield false;

@@ -8,3 +8,4 @@ execute if entity @s[tag=hc4_fantasma] run function hc4:profile/try_refresh with
 execute if entity @s[tag=hc4_corruptor] run function hc4:profile/try_refresh with storage hc4:variant_profiles values.corruptor
 execute if entity @s[tag=hc4_tempestad] run function hc4:profile/try_refresh with storage hc4:variant_profiles values.tempestad
 execute if entity @s[tag=hc4_flashbang] run function hc4:profile/try_refresh with storage hc4:variant_profiles values.flashbang
+execute if entity @s[tag=hc4_singularidad] run function hc4:profile/try_refresh with storage hc4:variant_profiles values.singularidad

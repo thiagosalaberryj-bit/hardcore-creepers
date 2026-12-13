@@ -10,3 +10,4 @@ execute if score #chosen hc4.sys matches 6 run scoreboard players add #count6 hc
 execute if score #chosen hc4.sys matches 7 run scoreboard players add #count7 hc4.sys 1
 execute if score #chosen hc4.sys matches 8 run scoreboard players add #count8 hc4.sys 1
 execute if score #chosen hc4.sys matches 9 run scoreboard players add #count9 hc4.sys 1
+execute if score #chosen hc4.sys matches 10 run scoreboard players add #count10 hc4.sys 1

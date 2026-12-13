@@ -39,6 +39,9 @@
     {"predicate":{"custom_model_data":35},"model":"hc5core:item/goals/35"},
     {"predicate":{"custom_model_data":36},"model":"hc5core:item/goals/36"},
     {"predicate":{"custom_model_data":37},"model":"hc5core:item/goals/37"},
-    {"predicate":{"custom_model_data":38},"model":"hc5core:item/goals/38"}
+    {"predicate":{"custom_model_data":38},"model":"hc5core:item/goals/38"},
+    {"predicate":{"custom_model_data":41},"model":"hc5core:item/goals/41"},
+    {"predicate":{"custom_model_data":42},"model":"hc5core:item/goals/42"},
+    {"predicate":{"custom_model_data":43},"model":"hc5core:item/goals/43"}
   ]
 }

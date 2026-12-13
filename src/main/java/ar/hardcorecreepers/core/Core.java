@@ -51,9 +51,14 @@ public final class Core {
 
     public Core(ModContainer container, IEventBus modBus) {
         Bestiary.register(modBus, profiles);
+        Trophies.register(modBus);
+        Diploma.register(modBus);
+        Collectibles.register(modBus);
         Flashbang.register(modBus);
+        Singularity.SOUNDS.register(modBus);
         modBus.addListener(HunterAlert::register);
         modBus.addListener(StormFuseSync::register);
+        modBus.addListener(GravityWave::register);
         modBus.addListener(ProfileMenu::register);
         CreeperBlast.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, profiles.spec, "hardcore-creepers-server.toml");
@@ -75,7 +80,7 @@ public final class Core {
         bus.addListener(this::explosionKnockback);
     }
 
-    private static CombatSettings combat(Creeper creeper) {
+    static CombatSettings combat(Creeper creeper) {
         return profiles.combat(CreeperBlast.fromTags(creeper.getTags(), 1).variant());
     }
 
@@ -142,7 +147,10 @@ public final class Core {
         double multiplier = combat(creeper).knockback();
         double sideways;
         double vertical;
-        if (tags.contains("hc4_demoledor")) {
+        if (tags.contains("hc4_singularidad")) {
+            sideways = 3.6;
+            vertical = .8;
+        } else if (tags.contains("hc4_demoledor")) {
             sideways = 4.60;
             vertical = 1.30;
         } else if (tags.contains("hc4_tempestad")) {
