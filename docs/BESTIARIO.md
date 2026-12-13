@@ -9,7 +9,7 @@ En esta prueba el día 15 ya se desbloquearon ocho variantes. El indicador de la
 ## Marcadores
 
 - **Verde · Bestiario.** Vuelve a la ficha que estabas leyendo. La tecla Inicio y el botón inferior Bestiario vuelven al índice.
-- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Hay 43 logros activos, con 7 de Descubrimiento, 10 de Combate, 10 de Supervivencia, 10 Desafíos, 3 secretos y 3 de Singularidad. Cada secreto conserva su candado hasta que lo ganás.
+- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Hay 43 logros activos, con 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos y 3 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
 - **Rojo · Estadísticas.** Muestra tus bajas, muertes, encuentros, la variante que más derrotaste y el progreso del libro. Los totales incluyen todo el diario. El desglose de bajas y muertes de cada variante se revela al estudiarla. Pulsá una fila para abrir su ficha.
 
 En pantallas estrechas los marcadores pasan arriba. Una misma variante suma otro encuentro tras 30 segundos de juego sin avistamientos ni bajas o muertes registradas de ese tipo. El contador se inicia con esta versión. Las bajas, muertes y fechas que ya estaban en el diario se conservan.
@@ -26,7 +26,7 @@ Cada logro público tiene un icono propio. Un regalo a la derecha significa que 
 
 El progreso y el cobro se guardan en el servidor por jugador y mundo, incluso si perdés el libro. Se recuperan los descubrimientos y bajas del diario previo y la fabricación registrada por Minecraft. Ese historial antiguo no distinguía el modo de juego ni el laboratorio. El día que figura en un logro recuperado es el del reconocimiento. Las condiciones de combate especiales empiezan a medirse con esta versión.
 
-Para «Desde la otra punta» cuenta la distancia desde donde lanzaste el proyectil hasta donde cayó el creeper. Para «David contra Goliat», el Demoledor recuerda si te vio equipado al perseguirte o si lo atacaste con armadura. El golpe final debe ser directo con una espada. «Intocable» pide diez bajas seguidas sin recibir daño de creepers. Otros mobs y el daño ambiental no cortan la racha. «Antes del trueno» exige matar al Tempestad con la mecha activa. Las cargas de velocidad cuentan para otro desafío. Si el creeper explota por sí solo, no suma una baja.
+Para «Desde la otra punta» cuenta la distancia desde donde lanzaste el proyectil hasta donde cayó el creeper. Para «David contra Goliat», el Demoledor recuerda si te vio equipado al perseguirte o si lo atacaste con armadura. El golpe final debe ser directo con una espada. «Intocable» pide diez bajas seguidas sin recibir daño de creepers. Al menos una debe ser de un especial. Si las diez son de normales, la barra reserva el último paso hasta que derrotes a un especial en esa racha. Otros mobs y el daño ambiental no cortan la racha. «Antes del trueno» exige matar al Tempestad con la mecha activa. Las cargas de velocidad cuentan para otro desafío. Si el creeper explota por sí solo, no suma una baja.
 
 Al estudiar las once variantes podés cobrar un [diploma de maestría](../assets/bestiario/diploma.png) para colgar en una pared. Conserva los datos de quien lo ganó, incluso si otro jugador lo coloca. Si lo perdés, entrá a **Logros → Descubrimiento → Experto en explosivos → Reponer diploma** con un espacio libre y el bestiario en la mano. El botón aparece después de cobrar el logro, cuando no llevás ese diploma en el inventario y el servidor admite objetos y premios. Los niveles no se repiten. Si antes recibiste el libro firmado, también podés pedir tu diploma.
 
@@ -60,20 +60,20 @@ Cuando la configuración desactiva una táctica necesaria, el destello, la oscur
 
 | Día y perfil | Llanuras | Cuevas de espeleotemas |
 | --- | ---: | ---: |
-| 24 · Vanilla | 2,54 % | 8,19 % |
-| 24 · Avanzado | 3,59 % | 11,09 % |
-| 24 · Hardcore | 4,54 % | 13,56 % |
-| 26 · Avanzado | 2,03 % | 6,44 % |
-| 50 · Avanzado | 3,03 % | 8,90 % |
+| 24 · Vanilla | 3,79 % | 11,43 % |
+| 24 · Avanzado | 5,10 % | 14,69 % |
+| 24 · Hardcore | 6,23 % | 17,31 % |
+| 26 · Avanzado | 2,90 % | 8,60 % |
+| 50 · Avanzado | 4,24 % | 11,16 % |
 
 **Estadísticas predeterminadas por perfil**
 
 | Perfil | Vida en PV | Corazones | Potencia | Multiplicador de daño | Radio de daño |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Vanilla | 32,4 | 16,2 | 6 | 0,40× | 12 bloques |
-| Avanzado | 44,28 | 22,14 | 7 | 0,83× | 14 bloques |
-| Hardcore | 54 | 27 | 8 | 1,65× | 16 bloques |
-| Personalizado sin ajustes | 54 | 27 | 8 | 1,65× | 16 bloques |
+| Vanilla | 32,4 | 16,2 | 6 | 0,67× | 12 bloques |
+| Avanzado | 44,28 | 22,14 | 7 | 1,40× | 14 bloques |
+| Hardcore | 54 | 27 | 8 | 2,80× | 16 bloques |
+| Personalizado sin ajustes | 54 | 27 | 8 | 2,80× | 16 bloques |
 
 Su velocidad base es 0,29 y tiene 40 bloques de alcance de seguimiento. La resistencia al empuje es del 85 %. El perfil de la variante añade cero penetración de cobertura y cero pólvora extra. La atracción solo afecta a jugadores vivos y visibles que estén dentro del radio y fuera de creativo, espectador o vuelo.
 
@@ -87,25 +87,31 @@ El daño depende de la distancia hasta el centro de la explosión en el momento 
 
 | Distancia en bloques | Vanilla | Avanzado | Hardcore |
 | ---: | ---: | ---: | ---: |
-| 1 | 15,0 | 36,8 | 84,7 |
-| 3 | 11,2 | 28,9 | 68,9 |
-| 5 | 8,0 | 21,9 | 54,4 |
-| 8 | 3,9 | 12,9 | 35,5 |
-| 10 | 1,8 | 7,9 | 24,6 |
-| 12 | 0,2 | 3,7 | 15,3 |
-| 14 | 0 | 0,4 | 7,3 |
-| 16 | 0 | 0 | 0,8 |
-| 17 | 0 | 0 | 0 |
+| 1 | 25,1 | 62,1 | 143,8 |
+| 3 | 18,8 | 48,8 | 116,9 |
+| 5 | 13,3 | 36,9 | 92,4 |
+| 8 | 6,6 | 21,7 | 60,2 |
+| 10 | 3,1 | 13,3 | 41,8 |
+| 12 | 0,3 | 6,3 | 25,9 |
+| 14 | 0,0 | 0,7 | 12,4 |
+| 16 | 0,0 | 0,0 | 1,4 |
+| 17 | 0,0 | 0,0 | 0,0 |
 
 El radio de daño es el doble de la potencia efectiva. En Personalizado depende de la configuración del servidor. A más de 12, 14 y 16 bloques respectivamente ya no hay daño directo en los perfiles de la tabla. El campo de atracción predeterminado alcanza 16 bloques en los tres.
 
-Para avistar a Singularidad, miralo con línea de visión a 32 bloques o menos. La primera baja personal desbloquea las estadísticas y la tercera completa el estudio. En **Logros → Singularidad** hay tres objetivos. Para obtener el trofeo estudiá la variante y después derrotala con espada en el último quinto de la mecha. El arco y la perla tienen desafíos propios. [Ver los premios](LOGROS_Y_RECOMPENSAS.md#singularidad).
+Para avistar a Singularidad, miralo con línea de visión a 32 bloques o menos. La primera baja personal desbloquea las estadísticas y la tercera completa el estudio. Sus tres objetivos aparecen junto a los de las demás variantes. Buscá **Horizonte de sucesos** en Desafíos, **Velocidad de escape** en Supervivencia y **Órbita imposible** en Combate. Para obtener el trofeo estudiá la variante y después derrotala con espada en el último quinto de la mecha. El arco y la perla tienen desafíos propios. [Ver los premios](LOGROS_Y_RECOMPENSAS.md#singularidad).
 
-El servidor puede cambiar el día, la vida, la escala inicial y la mecha en `[singularidad]`. En `[singularidad.abilities]`, la opción `cancelableFuse` permite que la IA apague la mecha antes del colapso. El encendido forzado se mantiene. También podés ajustar `triggerDistance`, `abilityRange`, `gravity`, `slowLevel` y `finalScale`. Las estadísticas del libro respetan el perfil y la configuración del servidor. La maestría y el museo pasan a exigir once variantes para los logros nuevos. Los premios ya registrados se conservan.
+El nuevo multiplicador de daño base es 2,8. Si tu servidor ya guardó `damageMultiplier = 1.65`, lo conserva hasta que lo cambies. El servidor puede cambiar el día, la vida, la escala inicial y la mecha en `[singularidad]`. En `[singularidad.abilities]`, la opción `cancelableFuse` permite que la IA apague la mecha antes del colapso. El encendido forzado se mantiene. También podés ajustar `triggerDistance`, `abilityRange`, `gravity`, `slowLevel` y `finalScale`. Las estadísticas del libro respetan el perfil y la configuración del servidor. La maestría y el museo pasan a exigir once variantes para los logros nuevos. Los premios ya registrados se conservan.
+
+[Desafíos de las once variantes](../assets/bestiario/desafios-11.png) · [Ejemplo de pista](../assets/bestiario/pista-ok.png)
+
+## Inventario creativo
+
+Buscá la [pestaña **Hardcore Creepers**](../assets/bestiario/creativo-ok.png) por el icono del bestiario. Contiene el libro, el disco, el cuadro, el diploma sin datos personales, los once trofeos y el Tempestad dorado. Si hay varias páginas, usá las flechas del inventario. Los objetos de muestra no otorgan logros ni reemplazan el cobro personal de premios.
 
 ## Trofeos
 
-Cada desafío de variante da un trofeo colocable. Abrí **Logros → Desafíos** o **Logros → Singularidad**, elegí la ficha y pulsá **Cobrar** con un espacio libre. Si ya habías cobrado los niveles en la etapa 4, ahí mismo podés retirar únicamente el trofeo reservado. En **Estadísticas** vas a ver cuántos cobraste de los once.
+Cada desafío de variante da un trofeo colocable. Abrí **Logros → Desafíos**, elegí la ficha y pulsá **Cobrar** con un espacio libre. Si ya habías cobrado los niveles en la etapa 4, ahí mismo podés retirar únicamente el trofeo reservado. En **Estadísticas** vas a ver cuántos cobraste de los once.
 
 ![Los diez trofeos en una sala de pruebas](../assets/bestiario/coleccion-etapa6.png)
 
@@ -119,9 +125,13 @@ Las cantidades grandes se abrevian sin redondear hacia arriba. Apuntá al trofeo
 
 ### Premios secretos
 
-El disco se reproduce en un tocadiscos. [Escuchá «Último siseo» en MP3](../assets/musica/Ultimo-siseo.mp3). El cuadro [Foto de familia](../assets/bestiario/foto-familia.png) necesita una pared de cuatro bloques de ancho y dos de alto. Muestra los diez rostros con partículas animadas en dos grupos simétricos. Al recuperarlo en supervivencia conserva el dibujo. El [Tempestad dorado](../assets/bestiario/tempestad-dorado.png) comparte las bajas del común y se cuenta aparte de la colección de once. Al apuntarle se ve [el nombre del dueño y la cifra exacta](../assets/bestiario/propietario.png).
+El cuadro ya incluye la [vidriera animada](../assets/bestiario/foto-familia-animada.gif). Cada retrato lleva el nombre de la variante en el idioma del jugador (español o inglés). Los cuadros ya colocados se actualizan solos. Si usabas el paquete de prueba, desactivalo o [actualizalo](../assets/conceptos/Hardcore-Creepers-Vidriera.zip) para que se vea el diseño nuevo.
 
-El volumen del disco se ajusta en el control de tocadiscos y bloques musicales del menú de sonidos. Para sustituir solo este tema con un paquete de recursos, usá `assets/hc5core/sounds/music/ultimo_siseo.ogg` en formato OGG Vorbis mono. La duración registrada es de 120 segundos.
+A dos segundos del final de «Punto de fuga», el tocadiscos reproduce el sonido de activación del creeper de Minecraft con su tono habitual. El volumen sigue el de los discos. La descarga contiene solo la música. [Escuchá «Punto de fuga» en MP3](../assets/musica/Punto-de-fuga-final.mp3). También podés ver [el final en el tocadiscos y la prueba del Flashbang](../assets/bestiario/tocadiscos-y-flashbang.mp4). A partir del segundo 14 hay un aviso sonoro, un destello blanco y un pitido.
+
+El cuadro [Foto de familia](../assets/bestiario/foto-familia-animada.gif) necesita una pared de cuatro bloques de ancho y dos de alto. Muestra los once rostros con el Tempestad en el centro y cinco variantes a cada lado. Al recuperarlo en supervivencia conserva el dibujo. El [Tempestad dorado](../assets/bestiario/tempestad-dorado.png) comparte las bajas del común y se cuenta aparte de la colección de once. Al apuntarle se ve [el nombre del dueño y la cifra exacta](../assets/bestiario/propietario.png).
+
+El volumen del disco se ajusta en el control de tocadiscos y bloques musicales del menú de sonidos. Para sustituir solo este tema con un paquete de recursos, usá `assets/hc5core/sounds/music/ultimo_siseo.ogg` en formato OGG Vorbis mono. La duración registrada es de 164,5 segundos.
 
 ### Opciones del servidor
 
@@ -145,6 +155,20 @@ El primer amanecer cuenta como día 1. Minecraft genera los creepers como siempr
 | 15 | Corruptor |
 | 18 | Fantasma |
 | 21 | Tempestad |
+| 24 | Singularidad |
+
+### Frecuencia de especiales
+
+En Avanzado, en llanuras con cielo despejado y valores predeterminados, estos son los porcentajes por sorteo de variante. Los días intermedios se interpolan de forma lineal. A partir del día 50 se mantiene el último valor. El espacio para aparecer y las reglas de Minecraft también influyen en los encuentros.
+
+| Día de juego | Normales | Especiales |
+|---|---:|---:|
+| 1 y 2 | 100 % | 0 % |
+| 3 | 93 % | 7 % |
+| 6 | 80 % | 20 % |
+| 21 | 50 % | 50 % |
+| 30 | 28 % | 72 % |
+| 50 en adelante | 9 % | 91 % |
 
 En todos los perfiles, cada especial nueva tiene el doble de peso relativo durante sus primeros dos días. El Tempestad recibe además un multiplicador de dos durante las tormentas. El resultado depende del bioma, el perfil y el resto de los candidatos. La fecha indica la primera oportunidad de encontrarlo.
 
@@ -164,7 +188,7 @@ En todos los perfiles, cada especial nueva tiene el doble de peso relativo duran
 
 El servidor comprueba la vista dos veces por segundo. Una baja a distancia también identifica al creeper. Si te mata antes de que lo veas, registra el encuentro. Las explosiones fijas de prueba quedan fuera del diario. Se cuentan los ataques letales atribuibles a la variante, incluidas las cargas del Tempestad y la descomposición de la nube del Corruptor. Una caída posterior a un empujón puede quedar registrada por Minecraft como caída.
 
-Las fichas estudiadas reciben detalles dorados. Al completar las once se reconoce la maestría en la portada y con un aviso. El porcentaje suma tres etapas por ficha, treinta en total. Cada etapa cuenta una vez. Las diez fichas incluyen al Normal y a las nueve variantes. Desactivar variantes o limitar la progresión puede impedir llegar al 100 % por vía natural.
+Las fichas estudiadas reciben detalles dorados. Al completar las once se reconoce la maestría en la portada y con un aviso. El porcentaje suma tres etapas por ficha, 33 en total. Cada etapa cuenta una vez. Las once fichas incluyen al Normal y a las diez variantes especiales. Desactivar variantes o limitar la progresión puede impedir llegar al 100 % por vía natural.
 
 El diario se guarda con tu personaje en ese mundo. Registra encuentros aunque todavía no tengas el libro. Si lo prestás, la otra persona ve su propio diario. El primer y el último encuentro usan tiempo de juego desde la creación del mundo, con días de 20 minutos. Los mundos actualizados conservan el balance y la progresión. Los encuentros anteriores a la 2.0 no se pueden reconstruir.
 

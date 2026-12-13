@@ -1,11 +1,11 @@
-"""Build optional single repeats for Punto de fuga at 113 BPM, plus a 30 fps Resolve edit."""
+"""Build single repeats and the final jukebox master for Punto de fuga at 113 BPM, plus a 30 fps Resolve edit."""
 from pathlib import Path
 import os, subprocess
 import numpy as np
 
 base=Path('release-local')
 out=base/'Respuestas'
-out.mkdir(exist_ok=True)
+out.mkdir(exist_ok=True, parents=True)
 ff=os.environ.get('FFMPEG','ffmpeg')
 rate=48000
 frame=rate//30
@@ -51,3 +51,12 @@ master=np.tanh(mix*(1.1/.42))
 master*=.806/np.max(np.abs(master))
 master[-rate*3:]*=np.linspace(1,0,rate*3)[:,None]**2
 render('assets/musica/Punto-de-fuga-respuestas.mp3',master,['-c:a','libmp3lame','-b:a','256k'])
+
+# The jukebox cues the local Minecraft sound event over this quiet tail.
+# No game audio is embedded in either file.
+final = np.zeros((round(164.5*rate),2),dtype=np.float32)
+final[:len(master)] = master
+meta = ['-metadata','title=Punto de fuga','-metadata','artist=Hardcore Creepers','-metadata','album=The Bestiary Update']
+render('assets/musica/Punto-de-fuga-final.mp3',final,[*meta,'-c:a','libmp3lame','-b:a','256k'])
+render('src/main/resources/assets/hc5core/sounds/music/ultimo_siseo.ogg',final,
+       [*meta,'-af','pan=mono|c0=0.42*c0+0.42*c1','-c:a','libvorbis','-q:a','6'])

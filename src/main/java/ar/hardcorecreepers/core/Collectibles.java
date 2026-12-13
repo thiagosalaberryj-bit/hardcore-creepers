@@ -21,9 +21,10 @@ public final class Collectibles {
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, "hc5core");
     public static final ResourceKey<PaintingVariant> FAMILY =
         ResourceKey.create(Registries.PAINTING_VARIANT, ResourceLocation.parse("hc5core:family"));
+    public static final ResourceKey<net.minecraft.world.item.JukeboxSong> SONG =
+        ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.parse("hc5core:ultimo_siseo"));
     public static final DeferredItem<Item> DISC = ITEMS.register("ultimo_siseo", () -> new Item(
-        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(
-            ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.parse("hc5core:ultimo_siseo")))));
+        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(SONG)));
     private static final DeferredItem<Item> ART = ITEMS.register("family", () -> new Item(
         new Item.Properties().stacksTo(1).rarity(Rarity.RARE)) {
         @Override

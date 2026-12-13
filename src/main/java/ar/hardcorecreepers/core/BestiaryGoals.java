@@ -83,13 +83,21 @@ final class BestiaryGoals {
 
     static void encounter(ServerPlayer player, Variant variant, Creeper mob, boolean kill, boolean death) {
         var state = ledger(player);
-        if (death) state.putInt("streak", 0);
+        if (death) resetStreak(state);
         String id = variant.getSerializedName();
         if (!kill && !death && state.contains(id)) return;
         if (!eligible(player) || (mob != null && mob.getTags().contains("hc4_test") && !config.laboratory.get())) return;
         state.putInt(id, state.getInt(id) + (kill ? 1 : 0));
-        if (kill) state.putInt("streak", state.getInt("streak") + 1);
+        if (kill) {
+            state.putInt("streak", state.getInt("streak") + 1);
+            if (variant != Variant.NORMAL) state.putBoolean("streakSpecial", true);
+        }
         update(player, state);
+    }
+
+    private static void resetStreak(CompoundTag state) {
+        state.remove("streak");
+        state.remove("streakSpecial");
     }
 
     private static boolean armored(ServerPlayer player) {
@@ -106,7 +114,7 @@ final class BestiaryGoals {
     private static void damage(LivingDamageEvent.Post event) {
         if (event.getNewDamage() <= 0) return;
         if (event.getEntity() instanceof ServerPlayer player && Bestiary.creeperDamage(player, event.getSource()))
-            ledger(player).putInt("streak", 0);
+            resetStreak(ledger(player));
         if (event.getEntity() instanceof Creeper mob && mob.getTags().contains("hc4_demoledor")
             && event.getSource().getEntity() instanceof ServerPlayer attacker && armored(attacker))
             mob.getPersistentData().putBoolean(ARMORED + attacker.getStringUUID(), true);
@@ -171,6 +179,8 @@ final class BestiaryGoals {
             var variant = SurvivalChallenges.alternative(player, id);
             int target = variant == null ? config.target(id) : 5;
             int count = variant == null ? progress[id] : state.getInt(variant.getSerializedName());
+            // Reserve the last step for a special. Extra normal kills keep the streak alive.
+            if (id == 16 && !state.getBoolean("streakSpecial")) count = Math.min(count, target - 1);
             if (Trophies.challenge(id)) {
                 if (!studied(state, Trophies.variant(id))) count = 0;
                 else if (id == 28 || variant != null) count -= profiles.studyKills.get();

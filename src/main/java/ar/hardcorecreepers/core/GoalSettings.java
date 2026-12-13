@@ -4,7 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 final class GoalSettings {
     static final int COUNT = 43;
-    private static final int[] LEVELS = {0, 1, 2, 5, 5, 10, 15, 30, 1, 5, 10, 15, 20, 30, 5, 10, 10, 15,
+    private static final int[] LEVELS = {0, 1, 2, 5, 5, 10, 15, 30, 1, 5, 8, 10, 15, 30, 5, 10, 10, 15,
         10, 2, 8, 5, 5, 10, 5, 8, 3, 20, 5, 8, 8, 12, 10, 10, 12, 10, 15, 12, 10, 15, 20, 25, 15, 18};
     private static final int[] TARGETS = {0, 1, 1, 5, 3, 5, 11, 11, 1, 50, 100, 250, 500, 1000, 50, 1, 10, 1,
         1, 1, 1, 10, 1, 5, 1, 3, 5, 100, 25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};

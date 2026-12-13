@@ -2,11 +2,15 @@
 
 Para la versión 2.0.0, usá `build/libs/hardcore-creepers-2.0.0.jar`. El [laboratorio de IA](IA.md) incluye las diez comparaciones y los controles para volver al comportamiento anterior.
 
+## Etapa 7 · Balance y rendimiento
+
+[Pruebas finales y alcance de las mediciones](pruebas/etapa-7-final.md). Para repetir la verificación de Intocable, derrotá diez normales seguidos sin sufrir daño de creepers. Comprobá que el logro sigue pendiente. Derrotá a un especial y cobrá el premio una vez. En otra partida, sufrí daño de creeper entre el especial y los diez normales para verificar que se pierde la racha. Los logros ya obtenidos conservan el premio registrado.
+
 ## Bestiario de la 2.0.0
 
 Pruebas locales de desarrollo en Minecraft 1.21.1 con NeoForge 21.1.265 y Java 21. Se usaron copias de prueba y jugadores simulados para verificar el aislamiento. Queda pendiente una sesión multijugador con dos clientes reales.
 
-1. Combiná libro y pólvora en las dos diagonales del inventario. Abrí el libro con clic derecho. Verificá que las diez fichas empiezan ocultas y el porcentaje es cero. El Normal muestra interrogaciones y las otras nueve fichas tienen candado.
+1. Combiná libro y pólvora en las dos diagonales del inventario. Abrí el libro con clic derecho. Verificá que las once fichas empiezan ocultas y el porcentaje es cero. El Normal muestra interrogaciones y las otras diez fichas tienen candado.
 2. Mirá hacia un creeper detrás de un muro. Retirá el muro y esperá medio segundo. Verificá que se revele la apariencia y que los atributos sigan bloqueados.
 3. Con el botín desactivado, derrotá uno, dos y tres ejemplares de la misma variante. Comprobá el diario después de reaparecer y de volver a entrar. Prestá el libro a otro jugador y verificá que sus datos sean independientes.
 4. Contrastá las fichas con los atributos de ejemplares recién invocados en cada perfil. Probá también valores personalizados de vida, velocidad, potencia, mecha, IA y biomas. Verificá la presencia de Improved Mobs con y sin el mod instalado.

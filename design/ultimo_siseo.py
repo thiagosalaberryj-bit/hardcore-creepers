@@ -175,7 +175,7 @@ mix *= .928 / np.max(np.abs(mix))
 mix[-2*rate:]*=np.linspace(1,0,2*rate)[:,None]**2
 enc = os.environ.get('FFMPEG','ffmpeg')
 for target,args in [('assets/musica/Ultimo-siseo.mp3',['-c:a','libmp3lame','-b:a','224k']),
-        ('src/main/resources/assets/hc5core/sounds/music/ultimo_siseo.ogg',['-af','pan=mono|c0=0.42*c0+0.42*c1','-c:a','libvorbis','-q:a','6'])]:
+        ('release-local/Ultimo-siseo.ogg',['-af','pan=mono|c0=0.42*c0+0.42*c1','-c:a','libvorbis','-q:a','6'])]:
     Path(target).parent.mkdir(parents=True,exist_ok=True)
     subprocess.run([enc,'-loglevel','error','-y','-f','f32le','-ar',str(rate),'-ac','2','-i','-',
                     '-metadata','title=Último siseo','-metadata','artist=Hardcore Creepers',

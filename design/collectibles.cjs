@@ -9,8 +9,8 @@ function chunk(type,data) {
 let seed=417, W,H,buf
 function rand(n){ seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n) }
 function canvas(w,h){W=w;H=h;buf=Buffer.alloc((w*4+1)*h)}
-function save(name) {
-  const f=root+name+'.png'
+function save(name,folder=root) {
+  const f=folder+name+'.png'
   fs.mkdirSync(path.dirname(f),{recursive:true})
   fs.writeFileSync(f,Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
     chunk('IHDR',Buffer.concat([u32(W),u32(H),Buffer.from([8,6,0,0,0])])),
@@ -97,127 +97,158 @@ rect(5,5,6,1,0x714328);rect(4,7,8,1,0xb27e51);rect(5,9,6,1,0xb27e51)
 rect(7,11,2,5,0xab2c1c);rect(6,10,4,4,0xffbd29)
 save('item/diploma')
 
-// Two mirrored ranks fade towards a narrow strip of violet light.
-// Each silhouette is aligned to the same 8-unit head grid.
+if(!process.argv.includes('--lake')){
+  require('./vidriera.cjs')
+  return
+}
+// Eleven portraits, a charged Tempestad between the two banks of a mountain lake.
 const width=256,height=128,frames=24
 const blend=(a,b,f)=>{
   let c=0
   for(let sh of [16,8,0])c|=Math.round((a>>sh&255)*(1-f)+(b>>sh&255)*f)<<sh
   return c
 }
-const ranks=[
-  [0,46,5,'soul',0x45ecff,'ember',0xff7725],
-  [34,34,4,'star',0xffce44,'hunt',0xfc3448],
-  [62,25,3,'leaf',0x95dd38,'potion',0xd85aff],
-  [81,16,3,'flash',0xf3faff,'mist',0xabaac7],
-  [102,10,2,'plain',0x57be51,'storm',0x4caaff]
-]
 const strip=[]
 for(let t=0;t<frames;t++){
-  seed=1074
+  seed=3201
   canvas(width,height)
-  for(let y=0;y<height;y++)for(let x=0;x<128;x++){
-    const v=Math.hypot((x-128)*.76,y-55)
-    const color=[0xed94ed,0x9746bd,0x652784,0x41185e,0x2b1241,0x190c2b,0x100c1f,0x09091a][Math.min(7,Math.floor((v+rand(4))/12))]
-    dot(x,y,color);dot(255-x,y,color)
+  const phase=t*Math.PI/12
+  const stars=(x,y,c,s)=>{rect(x-s,y,s*2+1,1,c);rect(x,y-s,1,s*2+1,c)}
+  const sky=[0x0b0d29,0x1b1744,0x342064,0x51277d,0x7b3886,0xbb5284,0xe4787f,0xffab78,0xffcd7b]
+  for(let y=0;y<90;y++)rect(0,y,256,1,sky[Math.min(8,Math.floor(y/10))])
+  for(let i=0;i<110;i++){
+    let x=rand(256),y=rand(48)
+    stars(x,y,blend(0x522775,0xffeafa,.52+.42*Math.sin(phase+3*i)),i%14===1?1:0)
   }
-  for(let i=0;i<42;i++){
-    const x=rand(120),y=rand(40)
-    dot(x,y,0x9359b1);dot(255-x,y,0x9359b1)
+  for(let i=0;i<25;i++){
+    let x=rand(250),y=rand(46)+5,w=rand(28)+5
+    rect(x,y,w,2,sky[Math.floor(y/10)+1])
+    rect(x+6,y-2,w>>1,2,sky[Math.floor(y/10)+1])
   }
-  // Far ridges and a central split of light. No letters or photorealistic scenery.
+  for(let y=-22;y<=22;y++){
+    const r=Math.round(Math.sqrt(22*22-y*y))
+    rect(128-r,y+34,r*2,1,y<9?0xffedbd:0xffcca1)
+  }
   for(let x=0;x<128;x++){
-    let y=73-Math.floor(Math.abs(x-128)*.42)+rand(4)
-    for(let j of [x,255-x]){
-      rect(j,y,1,128-y,0x260e3d)
-      rect(j,y+12,1,128-y,0x0c0920)
+    const y=63+Math.round(8*Math.sin(.14*x)+4*Math.cos(.38*x))+rand(3)
+    for(let j of [x,255-x])rect(j,y,1,90-y,0x472455)
+  }
+  rect(0,73,256,55,0x0e102d)
+  for(let i=0;i<138;i++){
+    const y=74+rand(54),x=rand(256),w=1+rand(14)
+    rect(x,y,w,1,(i%2)?0x252055:0x3e2465)
+    if(i<45)rect(125+rand(24)-12+Math.floor(3*Math.sin(phase+i)),y,w,1,i%2?0x854f9e:0x54aff0)
+  }
+  function portrait(cx,y,s,kind,c,dir){
+    const x=cx-4*s,base=y+13*s, rim=blend(c,0xfffded,.44)
+    const unit=(u,v,w,h,col)=>rect(x+s*u,y+s*v,s*w,s*h,col)
+    // Short busts on tiers of basalt, facing the viewer.
+    rect(x+s-2,y+8*s,6*s+4,6*s,0x080d20)
+    for(let v=8;v<14;v++)for(let u=1;u<7;u++){
+      let k=blend([0x306a44,0x205039,0x538339,0x294036][rand(4)],0x10132b,(v-8)/6)
+      if(u===1||u===6)k=blend(k,c,.32)
+      unit(u,v,1,1,k)
     }
-  }
-  for(let i=0;i<68;i++){
-    const x=127+Math.round(6*Math.abs((i%28)-14)/7)-6
-    rect(x-1,i,4,1,0x9a4be2);rect(x,i,2,1,t===5||t===6?0xffffff:0xffdaff)
-  }
-  for(const [x,y,s,l,lc,r,rc] of [...ranks].reverse()){
-    for(const right of [false,true]){
-      const side=right?-1:1, color=right?rc:lc,kind=right?r:l
-      function fill(i,j,w,h,c){
-        rect(right?256-i-w:i,j,w,h,c)
+    rect(x-2,y-2,8*s+4,8*s+4,0x09091f)
+    rect(x-1,y-1,8*s+2,8*s+1,c)
+    for(let v=0;v<8;v++)for(let u=0;u<8;u++){
+      let k=[0x458844,0x69aa49,0x799f3e,0x418145,0x438a41,0x80b84e][rand(6)]
+      k=blend(k,0x121630,v*.032+Math.abs(u-3.5)*.028)
+      if(u===0||u===7||v===0)k=blend(k,c,v===0?.58:.35)
+      if(kind==='soul')k=blend(k,0x178d97,.37)
+      if(kind==='storm')k=blend(k,0x43e7de,.20)
+      unit(u,v,1,1,k)
+    }
+    for(const [u,v,w,h] of [[1,2,2,2],[5,2,2,2],[3,4,2,2],[2,5,4,2],[2,7,1,1],[5,7,1,1]])unit(u,v,w,h,0x080a1b)
+    for(let j=0;j<6;j++){
+      const f=((t+[4,17,1,10,22,8][j])%24)/24,px=x+Math.round((j+.5)*8*s/6),py=y-4-Math.round(f*13)
+      const col=blend(c,0x492459,f*.68)
+      if(kind==='leaf'){rect(px,py,3,2,col);rect(px+2,py-1,2,2,col)}
+      if(kind==='mist')rect(px,py,3,3,col)
+      if(kind==='star'||kind==='hunt'||kind==='flash')stars(px,py,j%3?col:rim,j%3?1:2)
+      if(kind==='soul'||kind==='ember'){rect(px,py,2,4,col);dot(px,py+2,rim);rect(px+1,py-2,1,2,col)}
+      if(kind==='potion'){rect(px,py,3,1,col);rect(px+2,py,1,3,col);dot(px,py+2,col)}
+      if(kind==='plain')dot(px,py,col)
+    }
+    if(kind==='void'){
+      const cy=y-12
+      for(let i=-7;i<=7;i++){
+        const r=Math.round(Math.sqrt(49-i*i))
+        rect(cx-r,cy+i,2*r+1,1,Math.abs(i)<6?0xb580ff:0xfceaff)
+        if(Math.abs(i)<6)rect(cx-r+1,cy+i,2*r-1,1,0x080918)
       }
-      // Rim lighting is mirrored. Keep the faces upright and the texture still.
-      const rim=blend(color,0xfebcff,.25)
-      const dark=blend(0x0d1021,color,.16)
-      const unit=(u,v,c)=>fill(x+u*s,y+v*s,s,s,c)
-      fill(x+s-1,y+8*s,6*s+2,128,0x08081a)
-      for(let v=8;v<26;v++)for(let u=1;u<7;u++){
-        const f=Math.max(0,(23-v)/15)
-        unit(u,v,blend(0x090817,blend([0x162337,0x1b302c,0x25442e][rand(3)],color,u==6?.5:.02),f))
+      for(let i=-13;i<=13;i++){
+        let v=cy+2-Math.round(.22*i)
+        rect(cx+i,v,1,2,0xa163e9)
+        dot(cx+i,v,Math.cos(i*.4+phase*2)>.4?0xffffff:0xf6c1ff)
       }
-      fill(x-2,y-2,8*s+4,8*s+4,0x0a0817)
-      fill(x,y-1,8*s+1,2,rim);fill(x+8*s,y,1,8*s,rim)
-      for(let v=0;v<8;v++)for(let u=0;u<8;u++){
-        let c=[0x396a40,0x4a8445,0x5d9a38,0x488251][rand(4)]
-        c=blend(c,0x141027,(7-u)*.045+v*.022)
-        if(u===6)c=blend(c,color,.22)
-        if(v===0||u===7)c=blend(c,color,u===7?.82:.67)
-        unit(u,v,c)
+    }
+    if(kind==='storm'){
+      for(const sign of [-1,1]){
+        for(let i=0;i<52;i++){
+          const d=Math.round(2.4*Math.sin(.42*i+phase*2)+1.4*Math.cos(.77*i+phase))
+          const px=cx+sign*((i<34?20:16)+d)
+          rect(px-1,y+i-2,4,1,0x317abf)
+          rect(px,y+i-2,2,1,(i+t)%14<9?0x8dfcff:0xffffff)
+        }
+        for(let j=0;j<4;j++)stars(cx+sign*(18+4*(j%2)),y+((6*t+13*j)%48),0xecffff,1)
       }
-      for(let [u,v,w,h] of [[1,2,2,2],[5,2,2,2],[3,4,2,2],[2,5,4,2],[2,7,1,1],[5,7,1,1]])
-        fill(x+u*s,y+v*s,w*s,h*s,0x060615)
-      // Characteristic pixel motes around the outline, leaving all faces bare.
-      const count=kind==='plain'?2:kind==='storm'?12:9
-      for(let j=0;j<count;j++){
-        const phase=((t+7*j+3*s)%frames)/frames
-        const px=x+2+Math.floor((j*13+3)% (8*s-3))
-        const py=y-3-Math.round(phase*s*3)
-        const c=phase>.8?dark:color
-        switch(kind){
-          case 'ember':case 'soul':
-            fill(px,py,2,4,c);fill(px+1,py-2,1,2,c);fill(px+1,py+2,1,2,rim);break
-          case 'leaf':
-            fill(px,py,3,2,c);fill(px+2,py-1,2,2,c);break
-          case 'mist':
-            fill(px,py,3,3,blend(dark,c,.7));break
-          case 'storm':
-            fill(x+8*s+2+j%2,y+Math.round(phase*8*s),2,3,0x85edff)
-            fill(px,py,2,1,c);break
-          case 'potion':
-            fill(px,py,3,1,c);fill(px+2,py,1,3,c);fill(px,py+2,1,1,c);break
-          default:
-            fill(px,py,1,3,c);fill(px-1,py+1,3,1,c)
+      for(let j=0;j<32;j++)rect(x+j,y-4+Math.round(1.5*Math.sin(j*.45+phase*2)),2,2,0xabffff)
+    }
+    const half=4*s+3
+    rect(cx-half,base,half*2,6,0x15122d)
+    rect(cx-half,base,half*2,2,blend(0x46315a,c,.45))
+    for(let j=0;j<14;j++)rect(cx-half+rand(half*2-4),base+2+rand(5),4,1,j%2?0x171129:0x362246)
+    if(dir){
+      // Jagged ledges drop into the lake, with broken vertical reflections.
+      for(let j=0;j<half*2;j++){
+        const k=cx-half+j
+        const shore=base+7+Math.floor(Math.abs(cx-128)/9)+rand(3)
+        rect(k,base+4,1,shore-base-4,0x0b0b21)
+        if(j%3===0)rect(k,base+3,1,rand(7),0x23173c)
+        const glow=blend(0x151535,c,.25)
+        for(let l=0;l<5;l++){
+          const yy=shore+l*3
+          if((j*11+l*7)%13<5)rect(k+Math.round(Math.sin(phase+l+j*.25)*2),yy,2,1,glow)
         }
       }
     }
   }
-  for(let x=0;x<128;x++){
-    const y=110-Math.floor(20*Math.sin(Math.PI*x/256))+rand(3)
-    for(let j of [x,255-x])rect(j,y,1,128-y,0x08081a)
+  for(const [cx,y,s,a,ac,b,bc] of [
+    [95,36,2,'void',0xcf82ff,'soul',0x5ffcff],
+    [76,45,2,'star',0xffdb52,'hunt',0xfa4557],
+    [57,54,3,'leaf',0x95eb31,'potion',0xdc67ff],
+    [35,64,3,'plain',0x54cb66,'flash',0xffffec],
+    [13,72,3,'mist',0xa9a2be,'ember',0xff8031]
+  ]){
+    portrait(cx,y,s,a,ac,1);portrait(256-cx,y,s,b,bc,-1)
   }
-  for(const [x,h] of [[105,25],[115,17],[91,15],[65,10]])for(let j=0;j<h;j++){
-    const d=Math.floor(j/5+j%6*.55)
-    for(const k of [x,255-x])rect(k-d,96-h+j,d*2+1,1,0x08081a)
+  portrait(128,33,4,'storm',0x46c6ff,0)
+  for(let i=0;i<15;i++){
+    const x=rand(92),y=123-rand(11)-Math.floor(x*.22)
+    for(const j of [x,255-x])rect(j,y,1+rand(3),1,0x251831)
   }
-  // The reflection leads back towards the light without obscuring the faces.
-  for(let y=85;y<126;y++){
-    const d=y-85
-    const w=Math.min(117,4+Math.floor(d*2.1)+Math.floor(d/7)*3)
-    const glint=Math.round(2+d*.25+Math.sin(y*.84+t*Math.PI/12)*2)
-    for(let x=0;x<w;x++){
-      let c=0x110c25
-      if(y%3===0)c=0x1e1338
-      if(x<glint&&y%3!==1)c=blend(y%3===0?0xbf62ba:0x652b7a,0x170b2a,d/43)
-      if(x<2&&y%4===1)c=0xb272cc
-      for(const j of [127-x,128+x])dot(j,y,c)
-    }
-  }
-  for(const [x,y,c] of [[13,109,0x47e8fe],[48,94,0xf6ba39],[74,91,0x97d43c],[99,85,0xe6dffd]]){
-    for(let k=0;k<5;k++){
-      const a=x+k*4,b=y-Math.round(((k*9+t)%24)*.72)
-      rect(a,b,1,2,c);rect(255-a,b,1,2,[0xff8038,0xfe3655,0xbd6cf6,0xa99fc2][[13,48,74,99].indexOf(x)])
-    }
-  }
-  for(let i=0;i<3;i++)for(const j of [i,H-i-1])rect(0,j,W,1,[0x080817,0x663f79,0x241633][i])
+  for(let j=0;j<2;j++)for(const i of [j,127-j])rect(0,i,256,1,j?0x62427a:0x100b21)
   strip.push(buf)
 }
 buf=Buffer.concat(strip);H=frames*height
 save('painting/family')
 fs.writeFileSync(root+'painting/family.png.mcmeta',JSON.stringify({animation:{width,height,frametime:3}},null,2)+'\n')
+
+if(process.argv.includes('--preview')){
+  const scale=4
+  const stream=fs.openSync('build/familia.rgba','w')
+  for(const frame of strip){
+    canvas(width*scale,height*scale)
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const pixel=frame.readUInt32BE(y*(width*4+1)+1+x*4)>>>8
+      rect(x*scale,y*scale,scale,scale,pixel)
+    }
+    if(frame===strip[0])savePreview()
+    for(let y=0;y<H;y++)fs.writeSync(stream,buf,y*(4*W+1)+1,4*W)
+  }
+  fs.closeSync(stream)
+  function savePreview(){
+    save('foto-familia-11','assets/bestiario/')
+  }
+}

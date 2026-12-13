@@ -47,9 +47,9 @@ La sección `[progression]` controla el modo automático. Los niveles manuales d
 |---|---|---|
 | `initialDifficulty` | 0 | Progreso inicial entre 0 y 500. Configuralo antes de iniciar el mundo por primera vez. No reinicia partidas existentes. |
 | `difficultyCap` | 250 | Tope de las estadísticas entre 0 y 250. |
-| `appearanceCap` | 500 | Limita la frecuencia base de especiales según el día equivalente de la curva de dificultad. El calendario sigue avanzando. Una vez habilitadas las especiales, su proporción base mínima es del 10 %. |
+| `appearanceCap` | 500 | Limita la frecuencia base de especiales según el día equivalente de la curva de dificultad. El calendario sigue avanzando. Una vez habilitadas las especiales, la curva de referencia comienza en el 7 %. |
 | `progressionRate` | 1.0 | Velocidad entre 0 y 100, con precisión de milésimas. 0 pausa, 0.5 avanza a la mitad y 2 duplica la velocidad. Solo afecta al avance futuro. |
-| `minimumNormal` | 15.0 | Porcentaje mínimo de normales donde sean elegibles. |
+| `minimumNormal` | 9.0 | Porcentaje mínimo de normales donde sean elegibles. |
 | `newVariantWeight` | 2.0 | Multiplicador del peso relativo de cada nueva especial. 1 desactiva la bonificación. |
 | `bonusDays` | 2 | Días de bonificación contando el día de desbloqueo. 0 la desactiva. |
 | `studyKills` | 3 | Bajas totales para estudiar cada variante, de 2 a 1000. Se aplica a los contadores existentes. |
@@ -57,9 +57,13 @@ La sección `[progression]` controla el modo automático. Los niveles manuales d
 
 ## Variantes y apariciones
 
+La [curva de especiales](BESTIARIO.md#calendario-de-desbloqueos) toma como referencia el perfil Avanzado en llanuras despejadas. Para que pueda alcanzar el 91 % de especiales, el mínimo de normales por defecto es del 9 %. Si un servidor ya guardó 15 en `progression.minimumNormal`, conserva ese valor y el máximo de especiales será del 85 % donde sea elegible el Normal. Para adoptar la curva nueva en ese mundo, ajustá el mínimo a 9.
+
+En Vanilla, el Demoledor quita unos 12 corazones a ocho bloques en dificultad Normal de Minecraft, sobre terreno abierto, a la misma altura y con equipo de hierro sin encantar. La potencia de la explosión se mantiene. En Avanzado, Hardcore y Personalizado el daño del Demoledor conserva sus valores anteriores.
+
 Cada sección de variante admite `unlockDay` entre 1 y 10.000. Por ejemplo, para adelantar la llegada del Tempestad al día 12, cambiá `unlockDay = 12` dentro de `[tempestad]`. [Calendario predeterminado](BESTIARIO.md#calendario-de-desbloqueos)
 
-Cada una de las diez variantes conserva sus [ocho estadísticas](DESIGN_SPEC.md#configuración-de-variantes). **Aparición natural** (`enabled`) decide si participa en sorteos y conversiones. Desactivarla conserva las entidades existentes y permite invocaciones directas del laboratorio. Si ninguna variante resulta elegible, el creeper queda sin convertir. Si solo queda disponible el Normal, actúa como alternativa aunque su peso original sea cero.
+Cada una de las once variantes conserva sus [ocho estadísticas](DESIGN_SPEC.md#configuración-de-variantes). **Aparición natural** (`enabled`) decide si participa en sorteos y conversiones. Desactivarla conserva las entidades existentes y permite invocaciones directas del laboratorio. Si ninguna variante resulta elegible, el creeper queda sin convertir. Si solo queda disponible el Normal, actúa como alternativa aunque su peso original sea cero.
 
 En **Pesos de aparición**, cada multiplicador va de 0 a 100. Se multiplica el peso de la tabla actual por el peso base, el del clima del mundo, el del bioma y el de la dimensión. Se reparte la probabilidad entre los resultados elegibles. Un peso de 2 duplica el peso relativo, sin garantizar un porcentaje fijo. No adelanta el desbloqueo de una variante especial.
 
@@ -79,6 +83,7 @@ Por defecto, solo se asignan variantes en el Overworld. Todas las que ya desbloq
 | Corruptor | Pantanos y manglares | 1,75 | 2 |
 | Tempestad | Picos escarpados, helados o rocosos y colinas ventosas | 1,5 | 4 |
 | Flashbang | Llanuras nevadas, picos de hielo y laderas nevadas | 1,5 | 0 |
+| Singularidad | Cuevas de espeleotemas, picos rocosos y colinas de grava azotadas por el viento | 3 | 0 |
 
 `gunpowderBonus` suma de 0 a 64 unidades a la tirada normal con Saqueo cuando el golpe final se atribuye a un jugador. Requiere `doMobLoot` y se omite en las detonaciones. El Flashbang conserva el botín base por tener solo 1 punto de vida.
 

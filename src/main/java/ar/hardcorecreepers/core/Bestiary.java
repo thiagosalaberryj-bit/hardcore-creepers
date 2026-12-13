@@ -19,6 +19,9 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -38,6 +41,18 @@ public final class Bestiary extends Item {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("hc5core");
     public static final DeferredItem<Bestiary> BOOK =
         ITEMS.registerItem("bestiary", Bestiary::new, new Properties().stacksTo(1));
+    private static final DeferredRegister<CreativeModeTab> TABS =
+        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "hc5core");
+    static final java.util.function.Supplier<CreativeModeTab> TAB = TABS.register("bestiary", () ->
+        CreativeModeTab.builder().title(Component.translatable("itemGroup.hc5core"))
+            .icon(BOOK::toStack)
+            .displayItems((parameters, output) -> {
+                output.accept(BOOK.get());
+                output.accept(Collectibles.DISC.get());
+                output.accept(Collectibles.painting());
+                output.accept(Diploma.ITEM.get());
+                Trophies.display(output);
+            }).build());
     private static final String JOURNAL = "hc5core:bestiary";
     private static final String CLOUD = "hc5core:corruptor_wither";
     private static final WeakHashMap<ServerPlayer, Integer> lastSent = new WeakHashMap<>();
@@ -48,6 +63,7 @@ public final class Bestiary extends Item {
     static void register(IEventBus modBus, VariantProfiles settings) {
         profiles = settings;
         ITEMS.register(modBus);
+        TABS.register(modBus);
         modBus.addListener(Bestiary::creative);
         modBus.addListener(Bestiary::network);
         var bus = NeoForge.EVENT_BUS;

@@ -51,7 +51,25 @@ public final class BestiaryScreen extends Screen {
     private boolean details, bare;
     private Section section = Section.GUIDE;
     private int category, goal;
-    private static final int[] START = {1, 8, 18, 28, 38, 41, 44};
+    // IDs are persisted on the server. Group by activity without renumbering existing awards.
+    private static final int[][] CATEGORIES = {
+        {1,2,3,4,5,6,7},
+        {8,9,10,11,12,13,14,15,16,17,43},
+        {18,19,20,21,22,23,24,25,26,27,42},
+        {28,29,30,31,32,33,34,35,36,37,41},
+        {38,39,40}
+    };
+    private static boolean secret(int id) { return id >= 38 && id <= 40; }
+    private int position() {
+        int[] ids = CATEGORIES[category];
+        for (int i = 0; i < ids.length; i++) if (ids[i] == goal) return i;
+        return -1;
+    }
+    private void adjacent(int step) {
+        int[] ids = CATEGORIES[category];
+        int pos = position() + step;
+        if (pos >= 0 && pos < ids.length) selectGoal(ids[pos]);
+    }
     private static final int[] BAR_COLORS = {0xffc23c32, 0xff689329, 0xffde731d, 0xffedb527};
     private static final ResourceLocation HEART = ResourceLocation.withDefaultNamespace("hud/heart/full");
     private static final ResourceLocation OUTLINE = ResourceLocation.withDefaultNamespace("hud/heart/container");
@@ -239,7 +257,7 @@ public final class BestiaryScreen extends Screen {
     }
 
     private Component goalName(int index) {
-        return index >= START[4] && index < START[5] && !earned(award(index)) ? Component.literal("?????") : tr("goal." + index + ".name");
+        return secret(index) && !earned(award(index)) ? Component.literal("?????") : tr("goal." + index + ".name");
     }
 
     private CompoundTag award(int index) {
@@ -262,23 +280,24 @@ public final class BestiaryScreen extends Screen {
 
     private void goalLinks() {
         var goals = data.getCompound("goals");
-        for (int i = 0; i < START.length - 1; i++) {
+        for (int i = 0; i < CATEGORIES.length; i++) {
             int index = i;
             int done = 0;
-            for (int j = START[i]; j < START[i + 1]; j++) if (earned(award(j))) done++;
+            for (int j : CATEGORIES[i]) if (earned(award(j))) done++;
             addRenderableWidget(new Link(left, top + 32 + i * 16, span, 15, tr("category." + i),
-                Component.literal(done + "/" + (START[i + 1] - START[i])), i == category ? GREEN : FADED,
+                Component.literal(done + "/" + CATEGORIES[i].length), i == category ? GREEN : FADED,
                 i == category, () -> selectCategory(index)));
         }
-        int start = START[category], end = START[category + 1];
+        int[] ids = CATEGORIES[category];
         if (goal == 0) {
-            for (int i = start; i < end; i++) {
+            for (int row = 0; row < ids.length; row++) {
+                int i = ids[row];
                 int index = i;
                 var a = award(i);
                 Component status = earned(a) ? tr(a.getBoolean("paid") ? "paid" : "claim")
                     : a.contains("studyFirst") ? tr("studyLock")
                     : a.isEmpty() ? Component.literal("—") : Component.literal(a.getInt("progress") + "/" + a.getInt("target"));
-                addRenderableWidget(new Link(right, top + 34 + (i - start) * 16, span, 15, goalName(i),
+                addRenderableWidget(new Link(right, top + 33 + row * 14, span, 14, goalName(i),
                     status, earned(a) ? a.getBoolean("paid") ? GREEN : RED : FADED, i % 2 == 0, () -> selectGoal(index), i));
             }
         } else {
@@ -288,9 +307,9 @@ public final class BestiaryScreen extends Screen {
                 && goals.getBoolean("rewards")) {
                 link(left, 179, span, tr("claim"), true, () -> Bestiary.claim(goal));
             }
-            if (goal > start) link(right, 179, 22, Component.literal("<"), false, () -> selectGoal(goal - 1));
+            if (position() > 0) link(right, 179, 22, Component.literal("<"), false, () -> adjacent(-1));
             link(right + 23, 179, span - 46, tr("list"), false, () -> selectGoal(0));
-            if (goal + 1 < end) link(right + span - 22, 179, 22, Component.literal(">"), false, () -> selectGoal(goal + 1));
+            if (position() + 1 < ids.length) link(right + span - 22, 179, 22, Component.literal(">"), false, () -> adjacent(1));
         }
     }
 
@@ -305,7 +324,7 @@ public final class BestiaryScreen extends Screen {
     private void goals(GuiGraphics g) {
         var goals = data.getCompound("goals");
         var a = award(goal);
-        row(g, 134, "catalog", goals.getInt("completed") + "/" + (START[START.length - 1] - 1));
+        row(g, 134, "catalog", goals.getInt("completed") + "/" + java.util.Arrays.stream(CATEGORIES).mapToInt(ids -> ids.length).sum());
         row(g, 146, "pending", goals.getInt("pending"));
         boolean active = !a.isEmpty();
         if (active) {
@@ -320,7 +339,7 @@ public final class BestiaryScreen extends Screen {
             if (goal != 7 || !goals.getBoolean("reprint"))
                 center(g, tr("paid"), left + span / 2, top + 183, GREEN);
         }
-        else if (category == 4 && goal != 0 && !active) wrapped(g, tr("secretLocked"), left, 162, FADED);
+        else if (secret(goal) && !active) wrapped(g, tr("secretLocked"), left, 162, FADED);
         else if (!goals.getBoolean("eligible") || !goals.getBoolean("rewards"))
             center(g, tr(!goals.getBoolean("eligible") ? "pausedGoals" : "noRewards"), left + span / 2, top + 181, RED);
         else if (!active) wrapped(g, tr("howToClaim"), left, 162, GREEN);
@@ -329,7 +348,7 @@ public final class BestiaryScreen extends Screen {
         else if (!earned(a)) meter(g, left, top + 180, span, Math.min(9,
             BestiaryStats.segments(a.getInt("progress"), a.getInt("target"))), GREEN);
         center(g, tr("category." + category).copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
-        center(g, tr("page", category + 1, START.length - 1), right + span / 2, top + 205, FADED);
+        center(g, tr("page", category + 1, CATEGORIES.length), right + span / 2, top + 205, FADED);
         if (goal == 0) return;
         g.renderFakeItem(GoalIcons.at(active && !a.contains("studyFirst") ? goal : 0), right, top + 35);
         int y = 36;
@@ -338,7 +357,9 @@ public final class BestiaryScreen extends Screen {
             y += 10;
         }
         y = Math.max(56, y + 4);
-        if (goal >= START[4] && goal < START[5] && !active) {
+        if (secret(goal) && !active) {
+            y = wrapped(g, tr("hint").copy().withStyle(ChatFormatting.BOLD), right, y, GREEN) + 3;
+            y = wrapped(g, tr("hint." + goal), right, y, INK) + 9;
             wrapped(g, tr("secret"), right, y, FADED);
             return;
         }
@@ -423,8 +444,15 @@ public final class BestiaryScreen extends Screen {
                 center(g, label, x + w / 2, y + 4, hover ? 0xffffedc2 : color);
             } else {
                 g.fill(x, y + 3, x + 2, y + h - 3, color);
-                if (icon != 0) g.renderFakeItem(GoalIcons.at(earned(award(icon))
-                    || (icon < START[4] || icon >= START[5]) && !award(icon).contains("studyFirst") ? icon : 0), x + 3, y);
+                if (icon != 0) {
+                    var entry = award(icon);
+                    boolean visibleIcon = earned(entry) || !secret(icon) && !entry.contains("studyFirst");
+                    g.pose().pushPose();
+                    g.pose().translate(x + 5, y + 1, 0);
+                    g.pose().scale(.75f, .75f, 1);
+                    g.renderFakeItem(GoalIcons.at(visibleIcon ? icon : 0), 0, 0);
+                    g.pose().popPose();
+                }
                 int inset = icon == 0 ? 5 : 21;
                 boolean badge = icon != 0 && earned(award(icon));
                 int space = w - (badge ? 9 : font.width(extra)) - inset - 7;
@@ -856,8 +884,8 @@ public final class BestiaryScreen extends Screen {
             }
             if (section == Section.GOALS && (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT)) {
                 int step = key == GLFW.GLFW_KEY_LEFT ? -1 : 1;
-                if (goal == 0) selectCategory(Math.floorMod(category + step, START.length - 1));
-                else selectGoal(Math.clamp(goal + step, START[category], START[category + 1] - 1));
+                if (goal == 0) selectCategory(Math.floorMod(category + step, CATEGORIES.length));
+                else adjacent(step);
                 return true;
             }
             return super.keyPressed(key, scan, modifiers);

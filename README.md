@@ -4,7 +4,7 @@
 
 <h1 align="center">Hardcore Creepers</h1>
 
-Hardcore Creepers agrega nueve variantes de creeper. Cada una tiene su propia forma de perseguirte, atacar y explotar. El mundo empieza con creepers normales y desbloquea las variantes a medida que avanza la partida.
+Hardcore Creepers agrega diez variantes especiales al creeper normal. Cada una tiene su propia forma de perseguirte, atacar y explotar. El mundo empieza con creepers normales y desbloquea las variantes a medida que avanza la partida.
 
 **2.0.0 — The Bestiary Update** · [Abrí el bestiario](docs/BESTIARIO.md) · [Elegí un perfil de balance](docs/PERSONALIZACION.md#perfiles-por-mundo) · [Probá los once escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md)
 
@@ -26,6 +26,8 @@ Si actualizás una partida, hacé una copia y reemplazá el JAR anterior. Si usa
 
 Combiná **un libro y una pólvora** en cualquier orden, incluso en el inventario. Abrilo con clic derecho para consultar la progresión y las once fichas. Mirá hacia una variante para identificarla, derrotala una vez para consultar sus habilidades y tres veces en total para completar tu diario. Cada jugador conserva sus propios descubrimientos aunque pierda el libro. [Guía del bestiario](docs/BESTIARIO.md)
 
+Los 43 logros reparten 458 niveles con la configuración inicial. Entre los coleccionables están el [cuadro animado](assets/bestiario/foto-familia-animada.gif) y el disco [Punto de fuga](assets/musica/Punto-de-fuga-final.mp3). [Logros y recompensas](docs/LOGROS_Y_RECOMPENSAS.md)
+
 ## Personalización
 
 Usá `/hc5_profile` para elegir entre Vanilla (10 corazones), Avanzado (20), Hardcore (30) y Personalizado. Los corazones indican la vida para la que se diseñó cada perfil. Al actualizar desde la 1.5 se conserva el perfil elegido.
@@ -36,7 +38,7 @@ En una partida individual, abrí **Esc → Mods → Hardcore Creepers → Config
 
 ## Progresión y laboratorio
 
-Los días 1 y 2 solo aparecen normales. El día 3 entra el Acechador, el 4 el Emboscador y el 6 el Demoledor. El Tempestad se desbloquea el día 21. Las nuevas variantes tienen el doble de peso durante sus dos primeros días. Podés ajustar el calendario y el balance de cada variante. [Configuración de variantes](docs/DESIGN_SPEC.md#configuración-de-variantes)
+Los días 1 y 2 solo aparecen normales. El día 3 entra el Acechador, el 4 el Emboscador y el 6 el Demoledor. El Tempestad se desbloquea el día 21 y Singularidad el 24. Las nuevas variantes tienen el doble de peso durante sus dos primeros días. Podés ajustar el calendario y el balance de cada variante. [Configuración de variantes](docs/DESIGN_SPEC.md#configuración-de-variantes)
 
 Abrí el laboratorio con `/function hc5:lab/menu` en un mundo de pruebas con comandos habilitados. `/function hc5:diagnostico` muestra la dificultad y el día de progreso actuales. [Guía de pruebas del JAR](docs/TESTING.md)
 

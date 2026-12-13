@@ -61,7 +61,7 @@ public enum Balance {
             case "normal" -> vanilla ? .67 : .86;
             case "acechador" -> vanilla ? .48 : .75;
             case "emboscador" -> vanilla ? .38 : .68;
-            case "demoledor" -> vanilla ? .14 : .19;
+            case "demoledor" -> vanilla ? .196 : .19;
             case "cazador" -> vanilla ? .34 : .65;
             case "kamikaze" -> vanilla ? .40 : .70;
             case "fantasma" -> vanilla ? .28 : .60;

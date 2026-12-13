@@ -39,7 +39,7 @@ final class VariantProfiles {
         progressionRate = builder.comment("Multiplier for future progression. 0 pauses it, 1 is normal.")
             .defineInRange("progressionRate", 1.0, 0, 100);
         minimumNormal = builder.comment("Minimum percent of Normal rolls where Normal is eligible.")
-            .defineInRange("minimumNormal", 15.0, 0, 100);
+            .defineInRange("minimumNormal", 9.0, 0, 100);
         newVariantWeight = builder.comment("Relative weight among special variants after unlocking.")
             .defineInRange("newVariantWeight", 2.0, 1, 100);
         bonusDays = builder.defineInRange("bonusDays", 2, 0, 1000);
@@ -58,7 +58,7 @@ final class VariantProfiles {
         profiles.put("corruptor", new Settings(builder, "corruptor", 70, 0.325, 32, 1.3, 0.25, 2.3, 5, 40));
         profiles.put("tempestad", new Settings(builder, "tempestad", 100, 0.3375, 48, 1.5, 0.5, 1.5, 5, 80));
         profiles.put("flashbang", new Settings(builder, "flashbang", 1, 0.75, 128, 1, 0, 0.25, 1, 5));
-        profiles.put("singularidad", new Settings(builder, "singularidad", 54, .29, 40, .4, .85, 1.65, 8, 100));
+        profiles.put("singularidad", new Settings(builder, "singularidad", 54, .29, 40, .4, .85, 2.8, 8, 100));
         spec = builder.build();
     }
 
@@ -131,7 +131,9 @@ final class VariantProfiles {
         // A custom day-one or day-two special uses the first non-zero share.
         // With default unlocks the pool remains empty until day three.
         double special = WorldDays.specialShare(Math.max(3, frequencyDay));
-        double baseTotal = 0;
+        // The published curve is the final default chance in clear plains on Advanced.
+        // Normalize against that fixed reference, preserving all actual local/config modifiers.
+        double referenceTotal = 0;
         int index = 0;
         for (var item : profiles.entrySet()) {
             String id = item.getKey();
@@ -144,17 +146,16 @@ final class VariantProfiles {
                 weights[0] = (1 - special) * local;
                 continue;
             }
-            // Normalize the introductory boost within the special pool before applying
-            // profile, weather, dimension and biome multipliers.
             double base = age < bonusDays.get() ? newVariantWeight.get() : 1;
-            baseTotal += base;
-            double adjustment = balance.specials;
-            if (id.equals("singularidad") || id.equals("demoledor") || id.equals("tempestad")) adjustment *= balance.specials;
+            boolean heavy = id.equals("singularidad") || id.equals("demoledor") || id.equals("tempestad");
+            double reference = Balance.ADVANCED.specials;
+            referenceTotal += base * (id.equals("singularidad") ? .5 : 1) * reference * (heavy ? reference : 1);
+            double adjustment = balance.specials * (heavy ? balance.specials : 1);
             if (id.equals("tempestad") && context.thundering()) adjustment *= 2;
             weights[i] = base * local * adjustment;
         }
-        if (baseTotal > 0) {
-            for (int i = 1; i < weights.length; i++) weights[i] *= special / baseTotal;
+        if (referenceTotal > 0) {
+            for (int i = 1; i < weights.length; i++) weights[i] *= special * 1.25 / referenceTotal;
         }
         WorldDays.normalize(weights, minimumNormal.get() / 100);
         return weights;

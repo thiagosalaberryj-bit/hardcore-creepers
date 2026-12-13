@@ -233,16 +233,24 @@ abstract class CreeperMixin implements StormFuseSync.View {
         int tick = creeper.tickCount;
         double range = creeper.getAttributeValue(Attributes.FOLLOW_RANGE);
         ServerPlayer player = hc5$flashbangListener;
-        if (player != null && (player.level() != level || !player.isAlive() || player.isCreative()
+        if (player != null && (player.level() != level || !player.isAlive()
+            || (player.isCreative() && creeper.distanceToSqr(player) > 144)
             || player.isSpectator() || creeper.distanceToSqr(player) > range * range
             || tick - hc5$flashbangLastSeen > 40)) {
             player = null;
         }
-        if (tick % 4 == 0) {
+        if (tick == 1 || tick % 4 == 0 || (player == null && (creeper.isIgnited() || creeper.getSwellDir() > 0))) {
             var conditions = TargetingConditions.forCombat().range(range);
             // The warning can start before the navigation has a route to the player.
             Player visible = creeper.getTarget() instanceof ServerPlayer target && conditions.test(creeper, target)
                 ? target : level.getNearestPlayer(conditions, creeper);
+            // A nearby creative observer can preview the cue without becoming an AI target.
+            // Always give priority to the survival player being chased.
+            if (visible == null && (player == null || player.isCreative())) {
+                visible = level.getNearestPlayer(creeper.getX(), creeper.getY(), creeper.getZ(), 12,
+                    observer -> observer instanceof ServerPlayer sp && sp.isCreative() && sp.isAlive()
+                        && !sp.isSpectator() && creeper.hasLineOfSight(sp));
+            }
             if (visible instanceof ServerPlayer target) {
                 player = target;
                 hc5$flashbangLastSeen = tick;
@@ -306,7 +314,7 @@ abstract class CreeperMixin implements StormFuseSync.View {
             hc52$boltRing(server, source.position(), 12, 4);
         }
         var sound = blast.variant() == CreeperBlast.Variant.SINGULARIDAD ? Singularity.IMPACT
-            : !lab && blast.variant() == CreeperBlast.Variant.FLASHBANG
+            : blast.variant() == CreeperBlast.Variant.FLASHBANG
             ? Flashbang.EXPLOSION : SoundEvents.GENERIC_EXPLODE;
         return level.explode(source, Explosion.getDefaultDamageSource(level, source), null, x, y, z,
             power, false, interaction, blast, blast, sound);

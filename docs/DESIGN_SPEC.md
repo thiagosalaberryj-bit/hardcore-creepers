@@ -4,7 +4,7 @@ Reglas vigentes de las variantes, progresión y configuración. Las referencias 
 
 ## 1. Alcance
 
-El mod agrega nueve variantes especiales de creeper y progresión por mundo para jugadores experimentados que buscan más dificultad. Consultá el [registro de decisiones](DECISIONS.md) para cuestiones abiertas y la [guía de pruebas](TESTING.md) para resultados comprobables.
+El mod agrega diez variantes especiales de creeper y progresión por mundo para jugadores experimentados que buscan más dificultad. Consultá el [registro de decisiones](DECISIONS.md) para cuestiones abiertas y la [guía de pruebas](TESTING.md) para resultados comprobables.
 
 ## 2. Identidad, plataforma y contexto de equilibrio
 
@@ -52,6 +52,7 @@ La vida se expresa en corazones; en código, 1 corazón corresponde a 2 HP. La v
 | Corruptor | 35 | 70 | 0,325 | 130% | 32 bloques | 1,3x | 25% |
 | Tempestad | 50 | 100 | 0,3375 | 135% | 48 bloques | 1,5x | 50% |
 | Flashbang | 0,5 | 1 | 0,75 | 300% | 128 bloques | 1x | 0% |
+| Singularidad | 27 | 54 | 0,29 | 116% | 40 bloques | 0,4x al inicio | 85% |
 
 El Normal usa 1,5× de daño explosivo. Desde V5.4 conserva la curva heredada de vida y velocidad mediante modificadores propios al clasificarlo. A dificultad 25 empieza con 20,4 puntos de vida máxima y velocidad 0,26.
 
@@ -73,6 +74,7 @@ El usuario pidió explícitamente Cazador con empuje 0%, Acechador 60%, Kamikaze
 | Corruptor | 5 | 2,3x | 40 ticks | 2 | No |
 | Tempestad | 10 | 1,5x | 80 ticks | 4 | Sí |
 | Flashbang | 1 | 0,25x | 5 ticks | 0,25 | Sí |
+| Singularidad | 8 | 2,80x | 100 ticks | 5 + 1,9 de colapso | No |
 
 Los multiplicadores fueron elegidos expresamente por el usuario. La potencia del Demoledor pasó después de 9 a 12 en la revisión aceptada. No restaurar la potencia 9 por copiar una tabla antigua.
 
@@ -112,6 +114,7 @@ El usuario observó que un bloque delante del jugador o un desnivel pequeño red
 | Corruptor | 50% |
 | Tempestad | 80% |
 | Flashbang | Comportamiento vanilla |
+| Singularidad | Comportamiento vanilla |
 
 El objetivo es aplicar un suelo a la exposición utilizada para la explosión original. No crear un segundo impacto, no ejecutar `/damage` a ciegas y no convertirlo en daño que ignore armadura. El alcance, la distancia y las defensas deben seguir funcionando.
 
@@ -229,6 +232,7 @@ El Core gestiona las descargas, la mecha real y la sobrecarga del Tempestad. El 
 
 - Nombre blanco, 1 HP y velocidad base de 0,75. Su alcance de seguimiento es de 128 bloques.
 - Con IA por variante detecta y sigue a los jugadores aunque estén ocultos. Conserva la preferencia por jugadores en combate y necesita ver al objetivo para encender la mecha.
+- En creativo se puede oír el aviso a 12 bloques o menos con visión directa cuando el Flashbang no está siguiendo a un jugador de supervivencia. El creativo conserva la inmunidad al destello.
 - El aviso empieza al detectar a un jugador visible aunque el creeper todavía esté buscando una ruta. Puede continuar hasta 2 segundos si pierde la vista del jugador. Se repite cada 2 s a más de 60 bloques, cada segundo entre 41 y 60 bloques, cada 0,5 s a más de 20 y hasta 40 bloques y cada 0,2 s a 20 bloques o menos. El volumen sube de 0,25 a 60 bloques o más hasta 1,4 a quemarropa. La mezcla usa el control de criaturas hostiles.
 - Mecha de 5 ticks y potencia 1. Al detonar, aplica pantalla blanca y un pitido continuo durante 5 segundos a jugadores en supervivencia expuestos hasta a 5 bloques del centro.
 - El destello aparece de golpe sobre toda la pantalla, incluido el chat, y se desvanece en el último segundo. El pitido dura todo el efecto. Una nueva detonación que renueva el efecto extiende el mismo tono. El terreno queda intacto.
@@ -264,13 +268,13 @@ El Tempestad emite 5 chispas cada 5 ticks más 4 por cada carga acumulada. La de
 
 Desde la 2.0.0 cada creeper elegible se clasifica una vez. Conserva su variante al subir la dificultad. Si no hay espacio para la variante elegida, el mod intenta asignar Normal cuando está habilitado y cabe. Los creepers nombrados y los ejemplares de laboratorio mantienen sus exclusiones.
 
-El [calendario del bestiario](BESTIARIO.md#calendario-de-desbloqueos) determina cuándo entra cada variante. La proporción base de especiales se interpola entre estos valores.
+El [calendario del bestiario](BESTIARIO.md#calendario-de-desbloqueos) determina cuándo entra cada variante. En Avanzado, con los valores de fábrica y cielo despejado en llanuras, la proporción de especiales se interpola entre estos valores.
 
-| Día | 1–2 | 3 | 4 | 6 | 10 | 15 | 21 | 30 | 50 | 100+ |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Especiales | 0 % | 10 % | 15 % | 20 % | 30 % | 40 % | 50 % | 60 % | 75 % | 85 % |
+| Día | 1–2 | 3 | 6 | 21 | 30 | 50+ |
+| --- | --- | --- | --- | --- | --- | --- |
+| Especiales | 0 % | 7 % | 20 % | 50 % | 72 % | 91 % |
 
-Las especiales habilitadas se reparten esa proporción con peso inicial igual. Se aplica la bonificación por novedad antes de distribuir el peso. Luego intervienen el perfil, la tormenta y los [multiplicadores locales](PERSONALIZACION.md#biomas-preferidos-y-pólvora). Se normaliza el resultado y se conserva un mínimo de normales cuando son elegibles. El libro consulta la misma distribución sin generar números aleatorios.
+La referencia incluye la afinidad del Normal por las llanuras, el peso de 0,5 de Singularidad, el perfil Avanzado y la bonificación de las nuevas variantes. Cada sorteo aplica el perfil real, la tormenta y los [multiplicadores locales](PERSONALIZACION.md#biomas-preferidos-y-pólvora). Se normaliza el resultado y se reserva por defecto un mínimo del 9 % de normales donde sean elegibles. El libro consulta la misma distribución sin realizar un sorteo. El resultado real puede cambiar si una criatura no cabe en el espacio disponible.
 
 ## 11. Dificultad del mundo y daño opcional
 
@@ -288,7 +292,7 @@ Vanilla y Avanzado aplican el 65 % y el 85 % de los días transcurridos al cálc
 
 Abrí el mundo una vez para generar `config/hardcore-creepers-server.toml` en el perfil de Minecraft. Con el mundo cerrado, editá la sección de la variante y volvé a entrar. Para cambiarlo solo en una partida, copiá el archivo a `saves/<mundo>/serverconfig/` y editá esa copia. En un servidor dedicado las rutas equivalentes son `config/` y `<mundo>/serverconfig/`. [Configuración de NeoForge](https://docs.neoforged.net/docs/1.21.1/misc/config/#configuration-types)
 
-Además de `[progression]`, hay diez secciones de variante, de `[normal]` a `[flashbang]`. Cada una empieza con los valores base de las tablas de esta especificación. La [guía de personalización](PERSONALIZACION.md) detalla el menú, los límites de progresión, los pesos de aparición, las habilidades y las preferencias locales.
+Además de `[progression]`, hay once secciones de variante, de `[normal]` a `[singularidad]`. Cada una empieza con los valores base de las tablas de esta especificación. La [guía de personalización](PERSONALIZACION.md) detalla el menú, los límites de progresión, los pesos de aparición, las habilidades y las preferencias locales.
 
 | Clave | Qué controla |
 |---|---|

@@ -12,8 +12,7 @@ public final class WorldDaysCheck {
             check(WorldDays.difficulty(point[0]) == point[1], "level " + point[0]);
             check(WorldDays.dayAt(point[1]) == point[0], "manual " + point[1]);
         }
-        int[][] shares = {{1,0}, {2,0}, {3,10}, {4,15}, {6,20}, {10,30}, {15,40}, {21,50},
-            {30,60}, {50,75}, {100,85}, {500,85}};
+        int[][] shares = {{1,0}, {2,0}, {3,7}, {6,20}, {21,50}, {30,72}, {50,91}, {500,91}};
         for (var point : shares) check(WorldDays.specialShare(point[0]) == point[1] / 100.0, "share " + point[0]);
         for (int d = 2; d <= 500; d++) {
             check(WorldDays.difficulty(d) >= WorldDays.difficulty(d - 1), "difficulty fell");

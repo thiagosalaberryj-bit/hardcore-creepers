@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "FamilyPaintingMixin",
+    "JukeboxMixin",
     "ExplosionDamageMixin",
     "ImprovedMobsDamageMixin",
     "CreeperMixin",
@@ -14,7 +15,8 @@
   ],
   "client": [
     "BlastVolumeMixin",
-    "FlashbangRenderMixin"
+    "FlashbangRenderMixin",
+    "FamilyLabelsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -160,7 +160,7 @@ def checkCollectibles = tasks.register('checkCollectibles') {
         def picture = json.parse(new File(data, 'painting_variant/family.json'))
         def canvas = javax.imageio.ImageIO.read(new File(assets, 'textures/painting/family.png'))
         def animation = json.parse(new File(assets, 'textures/painting/family.png.mcmeta')).animation
-        if (!audio.stream || audio.name != 'hc5core:music/ultimo_siseo' || song.length_in_seconds != 120 ||
+        if (!audio.stream || audio.name != 'hc5core:music/ultimo_siseo' || song.length_in_seconds != 164.5 ||
             song.sound_event != 'hc5core:music.ultimo_siseo' || !new File(assets, 'sounds/music/ultimo_siseo.ogg').isFile() ||
             picture.asset_id != 'hc5core:family' || picture.width != 4 || picture.height != 2 ||
             animation.width != 2 * animation.height || canvas.width != animation.width ||

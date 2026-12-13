@@ -48,6 +48,11 @@ public final class Trophies {
     }
 
     // Stable goal IDs are independent of the display order in the book.
+    static void display(net.minecraft.world.item.CreativeModeTab.Output output) {
+        for (var variant : Variant.values()) output.accept(BASES.get(variant).get());
+        output.accept(GOLD.get());
+    }
+
     static boolean challenge(int id) {
         return id >= 28 && id <= 37 || id == 41;
     }
