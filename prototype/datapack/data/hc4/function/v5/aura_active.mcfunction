@@ -1,8 +1,8 @@
 scoreboard players set #tier hc4.sys 0
-execute if entity @e[type=minecraft:creeper,tag=hc4_demoledor,tag=hc5_ready,tag=!hc4_blast,nbt={DeathTime:0s},sort=nearest,limit=1,distance=..20] run scoreboard players set #tier hc4.sys 1
-execute if entity @e[type=minecraft:creeper,tag=hc4_demoledor,tag=hc5_ready,tag=!hc4_blast,nbt={DeathTime:0s},sort=nearest,limit=1,distance=..15] run scoreboard players set #tier hc4.sys 2
-execute if entity @e[type=minecraft:creeper,tag=hc4_demoledor,tag=hc5_ready,tag=!hc4_blast,nbt={DeathTime:0s},sort=nearest,limit=1,distance=..10] run scoreboard players set #tier hc4.sys 3
-execute if entity @e[type=minecraft:creeper,tag=hc4_demoledor,tag=hc5_ready,tag=!hc4_blast,nbt={DeathTime:0s},sort=nearest,limit=1,distance=..6] run scoreboard players set #tier hc4.sys 4
+execute if entity @e[type=minecraft:creeper,tag=hc4_demoledor,tag=hc5_ready,tag=!hc4_blast,sort=nearest,limit=1,distance=..20] run scoreboard players set #tier hc4.sys 1
+execute if entity @e[type=minecraft:creeper,tag=hc4_demoledor,tag=hc5_ready,tag=!hc4_blast,sort=nearest,limit=1,distance=..15] run scoreboard players set #tier hc4.sys 2
+execute if entity @e[type=minecraft:creeper,tag=hc4_demoledor,tag=hc5_ready,tag=!hc4_blast,sort=nearest,limit=1,distance=..10] run scoreboard players set #tier hc4.sys 3
+execute if entity @e[type=minecraft:creeper,tag=hc4_demoledor,tag=hc5_ready,tag=!hc4_blast,sort=nearest,limit=1,distance=..6] run scoreboard players set #tier hc4.sys 4
 execute if score #tier hc4.sys matches 1 run effect give @s minecraft:slowness 1 0 true
 execute if score #tier hc4.sys matches 2 run effect give @s minecraft:slowness 1 1 true
 execute if score #tier hc4.sys matches 3 run effect give @s minecraft:slowness 1 2 true

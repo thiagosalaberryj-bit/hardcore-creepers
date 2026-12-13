@@ -6,15 +6,23 @@ Para la versión 2.0.0, usá `build/libs/hardcore-creepers-2.0.0.jar`. El [labor
 
 [Pruebas finales y alcance de las mediciones](pruebas/etapa-7-final.md). Para repetir la verificación de Intocable, derrotá diez normales seguidos sin sufrir daño de creepers. Comprobá que el logro sigue pendiente. Derrotá a un especial y cobrá el premio una vez. En otra partida, sufrí daño de creeper entre el especial y los diez normales para verificar que se pierde la racha. Los logros ya obtenidos conservan el premio registrado.
 
+## Etapa 7.1 · Multijugador y migración
+
+[Resultados, procedimiento y capturas](pruebas/etapa-7-1.md). Se verificaron dos migraciones de la 1.5.0 a la 2.0.0 y dos clientes locales simultáneos con y sin Improved Mobs. Los pendientes de pruebas anteriores se conservan como historial.
+
+## Etapa 7.2 · Rendimiento y supervivencia
+
+[Resultados y procedimiento](pruebas/etapa-7-2.md) · [Mediciones por fase](pruebas/etapa-7-2.csv). Se compararon dos versiones con hasta 132 creepers, dos clientes y detonaciones simultáneas. La prueba de Hardcore se hizo en un mundo aparte sin Improved Mobs.
+
 ## Bestiario de la 2.0.0
 
-Pruebas locales de desarrollo en Minecraft 1.21.1 con NeoForge 21.1.265 y Java 21. Se usaron copias de prueba y jugadores simulados para verificar el aislamiento. Queda pendiente una sesión multijugador con dos clientes reales.
+Pruebas locales de desarrollo en Minecraft 1.21.1 con NeoForge 21.1.265 y Java 21. Se verificó el aislamiento con jugadores simulados y después con dos clientes independientes.
 
 1. Combiná libro y pólvora en las dos diagonales del inventario. Abrí el libro con clic derecho. Verificá que las once fichas empiezan ocultas y el porcentaje es cero. El Normal muestra interrogaciones y las otras diez fichas tienen candado.
 2. Mirá hacia un creeper detrás de un muro. Retirá el muro y esperá medio segundo. Verificá que se revele la apariencia y que los atributos sigan bloqueados.
 3. Con el botín desactivado, derrotá uno, dos y tres ejemplares de la misma variante. Comprobá el diario después de reaparecer y de volver a entrar. Prestá el libro a otro jugador y verificá que sus datos sean independientes.
 4. Contrastá las fichas con los atributos de ejemplares recién invocados en cada perfil. Probá también valores personalizados de vida, velocidad, potencia, mecha, IA y biomas. Verificá la presencia de Improved Mobs con y sin el mod instalado.
-5. En automático comprobá los días 1, 2, 3, 4, 6, 8, 10, 12, 15, 18 y 21. La cantidad desbloqueada debe ser 1, 1, 2, 3, 4, 5, 6, 7, 8, 9 y 10. Probá editar el día de desbloqueo, el número de bajas y un peso cero. Verificá que el laboratorio mantenga normales incluso en el día 150.
+5. En automático comprobá los días 1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 21 y 24. La cantidad desbloqueada debe ser 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 y 11. Probá editar el día de desbloqueo, el número de bajas y un peso cero. Verificá que el laboratorio mantenga normales incluso en el día 150.
 6. Verificá que una muerte por explosión, una carga letal del Tempestad y la descomposición de la nube del Corruptor actualicen las fichas correctas. Un rayo natural debe dejar intacto el diario.
 
 ### Singularidad

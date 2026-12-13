@@ -100,9 +100,9 @@ Ocultar título, condición y premio hasta conseguirlos. Mostrar solamente tres 
 
 | Nº | Secreto | Objetivo | Premio | Pista |
 |---:|---|---|---|---|
-| 38 | Lado B | Conseguí que una flecha de esqueleto dé el golpe final a un creeper especial que te estaba persiguiendo. | +10 niveles y el disco original «Punto de fuga» | A veces, el mejor músico del mundo tiene huesos. Que su flecha encuentre a quien te persigue. |
-| 39 | Foto de familia | Con el bestiario en la mano, mantené a tres variantes especiales distintas a 12 bloques o menos durante 5 segundos y sobreviví. | +15 niveles y un cuadro exclusivo con las once variantes | Para la foto, mantené el libro en la mano y juntá a tres especiales distintos durante unos segundos. |
-| 40 | Museo de la pólvora | Reclamá tus once trofeos, colocá uno de cada tipo a 8 bloques o menos de vos y abrí el bestiario en medio de la colección. | +20 niveles, un Tempestad dorado y una estrella del Nether | Once pedestales y un libro abierto. Buscá un lugar entre tus trofeos. |
+| 38 | Lado B | Conseguí que una flecha de esqueleto dé el golpe final a un creeper especial que te estaba persiguiendo. | +10 niveles y el disco original «Punto de fuga» | A veces, cuando los huesos pierden el compás, el último siseo suena a música. |
+| 39 | Foto de familia | Con el bestiario en la mano, mantené a tres variantes especiales distintas a 12 bloques o menos durante 5 segundos y sobreviví. | +15 niveles y un cuadro exclusivo con las once variantes | En el margen del libro hay un retrato de grupo. Ninguna cara se repite. |
+| 40 | Museo de la pólvora | Reclamá tus once trofeos, colocá uno de cada tipo a 8 bloques o menos de vos y abrí el bestiario en medio de la colección. | +20 niveles, un Tempestad dorado y una estrella del Nether | En la sala de los recuerdos ya no queda un solo pedestal vacío. |
 
 El disco se suma al botín habitual. Para el secreto 38, gana el jugador perseguido al morir el creeper. El 40 exige los once desafíos propios y once trofeos distintos colocados. Mover un trofeo no elimina un logro ya obtenido.
 

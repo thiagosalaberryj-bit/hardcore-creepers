@@ -1,0 +1,76 @@
+OK Origen [old-server] Hardcore Creepers 1.5.0 (hc5core)
+OK Jugador anterior [oldplay-Luna71] xp=11 main=7 minecraft:diamond
+OK Progreso anterior [old-server] #progress_ticks has 360000 [hc4.sys]
+OK Versión [next-server] Hardcore Creepers 2.0.0 (hc5core)
+OK Día [next-server] #calendar_day has 31 [hc4.sys]
+OK Reloj [next-server] #progress_ticks has 721001 [hc4.sys]
+OK Fracción [next-server] #progress_fraction has 500 [hc4.sys]
+OK Dificultad [next-server] #d has 76 [hc4.sys]
+OK Perfil [next-server] Storage hc5core:balance has the following contents: {profile: "custom"}
+OK Cofre [next-server] 4, -56, 1 has the following block data: [{count: 17, Slot: 0b, id: "minecraft:emerald"}]
+OK Mecha [next-server] Tempest has the following entity data: 87s
+OK Flashbang [next] mismo UUID que en 1.5.0
+OK Tempest [next] mismo UUID que en 1.5.0
+OK Dos clientes simultáneos [next-server] There are 2 of a max of 2 players online: Luna71, Sol71
+OK Versión [restart-server] Hardcore Creepers 2.0.0 (hc5core)
+OK Día [restart-server] #calendar_day has 32 [hc4.sys]
+OK Reloj [restart-server] #progress_ticks has 745001 [hc4.sys]
+OK Fracción [restart-server] #progress_fraction has 500 [hc4.sys]
+OK Dificultad [restart-server] #d has 69 [hc4.sys]
+OK Perfil [restart-server] Storage hc5core:balance has the following contents: {profile: "advanced"}
+OK Cofre [restart-server] 4, -56, 1 has the following block data: [{count: 17, Slot: 0b, id: "minecraft:emerald"}]
+OK Mecha [restart-server] Tempest has the following entity data: 87s
+OK Flashbang [restart] mismo UUID que en 1.5.0
+OK Tempest [restart] mismo UUID que en 1.5.0
+OK Dos clientes simultáneos [restart-server] There are 2 of a max of 2 players online: Luna71, Sol71
+OK Versión [im-server] Hardcore Creepers 2.0.0 (hc5core)
+OK Día [im-server] #calendar_day has 32 [hc4.sys]
+OK Reloj [im-server] #progress_ticks has 745001 [hc4.sys]
+OK Fracción [im-server] #progress_fraction has 500 [hc4.sys]
+OK Dificultad [im-server] #d has 69 [hc4.sys]
+OK Perfil [im-server] Storage hc5core:balance has the following contents: {profile: "advanced"}
+OK Cofre [im-server] 4, -56, 1 has the following block data: [{count: 17, Slot: 0b, id: "minecraft:emerald"}]
+OK Mecha [im-server] Tempest has the following entity data: 87s
+OK Flashbang [im] mismo UUID que en 1.5.0
+OK Tempest [im] mismo UUID que en 1.5.0
+OK Dos clientes simultáneos [im-server] There are 2 of a max of 2 players online: Sol71, Luna71
+OK Versión [imcurve-server] Hardcore Creepers 2.0.0 (hc5core)
+OK Día [imcurve-server] #calendar_day has 16 [hc4.sys]
+OK Reloj [imcurve-server] #progress_ticks has 360000 [hc4.sys]
+OK Fracción [imcurve-server] #progress_fraction has 500 [hc4.sys]
+OK Dificultad [imcurve-server] #d has 25 [hc4.sys]
+OK Perfil [imcurve-server] Storage hc5core:balance has the following contents: {profile: "vanilla"}
+OK Cofre [imcurve-server] 4, -56, 1 has the following block data: [{count: 17, Slot: 0b, id: "minecraft:emerald"}]
+OK Mecha [imcurve-server] Tempest has the following entity data: 87s
+OK Flashbang [imcurve] mismo UUID que en 1.5.0
+OK Tempest [imcurve] mismo UUID que en 1.5.0
+OK Dos clientes simultáneos [imcurve-server] There are 2 of a max of 2 players online: Luna71, Sol71
+OK Inventario migrado [nextplay-Luna71] xp=11 main=7 minecraft:diamond
+OK Bajas propias [nextplay-Luna71] QA71 BOOK custom day=31 diff=76 IM=false seen=2 studied=0 kills=2 flashHP=37.0
+OK Diario independiente [nextplay-Sol71] QA71 BOOK advanced day=32 diff=69 IM=false seen=0 studied=0 kills=0 flashHP=0.0
+OK Colocación sin dueño conectado [nextplay-Sol71] QA71 TILE {id:"hc5core:trophy",kills:28,name:"Luna71",x:1,y:-56,z:1}
+OK Libro tras reinicio [restart-Luna71] QA71 BOOK advanced day=32 diff=69 IM=false seen=3 studied=1 kills=30 flashHP=43.0
+OK Niveles [restart-Luna71] xp=17 main=1 hc5core:bestiary
+OK Trofeo sincronizado [restart-Luna71] QA71 TILE {id:"hc5core:trophy",kills:29,name:"Luna71",x:1,y:-56,z:1}
+OK Libro tras reinicio [restartsol-Sol71] QA71 BOOK advanced day=32 diff=69 IM=false seen=2 studied=0 kills=3 flashHP=43.0
+OK Niveles [restartsol-Sol71] xp=1 main=1 hc5core:bestiary
+OK Trofeo sincronizado [restartsol-Sol71] QA71 TILE {id:"hc5core:trophy",kills:29,name:"Luna71",x:1,y:-56,z:1}
+OK Libro tras reinicio [im-Luna71] QA71 BOOK advanced day=32 diff=69 IM=true seen=3 studied=1 kills=30 flashHP=43.0
+OK Niveles [im-Luna71] xp=17 main=1 hc5core:bestiary
+OK Trofeo sincronizado [im-Luna71] QA71 TILE {id:"hc5core:trophy",kills:29,name:"Luna71",x:1,y:-56,z:1}
+OK Libro tras reinicio [im-Sol71] QA71 BOOK advanced day=32 diff=69 IM=true seen=2 studied=0 kills=3 flashHP=43.0
+OK Niveles [im-Sol71] xp=1 main=1 hc5core:bestiary
+OK Trofeo sincronizado [im-Sol71] QA71 TILE {id:"hc5core:trophy",kills:29,name:"Luna71",x:1,y:-56,z:1}
+OK Inventario lleno [restart-server] Found 2240 matching item(s) on player Sol71
+OK Pago al liberar espacio [restart-server] Sol71 has 6 experience levels
+OK Dueño original [restart-server] Luna71 has 17 experience levels
+OK Perfil Hardcore [im-Luna71] QA71 BOOK hardcore day=32 diff=77 IM=true seen=3 studied=1 kills=31 flashHP=43.0
+OK Trofeo actualizado [im-Luna71] QA71 TILE {id:"hc5core:trophy",kills:30,name:"Luna71",x:1,y:-56,z:1}
+OK Secretos ausentes del paquete inicial [imfinal-Luna71] QA71 HIDDEN false false false
+OK Perfil Hardcore [im-Sol71] QA71 BOOK hardcore day=32 diff=77 IM=true seen=3 studied=0 kills=4 flashHP=43.0
+OK Trofeo actualizado [im-Sol71] QA71 TILE {id:"hc5core:trophy",kills:30,name:"Luna71",x:1,y:-56,z:1}
+OK Secretos ausentes del paquete inicial [imfinal-Sol71] QA71 HIDDEN false false false
+OK Solo el segundo secreto presente [imfinal-Luna71] QA71 HIDDEN false true false
+OK Un único cuadro [imcurve-server] Found 1 matching item(s) on player Luna71
+OK Sin premio ajeno [imcurve-server] No items were found on player Sol71
+OK Premio de quince niveles [imcurve-server] Luna71 has 26 experience levels
