@@ -6,14 +6,14 @@ En la 1.5 el dueño de una partida nueva o el primer operador que entra en un se
 
 Los corazones son una referencia de diseño para jugadores con armadura. El perfil se aplica a todos en ese mundo. No altera la vida, el equipo ni la dificultad de Minecraft. En el laboratorio, **Equipo** sí cambia tu vida máxima y te entrega la misma armadura de netherita con Protección IV en todos los perfiles.
 
-| Perfil | Vida de referencia | Ritmo de avance | Tope automático de estadísticas | Duración de efectos configurables | Comando de operador o consola |
+| Perfil | Vida de referencia | Ritmo de la dificultad | Tope automático de estadísticas | Duración de efectos configurables | Comando de operador o consola |
 |---|---:|---:|---:|---:|---|
 | Vanilla | 10 ♥ | 65 % | 100 | 55 % | `/hc5_profile vanilla` |
 | Avanzado | 20 ♥ | 85 % | 175 | 78 % | `/hc5_profile advanced` |
 | Hardcore | 30 ♥ | 100 % | 250 | 100 % | `/hc5_profile hardcore` |
 | Personalizado | Según tu mundo | 100 % | 250 | 100 % | `/hc5_profile custom` |
 
-Los porcentajes multiplican los valores del TOML. Si configuraste un tope menor, se respeta. El progreso acumulado y los ajustes del archivo se conservan al cambiar. El límite de estadísticas es independiente de los desbloqueos. Los niveles manuales del laboratorio permiten probar niveles por encima del tope automático.
+Los porcentajes multiplican los valores del TOML. Si configuraste un tope menor, se respeta. El progreso acumulado y los ajustes del archivo se conservan al cambiar. Los cuatro perfiles comparten el calendario. El ritmo de la dificultad ajusta únicamente los días aplicados a la curva de estadísticas. Los niveles manuales del laboratorio permiten probar niveles por encima del tope automático.
 
 En Vanilla y Avanzado cada variante tiene su propio ajuste de daño. El daño a través de cobertura se reduce al bajar la penetración mínima al 35 % o 68 % de la configurada. El peso de las variantes especiales se multiplica por 0,68 o 0,85. El Demoledor y el Tempestad reciben este ajuste dos veces. Los pesos se vuelven a repartir entre las variantes disponibles.
 
@@ -47,10 +47,17 @@ La sección `[progression]` controla el modo automático. Los niveles manuales d
 |---|---|---|
 | `initialDifficulty` | 0 | Progreso inicial entre 0 y 500. Configuralo antes de iniciar el mundo por primera vez. No reinicia partidas existentes. |
 | `difficultyCap` | 250 | Tope de las estadísticas entre 0 y 250. |
-| `appearanceCap` | 500 | Tope del progreso automático entre 0 y 500. Limita qué tablas de aparición se alcanzan. Bajar el tope conserva el avance acumulado. |
+| `appearanceCap` | 500 | Limita la frecuencia base de especiales según el día equivalente de la curva de dificultad. El calendario sigue avanzando. Una vez habilitadas las especiales, su proporción base mínima es del 10 %. |
 | `progressionRate` | 1.0 | Velocidad entre 0 y 100, con precisión de milésimas. 0 pausa, 0.5 avanza a la mitad y 2 duplica la velocidad. Solo afecta al avance futuro. |
+| `minimumNormal` | 15.0 | Porcentaje mínimo de normales donde sean elegibles. |
+| `newVariantWeight` | 2.0 | Multiplicador del peso relativo de cada nueva especial. 1 desactiva la bonificación. |
+| `bonusDays` | 2 | Días de bonificación contando el día de desbloqueo. 0 la desactiva. |
+| `studyKills` | 3 | Bajas totales para estudiar cada variante, de 2 a 1000. Se aplica a los contadores existentes. |
+| `notifications` | true | Avisos de desbloqueo, descubrimiento y maestría. |
 
 ## Variantes y apariciones
+
+Cada sección de variante admite `unlockDay` entre 1 y 10.000. Por ejemplo, para adelantar la llegada del Tempestad al día 12, cambiá `unlockDay = 12` dentro de `[tempestad]`. [Calendario predeterminado](BESTIARIO.md#calendario-de-desbloqueos)
 
 Cada una de las diez variantes conserva sus [ocho estadísticas](DESIGN_SPEC.md#configuración-de-variantes). **Aparición natural** (`enabled`) decide si participa en sorteos y conversiones. Desactivarla conserva las entidades existentes y permite invocaciones directas del laboratorio. Si ninguna variante resulta elegible, el creeper queda sin convertir. Si solo queda disponible el Normal, actúa como alternativa aunque su peso original sea cero.
 

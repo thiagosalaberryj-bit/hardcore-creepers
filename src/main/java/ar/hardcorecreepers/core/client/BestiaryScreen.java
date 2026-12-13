@@ -1,0 +1,847 @@
+package ar.hardcorecreepers.core.client;
+
+import ar.hardcorecreepers.core.Bestiary;
+import ar.hardcorecreepers.core.BestiaryStats;
+import ar.hardcorecreepers.core.CreeperBlast.Variant;
+import ar.hardcorecreepers.core.client.BookRibbon.Section;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.math.Axis;
+import net.minecraft.client.model.CreeperModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Creeper;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.lwjgl.glfw.GLFW;
+
+public final class BestiaryScreen extends Screen {
+    private static final Variant[] ORDER = { Variant.NORMAL, Variant.ACECHADOR, Variant.EMBOSCADOR,
+        Variant.DEMOLEDOR, Variant.FLASHBANG, Variant.KAMIKAZE, Variant.CAZADOR, Variant.CORRUPTOR,
+        Variant.FANTASMA, Variant.TEMPESTAD };
+    private static final int INK = 0xff392519, RED = 0xff842f21, GREEN = 0xff26533c, FADED = 0xff785237;
+    private static final int[] STAGES = {FADED, 0xff27536b, RED, GREEN};
+    private static final int LINES = 11;
+    private static final String[] TABS = {"stats", "skills", "habitat", "journal"};
+    private final List<FormattedCharSequence> lines = new ArrayList<>();
+    private CompoundTag data;
+    private int page, tab, sheet, ticks, left, right, top, span;
+    private boolean details, bare;
+    private Section section = Section.GUIDE;
+    private int category, goal;
+    private static final int[] START = {1, 8, 18, 28, 38, 41};
+    private static final int[] BAR_COLORS = {0xffc23c32, 0xff689329, 0xffde731d, 0xffedb527};
+    private static final ResourceLocation HEART = ResourceLocation.withDefaultNamespace("hud/heart/full");
+    private static final ResourceLocation OUTLINE = ResourceLocation.withDefaultNamespace("hud/heart/container");
+    private static final ResourceLocation HALF = ResourceLocation.withDefaultNamespace("hud/heart/half");
+    private static final ResourceLocation GOLD = ResourceLocation.withDefaultNamespace("hud/heart/absorbing_full");
+    private Creeper model;
+    private CreeperModel<Creeper> shadow;
+    private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+
+    private BestiaryScreen(CompoundTag data) {
+        super(Component.translatable("item.hc5core.bestiary"));
+        this.data = data;
+    }
+
+    public static void receive(CompoundTag data) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || !mc.player.isAlive() || mc.level == null) return;
+        if (mc.screen instanceof BestiaryScreen screen) {
+            if (screen.data.equals(data)) return;
+            var old = screen.data;
+            screen.data = data;
+            if (screen.section != Section.GUIDE) {
+                if (screen.section == Section.RECORD || !old.getCompound("goals").equals(data.getCompound("goals"))
+                    || old.getInt("failed") != data.getInt("failed")) screen.rebuildWidgets();
+                return;
+            }
+            if (screen.page > 0) {
+                if (!old.getCompound(screen.id()).equals(screen.entry())
+                    || !old.getString("weather").equals(data.getString("weather"))
+                    || !old.getString("biome").equals(data.getString("biome"))
+                    || old.getInt("study") != data.getInt("study")) screen.rebuildWidgets();
+            } else {
+                for (var variant : ORDER) {
+                    String id = variant.getSerializedName();
+                    if (old.getCompound(id).getInt("stage") != data.getCompound(id).getInt("stage")
+                        || old.getCompound(id).getBoolean("open") != data.getCompound(id).getBoolean("open")) {
+                        screen.rebuildWidgets();
+                        break;
+                    }
+                }
+            }
+        } else if (data.getBoolean("open") && mc.screen == null) mc.setScreen(new BestiaryScreen(data));
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
+
+    @Override
+    public void tick() {
+        if (minecraft.player == null || !minecraft.player.isAlive() || !minecraft.player.isHolding(Bestiary.BOOK.get())) {
+            onClose();
+        } else if (++ticks % 40 == 0) Bestiary.refresh();
+    }
+
+    private static Component tr(String key, Object... args) {
+        return Component.translatable("hc5core.book." + key, args);
+    }
+
+    private static Component name(String id, int stage) {
+        return stage == 0 ? Component.literal("?????") : Component.translatable("hc5core.variant." + id);
+    }
+
+    private static Component status(CompoundTag entry) {
+        int stage = entry.getInt("stage");
+        return stage == 0 && !entry.getBoolean("open") ? tr("locked") : tr("stage." + stage);
+    }
+
+    private String id() { return ORDER[page - 1].getSerializedName(); }
+    private CompoundTag entry() { return data.getCompound(id()); }
+
+    private void turn(int target, int section, int subpage) {
+        if (target < 0 || target > ORDER.length) return;
+        this.section = Section.GUIDE;
+        if (target != page || section != tab) details = false;
+        page = target;
+        tab = section;
+        sheet = subpage;
+        flip();
+    }
+
+    private void flip() {
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+        rebuildWidgets();
+    }
+
+    @Override
+    protected void init() {
+        int middle = width / 2;
+        span = Math.min(164, middle - 27);
+        top = height / 2 - 116;
+        left = middle - span - 12;
+        right = middle + 12;
+        model = null;
+        lines.clear();
+        boolean compact = right + span + 33 > width;
+        for (Section target : Section.values()) {
+            int x = compact ? right + span - 72 + target.ordinal() * 25 : right + span + 10;
+            int y = compact ? Math.max(0, top - 8) : top + 29 + target.ordinal() * 30;
+            addRenderableWidget(new BookRibbon(x, y, compact, target, target == section, () -> {
+                section = target;
+                flip();
+            }));
+        }
+        if (section != Section.GUIDE) {
+            if (section == Section.GOALS) goalLinks();
+            else recordLinks();
+            link(left, 201, span, tr("guide"), false, () -> turn(0, 0, 0));
+            return;
+        }
+        if (page == 0) {
+            for (int i = 0; i < ORDER.length; i++) {
+                String id = ORDER[i].getSerializedName();
+                int stage = data.getCompound(id).getInt("stage");
+                int target = i + 1;
+                addRenderableWidget(new Link(right, top + 34 + 16 * i, span, 15, name(id, stage),
+                    status(data.getCompound(id)), STAGES[stage], i % 2 == 0, () -> turn(target, 0, 0)));
+            }
+        } else {
+            int stage = entry().getInt("stage");
+            if (stage == 0) {
+                shadow = new CreeperModel<>(minecraft.getEntityModels().bakeLayer(ModelLayers.CREEPER));
+            } else {
+                boolean charged = ORDER[page - 1] == Variant.TEMPESTAD;
+                model = new Creeper(EntityType.CREEPER, minecraft.level) {
+                    @Override public boolean isPowered() { return charged; }
+                };
+            }
+            if (stage >= 2) {
+                for (int i = 0; i < TABS.length; i++) {
+                    int section = i;
+                    link(right + (i % 2) * (span / 2 + 1), 16 + 18 * (i / 2), span / 2 - 1,
+                        tr(TABS[i]), i == tab, () -> turn(page, section, 0));
+                }
+                if (showAttributes()) {
+                    link(right, 116, span, tr(bare ? "bare" : "equipped"), false, () -> {
+                        bare = !bare;
+                        rebuildWidgets();
+                    });
+                    link(right + span - 55, 180, 55, tr("details"), false, () -> {
+                        details = true;
+                        turn(page, tab, 0);
+                    });
+                    navigation();
+                    return;
+                }
+                contents(entry(), stage);
+                int sheets = Math.ceilDiv(lines.size(), LINES);
+                if (tab == 0 && details) link(right + 25, 180, span - 50, tr("summary"), false, () -> {
+                    details = false;
+                    turn(page, tab, 0);
+                });
+                sheet = Math.clamp(sheet, 0, Math.max(0, sheets - 1));
+                if (sheet > 0) link(right, 180, 24, Component.literal("<"), false, () -> turn(page, tab, sheet - 1));
+                if (sheet + 1 < sheets) link(right + span - 24, 180, 24, Component.literal(">"), false,
+                    () -> turn(page, tab, sheet + 1));
+            } else {
+                if (stage == 0 && !entry().getBoolean("open")) {
+                    paragraph(entry().getBoolean("enabled") ? tr("wait", entry().getInt("unlock")) : tr("disabled"));
+                } else paragraph(tr(stage == 0 ? "find" : "fight"));
+                lines.add(FormattedCharSequence.EMPTY);
+                paragraph(tr("study", data.getInt("study")));
+            }
+        }
+        navigation();
+    }
+
+    private boolean showAttributes() {
+        return tab == 0 && !details && entry().contains("hit3");
+    }
+
+    private void navigation() {
+        if (page > 0) link(left, 201, 24, Component.literal("<"), false, () -> turn(page - 1, 0, 0));
+        if (page < ORDER.length) link(right + span - 24, 201, 24, Component.literal(">"), false, () -> turn(page + 1, 0, 0));
+        if (page > 0) link(left + 28, 201, span - 28, tr("index"), false, () -> turn(0, 0, 0));
+        else link(left, 201, span, Component.translatable("gui.done"), false, this::onClose);
+    }
+
+    private void selectCategory(int index) {
+        category = index;
+        selectGoal(0);
+    }
+
+    private void selectGoal(int index) {
+        goal = index;
+        flip();
+    }
+
+    private Component goalName(int index) {
+        return index >= START[4] ? Component.literal("?????") : tr("goal." + index + ".name");
+    }
+
+    private CompoundTag award(int index) {
+        return data.getCompound("goals").getCompound(Integer.toString(index));
+    }
+
+    private static boolean earned(CompoundTag award) { return award.contains("day"); }
+
+    private Component reward(CompoundTag award) {
+        int levels = award.getInt("levels");
+        var text = tr(levels == 1 ? "oneLevel" : "levelsAward", levels).copy();
+        if (award.getBoolean("items")) text.append(" · ").append(tr("items." + goal));
+        if (award.getBoolean("trophyPending")) text.append(" · ").append(tr("reserved"));
+        return text;
+    }
+
+    private void goalLinks() {
+        var goals = data.getCompound("goals");
+        for (int i = 0; i < START.length - 1; i++) {
+            int index = i;
+            int done = 0;
+            for (int j = START[i]; j < START[i + 1]; j++) if (earned(award(j))) done++;
+            addRenderableWidget(new Link(left, top + 36 + i * 19, span, 17, tr("category." + i),
+                Component.literal(done + "/" + (START[i + 1] - START[i])), i == category ? GREEN : FADED,
+                i == category, () -> selectCategory(index)));
+        }
+        int start = START[category], end = START[category + 1];
+        if (goal == 0) {
+            for (int i = start; i < end; i++) {
+                int index = i;
+                var a = award(i);
+                Component status = earned(a) ? tr(a.getBoolean("paid") ? "paid" : "claim")
+                    : a.isEmpty() ? Component.literal("—") : Component.literal(a.getInt("progress") + "/" + a.getInt("target"));
+                addRenderableWidget(new Link(right, top + 34 + (i - start) * 16, span, 15, goalName(i),
+                    status, earned(a) ? a.getBoolean("paid") ? GREEN : RED : FADED, i % 2 == 0, () -> selectGoal(index), i));
+            }
+        } else {
+            if (earned(award(goal)) && !award(goal).getBoolean("paid") && goals.getBoolean("eligible")
+                && goals.getBoolean("rewards")) {
+                link(left, 179, span, tr("claim"), true, () -> Bestiary.claim(goal));
+            }
+            if (goal > start) link(right, 179, 22, Component.literal("<"), false, () -> selectGoal(goal - 1));
+            link(right + 23, 179, span - 46, tr("list"), false, () -> selectGoal(0));
+            if (goal + 1 < end) link(right + span - 22, 179, 22, Component.literal(">"), false, () -> selectGoal(goal + 1));
+        }
+    }
+
+    private int wrapped(GuiGraphics g, Component value, int x, int y, int color) {
+        for (var line : font.split(value, span)) {
+            g.drawString(font, line, x, top + y, color, false);
+            y += 10;
+        }
+        return y;
+    }
+
+    private void goals(GuiGraphics g) {
+        var goals = data.getCompound("goals");
+        var a = award(goal);
+        row(g, 134, "catalog", goals.getInt("completed") + "/" + (START[START.length - 1] - 1));
+        row(g, 146, "pending", goals.getInt("pending"));
+        boolean active = !a.isEmpty();
+        if (active) {
+            if (data.getInt("failed") == goal && !a.getBoolean("paid"))
+                center(g, tr("full"), left + span / 2, top + 162, RED);
+            else if (earned(a)) row(g, 160, "earned", tr("level", a.getLong("day")));
+            else row(g, 160, "goalProgress", a.getInt("progress") + "/" + a.getInt("target"));
+        }
+        if (a.getBoolean("paid")) center(g, tr("paid"), left + span / 2, top + 183, GREEN);
+        else if (category >= 4) wrapped(g, tr("preview"), left, 162, FADED);
+        else if (!goals.getBoolean("eligible") || !goals.getBoolean("rewards"))
+            center(g, tr(!goals.getBoolean("eligible") ? "pausedGoals" : "noRewards"), left + span / 2, top + 181, RED);
+        else if (!active) wrapped(g, tr("howToClaim"), left, 162, GREEN);
+        else if (!earned(a)) meter(g, left, top + 180, span, Math.min(9,
+            BestiaryStats.segments(a.getInt("progress"), a.getInt("target"))), GREEN);
+        center(g, tr("category." + category).copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
+        center(g, tr("page", category + 1, START.length - 1), right + span / 2, top + 205, FADED);
+        if (goal == 0) return;
+        g.renderFakeItem(GoalIcons.at(goal), right, top + 35);
+        int y = 36;
+        for (var line : font.split(goalName(goal).copy().withStyle(ChatFormatting.BOLD), span - 20)) {
+            g.drawString(font, line, right + 20, top + y, GREEN, false);
+            y += 10;
+        }
+        y = Math.max(56, y + 4);
+        if (goal >= START[4]) {
+            wrapped(g, tr("secret"), right, y, FADED);
+            return;
+        }
+        var task = a.contains("alternative")
+            ? tr("alternative", Component.translatable("hc5core.variant." + a.getString("alternative")), a.getInt("target"))
+            : tr(goal == 26 && goals.getBoolean("hardcore") ? "hardcore26" : "goal." + goal + ".task", a.getInt("target"));
+        y = wrapped(g, task, right, y, INK) + 8;
+        y = wrapped(g, tr(active ? "reward" : "prize").copy().withStyle(ChatFormatting.BOLD), right, y, RED) + 2;
+        wrapped(g, active ? reward(a) : tr("goal." + goal + ".reward"), right, y, INK);
+    }
+
+    private void recordLinks() {
+        for (int i = 0; i < ORDER.length; i++) {
+            int target = i + 1;
+            String id = ORDER[i].getSerializedName();
+            var p = data.getCompound(id);
+            int stage = p.getInt("stage");
+            var history = p.getCompound("history");
+            String stats = stage == 3 ? history.getInt("kills") + " / " + history.getInt("deaths") : "—";
+            var link = new Link(right, top + 34 + 16 * i, span, 15, name(id, stage),
+                Component.literal(stats), STAGES[stage], i % 2 == 0, () -> turn(target, stage >= 2 ? 3 : 0, 0));
+            if (stage < 3) link.setTooltip(Tooltip.create(tr("study", data.getInt("study"))));
+            addRenderableWidget(link);
+        }
+    }
+
+    private void record(GuiGraphics g) {
+        var totals = data.getCompound("totals");
+        row(g, 37, "progress", data.getInt("percent") + "%");
+        bar(g, 49, data.getInt("percent"), 100, GREEN);
+        row(g, 62, "kills", totals.getLong("kills"));
+        row(g, 75, "deaths", totals.getLong("deaths"));
+        row(g, 88, "encounters", totals.getLong("encounters"));
+        row(g, 101, "studied", data.getInt("studied") + "/" + ORDER.length);
+        g.fill(left, top + 114, left + span, top + 115, 0xffbc905e);
+        int y = 121;
+        for (String key : new String[]{"top", "first", "last"}) {
+            g.drawString(font, tr(key), left, top + y, FADED, false);
+            Component value = !totals.contains(key) ? Component.literal("—")
+                : key.equals("top") ? name(totals.getString(key), 1) : time(totals.getLong(key));
+            g.drawString(font, value, left, top + y + 10, GREEN, false);
+            y += 25;
+        }
+        center(g, tr("byVariant").copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
+        center(g, tr("counts"), right + span / 2, top + 205, FADED);
+    }
+
+    private void link(int x, int y, int w, Component text, boolean selected, Runnable action) {
+        addRenderableWidget(new Link(x, top + y, w, 16, text, null, selected ? GREEN : RED, selected, action));
+    }
+
+    private final class Link extends Button {
+        private final int icon;
+        private final Component label, extra;
+        private final int color;
+        private final boolean shaded;
+
+        Link(int x, int y, int w, int h, Component label, Component extra, int color, boolean shaded, Runnable action) {
+            this(x, y, w, h, label, extra, color, shaded, action, 0);
+        }
+
+        Link(int x, int y, int w, int h, Component label, Component extra, int color, boolean shaded, Runnable action, int icon) {
+            super(x, y, w, h, extra == null ? label : label.copy().append(" · ").append(extra), b -> action.run(), DEFAULT_NARRATION);
+            this.icon = icon;
+            this.label = label;
+            this.extra = extra;
+            this.color = color;
+            this.shaded = shaded;
+            if (extra != null && (icon != 0 && earned(award(icon))
+                || font.width(label) + font.width(extra) + 12 + (icon == 0 ? 0 : 16) > w))
+                setTooltip(Tooltip.create(getMessage()));
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
+            int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+            boolean hover = isHoveredOrFocused();
+            if (hover || shaded) g.fill(x, y, x + w, y + h, hover ? 0xff77452d : 0x2062300c);
+            if (extra == null) {
+                if (shaded) g.fill(x, y + h - 2, x + w, y + h, GREEN);
+                center(g, label, x + w / 2, y + 4, hover ? 0xffffedc2 : color);
+            } else {
+                g.fill(x, y + 3, x + 2, y + h - 3, color);
+                if (icon != 0) g.renderFakeItem(GoalIcons.at(icon), x + 3, y);
+                int inset = icon == 0 ? 5 : 21;
+                boolean badge = icon != 0 && earned(award(icon));
+                int space = w - (badge ? 9 : font.width(extra)) - inset - 7;
+                Component visible = font.width(label) <= space ? label :
+                    Component.literal(font.plainSubstrByWidth(label.getString(), Math.max(0, space - font.width("…"))) + "…");
+                g.drawString(font, visible, x + inset, y + 4, hover ? 0xffffedc2 : INK, false);
+                if (badge) rewardBadge(g, x + w - 12, y + 3, award(icon).getBoolean("paid"), hover);
+                else g.drawString(font, extra, x + w - 3 - font.width(extra), y + 4, hover ? 0xffffedc2 : color, false);
+            }
+        }
+    }
+
+    private static void rewardBadge(GuiGraphics g, int x, int y, boolean paid, boolean hover) {
+        if (paid) {
+            int ink = hover ? 0xffc3ff91 : GREEN;
+            for (int i = 0; i < 4; i++) g.fill(x+i, y+4+i, x+i+2, y+6+i, ink);
+            for (int i = 0; i < 6; i++) g.fill(x+3+i, y+7-i, x+5+i, y+9-i, ink);
+        } else {
+            g.fill(x+1, y+2, x+8, y+9, 0xff692718);
+            g.fill(x, y+2, x+9, y+5, 0xff692718);
+            g.fill(x+2, y+4, x+7, y+8, 0xffb64228);
+            g.fill(x+1, y+3, x+8, y+4, 0xffffc74c);
+            g.fill(x+4, y+2, x+5, y+8, 0xffffed85);
+            g.fill(x+2, y, x+4, y+2, 0xffd99019);
+            g.fill(x+5, y, x+7, y+2, 0xffd99019);
+        }
+    }
+
+    private static String number(double value) {
+        return BigDecimal.valueOf(value).setScale(4, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
+
+    private void paragraph(Component text) {
+        lines.addAll(font.split(text, span));
+    }
+
+    private void field(String key, Object value) {
+        paragraph(tr(key).copy().append(" · ").append(value instanceof Component c ? c : Component.literal(value.toString())));
+    }
+
+    private void contents(CompoundTag p, int stage) {
+        switch (tab) {
+            case 0 -> {
+                field("health", number(p.getDouble("health")));
+                field("speed", number(p.getDouble("speed")));
+                field("size", "×" + number(p.getDouble("size")));
+                field("follow", number(p.getDouble("follow")));
+                field("power", p.getInt("power"));
+                field("damage", "×" + number(p.getDouble("damage")));
+                field("fuse", number(p.getInt("fuse") / 20.0) + " s");
+                field("cancel", yes(p.getBoolean("cancel")));
+                field("penetration", number(p.getDouble("penetration") * 100) + "%");
+            }
+            case 1 -> {
+                paragraph(tr(p.getBoolean("tactics") ? "skill." + id() : "classic"));
+                if (p.getBoolean("tactics") && p.contains("search")) field("search", p.getInt("search") + " s");
+                if (p.getBoolean("tactics") && p.contains("interval")) field("interval", p.getInt("interval") + " s");
+                var effects = p.getCompound("effects");
+                boolean hasEffects = effects.getAllKeys().stream().anyMatch(k -> effects.contains(k, Tag.TAG_BYTE) && effects.getBoolean(k));
+                boolean flash = id().equals("flashbang") && effects.getInt("duration") > 0 && effects.getInt("range") > 0;
+                if (hasEffects || flash) {
+                    field("range", effects.getInt("range"));
+                    if (effects.contains("duration")) field("duration", number(effects.getInt("duration") / 20.0) + " s");
+                    if (effects.contains("cooldown")) field("cooldown", number(effects.getInt("cooldown") / 20.0) + " s");
+                    if (flash) paragraph(Component.translatable("effect.hc5core.flashed"));
+                } else if (effects.contains("range")) paragraph(tr("noEffects"));
+                for (String key : effects.getAllKeys().stream().sorted().toList()) {
+                    if (effects.contains(key, Tag.TAG_BYTE) && effects.getBoolean(key)) {
+                        paragraph(Component.translatable("effect.minecraft." + key).append(" " + (effects.getInt(key + "Amplifier") + 1)
+                            + " · " + effects.getInt(key + "Seconds") + " s"));
+                    }
+                }
+                paragraph(tr("tip").copy().withStyle(ChatFormatting.BOLD));
+                paragraph(tr("tip." + id()));
+            }
+            case 2 -> {
+                field("firstDay", p.getInt("unlock"));
+                double percent = p.getDouble("chance") * 100;
+                field("local", percent > 0 && percent < .0001 ? "<0.0001%" : number(percent) + "%");
+                if (data.contains("biome")) field("biome", biome(data.getString("biome")));
+                field("weather", tr("weather." + data.getString("weather")));
+                field("preferred", tr("weather." + p.getString("preferredWeather")));
+                paragraph(tr("biomes").copy().withStyle(ChatFormatting.BOLD));
+                var list = p.getList("biomes", Tag.TAG_STRING);
+                if (list.isEmpty()) paragraph(tr("none"));
+                for (var tag : list) {
+                    paragraph(Component.literal("• ").append(biome(tag.getAsString())));
+                }
+            }
+            case 3 -> {
+                if (stage < 3) {
+                    paragraph(tr("study", data.getInt("study")));
+                    field("kills", p.getInt("kills") + "/" + data.getInt("study"));
+                } else {
+                    var history = p.getCompound("history");
+                    field("kills", history.getInt("kills"));
+                    field("deaths", history.getInt("deaths"));
+                    field("encounters", history.getLong("encounters"));
+                    paragraph(tr("first"));
+                    paragraph(time(history.getLong("first")));
+                    paragraph(tr("last"));
+                    paragraph(time(history.getLong("last")));
+                    paragraph(tr("clock"));
+                }
+            }
+        }
+    }
+
+    private static Component biome(String id) {
+        String key = ResourceLocation.parse(id).toLanguageKey("biome");
+        return I18n.exists(key) ? Component.translatable(key) : Component.literal(id);
+    }
+
+    private static Component time(long ticks) {
+        return tr("time", ticks / 24000, ticks / 1200 % 20, ticks / 20 % 60);
+    }
+
+    private static Component yes(boolean value) { return Component.translatable(value ? "gui.yes" : "gui.no"); }
+
+    private void center(GuiGraphics g, Component text, int x, int y, int color) {
+        g.drawString(font, text, x - font.width(text) / 2, y, color, false);
+    }
+
+    private void row(GuiGraphics g, int y, String key, Object value) {
+        var text = value instanceof Component c ? c : Component.literal(value.toString());
+        g.drawString(font, tr(key), left, top + y, INK, false);
+        g.drawString(font, text, left + span - font.width(text), top + y, GREEN, false);
+    }
+
+    private void bar(GuiGraphics g, int y, int value, int cap, int color) {
+        int length = cap <= 0 ? 0 : Math.clamp(span * value / cap, 0, span);
+        g.fill(left, top + y, left + span, top + y + 5, 0xffbe9966);
+        g.fill(left, top + y, left + length, top + y + 5, color);
+        for (int i = 1; i < 20; i++) {
+            int x = left + i * span / 20;
+            g.fill(x, top + y, x + 1, top + y + 5, 0xffeed59c);
+        }
+    }
+
+    private void overview(GuiGraphics g) {
+        center(g, title.copy().withStyle(ChatFormatting.BOLD), left + span / 2, top + 17, RED);
+        center(g, tr("index").copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
+        int day = data.getInt("day"), next = data.getInt("next");
+        row(g, 34, "profile", Component.translatable("hc5core.profile." + data.getString("profile")));
+        row(g, 46, data.getBoolean("manual") ? "manual" : data.getBoolean("paused") ? "paused"
+            : day == data.getLong("worldDay") ? "day" : "calendar", day);
+        row(g, 58, "difficulty", data.getInt("difficulty") + "/" + data.getInt("cap"));
+        bar(g, 69, data.getInt("difficulty"), data.getInt("cap"), RED);
+        row(g, 79, "unlocked", data.getInt("unlocked") + "/" + ORDER.length);
+        row(g, 91, "next", next < 0 ? tr("none") : tr("level", next));
+        row(g, 103, "remaining", next < 0 ? "—" : tr(next - day == 1 ? "oneDay" : "days", next - day));
+        row(g, 115, "improved", yes(data.getBoolean("improved")));
+        g.fill(left, top + 128, left + span, top + 129, 0xffbc905e);
+        row(g, 133, "seen", data.getInt("seen") + "/" + ORDER.length);
+        row(g, 145, "defeated", data.getInt("defeated") + "/" + ORDER.length);
+        row(g, 157, "studied", data.getInt("studied") + "/" + ORDER.length);
+        boolean complete = data.getInt("percent") == 100;
+        row(g, 171, complete ? "master" : "progress", data.getInt("percent") + "%");
+        bar(g, 183, data.getInt("percent"), 100, complete ? 0xffbc8017 : GREEN);
+    }
+
+    private void variant(GuiGraphics g) {
+        int stage = entry().getInt("stage"), x = left + span / 2;
+        center(g, name(id(), stage).copy().withStyle(ChatFormatting.BOLD), x, top + 17, RED);
+        center(g, status(entry()), x, top + 35, STAGES[stage]);
+        if (stage == 3) {
+            for (int side : new int[]{-1, 1}) {
+                int mark = x + side * (font.width(status(entry())) / 2 + 10);
+                g.fill(mark - 1, top + 34, mark + 2, top + 43, 0xffa2660c);
+                g.fill(mark - 4, top + 37, mark + 5, top + 40, 0xffa2660c);
+                g.fill(mark - 1, top + 37, mark + 2, top + 40, 0xffffce48);
+            }
+        }
+        if (stage < 2) center(g, tr("notes"), right + span / 2, top + 24, RED);
+        if (model == null) {
+            silhouette(g, x, top + 94, entry().getBoolean("open"));
+        } else {
+            portrait(g, x, top + 94);
+        }
+        int y = top + 146;
+        for (var line : font.split(tr(stage == 0 ? entry().getBoolean("open") ? "unknown" : "lockedDesc" : "desc." + id()), span)) {
+            g.drawString(font, line, left, y, INK, false);
+            y += 10;
+        }
+        for (int i = 0; i < LINES && sheet * LINES + i < lines.size(); i++) {
+            g.drawString(font, lines.get(sheet * LINES + i), right, top + 58 + 11 * i, INK, false);
+        }
+        if (stage >= 2 && showAttributes()) attributes(g);
+        if (stage >= 2 && tab == 3 && sheet == 0) {
+            int filled = BestiaryStats.segments(entry().getInt("kills"), data.getInt("study"));
+            int yBar = top + Math.min(171, 61 + 11 * lines.size());
+            meter(g, right, yBar, span, stage == 3 ? 10 : Math.min(9, filled), stage == 3 ? 0xffc78b1d : GREEN);
+        }
+        if (lines.size() > LINES && !details) center(g, Component.literal((sheet + 1) + "/" + Math.ceilDiv(lines.size(), LINES)),
+            right + span / 2, top + 184, FADED);
+    }
+
+    private static void meter(GuiGraphics g, int x, int y, int width, int filled, int color) {
+        g.fill(x, y, x + width, y + 7, 0xff926542);
+        for (int i = 0; i < 10; i++) {
+            int start = x + i * (width - 1) / 10 + 1;
+            int end = x + (i + 1) * (width - 1) / 10;
+            g.fill(start, y + 1, end, y + 6, i < filled ? color : 0xffe8c897);
+            g.fill(start, y + 1, end, y + 2, 0x55ffffff);
+            g.fill(start, y + 5, end, y + 6, 0x3738190b);
+        }
+    }
+
+    private String decimal(String value) {
+        return minecraft.getLanguageManager().getSelected().startsWith("es_") ? value.replace('.', ',') : value;
+    }
+
+    private void attributes(GuiGraphics g) {
+        var p = entry();
+        int labelWidth = 0, valueWidth = 0;
+        String[] values = {number(p.getDouble("health")), number(p.getDouble("speed")),
+            Integer.toString(p.getInt("power")), number(p.getInt("fuse") / 20.0) + " s"};
+        for (String key : BestiaryStats.METRICS) labelWidth = Math.max(labelWidth, font.width(tr(key)));
+        for (String value : values) valueWidth = Math.max(valueWidth, font.width(value));
+        int barWidth = span - labelWidth - valueWidth - 8;
+        for (int i = 0; i < values.length; i++) {
+            String key = BestiaryStats.METRICS.get(i);
+            int y = top + 54 + 12 * i;
+            String value = decimal(values[i]);
+            g.drawString(font, tr(key), right, y, INK, false);
+            g.drawString(font, value, right + span - font.width(value), y, INK, false);
+            if (barWidth >= 21) meter(g, right + labelWidth + 4, y, barWidth, p.getInt(key + "Bar"), BAR_COLORS[i]);
+        }
+        g.fill(right, top + 101, right + span, top + 102, 0xffbc905e);
+        center(g, tr("estimate").copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 106, RED);
+        damageTable(g, p);
+    }
+
+    private String hearts(float points) {
+        if (points > 0 && points < .2f) return decimal("<0.1");
+        return decimal(number(Math.round(points * 5.0) / 10.0));
+    }
+
+    private void heartValue(GuiGraphics g, String text, ResourceLocation icon, int x, int y, int color) {
+        int start = x - (font.width(text) + 11) / 2;
+        g.drawString(font, text, start, y, color, false);
+        heart(g, icon, start + font.width(text) + 2, y - 1);
+    }
+
+    private void heart(GuiGraphics g, ResourceLocation icon, int x, int y) {
+        g.blitSprite(OUTLINE, x, y, 9, 9);
+        g.blitSprite(icon, x, y, 9, 9);
+    }
+
+    private void damageTable(GuiGraphics g, CompoundTag p) {
+        float life = minecraft.player.getHealth(), extra = minecraft.player.getAbsorptionAmount();
+        String mode = bare ? "bare" : "hit";
+        int margin = Math.max(26, span / 6);
+        int distanceX = right + margin, damageX = right + span / 2, leftX = right + span - margin;
+        center(g, tr(span < 145 ? "blocksTitle" : "distance"), distanceX, top + 134, RED);
+        center(g, tr("damage"), damageX, top + 134, RED);
+        center(g, tr("surviving"), leftX, top + 134, RED);
+        int y = top + 145;
+        for (int distance : BestiaryStats.DISTANCES) {
+            float hit = p.getFloat(mode + distance);
+            float remaining = BestiaryStats.remaining(life, extra, hit);
+            center(g, span < 145 ? Component.literal(Integer.toString(distance)) : tr("blocks", distance), distanceX, y, INK);
+            heartValue(g, hearts(hit), hit > 0 && hit <= 1 ? HALF : HEART, damageX, y, INK);
+            if (remaining <= 0) center(g, tr("lethal"), leftX, y, RED);
+            else heartValue(g, hearts(remaining), remaining <= 1 ? HALF : HEART, leftX, y, INK);
+            y += 12;
+        }
+        int room = span - 55;
+        if (extra > 0) {
+            heartValue(g, hearts(life), HEART, right + room / 4, top + 184, GREEN);
+            heartValue(g, "+" + hearts(extra), GOLD, right + room * 3 / 4, top + 184, GREEN);
+        } else {
+            heartValue(g, tr("yourLife", hearts(life)).getString(), HEART, right + room / 2, top + 184, GREEN);
+        }
+    }
+
+    private void silhouette(GuiGraphics g, int x, int y, boolean open) {
+        long now = Util.getMillis();
+        float angle = (now % 10000) * .036f;
+        g.fill(x - 18, y + 34, x + 18, y + 37, 0x457e5431);
+        if (open) {
+            for (int i = 0; i < 9; i++) {
+                double phase = (now + i * 637) % 3500 / 3500.0;
+                int px = x + (int)((i % 2 == 0 ? 1 : -1) * (27 + 6 * Math.sin(i + phase * 5)));
+                int py = y + 32 - (int)(64 * phase);
+                if (i % 3 == 0) center(g, Component.literal("?"), px, py, FADED);
+                else g.fill(px, py, px + 2, py + 2, FADED);
+            }
+        }
+        g.flush();
+        Lighting.setupForEntityInInventory();
+        var pose = g.pose();
+        // Render a slightly larger, recessed outline behind the same rotating model.
+        for (int pass = 0; pass < 2; pass++) {
+            pose.pushPose();
+            pose.translate(x, y, pass == 0 ? 32 : 75);
+            float scale = pass == 0 ? 46 : 44;
+            pose.scale(scale, scale, scale);
+            pose.mulPose(Axis.XP.rotationDegrees(-10));
+            pose.mulPose(Axis.YP.rotationDegrees(angle));
+            pose.translate(0, -.6875, 0);
+            shadow.renderToBuffer(pose, g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(WHITE)),
+                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                pass == 0 ? 0xffae8556 : open ? 0xff4c443f : 0xff322e33);
+            g.flush();
+            pose.popPose();
+        }
+        Lighting.setupFor3DItems();
+        pose.pushPose();
+        pose.translate(0, 0, 120);
+        if (open) center(g, Component.literal("?").withStyle(ChatFormatting.BOLD), x, y - 5, 0xffffe8ad);
+        else {
+            g.fill(x - 4, y - 8, x + 4, y - 1, 0xffffdb77);
+            g.fill(x - 2, y - 6, x + 2, y - 1, 0xff211b19);
+            g.fill(x - 7, y - 3, x + 7, y + 8, 0xff291b11);
+            g.fill(x - 6, y - 2, x + 6, y + 7, 0xffe3a437);
+            g.fill(x - 6, y - 2, x + 6, y, 0xffffdf81);
+            g.fill(x - 1, y + 1, x + 1, y + 5, INK);
+        }
+        pose.popPose();
+    }
+
+    private void portrait(GuiGraphics g, int x, int y) {
+        long now = Util.getMillis();
+        float angle = (now % 10000) * .036f;
+        model.tickCount = (int)(now / 50 % 10000);
+        model.yBodyRotO = model.yBodyRot = model.yHeadRotO = model.yHeadRot = 180 + angle;
+        model.setYRot(180 + angle);
+        float scale = (float)Math.clamp(40 * Math.sqrt(entry().getDouble("size")), 20, model.isPowered() ? 45 : 49);
+        g.fill(x - 17, y + (int)(.81 * scale), x + 17, y + (int)(.81 * scale) + 3, 0x457e5431);
+        if (ORDER[page - 1] != Variant.NORMAL) {
+            int color = switch (ORDER[page - 1]) {
+                case ACECHADOR -> 0xffdb961b;
+                case EMBOSCADOR -> 0xff398148;
+                case DEMOLEDOR -> 0xffb97239;
+                case CAZADOR -> 0xffb6322e;
+                case KAMIKAZE -> 0xffed5317;
+                case FANTASMA -> 0xff199ba9;
+                case CORRUPTOR -> 0xff8e41ab;
+                case TEMPESTAD -> 0xff357ccb;
+                default -> 0xffffffff;
+            };
+            for (int i = 0; i < 13; i++) {
+                double t = (now + i * 757) % 3000 / 3000.0;
+                int px = x + (int)(Math.sin(i * 2.4 + t * 4) * (22 + i % 4 * 4));
+                int py = y + 35 - (int)(70 * t);
+                g.fill(px, py, px + 2, py + 2, color);
+            }
+        }
+        var tilt = new Quaternionf().rotateX(-.12f);
+        InventoryScreen.renderEntityInInventory(g, x, y, scale, new Vector3f(0, model.getBbHeight() / 2, 0),
+            new Quaternionf().rotateZ((float)Math.PI).mul(tilt), tilt, model);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+        renderTransparentBackground(g);
+        int x = left - 14, end = right + span + 14, mid = width / 2;
+        g.fill(x + 2, top + 6, end + 2, top + 232, 0x70000000);
+        g.fill(x, top + 2, end, top + 230, 0xff321d18);
+        g.fill(x + 2, top + 4, end - 2, top + 228, 0xff733c28);
+        g.fill(x + 4, top + 6, end - 4, top + 226, 0xffb6783a);
+        g.fill(x + 6, top + 7, end - 6, top + 224, 0xffab8050);
+        g.fill(x + 6, top + 7, end - 6, top + 221, 0xffe2bd83);
+        g.fillGradient(x + 7, top + 7, end - 7, top + 219, 0xffffedbd, 0xffefd29c);
+        for (int i = 1; i <= 9; i++) g.fill(mid - i, top + 7, mid + i, top + 219, 0x0e754123);
+        g.fill(mid - 1, top + 7, mid + 1, top + 221, 0xffad7a4f);
+        for (int side : new int[]{left, right}) {
+            g.fill(side, top + 197, side + span, top + 198, 0xffbc905e);
+            if (side == left || page == 0 || section != Section.GUIDE) g.fill(side, top + 29, side + span, top + 30, 0xffbc905e);
+        }
+        if (section != Section.GUIDE) {
+            center(g, section.title.copy().withStyle(ChatFormatting.BOLD), left + span / 2, top + 17, RED);
+            if (section == Section.GOALS) goals(g);
+            else record(g);
+            return;
+        }
+        if (page == 0) overview(g);
+        else variant(g);
+        center(g, tr("page", page + 1, ORDER.length + 1), right + (span - 25) / 2, top + 205, FADED);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
+        if (section == Section.RECORD && mx >= left && mx < left + span && my >= top + 86 && my < top + 100)
+            g.renderTooltip(font, font.split(tr("encounterHint"), Math.min(185, width / 2 - 18)), mx, my);
+        if (section != Section.GUIDE) return;
+        if (page > 0 && showAttributes()
+            && mx >= right && mx < right + span && my >= top + 54 && my < top + 116) {
+            var hint = tr(my < top + 102 ? "barsHint" : "estimateHint");
+            g.renderTooltip(font, font.split(hint, Math.min(185, width / 2 - 18)), mx, my);
+        }
+        if (page != 0 || mx < left || mx >= left + span) return;
+        int y = my - top;
+        Component hint = null;
+        if (y >= 45 && y < 77) hint = tr("levels", data.getLong("worldDay"));
+        else if (y >= 77 && y < 114) {
+            boolean next = y >= 90;
+            int target = data.getInt("next");
+            var list = Component.empty();
+            int count = 0;
+            for (var variant : ORDER) {
+                String id = variant.getSerializedName();
+                var p = data.getCompound(id);
+                if (!p.getBoolean("enabled") || (next ? p.getInt("unlock") != target : !p.getBoolean("open"))) continue;
+                if (count++ > 0) list.append(", ");
+                list.append(name(id, p.getInt("stage")));
+            }
+            hint = tr(next ? "future" : "here", count == 0 ? tr("none") : list);
+        } else if (y >= 130 && y < 194) hint = tr("completion", data.getInt("study"));
+        if (hint != null) g.renderTooltip(font, font.split(hint, Math.min(185, width / 2 - 18)), mx, my);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        if (section != Section.GUIDE) {
+            if (key == GLFW.GLFW_KEY_HOME) {
+                turn(0, 0, 0);
+                return true;
+            }
+            if (section == Section.GOALS && (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT)) {
+                int step = key == GLFW.GLFW_KEY_LEFT ? -1 : 1;
+                if (goal == 0) selectCategory(Math.floorMod(category + step, START.length - 1));
+                else selectGoal(Math.clamp(goal + step, START[category], START[category + 1] - 1));
+                return true;
+            }
+            return super.keyPressed(key, scan, modifiers);
+        }
+        if (key == GLFW.GLFW_KEY_RIGHT || key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_HOME) {
+            turn(key == GLFW.GLFW_KEY_HOME ? 0 : page + (key == GLFW.GLFW_KEY_RIGHT ? 1 : -1), 0, 0);
+            return true;
+        }
+        return super.keyPressed(key, scan, modifiers);
+    }
+}

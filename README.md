@@ -6,7 +6,7 @@
 
 Hardcore Creepers agrega nueve variantes de creeper. Cada una tiene su propia forma de perseguirte, atacar y explotar. El mundo empieza con creepers normales y desbloquea las variantes a medida que avanza la partida.
 
-**Versión 1.5.0** · [Elegí un perfil de balance](docs/PERSONALIZACION.md#perfiles-por-mundo) · [Probá los diez escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md) · [Personalizá tu mundo](docs/PERSONALIZACION.md)
+**2.0.0 — The Bestiary Update** · [Abrí el bestiario](docs/BESTIARIO.md) · [Elegí un perfil de balance](docs/PERSONALIZACION.md#perfiles-por-mundo) · [Probá los diez escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md)
 
 **Compatible con** · Minecraft Java **1.21.1** · NeoForge **21.1.265** · Java **21**
 
@@ -22,9 +22,13 @@ El JAR incluye variantes, progresión y laboratorio. **Improved Mobs es opcional
 
 Si actualizás una partida, hacé una copia y reemplazá el JAR anterior. Si usabas un ZIP separado de Hardcore Creepers, retirá también ese ZIP de la copia. El avance se conserva. [Detalles de migración](docs/DESIGN_SPEC.md#migración-desde-versiones-anteriores)
 
+## Bestiario de creepers
+
+Combiná **un libro y una pólvora** en cualquier orden, incluso en el inventario. Abrilo con clic derecho para consultar la progresión y las diez fichas. Mirá hacia una variante para identificarla, derrotala una vez para consultar sus habilidades y tres veces en total para completar tu diario. Cada jugador conserva sus propios descubrimientos aunque pierda el libro. [Guía del bestiario](docs/BESTIARIO.md)
+
 ## Personalización
 
-En la 1.5, usá `/hc5_profile` para elegir entre Vanilla (10 corazones), Avanzado (20), Hardcore (30) y Personalizado. Los corazones indican la vida para la que se diseñó cada perfil. Al actualizar una partida, se conserva el balance anterior en Personalizado.
+Usá `/hc5_profile` para elegir entre Vanilla (10 corazones), Avanzado (20), Hardcore (30) y Personalizado. Los corazones indican la vida para la que se diseñó cada perfil. Al actualizar desde la 1.5 se conserva el perfil elegido.
 
 Cada variante tiene una táctica de persecución propia. El Cazador busca donde te vio por última vez, el Tempestad cambia de flanco y el Flashbang puede seguirte detrás de un muro. Podés volver a la persecución de la 1.3.0 desde **Ajustes del mundo → Inteligencia artificial** o desactivar una sola táctica en las habilidades de esa variante.
 
@@ -32,9 +36,9 @@ En una partida individual, abrí **Esc → Mods → Hardcore Creepers → Config
 
 ## Progresión y laboratorio
 
-Un mundo nuevo arranca con creepers normales. Con los días aparecen variantes especiales y se vuelven más frecuentes. En las etapas avanzadas sigue cambiando qué variantes aparecen, con las estadísticas ya en su tope. Podés ajustar las estadísticas de cada variante para adaptar el desafío a tu partida. [Configuración de variantes](docs/DESIGN_SPEC.md#configuración-de-variantes)
+Los días 1 y 2 solo aparecen normales. El día 3 entra el Acechador, el 4 el Emboscador y el 6 el Demoledor. El Tempestad se desbloquea el día 21. Las nuevas variantes tienen el doble de peso durante sus dos primeros días. Podés ajustar el calendario y el balance de cada variante. [Configuración de variantes](docs/DESIGN_SPEC.md#configuración-de-variantes)
 
-Abrí el laboratorio con `/function hc5:lab/menu` en un mundo de pruebas con comandos habilitados. `/function hc5:diagnostico` muestra la dificultad y el índice de aparición actuales. [Guía de pruebas del JAR](docs/TESTING.md)
+Abrí el laboratorio con `/function hc5:lab/menu` en un mundo de pruebas con comandos habilitados. `/function hc5:diagnostico` muestra la dificultad y el día de progreso actuales. [Guía de pruebas del JAR](docs/TESTING.md)
 
 ## Compilar en Windows
 
@@ -47,7 +51,7 @@ javac -version
 .\gradlew.bat build
 ```
 
-El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El JAR se genera en `build/libs/hardcore-creepers-1.5.0.jar`.
+El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El JAR se genera en `build/libs/hardcore-creepers-2.0.0.jar`.
 
 ## Documentación
 

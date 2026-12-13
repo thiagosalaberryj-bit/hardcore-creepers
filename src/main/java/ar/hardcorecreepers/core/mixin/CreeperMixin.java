@@ -1,5 +1,6 @@
 package ar.hardcorecreepers.core.mixin;
 
+import ar.hardcorecreepers.core.Bestiary;
 import ar.hardcorecreepers.core.CreeperBlast;
 import ar.hardcorecreepers.core.Core;
 import ar.hardcorecreepers.core.CreeperPlayerTargetGoal;
@@ -198,7 +199,7 @@ abstract class CreeperMixin implements StormFuseSync.View {
                 for (ServerPlayer nearby : level.players()) {
                     if (nearby.isAlive() && !nearby.isSpectator() && !nearby.isCreative()
                         && c.distanceToSqr(nearby) <= 25 && c.hasLineOfSight(nearby)) {
-                        nearby.hurt(level.damageSources().lightningBolt(), 1.0f);
+                        Bestiary.stormHit(nearby, c);
                     }
                 }
             }

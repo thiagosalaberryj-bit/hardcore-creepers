@@ -77,6 +77,15 @@ final class SpawnWeights {
         dimensionWeights = parse(dimensions.get());
     }
 
+    // An explicit biome rule replaces the built-in affinity, even for a native biome.
+    List<String> preferredBiomes() {
+        var weights = new HashMap<ResourceLocation, Double>();
+        for (String id : preferred) weights.put(ResourceLocation.withDefaultNamespace(id), affinity.get());
+        weights.putAll(biomeWeights);
+        return weights.entrySet().stream().filter(e -> e.getValue() > 1)
+            .map(e -> e.getKey().toString()).sorted().limit(128).toList();
+    }
+
     // Resolve the creeper's biome only once for all ten entries in a roll.
     record Context(ResourceLocation dimension, ResourceLocation biome, boolean raining, boolean thundering) {
         static Context at(CommandSourceStack source) {
@@ -85,6 +94,20 @@ final class SpawnWeights {
             return new Context(level.dimension().location(), biome.map(key -> key.location()).orElse(null),
                 level.isRaining(), level.isThundering());
         }
+    }
+
+    boolean enabled() {
+        return base.get() > 0 && (clear.get() > 0 || rain.get() > 0 || thunder.get() > 0);
+    }
+
+    String weather(boolean storm) {
+        double a = clear.get(), b = rain.get(), c = thunder.get() * (storm ? 2 : 1);
+        if (a == b && b == c) return "any";
+        double best = Math.max(a, Math.max(b, c));
+        if (a == best && b == best) return "calm";
+        if (b == best && c == best) return "wet";
+        if (a == best && c == best) return "dryStorm";
+        return a == best ? "clear" : b == best ? "rain" : "thunder";
     }
 
     double at(Context context) {

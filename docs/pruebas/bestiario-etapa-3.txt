@@ -1,0 +1,58 @@
+Minecraft 1.21.1, NeoForge 21.1.265, cliente es_ar con Improved Mobs
+BOOKCHECK rejoinPaid true
+BOOKCHECK new true
+BOOKCHECK unearned true
+BOOKCHECK lab true
+BOOKCHECK creative true
+BOOKCHECK craft true
+BOOKCHECK fuse true
+BOOKCHECK first true
+BOOKCHECK streak1 true
+BOOKCHECK damageApplied true
+BOOKCHECK resetStreak true
+BOOKCHECK armorReject true
+BOOKCHECK armorOK true
+BOOKCHECK ranged true
+BOOKCHECK streak10 true
+BOOKCHECK enchanted true
+BOOKCHECK migrate true
+BOOKCHECK advancement true
+BOOKCHECK full true
+BOOKCHECK pay true
+BOOKCHECK duplicate true
+BOOKCHECK stack true
+BOOKCHECK cert true
+BOOKCHECK newBook true
+BOOKCHECK isolation true
+BOOKCHECK respawn true
+BOOKCHECK clientPaid true
+BOOKCHECK icon1 true
+BOOKCHECK icon2 true
+BOOKCHECK icon3 true
+BOOKCHECK icon4 true
+BOOKCHECK icon5 true
+BOOKCHECK icon6 true
+BOOKCHECK icon7 true
+BOOKCHECK icon8 true
+BOOKCHECK icon9 true
+BOOKCHECK icon10 true
+BOOKCHECK icon11 true
+BOOKCHECK icon12 true
+BOOKCHECK icon13 true
+BOOKCHECK icon14 true
+BOOKCHECK icon15 true
+BOOKCHECK icon16 true
+BOOKCHECK icon17 true
+BOOKRESULT 44 passed 0 failed
+
+Servidor dedicado local sin Improved Mobs
+BOOKCHECK two awards true
+BOOKCHECK target true
+BOOKCHECK levels true
+BOOKCHECK no book manual true
+BOOKCHECK pending full true
+BOOKCHECK paid once true
+BOOKCHECK no duplicate true
+BOOKCHECK nothing pending true
+BOOKCHECK independent true
+BOOKRESULT 9 passed 0 failed

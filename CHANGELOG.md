@@ -1,5 +1,21 @@
 # Registro de cambios
 
+## 2.0.0 — The Bestiary Update (en preparación)
+
+Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+
+- Combiná un libro y una pólvora en cualquier orden. Con clic derecho podés consultar el perfil, la dificultad, la progresión, el día y el próximo desbloqueo.
+- Los dos primeros días solo aparecen normales. El Acechador entra el día 3, el Emboscador el 4, el Demoledor el 6 y el Tempestad el 21. Cada especial gana peso durante sus primeros dos días. El calendario y la frecuencia son configurables.
+- Las fichas tienen siluetas giratorias, candados y marcas doradas. Hábitat indica la probabilidad local y el clima favorable.
+- Descubrí diez fichas con modelos giratorios, habilidades, atributos, biomas y consejos. Las fichas usan los valores del servidor.
+- En Atributos, compará las barras de vida, velocidad, potencia y mecha. Consultá el daño estimado a 3, 5 y 8 bloques con tu equipo o sin armadura. Detalles conserva la ficha numérica completa.
+- Portada frontal de 16 × 16 y marcadores de Bestiario, Logros y Estadísticas. Las fichas de daño mantienen las tres columnas para todas las variantes.
+- Los 37 logros públicos tienen iconos propios en el libro, los avisos y los avances. Abrí el marcador dorado para cobrar niveles y objetos una vez por jugador. Los tres secretos siguen bloqueados.
+- Supervivencia y Desafíos suman 20 objetivos, temporizadores y alternativas según la configuración. Los desafíos reservan los trofeos para la etapa 5 al habilitar los objetos.
+- Cada jugador lleva su propio diario con bajas, muertes, primer y último encuentro. La tercera baja de una variante completa su estudio.
+- Las partidas existentes conservan su perfil y tiempo acumulado. Al pasar al nuevo calendario, los mundos avanzados pueden subir de dificultad y desbloquear variantes de inmediato. El diario empieza a registrar encuentros a partir de la actualización.
+- Instalá la misma versión en cliente y servidor. Incluye español e inglés. Improved Mobs sigue siendo opcional.
+
 ## 1.5.0 — 12 de diciembre de 2026
 
 Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21

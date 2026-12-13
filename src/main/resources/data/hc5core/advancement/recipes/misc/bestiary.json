@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "book": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:book" }] }
+    },
+    "powder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:gunpowder" }] }
+    },
+    "recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "hc5core:bestiary" }
+    }
+  },
+  "requirements": [["book", "powder", "recipe"]],
+  "rewards": { "recipes": ["hc5core:bestiary"] }
+}

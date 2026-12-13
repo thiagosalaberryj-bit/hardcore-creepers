@@ -262,49 +262,27 @@ El Tempestad emite 5 chispas cada 5 ticks más 4 por cada carga acumulada. La de
 
 ## 10. Aparición de variantes
 
-Cada porcentaje se refiere al conjunto de creepers elegibles. No se multiplica otra vez por un porcentaje separado de especiales.
+Desde la 2.0.0 cada creeper elegible se clasifica una vez. Conserva su variante al subir la dificultad. Si no hay espacio para la variante elegida, el mod intenta asignar Normal cuando está habilitado y cabe. Los creepers nombrados y los ejemplares de laboratorio mantienen sus exclusiones.
 
-La tabla muestra el reparto base. El Core reserva al Flashbang el 20 % del peso de las variantes especiales antes de aplicar las [afinidades de bioma y reglas de aparición](PERSONALIZACION.md#biomas-preferidos-y-pólvora). Los pesos se normalizan después de aplicar los ajustes. Las dimensiones distintas del Overworld requieren una regla explícita por variante.
+El [calendario del bestiario](BESTIARIO.md#calendario-de-desbloqueos) determina cuándo entra cada variante. La proporción base de especiales se interpola entre estos valores.
 
-Antes de aplicar la variante sorteada, se comprueba si su caja de colisión cabe en la posición actual. El Demoledor predeterminado mide aproximadamente 3,06 bloques de alto por 1,08 de ancho. Si la variante no cabe, un Normal existente conserva su estado y un creeper sin clasificar pasa a Normal si ese perfil cabe. Los ejemplares elegibles se vuelven a evaluar en recorridos posteriores. Las revisiones del perfil de un creeper existente esperan espacio para aplicar sus dimensiones configuradas. Las invocaciones del laboratorio avisan si el punto de prueba no tiene espacio para la variante solicitada.
+| Día | 1–2 | 3 | 4 | 6 | 10 | 15 | 21 | 30 | 50 | 100+ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Especiales | 0 % | 10 % | 15 % | 20 % | 30 % | 40 % | 50 % | 60 % | 75 % | 85 % |
 
-| Variante | Aparición 0 | Aparición 25 | Aparición 40 | Aparición 100 | Aparición 175 | Aparición 250 | Aparición 500 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Normal | 100% | 25% | 0% | 0% | 0% | 0% | 0% |
-| Acechador | 0% | 23% | 28% | 22% | 18% | 14% | 10% |
-| Emboscador | 0% | 20% | 25% | 20% | 17% | 14% | 9% |
-| Demoledor | 0% | 12% | 17% | 17% | 17% | 17% | 17% |
-| Cazador | 0% | 9% | 12% | 14% | 15% | 16% | 16% |
-| Kamikaze | 0% | 7% | 10% | 12% | 14% | 15% | 15% |
-| Fantasma | 0% | 0% | 1% | 5% | 6% | 8% | 12% |
-| Corruptor | 0% | 4% | 7% | 8% | 9% | 9% | 9% |
-| Tempestad | 0% | 0% | 0% | 2% | 4% | 7% | 12% |
-| **Total** | **100%** | **100%** | **100%** | **100%** | **100%** | **100%** | **100%** |
-
-- Interpolación gradual entre anclas, con redondeo que preserve suma y no genere pesos negativos.
-- Cero nuevas selecciones normales desde dificultad 40.
-- Durante la tormenta se duplica el peso base del Tempestad antes de reservar la parte del Flashbang y aplicar los ajustes locales. Pasa de 7 % a 14 % en 250 y de 12 % a 24 % en 500 en la tabla base.
-- Las variantes especiales ya asignadas conservan su identidad al cambiar la dificultad.
-- El prototipo también puede clasificar creepers antiguos que no tengan nombre y no hayan sido procesados; el origen natural, spawner o comando no está identificado perfectamente.
-- Los creepers previamente nombrados y las variantes de prototipos antiguos tienen exclusiones que deben conservarse o migrarse de forma explícita.
-- Los Normales administrados ya existentes se convierten desde 40 al quedar cargados a 128 bloques o menos de un jugador. Se pospone si la mecha está encendida y se excluyen nombres asignados y ejemplares del laboratorio. Se conserva el UUID.
-- El nombre automático y las etiquetas internas de una variante permiten el despawn normal por distancia. Una etiqueta de nombre usada por un jugador activa la persistencia de Minecraft.
+Las especiales habilitadas se reparten esa proporción con peso inicial igual. Se aplica la bonificación por novedad antes de distribuir el peso. Luego intervienen el perfil, la tormenta y los [multiplicadores locales](PERSONALIZACION.md#biomas-preferidos-y-pólvora). Se normaliza el resultado y se conserva un mínimo de normales cuando son elegibles. El libro consulta la misma distribución sin generar números aleatorios.
 
 ## 11. Dificultad del mundo y daño opcional
 
 ### Progresión propia
 
-Desde 0.5.4 un mundo nuevo empieza en dificultad 0. El reloj acumula ticks del tiempo del Overworld con al menos un jugador conectado y el modo automático activo. Cada 24.000 ticks equivalen a un día de Minecraft y suman 0,45 puntos. Dormir adelanta el progreso. Retroceder la hora conserva el tiempo ya acumulado. La tabla indica el día aproximado en que se alcanza cada ancla en una partida nueva.
+El día 1 comienza en el tick cero. Cada 24.000 ticks del Overworld con jugadores en modo automático avanzan un día a velocidad predeterminada. Dormir suma el tiempo adelantado. Retroceder la hora conserva lo acumulado. La dificultad se interpola entre los siguientes puntos con valores enteros.
 
-| Días acumulados | Dificultad de estadísticas | Índice de aparición |
-|---:|---:|---:|
-| 0 | 0 | 0 |
-| 55,56 | 25 | 25 |
-| 88,89 | 40 | 40 |
-| 222,22 | 100 | 100 |
-| 388,89 | 175 | 175 |
-| 555,56 | 250 | 250 |
-| 1111,11 | 250 | 500 |
+| Día base | 1 | 5 | 10 | 15 | 20 | 30 | 50 | 75 | 100 | 150 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dificultad | 0 | 10 | 25 | 40 | 55 | 75 | 100 | 150 | 200 | 250 |
+
+Vanilla y Avanzado aplican el 65 % y el 85 % de los días transcurridos al cálculo de dificultad. Comparten con Hardcore y Personalizado las fechas de desbloqueo. Los niveles manuales del laboratorio simulan el primer día que alcanza la dificultad solicitada, hasta el día 150.
 
 ### Configuración de variantes
 
@@ -334,7 +312,7 @@ Se conserva el daño original como valor de fábrica. El factor global de 0.5.4 
 
 ### Migración desde versiones anteriores
 
-Trabajá sobre una copia del perfil y del mundo. Reemplazá el JAR del mod. Si el mundo todavía usa un ZIP externo de Hardcore Creepers, retiralo de `saves/<mundo>/datapacks/` para cargar las funciones desde el JAR. El modo automático, los índices guardados, las variantes y el progreso acumulado se conservan. Al importar el reloj de 5.4.0-alpha se suma una sola vez el equivalente a los 25 puntos que esa versión daba al empezar. Si querés conservar una reducción de daño que usabas en 0.5.4, aplicá esa proporción a `damageMultiplier` en las variantes elegidas. [Contexto de la transición desde V5.1–V5.3](MILESTONE_4.md#migración-de-un-mundo-anterior)
+Trabajá sobre una copia del perfil y del mundo. Reemplazá el JAR del mod. Si el mundo todavía usa un ZIP externo de Hardcore Creepers, retiralo de `saves/<mundo>/datapacks/` para cargar las funciones desde el JAR. La primera carga toma el mayor entre el tiempo del mundo y el progreso guardado para iniciar el calendario. Los mundos avanzados pueden desbloquear varias amenazas y cambiar de dificultad de inmediato. Se conservan el perfil, las variantes existentes y el diario. Al importar el reloj de 5.4.0-alpha se suma una sola vez el equivalente a los 25 puntos que esa versión daba al empezar. Si querés conservar una reducción de daño que usabas en 0.5.4, aplicá esa proporción a `damageMultiplier` en las variantes elegidas. [Contexto de la transición desde V5.1–V5.3](MILESTONE_4.md#migración-de-un-mundo-anterior)
 
 ### Configuración previa de Improved Mobs
 

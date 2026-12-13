@@ -1,6 +1,47 @@
 # Laboratorio y pruebas
 
-Para la versión 1.5.0, usá `build/libs/hardcore-creepers-1.5.0.jar`. El [laboratorio de IA](IA.md) incluye las diez comparaciones y los controles para volver al comportamiento anterior.
+Para la versión 2.0.0, usá `build/libs/hardcore-creepers-2.0.0.jar`. El [laboratorio de IA](IA.md) incluye las diez comparaciones y los controles para volver al comportamiento anterior.
+
+## Bestiario de la 2.0.0
+
+Pruebas locales de desarrollo en Minecraft 1.21.1 con NeoForge 21.1.265 y Java 21. Se usaron copias de prueba y jugadores simulados para verificar el aislamiento. Queda pendiente una sesión multijugador con dos clientes reales.
+
+1. Combiná libro y pólvora en las dos diagonales del inventario. Abrí el libro con clic derecho. Verificá que las diez fichas empiezan ocultas y el porcentaje es cero. El Normal muestra interrogaciones y las otras nueve fichas tienen candado.
+2. Mirá hacia un creeper detrás de un muro. Retirá el muro y esperá medio segundo. Verificá que se revele la apariencia y que los atributos sigan bloqueados.
+3. Con el botín desactivado, derrotá uno, dos y tres ejemplares de la misma variante. Comprobá el diario después de reaparecer y de volver a entrar. Prestá el libro a otro jugador y verificá que sus datos sean independientes.
+4. Contrastá las fichas con los atributos de ejemplares recién invocados en cada perfil. Probá también valores personalizados de vida, velocidad, potencia, mecha, IA y biomas. Verificá la presencia de Improved Mobs con y sin el mod instalado.
+5. En automático comprobá los días 1, 2, 3, 4, 6, 8, 10, 12, 15, 18 y 21. La cantidad desbloqueada debe ser 1, 1, 2, 3, 4, 5, 6, 7, 8, 9 y 10. Probá editar el día de desbloqueo, el número de bajas y un peso cero. Verificá que el laboratorio mantenga normales incluso en el día 150.
+6. Verificá que una muerte por explosión, una carga letal del Tempestad y la descomposición de la nube del Corruptor actualicen las fichas correctas. Un rayo natural debe dejar intacto el diario.
+
+### Etapa 4 · Supervivencia y desafíos
+
+El 12 de diciembre de 2026 pasaron 47 controles en cliente con Improved Mobs y TenshiLib y 18 en servidor dedicado local sin esos mods. [Resultados de la etapa 4](pruebas/bestiario-etapa-4.txt). En el segundo caso Mixin avisó de la ausencia de la clase opcional de Improved Mobs y el servidor arrancó correctamente.
+
+En el mundo de prueba se verificaron la explosión del Flashbang, la diferencia entre quitar el efecto y dejarlo terminar, el tótem, la recuperación, la nube del Corruptor, la leche dentro y fuera de plazo y los premios. Para cubrir los 20 objetivos se simularon las maniobras de IA desde los métodos de seguimiento, se aplicaron cargas y daño controlados y se prepararon contadores de muertes y explosiones. En el servidor se probaron jugadores simulados, objetivos alternativos, migración del diario, cobro automático, reservas y exclusión del laboratorio.
+
+El JAR de desarrollo contiene 37 avances y 38 iconos, incluido el candado. Su SHA-256 es `16a9fcb2fcbb3fdb9b921810adb91f59a4931874c4abb00b693d7a97dd0e64e2`. Queda por probar el recorrido completo en supervivencia natural, un mundo con muerte permanente y una sesión con dos clientes reales.
+
+### Etapa 3 · Logros, premios e iconos
+
+El 12 de diciembre de 2026 pasaron 44 controles en cliente con servidor integrado, Improved Mobs y TenshiLib, y otros 9 en servidor dedicado local con jugadores simulados sin esos mods. [Resultados de la etapa 3](pruebas/bestiario-etapa-3.txt). Al faltar Improved Mobs aparece una advertencia de Mixin por su clase opcional y el servidor continúa el arranque.
+
+Se registraron eventos de fabricación y combate, bajas a distancia, mecha, armadura y racha con daño después de la protección inicial de reaparición. Se usó un diario de prueba para los umbrales de 1000 bajas y el certificado. Se validaron el espacio de inventario, la entrega conjunta de objetos y niveles conservando la fracción, dos solicitudes seguidas, cambio de libro, copia de datos al reaparecer, reconexión y separación de jugadores. Se verificaron los 17 iconos de avances en el cliente. En el servidor dedicado se probó el objetivo 9 con dos bajas y siete niveles, cobro automático y reintento al liberar espacio.
+
+El JAR de desarrollo sin las clases de prueba tiene SHA-256 `fed467ee6e4751ae0dc7c975863bfdfab0b1d97f2bc65fd1319d0a70c071245d`. La tarea Gradle `checkGoalIcons` comprueba los 38 modelos y texturas y la correspondencia de los 17 avances activos.
+
+### Etapa 2 · Navegación, estadísticas y portada
+
+El 12 de diciembre de 2026 se ejecutaron dos pruebas de desarrollo en copias del mundo con servidor integrado. En español con Improved Mobs 1.16.1 y TenshiLib 2.4.0 se aprobaron 69 controles. En inglés sin ambos mods se aprobaron los mismos 69 controles. [Resultados de ambos clientes](pruebas/bestiario-etapa-2.txt).
+
+Se comprobaron las sumas del diario en los cuatro perfiles, la privacidad de fichas ocultas y la agrupación de dos bajas consecutivas en un encuentro. Se midió la altura de las 37 fichas públicas con 133 píxeles de ancho y se revisaron las capturas de los tres marcadores, la navegación, los secretos y la portada. El JAR de desarrollo 2.0.0 sin clases de prueba tiene SHA-256 `8caec5f34a64c6189f7209c6bdaa82198c58d206b7812ab2041ff4acddf9d8e7`.
+
+### Etapa 1 · Atributos y estimación
+
+El 12 de diciembre de 2026 pasaron las [26 comprobaciones locales](pruebas/bestiario-etapa-1.txt) del cliente de desarrollo 2.0.0 con servidor integrado, Improved Mobs 1.16.1 y TenshiLib 2.4.0. Se verificaron las distancias, las barras, la ocultación y el alcance en los cuatro perfiles. Para comprobar la mitigación, se probó netherita, Resistencia y Protección IV. Al quitar la armadura hay que dejar que el servidor actualice los atributos antes de comparar.
+
+Se aplicó al jugador el daño calculado por Minecraft para un Tempestad a tres bloques en terreno abierto, dificultad normal, perfil Avanzado y armadura completa de netherita con Protección IV. La [ficha](../assets/bestiario/atributos-tempestad.png) estimó 30,230173 PV y se midió la misma pérdida al aplicar el golpe. El libro muestra 15,1 corazones de daño y 4,9 restantes. Se comprobó también la [ficha del Normal](../assets/bestiario/atributos-normal.png) y el [progreso de estudio](../assets/bestiario/diario-progreso.png).
+
+El JAR compilado sin el entorno de prueba tiene SHA-256 `cc4b36b6c97f5fe0975ff4522bb967a1d7dbec43977d8b1f2f2ed72c7735a101`. El control `checkBestiaryStats` se ejecuta junto con los demás controles de Gradle.
 
 ## Verificación final de la 1.5.0
 

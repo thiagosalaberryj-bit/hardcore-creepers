@@ -24,32 +24,48 @@ final class Progression {
     void update(MinecraftServer server) {
         var board = server.getScoreboard();
         long dayTime = server.overworld().getDayTime();
-        long delta = Math.clamp(dayTime - previousDayTime, 0L, MAX_TICKS);
+        long delta = Math.clamp(dayTime - previousDayTime, 0L, Integer.MAX_VALUE);
         previousDayTime = dayTime;
         int ticks = Core.read(board, "#progress_ticks", -1);
         boolean automatic = Core.read(board, "#override", -1) == -1;
-        if (Core.read(board, "#progress_from_zero", 0) == 0) {
+        boolean first = Core.read(board, "#daily_calendar", 0) == 0;
+        if (first) {
+            // Preserve the elapsed time of existing saves. Earlier profiles slowed the clock.
             if (ticks < 0) {
-                ticks = migratePrototype(board, automatic, profiles.initialDifficulty.get());
-            } else {
-                // V5.4 stored only the time elapsed after its initial 25 points.
+                int initial = profiles.initialDifficulty.get();
+                if (Core.read(board, "#cap_active", -1) >= 0 || Core.read(board, "#d", 0) > 0) {
+                    ticks = migratePrototype(board, automatic, initial);
+                } else ticks = (WorldDays.dayAt(initial) - 1) * WorldDays.LENGTH;
+            } else if (Core.read(board, "#progress_from_zero", 0) == 0) {
                 ticks = Math.min(ticks, MAX_TICKS - ticksAt(LEGACY_START)) + ticksAt(LEGACY_START);
             }
+            ticks = Math.clamp(Math.max(dayTime, ticks), 0, Integer.MAX_VALUE);
             Core.write(board, "#progress_from_zero", 1);
+            Core.write(board, "#daily_calendar", 1);
         } else if (automatic && !server.getPlayerList().getPlayers().isEmpty()) {
-            // Carry fractional ticks across saves. Changing the rate never rescales past progress.
-            int limit = ticksAt(profiles.appearanceCap.get());
-            if (ticks < limit) {
-                long scaled = delta * Math.round(profiles.progressionRate.get() * profiles.balance.rate * 1000)
-                    + Core.read(board, "#progress_fraction", 0);
-                ticks = (int) Math.min(limit, ticks + scaled / 1000);
-                Core.write(board, "#progress_fraction", ticks == limit ? 0 : (int) (scaled % 1000));
-            }
+            long scaled = delta * Math.round(profiles.progressionRate.get() * 1000)
+                + Core.read(board, "#progress_fraction", 0);
+            ticks = (int)Math.min(Integer.MAX_VALUE, ticks + scaled / 1000);
+            Core.write(board, "#progress_fraction", (int)(scaled % 1000));
         }
         Core.write(board, "#progress_ticks", ticks);
-        int appearance = (int) ((long) ticks * PROGRESS_PER_INTERVAL / (1000 * TICKS_PER_INTERVAL));
-        Core.write(board, "#auto_appearance", Math.min(appearance, profiles.appearanceCap.get()));
+        int day = 1 + ticks / WorldDays.LENGTH;
+        int previous = Core.read(board, "#calendar_day", day);
+        Core.write(board, "#calendar_day", day);
+        // Profile pace affects stats only. Unlocks always follow the shared calendar.
+        int statDay = 1 + (int)Math.floor((day - 1) * profiles.balance.rate);
+        Core.write(board, "#auto_appearance", WorldDays.difficulty(day));
+        Core.write(board, "#auto_stats", WorldDays.difficulty(statDay));
         Core.write(board, "#stat_cap", Math.min(profiles.balance.cap, profiles.difficultyCap.get()));
+        if (!first && automatic && day > previous && Core.read(board, "#enabled", 1) == 1
+            && profiles.notifications.get() && profiles.newUnlock(previous, day)) {
+            for (var player : server.getPlayerList().getPlayers()) Bestiary.notice(player, "unlock", "");
+        }
+    }
+
+    static int day(Scoreboard board) {
+        int manual = Core.read(board, "#override", -1);
+        return manual < 0 ? Core.read(board, "#calendar_day", 1) : WorldDays.dayAt(manual);
     }
 
     private static int migratePrototype(Scoreboard board, boolean automatic, int initial) {

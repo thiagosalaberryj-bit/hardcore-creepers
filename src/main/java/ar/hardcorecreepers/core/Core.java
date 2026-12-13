@@ -50,6 +50,7 @@ public final class Core {
     private boolean setupPending;
 
     public Core(ModContainer container, IEventBus modBus) {
+        Bestiary.register(modBus, profiles);
         Flashbang.register(modBus);
         modBus.addListener(HunterAlert::register);
         modBus.addListener(StormFuseSync::register);

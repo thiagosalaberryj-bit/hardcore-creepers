@@ -1,6 +1,8 @@
-# Hardcore Creepers 1.5.0
+# Hardcore Creepers 2.0.0 — The Bestiary Update
 
 ## Español
+
+Combiná un libro y una pólvora en cualquier orden. Con clic derecho abrís el bestiario para consultar el progreso de tu mundo y las diez fichas. Identificá cada variante, derrotala para conocer sus habilidades y alcanzá tres bajas para completar tu diario personal.
 
 Hardcore Creepers agrega nueve variantes de creeper a Minecraft. En un mundo nuevo empiezan apareciendo los normales. Con el tiempo se desbloquean variantes con ataques y formas de perseguirte diferentes.
 
@@ -21,6 +23,8 @@ Instalá el mismo JAR en el cliente y el servidor. Improved Mobs es opcional. La
 ---
 
 ## English
+
+Combine one book and one gunpowder in any order. Right-click the bestiary to check world progression and browse ten entries. Spot each variant, defeat it to reveal its abilities and reach three kills to complete your personal journal.
 
 Hardcore Creepers adds nine creeper variants to Minecraft. A new world starts with normal creepers. As time passes, variants with different attacks and pursuit tactics begin to appear.
 

@@ -188,6 +188,7 @@ public final class CreeperTactics extends Goal {
 
     @Override
     public void start() {
+        SurvivalChallenges.maneuver(mob, opponent, variant, true);
         if (tracking) {
             nextRoute = retryRoute = mob.tickCount;
             routedPosition = null;
@@ -279,6 +280,7 @@ public final class CreeperTactics extends Goal {
 
     @Override
     public void stop() {
+        SurvivalChallenges.maneuver(mob, opponent, variant, false);
         tracking = false;
         mob.getNavigation().stop();
         path = null;

@@ -1,2 +1,2 @@
-execute if score #appearance_d hc4.sys matches 40.. as @e[type=minecraft:creeper,distance=..128,tag=hc4_managed,tag=hc4_normal,tag=!hc4_test,nbt={DeathTime:0s,ignited:0b}] at @s unless data entity @s CustomName run function hc4:roll
+execute unless score #core hc4.sys matches 1 if score #appearance_d hc4.sys matches 40.. as @e[type=minecraft:creeper,distance=..128,tag=hc4_managed,tag=hc4_normal,tag=!hc4_test,nbt={DeathTime:0s,ignited:0b}] at @s unless data entity @s CustomName run function hc4:roll
 execute as @e[type=minecraft:creeper,distance=..128,tag=!hc4_managed,tag=!hc4_probe,tag=!hc_creeper_special,nbt={DeathTime:0s}] at @s unless data entity @s CustomName run function hc4:roll

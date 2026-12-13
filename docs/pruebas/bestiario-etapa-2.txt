@@ -1,0 +1,145 @@
+es_ar + Improved Mobs
+BOOKCHECK armor cleared true
+BOOKCHECK hidden true
+BOOKCHECK vanilla totals true
+BOOKCHECK vanilla distances true
+BOOKCHECK vanilla bars true
+BOOKCHECK vanilla unarmored true
+BOOKCHECK vanilla range true
+BOOKCHECK vanilla privacy true
+BOOKCHECK custom totals true
+BOOKCHECK custom distances true
+BOOKCHECK custom bars true
+BOOKCHECK custom unarmored true
+BOOKCHECK custom range true
+BOOKCHECK custom privacy true
+BOOKCHECK hardcore totals true
+BOOKCHECK hardcore distances true
+BOOKCHECK hardcore bars true
+BOOKCHECK hardcore unarmored true
+BOOKCHECK hardcore range true
+BOOKCHECK hardcore privacy true
+BOOKCHECK advanced totals true
+BOOKCHECK advanced distances true
+BOOKCHECK advanced bars true
+BOOKCHECK advanced unarmored true
+BOOKCHECK advanced range true
+BOOKCHECK advanced privacy true
+BOOKCHECK armor true
+BOOKCHECK resistance true
+BOOKCHECK protection true
+LIVECHECK 40.0 raw 111.075 observed 30.230173 estimate 30.230173 player (0.5, -56.0, 0.5)
+BOOKCHECK real-hit true
+BOOKCHECK new encounter once true
+BOOKCHECK kills counted true
+BOOKCHECK fits-1 true
+BOOKCHECK fits-2 true
+BOOKCHECK fits-3 true
+BOOKCHECK fits-4 true
+BOOKCHECK fits-5 true
+BOOKCHECK fits-6 true
+BOOKCHECK fits-7 true
+BOOKCHECK fits-8 true
+BOOKCHECK fits-9 true
+BOOKCHECK fits-10 true
+BOOKCHECK fits-11 true
+BOOKCHECK fits-12 true
+BOOKCHECK fits-13 true
+BOOKCHECK fits-14 true
+BOOKCHECK fits-15 true
+BOOKCHECK fits-16 true
+BOOKCHECK fits-17 true
+BOOKCHECK fits-18 true
+BOOKCHECK fits-19 true
+BOOKCHECK fits-20 true
+BOOKCHECK fits-21 true
+BOOKCHECK fits-22 true
+BOOKCHECK fits-23 true
+BOOKCHECK fits-24 true
+BOOKCHECK fits-25 true
+BOOKCHECK fits-26 true
+BOOKCHECK fits-27 true
+BOOKCHECK fits-28 true
+BOOKCHECK fits-29 true
+BOOKCHECK fits-30 true
+BOOKCHECK fits-31 true
+BOOKCHECK fits-32 true
+BOOKCHECK fits-33 true
+BOOKCHECK fits-34 true
+BOOKCHECK fits-35 true
+BOOKCHECK fits-36 true
+BOOKCHECK fits-37 true
+BOOKRESULT 69 passed 0 failed
+
+en_us sin Improved Mobs
+BOOKCHECK armor cleared true
+BOOKCHECK hidden true
+BOOKCHECK vanilla totals true
+BOOKCHECK vanilla distances true
+BOOKCHECK vanilla bars true
+BOOKCHECK vanilla unarmored true
+BOOKCHECK vanilla range true
+BOOKCHECK vanilla privacy true
+BOOKCHECK custom totals true
+BOOKCHECK custom distances true
+BOOKCHECK custom bars true
+BOOKCHECK custom unarmored true
+BOOKCHECK custom range true
+BOOKCHECK custom privacy true
+BOOKCHECK hardcore totals true
+BOOKCHECK hardcore distances true
+BOOKCHECK hardcore bars true
+BOOKCHECK hardcore unarmored true
+BOOKCHECK hardcore range true
+BOOKCHECK hardcore privacy true
+BOOKCHECK advanced totals true
+BOOKCHECK advanced distances true
+BOOKCHECK advanced bars true
+BOOKCHECK advanced unarmored true
+BOOKCHECK advanced range true
+BOOKCHECK advanced privacy true
+BOOKCHECK armor true
+BOOKCHECK resistance true
+BOOKCHECK protection true
+LIVECHECK 40.0 raw 111.075 observed 30.230173 estimate 30.230173 player (0.5, -56.0, 0.5)
+BOOKCHECK real-hit true
+BOOKCHECK new encounter once true
+BOOKCHECK kills counted true
+BOOKCHECK fits-1 true
+BOOKCHECK fits-2 true
+BOOKCHECK fits-3 true
+BOOKCHECK fits-4 true
+BOOKCHECK fits-5 true
+BOOKCHECK fits-6 true
+BOOKCHECK fits-7 true
+BOOKCHECK fits-8 true
+BOOKCHECK fits-9 true
+BOOKCHECK fits-10 true
+BOOKCHECK fits-11 true
+BOOKCHECK fits-12 true
+BOOKCHECK fits-13 true
+BOOKCHECK fits-14 true
+BOOKCHECK fits-15 true
+BOOKCHECK fits-16 true
+BOOKCHECK fits-17 true
+BOOKCHECK fits-18 true
+BOOKCHECK fits-19 true
+BOOKCHECK fits-20 true
+BOOKCHECK fits-21 true
+BOOKCHECK fits-22 true
+BOOKCHECK fits-23 true
+BOOKCHECK fits-24 true
+BOOKCHECK fits-25 true
+BOOKCHECK fits-26 true
+BOOKCHECK fits-27 true
+BOOKCHECK fits-28 true
+BOOKCHECK fits-29 true
+BOOKCHECK fits-30 true
+BOOKCHECK fits-31 true
+BOOKCHECK fits-32 true
+BOOKCHECK fits-33 true
+BOOKCHECK fits-34 true
+BOOKCHECK fits-35 true
+BOOKCHECK fits-36 true
+BOOKCHECK fits-37 true
+BOOKRESULT 69 passed 0 failed

@@ -1,0 +1,23 @@
+{
+  "parent": "hc5core:bestiary/goal_8",
+  "display": {
+    "icon": {
+      "id": "hc5core:bestiary",
+      "components": { "minecraft:custom_model_data": 30 }
+    },
+    "title": {
+      "translate": "hc5core.book.goal.30.name"
+    },
+    "description": {
+      "translate": "hc5core.book.advancement"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

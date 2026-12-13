@@ -6,11 +6,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.world.scores.Scoreboard;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 final class VariantProfiles {
-    private static final ResourceLocation STORAGE = ResourceLocation.fromNamespaceAndPath("hc4", "variant_profiles");
+    static final ResourceLocation STORAGE = ResourceLocation.fromNamespaceAndPath("hc4", "variant_profiles");
 
     final ModConfigSpec spec;
     Balance balance = Balance.CUSTOM;
@@ -18,7 +17,10 @@ final class VariantProfiles {
     final ModConfigSpec.IntValue initialDifficulty;
     final ModConfigSpec.IntValue difficultyCap;
     final ModConfigSpec.IntValue appearanceCap;
-    final ModConfigSpec.DoubleValue progressionRate;
+    final ModConfigSpec.DoubleValue progressionRate, minimumNormal, newVariantWeight;
+    final ModConfigSpec.IntValue bonusDays, studyKills;
+    final ModConfigSpec.BooleanValue notifications;
+    final GoalSettings goals;
     private final Map<String, Settings> profiles = new LinkedHashMap<>();
 
     VariantProfiles() {
@@ -32,11 +34,19 @@ final class VariantProfiles {
             .defineInRange("initialDifficulty", 0, 0, 500);
         difficultyCap = builder.comment("Automatic difficulty limit for statistics.")
             .defineInRange("difficultyCap", 250, 0, 250);
-        appearanceCap = builder.comment("Automatic progress limit for variant selection.")
+        appearanceCap = builder.comment("Base difficulty used to cap special frequency. Unlock days are independent.")
             .defineInRange("appearanceCap", 500, 0, 500);
         progressionRate = builder.comment("Multiplier for future progression. 0 pauses it, 1 is normal.")
             .defineInRange("progressionRate", 1.0, 0, 100);
+        minimumNormal = builder.comment("Minimum percent of Normal rolls where Normal is eligible.")
+            .defineInRange("minimumNormal", 15.0, 0, 100);
+        newVariantWeight = builder.comment("Relative weight among special variants after unlocking.")
+            .defineInRange("newVariantWeight", 2.0, 1, 100);
+        bonusDays = builder.defineInRange("bonusDays", 2, 0, 1000);
+        studyKills = builder.defineInRange("studyKills", 3, 2, 1000);
+        notifications = builder.define("notifications", true);
         builder.pop();
+        goals = new GoalSettings(builder);
         // HP, speed, follow range, scale, knockback resistance, damage, base power, fuse ticks.
         profiles.put("normal", new Settings(builder, "normal", 20, 0.25, 16, 1, 0, 1.5, 3, 30));
         profiles.put("acechador", new Settings(builder, "acechador", 30, 0.5, 96, 0.65, 0.6, 1.8, 4, 40));
@@ -61,6 +71,30 @@ final class VariantProfiles {
 
     int gunpowderBonus(CreeperBlast.Variant variant) {
         return profiles.get(variant.getSerializedName()).gunpowderBonus.get();
+    }
+
+    boolean enabled(String id) {
+        var settings = profiles.get(id);
+        return settings.spawning.enabled() && settings.enabled.get();
+    }
+
+    int unlock(String id) {
+        return profiles.get(id).unlockDay.get();
+    }
+
+    boolean newUnlock(int previous, int day) {
+        for (String id : profiles.keySet()) {
+            if (enabled(id) && unlock(id) > previous && unlock(id) <= day) return true;
+        }
+        return false;
+    }
+
+    String weather(String id) {
+        return profiles.get(id).spawning.weather(id.equals("tempestad"));
+    }
+
+    java.util.List<String> preferredBiomes(String id) {
+        return profiles.get(id).spawning.preferredBiomes();
     }
 
     int publish(MinecraftServer server) {
@@ -89,45 +123,60 @@ final class VariantProfiles {
         return root.getInt("revision");
     }
 
-    // Bounds #b0..#b7 already include progression and storm modifiers. The original
-    // second roll gives Flashbang one fifth of all special outcomes.
-    int choose(CommandSourceStack source) {
-        Scoreboard board = source.getServer().getScoreboard();
-        var context = SpawnWeights.Context.at(source);
-        var normalSettings = profiles.get("normal");
-        double normalWeight = normalSettings.enabled.get() ? normalSettings.spawning.at(context) : 0;
-        Core.write(board, "#normal_enabled", normalWeight > 0 ? 1 : 0);
-        int normal = Core.read(board, "#b0", 10000);
-        int previous = 0;
-        double total = 0;
-        double[] cumulative = new double[profiles.size()];
-        int i = 0;
-        for (Settings settings : profiles.values()) {
-            int bound = i < 8 ? Core.read(board, "#b" + i, 10000) : 10000;
-            int weight = switch (i) {
-                case 0 -> normal * 5;
-                case 9 -> 10000 - normal;
-                default -> (bound - previous) * 4;
-            };
-            if (settings.enabled.get() && weight > 0) {
-                double adjustment = i == 0 ? 1 : balance.specials;
-                if (i == 3 || i == 8) adjustment *= balance.specials;
-                total += weight * adjustment * (i == 0 ? normalWeight : settings.spawning.at(context));
+    // Both the book and natural selection use this exact, side-effect-free distribution.
+    double[] chances(int day, SpawnWeights.Context context, boolean manual) {
+        double[] weights = new double[profiles.size()];
+        int frequencyDay = manual ? day : Math.min(day, WorldDays.dayAt(appearanceCap.get()));
+        // A custom day-one or day-two special uses the first non-zero share.
+        // With default unlocks the pool remains empty until day three.
+        double special = WorldDays.specialShare(Math.max(3, frequencyDay));
+        double baseTotal = 0;
+        int index = 0;
+        for (var item : profiles.entrySet()) {
+            String id = item.getKey();
+            var settings = item.getValue();
+            int i = index++;
+            int age = day - settings.unlockDay.get();
+            if (age < 0 || !settings.enabled.get() || !settings.spawning.enabled()) continue;
+            double local = settings.spawning.at(context);
+            if (i == 0) {
+                weights[0] = (1 - special) * local;
+                continue;
             }
-            cumulative[i++] = total;
-            previous = bound;
+            // Normalize the introductory boost within the special pool before applying
+            // profile, weather, dimension and biome multipliers.
+            double base = age < bonusDays.get() ? newVariantWeight.get() : 1;
+            baseTotal += base;
+            double adjustment = balance.specials;
+            if (id.equals("demoledor") || id.equals("tempestad")) adjustment *= balance.specials;
+            if (id.equals("tempestad") && context.thundering()) adjustment *= 2;
+            weights[i] = base * local * adjustment;
         }
-        // Natural rolls fall back to Normal if no available special has weight.
-        if (total == 0) return normalWeight > 0 ? 0 : -1;
-        double roll = source.getLevel().random.nextDouble() * total;
-        for (int id = 0; id < cumulative.length; id++) {
-            if (roll < cumulative[id]) return id;
+        if (baseTotal > 0) {
+            for (int i = 1; i < weights.length; i++) weights[i] *= special / baseTotal;
         }
-        return -1;
+        WorldDays.normalize(weights, minimumNormal.get() / 100);
+        return weights;
+    }
+
+    int choose(CommandSourceStack source) {
+        var board = source.getServer().getScoreboard();
+        double[] chances = chances(Progression.day(board), SpawnWeights.Context.at(source), Core.read(board, "#override", -1) >= 0);
+        Core.write(board, "#normal_enabled", chances[0] > 0 ? 1 : 0);
+        double roll = source.getLevel().random.nextDouble();
+        int last = -1;
+        for (int i = 0; i < chances.length; i++) {
+            if (chances[i] <= 0) continue;
+            if (roll < chances[i]) return i;
+            roll -= chances[i];
+            last = i;
+        }
+        return last;
     }
 
     private static final class Settings {
         private final SpawnWeights spawning;
+        private final ModConfigSpec.IntValue unlockDay;
         private final CombatSettings combat;
         private final ModConfigSpec.BooleanValue enabled;
         private final ModConfigSpec.DoubleValue maxHealth;
@@ -143,6 +192,8 @@ final class VariantProfiles {
         Settings(ModConfigSpec.Builder builder, String id, double health, double speed, double range,
                  double size, double knockback, double damage, int power, int fuse) {
             builder.push(id);
+            unlockDay = builder.comment("First progression day eligible for natural selection.")
+                .defineInRange("unlockDay", WorldDays.unlock(id), 1, 10000);
             enabled = builder.comment("Include this variant in natural rolls. Explicit lab summons still work.")
                 .define("enabled", true);
             maxHealth = builder.comment("Base maximum health in HP. One heart equals 2 HP.")

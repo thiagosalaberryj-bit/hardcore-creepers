@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
@@ -34,7 +35,9 @@ public final class Flashbang {
         for (var player : server.getPlayers(player -> player.isAlive() && !player.isSpectator() && !player.isCreative()
             && player.distanceToSqr(explosion.center()) <= settings.range() * settings.range()
             && Explosion.getSeenPercent(explosion.center(), player) > 0)) {
-            player.addEffect(new MobEffectInstance(FLASHED, balance.time(settings.duration()), 0, false, false, false));
+            if (player.addEffect(new MobEffectInstance(FLASHED, balance.time(settings.duration()), 0, false, false, false))
+                && explosion.getDirectSourceEntity() instanceof Creeper source)
+                SurvivalChallenges.flashed(player, source);
         }
     }
 }
