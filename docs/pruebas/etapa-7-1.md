@@ -39,8 +39,6 @@ En ambos casos se conservaron los 255 valores previos y se incorporaron 104 opci
 
 Se revisaron las tres pistas en español e inglés. El paquete inicial del libro excluyó los datos de los secretos 38, 39 y 40. En la segunda migración se activó el 39 solamente para Luna. Tras dos solicitudes de cobro por cliente, Luna pasó de 11 a 26 niveles y recibió un cuadro. Sol siguió con cero niveles y sin cuadro.
 
-[Antes de descubrirlo](../../assets/bestiario/pista-ok.png) · [Luna después de descubrirlo](../../assets/bestiario/7-1-secreto-obtenido.png) · [Sol en ese mismo momento](../../assets/bestiario/7-1-pista-segundo-jugador.png)
-
 ## Alcance
 
 Un cliente intentó entrar antes de que el servidor estuviera listo en el reinicio. Se repitió la conexión con el servidor escuchando y se completó la prueba. Los siguientes arranques esperaron la señal de disponibilidad. Quedan fuera de esta prueba la latencia de internet, la autenticación externa, el combate libre prolongado y el rendimiento con muchos jugadores.

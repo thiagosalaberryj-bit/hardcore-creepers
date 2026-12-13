@@ -7,6 +7,6 @@ El archivo local de desarrollo conserva los ZIP originales tal como se recuperar
 - `Hardcore_Creepers_V5_Laboratorio.zip`: contexto anterior; **incluye Core V5 y datapack V5 obsoletos respecto a V5.1**, además del datapack base y las configuraciones de Improved Mobs que se necesitan como referencia.
 - `Hardcore_ImprovedMobs_datapack.zip`: copia exacta de ese ZIP interior del laboratorio.
 
-No instalar todos los ZIP simultáneamente. No usar la tabla histórica `perfiles_v5.json` como última decisión del Cazador: la referencia actual está en `design/profiles.json` y `docs/DESIGN_SPEC.md`.
+No instalar todos los ZIP simultáneamente. No usar la tabla histórica `perfiles_v5.json` como última decisión del Cazador: la referencia actual está en [la guía de diseño](../docs/DESIGN_SPEC.md).
 
 La relación entre entradas y copias se registra en `docs/SOURCE_MANIFEST.json`. El JAR de Improved Mobs fue consultado para la auditoría, pero no se incluye en esta entrega.

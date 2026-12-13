@@ -58,7 +58,6 @@ El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita
 ## Documentación
 
 - [Diseño del mod](docs/DESIGN_SPEC.md) · variantes, estadísticas y habilidades.
-- [Decisiones de diseño](docs/DECISIONS.md) · acuerdos y preguntas abiertas.
 - [Cómo contribuir](CONTRIBUTING.md) · reportes, propuestas y pull requests en GitHub.
 - [Archivos históricos](archive/README.md) · inventario y procedencia del prototipo.
 

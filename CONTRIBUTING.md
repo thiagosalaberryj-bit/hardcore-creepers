@@ -20,7 +20,7 @@ El mantenedor puede revisar el PR, pedir cambios e incorporarlo al proyecto desd
 El proyecto usa Minecraft Java 1.21.1, NeoForge 21.1.265 y JDK 21. [Compilación en Windows](README.md#compilar-en-windows)
 
 - `src/main/` contiene el mod Java y sus metadatos. `prototype/datapack/data/` contiene las variantes, habilidades, probabilidades y funciones del laboratorio que Gradle incluye en el JAR.
-- Consultá el [diseño](docs/DESIGN_SPEC.md), las [decisiones técnicas](docs/DECISIONS.md) y la [arquitectura](docs/ARCHITECTURE.md) antes de cambiar el comportamiento. Conservá los ID persistidos y probá cualquier migración sobre una copia del mundo.
+- Consultá el [diseño](docs/DESIGN_SPEC.md) y la [arquitectura](docs/ARCHITECTURE.md) antes de cambiar el comportamiento. Conservá los ID persistidos y probá cualquier migración sobre una copia del mundo.
 - Cada mecánica tiene una sola autoridad del lado servidor. Conservá las interacciones con armadura y otros mods cuando modifiques la cadena de daño.
 - Verificá por separado compilación, arranque y comportamiento. Probá en un perfil y mundo descartables. [Guía de pruebas](docs/TESTING.md)
 - Conservá los [originales del prototipo](archive/README.md) y el [registro de cambios](CHANGELOG.md).

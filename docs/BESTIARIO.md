@@ -14,23 +14,15 @@ En esta prueba el día 15 ya se desbloquearon ocho variantes. El indicador de la
 
 En pantallas estrechas los marcadores pasan arriba. Una misma variante suma otro encuentro tras 30 segundos de juego sin avistamientos ni bajas o muertes registradas de ese tipo. El contador se inicia con esta versión. Las bajas, muertes y fechas que ya estaban en el diario se conservan.
 
-![Estadísticas del jugador](../assets/bestiario/estadisticas.png)
-
-![Catálogo de logros](../assets/bestiario/logros.png)
-
 ### Cómo cobrar
 
 Cada logro público tiene un icono propio. Un regalo a la derecha significa que tenés un premio pendiente. Abrí la ficha y pulsá **Cobrar**. La marca verde confirma que ya lo recibiste. Si te falta espacio para los objetos, liberá lugar y repetí el intento. Los niveles completos conservan la fracción de tu barra.
-
-![Ficha con premio pendiente](../assets/bestiario/premio.png)
 
 El progreso y el cobro se guardan en el servidor por jugador y mundo, incluso si perdés el libro. Se recuperan los descubrimientos y bajas del diario previo y la fabricación registrada por Minecraft. Ese historial antiguo no distinguía el modo de juego ni el laboratorio. El día que figura en un logro recuperado es el del reconocimiento. Las condiciones de combate especiales empiezan a medirse con esta versión.
 
 Para «Desde la otra punta» cuenta la distancia desde donde lanzaste el proyectil hasta donde cayó el creeper. Para «David contra Goliat», el Demoledor recuerda si te vio equipado al perseguirte o si lo atacaste con armadura. El golpe final debe ser directo con una espada. «Intocable» pide diez bajas seguidas sin recibir daño de creepers. Al menos una debe ser de un especial. Si las diez son de normales, la barra reserva el último paso hasta que derrotes a un especial en esa racha. Otros mobs y el daño ambiental no cortan la racha. «Antes del trueno» exige matar al Tempestad con la mecha activa. Las cargas de velocidad cuentan para otro desafío. Si el creeper explota por sí solo, no suma una baja.
 
-Al estudiar las once variantes podés cobrar un [diploma de maestría](../assets/bestiario/diploma.png) para colgar en una pared. Conserva los datos de quien lo ganó, incluso si otro jugador lo coloca. Si lo perdés, entrá a **Logros → Descubrimiento → Experto en explosivos → Reponer diploma** con un espacio libre y el bestiario en la mano. El botón aparece después de cobrar el logro, cuando no llevás ese diploma en el inventario y el servidor admite objetos y premios. Los niveles no se repiten. Si antes recibiste el libro firmado, también podés pedir tu diploma.
-
-![Avances del bestiario en Minecraft](../assets/bestiario/avances.png)
+Al estudiar las once variantes podés cobrar un diploma de maestría para colgar en una pared. Conserva los datos de quien lo ganó, incluso si otro jugador lo coloca. Si lo perdés, entrá a **Logros → Descubrimiento → Experto en explosivos → Reponer diploma** con un espacio libre y el bestiario en la mano. El botón aparece después de cobrar el logro, cuando no llevás ese diploma en el inventario y el servidor admite objetos y premios. Los niveles no se repiten. Si antes recibiste el libro firmado, también podés pedir tu diploma.
 
 ### Supervivencia y desafíos
 
@@ -40,19 +32,15 @@ Estudiá cada variante antes de intentar su desafío. El candado muestra las baj
 
 Para sobrevivir a una explosión tenés que recibir daño o empuje y seguir vivo cinco segundos después. Cada explosión suma una sola vez, incluso si recibís ambos. Para «A corazón lleno» tenés que perder vida real y volver a tu vida máxima antes de morir. Para «Antibombas» tiene que activarse un tótem por una explosión de creeper.
 
-![Supervivencia dentro del juego](../assets/bestiario/etapa4-supervivencia.png)
-
 El contador sobre la barra rápida te indica cuánto tiempo queda. El Emboscador te da diez segundos desde que sale de su escondite y también vale el golpe que lo saca si es letal. El Cazador te da diez segundos desde que empieza a buscarte. Si vuelve a verte, el reloj sigue corriendo. El Acechador da tres segundos después de flanquear y el Kamikaze dos después de embestir.
 
 Para «Antídoto» salí de la nube y tomá leche dentro de los diez segundos desde el primer efecto. La leche tiene que quitarte al menos un efecto de esa nube. Después, aguantá cinco segundos fuera. Si morís o te desconectás, se corta el intento.
-
-![Desafíos de variante](../assets/bestiario/etapa4-desafios.png)
 
 Cuando la configuración desactiva una táctica necesaria, el destello, la oscuridad o todos los efectos de la nube, el libro muestra una alternativa de cinco bajas de la variante correspondiente. También se aplica a «Tierra contaminada» si la nube dura menos de 202 ticks, como ocurre con los ajustes iniciales del perfil Vanilla.
 
 ### Singularidad
 
-[Tirón en tercera persona](../assets/bestiario/Singularidad-tiron.mp4) · [Video con sonido (11,4 s)](../assets/bestiario/Singularidad-polvo-cosmico.mp4) · [Vista aérea](../assets/bestiario/Singularidad-polvo-cosmico-aerea.mp4) · [Audio](../assets/musica/Singularidad-orbita-larga.mp3) · [Agujero negro](../assets/bestiario/Singularidad-polvo-cosmico.png) · [Destello](../assets/bestiario/Singularidad-polvo-cosmico-destello.png) · [Cráter](../assets/bestiario/crater-singularidad.png) · [Desafíos](../assets/bestiario/singularidad-logros.png)
+[Video con sonido (11,4 s)](../assets/bestiario/Singularidad-polvo-cosmico.mp4)
 
 **Aparición.** A partir del día 24 de juego puede reemplazar a un creeper en la superficie o bajo tierra en el mundo normal. Tiene un peso base de 0,5 y una afinidad de 3× en cuevas de espeleotemas, picos rocosos y colinas de grava azotadas por el viento. Durante sus dos primeros días el peso de introducción se duplica. Estos pesos son relativos y se normalizan con las demás variantes. No tiene preferencia por lluvia o tormenta.
 
@@ -103,33 +91,27 @@ Para avistar a Singularidad, miralo con línea de visión a 32 bloques o menos. 
 
 El nuevo multiplicador de daño base es 2,8. Si tu servidor ya guardó `damageMultiplier = 1.65`, lo conserva hasta que lo cambies. El servidor puede cambiar el día, la vida, la escala inicial y la mecha en `[singularidad]`. En `[singularidad.abilities]`, la opción `cancelableFuse` permite que la IA apague la mecha antes del colapso. El encendido forzado se mantiene. También podés ajustar `triggerDistance`, `abilityRange`, `gravity`, `slowLevel` y `finalScale`. Las estadísticas del libro respetan el perfil y la configuración del servidor. La maestría y el museo pasan a exigir once variantes para los logros nuevos. Los premios ya registrados se conservan.
 
-[Desafíos de las once variantes](../assets/bestiario/desafios-11.png) · [Ejemplo de pista](../assets/bestiario/pista-ok.png)
-
 ## Inventario creativo
 
-Buscá la [pestaña **Hardcore Creepers**](../assets/bestiario/creativo-ok.png) por el icono del bestiario. Contiene el libro, el disco, el cuadro, el diploma sin datos personales, los once trofeos y el Tempestad dorado. Si hay varias páginas, usá las flechas del inventario. Los objetos de muestra no otorgan logros ni reemplazan el cobro personal de premios.
+Buscá la pestaña **Hardcore Creepers** por el icono del bestiario. Contiene el libro, el disco, el cuadro, el diploma sin datos personales, los once trofeos y el Tempestad dorado. Si hay varias páginas, usá las flechas del inventario. Los objetos de muestra no otorgan logros ni reemplazan el cobro personal de premios.
 
 ## Trofeos
 
-Cada desafío de variante da un trofeo colocable. Abrí **Logros → Desafíos**, elegí la ficha y pulsá **Cobrar** con un espacio libre. Si ya habías cobrado los niveles en la etapa 4, ahí mismo podés retirar únicamente el trofeo reservado. En **Estadísticas** vas a ver cuántos cobraste de los once.
-
-![Los diez trofeos en una sala de pruebas](../assets/bestiario/coleccion-etapa6.png)
+Cada desafío de variante da un trofeo colocable. Abrí **Logros → Desafíos**, elegí la ficha y pulsá **Cobrar** con un espacio libre. Si ya habías cobrado los niveles, ahí mismo podés retirar únicamente el trofeo reservado. En **Estadísticas** vas a ver cuántos cobraste de los once.
 
 Agachate a menos de ocho bloques para ver los nombres sobre las figuras. Las once miniaturas conservan la cara y la piel del creeper normal. Se distinguen por el tamaño y por las partículas que se repiten a ambos lados. El Tempestad y su edición dorada tienen el aura animada del creeper cargado de Minecraft, visible incluso con las partículas al mínimo.
 
 Colocalo de frente y dejá dos bloques de alto para la figura. El Fantasma entra en uno. Podés romper la base o la parte superior en supervivencia para cambiarlo de lugar. El trofeo conserva el dueño aunque lo coloque otro jugador. Cada placa se actualiza con las bajas del diario del dueño y muestra la última cifra registrada si se desconecta.
 
-Las cantidades grandes se abrevian sin redondear hacia arriba. Apuntá al trofeo para leer el dueño y la cantidad exacta. Las cifras de las capturas son datos de prueba.
-
-![Nombres de la colección al agacharte](../assets/bestiario/nombres-etapa6.png)
+Las cantidades grandes se abrevian sin redondear hacia arriba. Apuntá al trofeo para leer el dueño y la cantidad exacta.
 
 ### Premios secretos
 
-El cuadro ya incluye la [vidriera animada](../assets/bestiario/foto-familia-animada.gif). Cada retrato lleva el nombre de la variante en el idioma del jugador (español o inglés). Los cuadros ya colocados se actualizan solos. Si usabas el paquete de prueba, desactivalo o [actualizalo](../assets/conceptos/Hardcore-Creepers-Vidriera.zip) para que se vea el diseño nuevo.
+El cuadro ya incluye la [vidriera animada](../assets/bestiario/foto-familia-animada.gif). Cada retrato lleva el nombre de la variante en el idioma del jugador (español o inglés). Los cuadros ya colocados se actualizan solos. Si usabas el paquete de prueba, desactivalo para que se vea el diseño nuevo.
 
-A dos segundos del final de «Punto de fuga», el tocadiscos reproduce el sonido de activación del creeper de Minecraft con su tono habitual. El volumen sigue el de los discos. La descarga contiene solo la música. [Escuchá «Punto de fuga» en MP3](../assets/musica/Punto-de-fuga-final.mp3). También podés ver [el final en el tocadiscos y la prueba del Flashbang](../assets/bestiario/tocadiscos-y-flashbang.mp4). A partir del segundo 14 hay un aviso sonoro, un destello blanco y un pitido.
+A dos segundos del final de «Punto de fuga», el tocadiscos reproduce el sonido de activación del creeper de Minecraft con su tono habitual. El volumen sigue el de los discos. La descarga contiene solo la música. [Escuchá «Punto de fuga» en MP3](../assets/musica/Punto-de-fuga-final.mp3).
 
-El cuadro [Foto de familia](../assets/bestiario/foto-familia-animada.gif) necesita una pared de cuatro bloques de ancho y dos de alto. Muestra los once rostros con el Tempestad en el centro y cinco variantes a cada lado. Al recuperarlo en supervivencia conserva el dibujo. El [Tempestad dorado](../assets/bestiario/tempestad-dorado.png) comparte las bajas del común y se cuenta aparte de la colección de once. Al apuntarle se ve [el nombre del dueño y la cifra exacta](../assets/bestiario/propietario.png).
+El cuadro [Foto de familia](../assets/bestiario/foto-familia-animada.gif) necesita una pared de cuatro bloques de ancho y dos de alto. Muestra los once rostros con el Tempestad en el centro y cinco variantes a cada lado. Al recuperarlo en supervivencia conserva el dibujo. El Tempestad dorado comparte las bajas del común y se cuenta aparte de la colección de once. Al apuntarle se ve [el nombre del dueño y la cifra exacta](../assets/bestiario/propietario.png).
 
 El volumen del disco se ajusta en el control de tocadiscos y bloques musicales del menú de sonidos. Para sustituir solo este tema con un paquete de recursos, usá `assets/hc5core/sounds/music/ultimo_siseo.ogg` en formato OGG Vorbis mono. La duración registrada es de 164,5 segundos.
 
@@ -182,10 +164,6 @@ En todos los perfiles, cada especial nueva tiene el doble de peso relativo duran
 | Derrotado | Conseguí la primera baja | Atributos, habilidades, consejo, hábitat y progreso del estudio |
 | Estudiado | Alcanzá tres bajas en total | Bajas y muertes, primer y último encuentro |
 
-| Antes del desbloqueo | Después, hasta identificarlo |
-| --- | --- |
-| ![Ficha bloqueada](../assets/bestiario/bloqueado.png) | ![Ficha desconocida](../assets/bestiario/desconocido.png) |
-
 El servidor comprueba la vista dos veces por segundo. Una baja a distancia también identifica al creeper. Si te mata antes de que lo veas, registra el encuentro. Las explosiones fijas de prueba quedan fuera del diario. Se cuentan los ataques letales atribuibles a la variante, incluidas las cargas del Tempestad y la descomposición de la nube del Corruptor. Una caída posterior a un empujón puede quedar registrada por Minecraft como caída.
 
 Las fichas estudiadas reciben detalles dorados. Al completar las once se reconoce la maestría en la portada y con un aviso. El porcentaje suma tres etapas por ficha, 33 en total. Cada etapa cuenta una vez. Las once fichas incluyen al Normal y a las diez variantes especiales. Desactivar variantes o limitar la progresión puede impedir llegar al 100 % por vía natural.
@@ -210,10 +188,6 @@ Después de derrotar a una variante, sus barras comparan vida, velocidad, potenc
 Todas las fichas usan las columnas **Distancia**, **Daño** y **Te quedan**. En pantallas estrechas el primer encabezado indica la unidad en bloques. El daño se expresa en corazones, redondeado a una décima. **Te quedan** indica la vida roja restante tras consumir primero la absorción. **Letal** se calcula antes del redondeo. La estimación supone supervivencia sin escudo ni tótem y excluye rayos, nubes, caídas y cambios externos al cálculo del mod.
 
 ![Ficha del Tempestad con daño estimado y vida restante](../assets/bestiario/atributos-tempestad.png)
-
-![Ficha del Normal con los mismos encabezados](../assets/bestiario/atributos-normal.png)
-
-![Probabilidad local del Emboscador](../assets/bestiario/habitat.png)
 
 ## Revisión de las variantes
 

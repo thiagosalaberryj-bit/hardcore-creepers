@@ -19,6 +19,7 @@ backups/
 release-local/
 
 # IDE / operating system
+.codex-attachments/
 .idea/
 *.iml
 .vscode/

@@ -1,20 +1,6 @@
 # Hardcore Creepers · 43 logros y recompensas
 
-Catálogo de desarrollo tras la revisión de balance de la etapa 7 con los valores predeterminados de `GoalSettings` y `GoalRewards`. Hay 40 logros públicos y 3 secretos. Cada jugador cobra una vez por mundo y recibe niveles completos. El servidor puede personalizar los premios.
-
-[Ver los conceptos de la portada, las fichas y los trofeos](CONCEPTOS_BESTIARIO.md)
-
-## Etapas de implementación
-
-| Etapa | Alcance | Estado |
-|---|---|---|
-| 1 | Fichas con barras, comparación de daño en corazones, detalles y progreso de estudio en el Diario | Implementada en desarrollo. [Guía y capturas](BESTIARIO.md) |
-| 2 | Portada en píxeles, marcadores del libro, estadísticas personales y navegación de logros | Implementada en desarrollo. [Guía y capturas](BESTIARIO.md#marcadores) |
-| 3 | Guardado por jugador, cobro único, niveles completos, objetos e iconos propios | Implementada en desarrollo. Activos los logros 1 a 17. El diploma se entrega al cobrar el logro 7. |
-| 4 | Supervivencia, desafíos de variante, temporizadores y condiciones alternativas según la configuración | Implementada en desarrollo. Se pueden cobrar los logros 18 a 37. La reserva del trofeo se guarda por separado. |
-| 5 | Diez trofeos a escala, partículas y placas doradas con contador sincronizado | Implementada en desarrollo. [Cómo cobrarlos y colocarlos](BESTIARIO.md#trofeos). |
-| 6 | Los tres secretos, Tempestad dorado, disco original, cuadro y diploma de pared | Implementada en desarrollo. Los 43 logros están activos. |
-| 7 | Pruebas completas en cliente y servidor, partidas existentes, traducciones y balance de premios | Balance y pruebas locales completados. Pendiente de validar una partida anterior en multijugador. |
+El [bestiario](BESTIARIO.md) usa los valores predeterminados de `GoalSettings` y `GoalRewards`. Hay 40 logros públicos y 3 secretos. Cada jugador cobra una vez por mundo y recibe niveles completos. El servidor puede personalizar los premios.
 
 Los 43 logros suman **458 niveles completos**. Descubrimiento aporta 68, combate 127, supervivencia 91, desafíos 127 y secretos 45. Los premios se cobran en el libro y conservan la fracción de la barra de experiencia.
 
@@ -94,7 +80,7 @@ Estudiá primero la variante correspondiente. La baja que completa el estudio to
 - El Corruptor deja la nube después de explotar. El reloj de Antídoto comienza al recibir el primer efecto de esa nube. No hace falta un segundo Corruptor. Hay que comprobar que la leche quite al menos un efecto atribuible a esa nube.
 - Si la configuración desactiva la táctica de los logros 29, 30, 32 o 33, el destello del 19 o 37, la oscuridad del 20 o todos los efectos de la nube del 35, el libro pide cinco bajas de la variante correspondiente. El 21 aplica la misma alternativa cuando la duración efectiva queda por debajo de 202 ticks.
 
-## 5. Secretos aprobados · 3
+## 5. Secretos · 3
 
 Ocultar título, condición y premio hasta conseguirlos. Mostrar solamente tres casillas con interrogaciones en el libro. Al abrir cada casilla, la pista aparece desde el principio.
 
@@ -137,11 +123,11 @@ La cuenta se haría con las reglas de daño del servidor, el perfil, la dificult
 ### Trofeos colocables
 
 - Registrar once bloques decorativos y una edición dorada, cada uno con su objeto de inventario. Compartir la geometría del pedestal y el código de dibujo.
-- Diez bases iguales de piedra oscura con placa de oro envejecido, remaches y letras oscuras. Las miniaturas conservan sus colores originales y se orientan al colocarlas. La única figura completamente dorada es el Tempestad de «Museo de la pólvora». El Tempestad común sigue verde con electricidad celeste.
+- Bases iguales de piedra oscura con placa de oro envejecido, remaches y letras oscuras. Las miniaturas conservan sus colores originales y se orientan al colocarlas. La única figura completamente dorada es el Tempestad de «Museo de la pólvora». El Tempestad común sigue verde con electricidad celeste.
 - Usar el modelo que Minecraft ya tiene cargado, como en el bestiario. Dibujar la miniatura sobre el pedestal sin invocar una criatura. La figura queda quieta, sin IA, daño, sonidos de combate ni cuenta para el límite de criaturas.
 - Partículas locales de baja frecuencia cerca del jugador. Por ejemplo, chispas amarillas para el Acechador, llamas de alma para el Fantasma, polvo violeta para el Corruptor y electricidad para el Tempestad. Respetar los ajustes gráficos.
 - La placa muestra siempre el nombre traducido arriba y las bajas de esa variante abajo. Medir el texto con la fuente activa. Si no entra «1.234 bajas», quitar la palabra y conservar «1.234». Para cifras de cinco dígitos o más usar «12,3 mil», «1,2 M» o «1,2 mil M» según corresponda. Truncar a una decimal para evitar anticipar hitos. Al apuntar, mostrar el nombre, el dueño y la cifra exacta, por ejemplo «12.345 bajas». Respetar el idioma del jugador y el singular.
-- Propuesta para multijugador. Vincular cada premio a quien lo ganó. El servidor actualiza las placas desde su diario con cada nueva baja, incluyendo las anteriores al premio. Los visitantes ven la misma cifra. Al mover el bloque, recargar la zona o desconectarse el dueño se conservan la identidad y el último total. Ambos Tempestad comparten contador.
+- Cada premio queda vinculado a quien lo ganó. El servidor actualiza las placas desde su diario con cada nueva baja, incluyendo las anteriores al premio. Los visitantes ven la misma cifra. Al mover el bloque, recargar la zona o desconectarse el dueño se conservan la identidad y el último total. Ambos Tempestad comparten contador.
 
 Escalas de las figuras, relativas al trofeo Normal. El Flashbang comparte tamaño con el Normal en el mundo. Solo su miniatura se reduce para distinguirlos. El Tempestad dorado conserva la altura del común.
 

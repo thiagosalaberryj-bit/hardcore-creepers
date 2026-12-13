@@ -4,15 +4,13 @@ Reglas vigentes de las variantes, progresión y configuración. Las referencias 
 
 ## 1. Alcance
 
-El mod agrega diez variantes especiales de creeper y progresión por mundo para jugadores experimentados que buscan más dificultad. Consultá el [registro de decisiones](DECISIONS.md) para cuestiones abiertas y la [guía de pruebas](TESTING.md) para resultados comprobables.
+El mod agrega diez variantes especiales de creeper y progresión por mundo para jugadores experimentados que buscan más dificultad. Consultá la [guía de pruebas](TESTING.md) para resultados comprobables.
 
 ## 2. Identidad, plataforma y contexto de equilibrio
 
 | Elemento | Estado o elección |
 |---|---|
-| Nombre de trabajo | Hardcore Creepers |
-| Carpeta y repositorio sugeridos | `hardcore-creepers` |
-| Publicación del nombre | Disponibilidad no comprobada |
+| Nombre | Hardcore Creepers |
 | Minecraft | Java Edition 1.21.1 |
 | Loader | NeoForge 21.1.265 |
 | JDK de desarrollo | 21 |
@@ -24,7 +22,7 @@ Los nombres `hc4`, `hc5`, `hc5core`, las etiquetas de variantes, los scoreboards
 
 ## 3. Reglas globales de diseño
 
-- Nueve variantes especiales, además del creeper normal durante la etapa inicial.
+- Diez variantes especiales, además del creeper normal durante la etapa inicial.
 - Ningún creeper, normal ni especial, debe recibir ni usar armas, armaduras, escudos, ender pearls, otros objetos o monturas por los sistemas de equipamiento.
 - Los demás enemigos conservan las funcionalidades de Improved Mobs configuradas para el modpack.
 - El daño configurable puede ser letal. No se fuerza un límite en función de la vida del jugador.
@@ -56,8 +54,6 @@ La vida se expresa en corazones; en código, 1 corazón corresponde a 2 HP. La v
 
 El Normal usa 1,5× de daño explosivo. Desde V5.4 conserva la curva heredada de vida y velocidad mediante modificadores propios al clasificarlo. A dificultad 25 empieza con 20,4 puntos de vida máxima y velocidad 0,26.
 
-El usuario pidió explícitamente Cazador con empuje 0%, Acechador 60%, Kamikaze 50%, Tempestad 50% y seguimiento del Demoledor a 128 bloques. El valor 95% del Demoledor fue la cuantificación propuesta por el asistente al pedido de aumentar su resistencia, aceptada después en conjunto.
-
 **Seguimiento no es detección garantizada.** Un `follow_range` de 128 no obliga por sí solo a la IA a localizar y alcanzar un jugador a 128 bloques. Hay que verificar objetivos, línea de visión, navegación, distancia de simulación y chunks cargados.
 
 ## 5. Potencia, multiplicadores y fuse
@@ -75,8 +71,6 @@ El usuario pidió explícitamente Cazador con empuje 0%, Acechador 60%, Kamikaze
 | Tempestad | 10 | 1,5x | 80 ticks | 4 | Sí |
 | Flashbang | 1 | 0,25x | 5 ticks | 0,25 | Sí |
 | Singularidad | 8 | 2,80x | 100 ticks | 5 + 1,9 de colapso | No |
-
-Los multiplicadores fueron elegidos expresamente por el usuario. La potencia del Demoledor pasó después de 9 a 12 en la revisión aceptada. No restaurar la potencia 9 por copiar una tabla antigua.
 
 Tempestad usa `ExplosionRadius:5b` y `powered:1b`: su potencia efectiva es 10. No fijar 10 y volver a duplicarla por estar electrificado. El datapack mantiene a las demás variantes sin electrificar para conservar sus potencias; la conducta frente a rayos de otros mods debe verificarse.
 
@@ -100,7 +94,7 @@ No establecer aquí una tabla de “daño real garantizado”. Las simulaciones 
 
 ## 6. Penetración explosiva
 
-El usuario observó que un bloque delante del jugador o un desnivel pequeño reducía demasiado el daño. Se aceptó una exposición mínima para los especiales:
+La exposición mínima limita cuánto pueden reducir el daño los obstáculos y los desniveles.
 
 | Variante | Exposición mínima |
 |---|---:|
@@ -129,7 +123,7 @@ Hay código de Core preparado para elevar el daño bruto mínimo de la explosió
 - Resiste/elimina Lentitud para conservar su propósito de persecución.
 - Mecha irreversible de 2 segundos y vida relativamente baja.
 - El valor predeterminado es 40 ticks. En perfiles con una configuración previa, el valor de `[acechador].fuseTicks` conserva el ajuste escrito en el archivo TOML.
-- El prototipo elimina Lentitud periódicamente; eso no constituye inmunidad absoluta a nivel de motor. Registrar qué semántica se conserva al migrar.
+- El prototipo elimina Lentitud periódicamente; eso no constituye inmunidad absoluta a nivel de motor.
 
 ### Emboscador
 
@@ -156,7 +150,7 @@ Hay código de Core preparado para elevar el daño bruto mínimo de la explosió
 | Más de 6 y hasta 10 | Lentitud III | 20 ticks / 1 s |
 | Hasta 6 | Lentitud IV | 10 ticks / 0,5 s |
 
-El usuario pidió la relación entre cercanía y ritmo; esos intervalos son la propuesta implementada en V5. El datapack refresca Lentitud con duración breve: al salir o alejarse puede tardar un poco en desaparecer o reducirse. Varias auras de Demoledor no deben multiplicar la intensidad entre sí. No eliminar indiscriminadamente Lentitud de otras fuentes para lograr este efecto.
+El datapack refresca Lentitud con duración breve: al salir o alejarse puede tardar un poco en desaparecer o reducirse. Varias auras de Demoledor no deben multiplicar la intensidad entre sí. No eliminar indiscriminadamente Lentitud de otras fuentes para lograr este efecto.
 
 ### Cazador
 
@@ -168,7 +162,7 @@ El usuario pidió la relación entre cercanía y ritmo; esos intervalos son la p
 - La implementación actual usa presencia de jugador en 32 bloques para iniciar la aceleración, no un evento exacto de inicio de persecución.
 - Debilidad II durante 6 segundos a 4 bloques; recarga independiente de 12 segundos.
 - **Resistencia al empuje 0%.** No recuperar 25% o 50% de revisiones previas.
-- **Solo sonido de Zoglin** para su advertencia/aceleración. El usuario descartó Warden y Ravager para este enemigo.
+- El sonido de Zoglin avisa cuando el Cazador acelera.
 - Verificar que el modificador de aceleración se retire al terminar, incluso tras guardar/cargar o descargar chunks.
 
 ### Kamikaze
@@ -183,7 +177,7 @@ El usuario pidió la relación entre cercanía y ritmo; esos intervalos son la p
 ### Fantasma
 
 - Nombre celeste y partículas de almas visibles durante su invisibilidad.
-- Invisibilidad intermitente: propuesta implementada de 5 segundos invisible y 3 visible.
+- Alterna 5 segundos de invisibilidad con 3 segundos visible.
 - Dentro de 6 bloques aplica Oscuridad 12 s, Ceguera 4 s y Lentitud II 5 s.
 - Recarga de 20 segundos.
 - Susurro de Vex cada 4–7 segundos cuando hay un jugador dentro de 24 bloques.
@@ -206,14 +200,14 @@ El usuario pidió la relación entre cercanía y ritmo; esos intervalos son la p
 | Náuseas | I | 8 s |
 | Wither | II | 5 s |
 
-El prototipo identifica la nube vanilla con un efecto marcador de suerte de amplificador 116. Otros especiales usan 117 y las pruebas aisladas 118. Este mecanismo debe auditarse: ningún jugador debería recibir el marcador como recompensa o efecto de juego. La migración puede sustituirlo por una detección directa de explosión si mantiene el comportamiento observable.
+El prototipo identifica la nube vanilla con un efecto marcador de suerte de amplificador 116. Otros especiales usan 117 y las pruebas aisladas 118.
 
 ### Tempestad
 
 - Electrificado, nombre azul, chispas y resistencia al fuego.
 - 50% de resistencia al empuje.
 - Su explosión aplica Lentitud III 6 s y Oscuridad 8 s a quien reciba el impacto.
-- Rayos como entidades visuales auténticas de Minecraft, además de conservar las partículas que le gustaron al usuario.
+- Los rayos usan las entidades visuales de Minecraft junto con las partículas del Tempestad.
 - Durante la persecución, con un jugador como objetivo a 20 bloques o menos, cae un rayo sobre el Tempestad y cinco en un círculo de radio 3,5. Los seis salen en el mismo tick. Con la IA por variante, la primera carga llega tras 8 ticks y las siguientes cada 80 ticks por defecto (configurable de 60 a 100 en pasos de 20). Cada ráfaga permite un salto lateral de 5 bloques con desaparición breve. Al completar cinco cargas continúan las ráfagas y los intentos de salto, alternando el lado preferido sin sumar velocidad ni daño eléctrico. En modo clásico el intervalo baja de 48 a 13 ticks en tramos de 7 ticks y no hay saltos.
 - El primer encendido usa la mecha configurada. Las cuatro reactivaciones siguientes del mismo Tempestad restan 10 ticks cada una hasta un mínimo de 40 ticks. Si el archivo define una mecha inferior, se respeta. Los 100 ticks sin perseguir a un jugador a 20 bloques o menos y con la mecha apagada reinician las activaciones.
 - Al reactivar una mecha parcialmente descargada, se conserva el menor tiempo entre el que quedaba y la nueva duración máxima, dejando al menos 10 ticks de aviso si la configuración lo permite. La bocanada de humo indica progreso cero y no borra la penalización. La mecha se guarda sin recortes en el NBT.
@@ -316,25 +310,11 @@ Se conserva el daño original como valor de fábrica. El factor global de 0.5.4 
 
 ### Migración desde versiones anteriores
 
-Trabajá sobre una copia del perfil y del mundo. Reemplazá el JAR del mod. Si el mundo todavía usa un ZIP externo de Hardcore Creepers, retiralo de `saves/<mundo>/datapacks/` para cargar las funciones desde el JAR. La primera carga toma el mayor entre el tiempo del mundo y el progreso guardado para iniciar el calendario. Los mundos avanzados pueden desbloquear varias amenazas y cambiar de dificultad de inmediato. Se conservan el perfil, las variantes existentes y el diario. Al importar el reloj de 5.4.0-alpha se suma una sola vez el equivalente a los 25 puntos que esa versión daba al empezar. Si querés conservar una reducción de daño que usabas en 0.5.4, aplicá esa proporción a `damageMultiplier` en las variantes elegidas. [Contexto de la transición desde V5.1–V5.3](MILESTONE_4.md#migración-de-un-mundo-anterior)
-
-### Configuración previa de Improved Mobs
-
-La configuración histórica entregada usa dificultad inicial 25, máximo 250, progreso global y 500 días adicionales para llegar al máximo. Dormir cuenta; estar AFK no detiene el progreso; con al menos un jugador conectado. La fórmula entregada fue +0,045 cada 2400 ticks, equivalente a +0,45 por día completo de Minecraft.
-
-| Dificultad | Días adicionales con la fórmula instalada |
-|---|---:|
-| 25 | 0 |
-| 40 | 33,33 |
-| 100 | 166,67 |
-| 175 | 333,33 |
-| 250 | 500 |
-
-El índice de aparición de V5.3 coincide con la dificultad heredada hasta 250. A partir de la primera lectura automática válida de 250, el índice crece otros 0,45 por día del Overworld hasta 500. El contador persiste al guardar y la dificultad de Improved Mobs conserva su tope. En un mundo que ya esté en 250, el tramo nuevo empieza cuando se mide el tope con V5.3. [Tabla completa por días](V5_3.md)
+Trabajá sobre una copia del perfil y del mundo. Reemplazá el JAR del mod. Si el mundo todavía usa un ZIP externo de Hardcore Creepers, retiralo de `saves/<mundo>/datapacks/` para cargar las funciones desde el JAR. La primera carga toma el mayor entre el tiempo del mundo y el progreso guardado para iniciar el calendario. Los mundos avanzados pueden desbloquear varias amenazas y cambiar de dificultad de inmediato. Se conservan el perfil, las variantes existentes y el diario. Al importar el reloj de 5.4.0-alpha se suma una sola vez el equivalente a los 25 puntos que esa versión daba al empezar. Si querés conservar una reducción de daño que usabas en 0.5.4, aplicá esa proporción a `damageMultiplier` en las variantes elegidas.
 
 ### Escalado adicional de daño
 
-El usuario pidió una opción que afecte **solo al daño**. Se dejó desactivada por defecto, persistente y reversible por comando.
+El escalado afecta **solo al daño**. Está desactivado por defecto y se puede activar o desactivar por comando. El ajuste se guarda en el mundo.
 
 | Dificultad | Factor adicional |
 |---|---:|
@@ -346,11 +326,11 @@ El usuario pidió una opción que afecte **solo al daño**. Se dejó desactivada
 
 Interpolar entre estas anclas y conservar 1,60 durante todo el tramo posterior a 250. El daño explosivo de una especial combina su multiplicador configurable y este factor opcional.
 
-Los comandos heredados son `hc5:config/escalado_dano_on` y `hc5:config/escalado_dano_off`, que delegan en funciones `hc4`. El prototipo actualiza especiales V5 cargados cerca de jugadores; hay que decidir y probar la actualización de entidades tras guardar, recargar y visitar chunks.
+Los comandos heredados son `hc5:config/escalado_dano_on` y `hc5:config/escalado_dano_off`, que delegan en funciones `hc4`.
 
 ### Daño del Normal
 
-El Normal usa 1,5× de daño explosivo hasta convertirse en una variante especial. V5.4 reemplaza la sonda de dificultad por un reloj del Overworld que conserva la curva de V5.3, con progreso persistido por mundo. [Reglas de migración](MILESTONE_4.md)
+El Normal usa 1,5× de daño explosivo hasta convertirse en una variante especial.
 
 ## 12. Experiencia y loot
 
@@ -367,74 +347,12 @@ El Normal usa 1,5× de daño explosivo hasta convertirse en una variante especia
 | Tempestad | 40 |
 | Flashbang | 5 |
 
-Recompensar muertes válidas a manos del jugador, no explosión, despawn o eliminación administrativa. Conservar el loot habitual; no hay objetos exclusivos aprobados. El prototipo entrega directamente `XP objetivo − 5`, además del XP vanilla. Otros mods pueden alterar el total; no presentarlo como exacto sin medirlo. Probar muertes con arco, melee, mascotas si corresponden, y evitar duplicaciones.
+La experiencia corresponde a bajas atribuidas al jugador. Las explosiones del propio creeper, la desaparición natural y la eliminación administrativa quedan fuera del conteo. Otros mods pueden alterar el total.
 
 ## 13. Compatibilidad y asignación de responsabilidades
-
-El prototipo usa el multiplicador `IMFlags.Attributes.EXPLOSION_DAMAGE_MULTIPLIER`, elimina el modificador `improvedmobs:attribute_modifiers` de atributos especiales y usa un creeper temporal de calibración para inferir la dificultad. Son mecanismos específicos del prototipo, no una API estable garantizada.
-
-Objetivos de integración:
-
-- Consultar la dificultad correcta sin derivarla de una fórmula que el jugador pueda cambiar, si la API real lo permite.
-- Controlar atributos y habilidades de los especiales con una sola autoridad.
-- Aplicar una sola cadena coherente de cálculo de daño.
-- Excluir solo los creepers del equipo y las habilidades ajenas; no desactivar globalmente a otros enemigos.
-- Evitar limpiar repetidamente todo el equipo de todas las entidades si hay un evento o exclusión más precisa disponible.
-- No sobrescribir configuraciones completas de otros jugadores para distribuir el mod.
-- No empaquetar el JAR original de Improved Mobs ni dependencias de Minecraft dentro del repositorio propio.
-- Verificar por separado versión, lado servidor/cliente y compatibilidad con otros mods.
-
-La exclusión de referencia usada fue `minecraft:creeper|ARMOR|HELDITEMS|USEITEM|GUARDIAN|FLYING|LADDER|STEAL|BLOCKBREAK|TARGETVILLAGER|NEUTRALAGGRO`. Verificar que siga siendo válida en la versión inspeccionada antes de reutilizarla. El usuario quiere impedir objetos en creepers aunque otro mod también los equipe, pero no existe una garantía absoluta solo por borrar ranuras una vez por segundo.
 
 Desde V5.4 se recomienda Improved Mobs 1.16.1 como complemento opcional. Hardcore Creepers usa la misma progresión propia con cualquiera de las dos instalaciones. La dificultad de Improved Mobs gobierna sus mecánicas para el resto del modpack.
 
 ## 14. Laboratorio y validación
 
-El laboratorio es un mundo separado, creativo inicialmente, comandos habilitados, dificultad Difícil y un perfil de CurseForge de pruebas. El survival Hardcore no forma parte del entorno autorizado para experimentos automáticos.
-
-El prototipo contiene:
-
-- Menú de chat para invocar cada variante.
-- Arena y marcas de distancia construidas por función.
-- Kit netherite Protección IV, arco, espada, salud base 60 HP.
-- Prueba de explosión fija sin habilidades adicionales.
-- Prueba de combate con habilidades completas.
-- Muestras de 1000 elecciones de variantes sin generar enemigos.
-- Controles de aparición, dificultad manual/automática, destrucción de terreno y escalado.
-
-La salud base 60 puede ser alterada por el mod de corazones. Medir el atributo final y el estado real del jugador. `Core NeoForge = 1` únicamente prueba que un listener escribió un estado; no valida la penetración, los rayos, la configuración ni todos los Mixins.
-
-Pruebas que importan:
-
-1. Compilación reproducible en JDK21 y dependencia NeoForge fijada a una versión disponible.
-2. Arranque de Minecraft y servidor dedicado sin errores de registro, Mixins o carga de funciones.
-3. Atributos exactos y ausencia de doble escalado.
-4. Persistencia de identidad, recargas y modificadores tras guardar/cargar.
-5. Daño a varias distancias, con exposición completa, un bloque delante y un bloque de desnivel.
-6. Escudos, encantamientos, absorción, efectos y daño letal sin límite artificial.
-7. Cazador realmente empujable y restauración de velocidad tras acelerar.
-8. Aura y latido por jugador, sin duplicación con varios Demoledores.
-9. Ignición real, alejamiento, bloqueo de visión y muerte previa a la explosión.
-10. Tempestad cancelable con mecha inicial de 80 ticks. Probar cinco encendidos sucesivos con 80, 70, 60, 50 y 40 ticks máximos. Tras cinco segundos sin persecución cercana, comprobar que vuelve a 80. Los anillos son silenciosos y los rayos cosméticos no dañan, incendian ni transforman.
-11. Nube del Corruptor solo por explosión y ausencia del marcador de suerte en jugadores.
-12. Cero selecciones normales desde 40; interpolación y tormenta con suma 100%.
-13. XP solo por muertes válidas.
-14. Multijugador, distintas dimensiones, chunks descargados y rendimiento.
-
-No repetir pruebas opcionales sin un riesgo concreto. Las pruebas automáticas de probabilidades, escalado y serialización sí aportan valor; no confundir una validación sintáctica de JSON con validación de comandos o integración en Minecraft.
-
-## 15. Fuentes técnicas
-
-| Evidencia | Qué respalda |
-|---|---|
-| [Registro de decisiones](DECISIONS.md) | Balance, cambios de sonido, empuje, detonación y objetivos pendientes |
-| `data/hc4/function/variant/*.mcfunction` del datapack V5.1 | Atributos, fuse, potencia, multiplicadores escritos y tags |
-| `data/hc4/function/skill/*.mcfunction` | Efectos, duraciones y sonidos de habilidades |
-| `data/hc4/function/v5/aura_active.mcfunction` y `heartbeat.mcfunction` | Umbrales de aura y frecuencia de latido |
-| `data/hc4/function/v5/scale*` y `config/escalado_dano_*` | Escalado opcional |
-| `data/hc4/function/prob/` | Selección por dificultad y tormenta |
-| `data/hc4/function/scan/` | Clasificación, equipo y calibración de dificultad |
-| `data/hc4/function/cloud/` y advancements | Nubes y recompensas por eventos |
-| Fuente Core V5.1 | Intención de Mixins para daño, fuse y rayos; debe auditarse y compilarse |
-
-Un archivo del prototipo no debe considerarse automáticamente especificación correcta. Las diferencias entre código, pedidos y propuestas deben quedar visibles en el registro de decisiones.
+Consultá la [guía de pruebas](TESTING.md) para preparar un mundo aislado y verificar la progresión, el bestiario y las variantes.

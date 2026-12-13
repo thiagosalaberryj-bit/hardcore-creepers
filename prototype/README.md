@@ -7,5 +7,3 @@
 ## Integración histórica
 
 `improvedmobs-base/` contiene la base personalizada que modificaba datos de Improved Mobs. `config/improvedmobs/` conserva la configuración histórica del laboratorio. Estas dos carpetas se usan como referencia para migraciones.
-
-El proceso anterior reconstruía la dificultad con la fórmula `1 + min(difficulty * 0.5 / 250, 0.5)`. La [arquitectura actual](../docs/ARCHITECTURE.md) usa un reloj propio. La [auditoría](../docs/PROTOTYPE_AUDIT.md) describe la sonda histórica.
