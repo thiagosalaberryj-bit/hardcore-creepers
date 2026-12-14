@@ -54,6 +54,9 @@ export function publishPages(data,template,out){
   ]
   if(preview)meta.push('<meta name="robots" content="noindex">')
   if(origin){
+   if(!preview&&path==='/'&&origin==='https://hardcore-creepers-wiki.vercel.app'){
+    meta.push('<meta name="google-site-verification" content="PkrhRhX9NAgsD6W6H4VH_5OxLen8B3JisHAhm2ddKo4">')
+   }
    meta.push('<link rel="preload" href="Jersey10-Regular.ttf" as="font" type="font/ttf" crossorigin>')
    meta.push(`<link rel="canonical" href="${origin}${path}">`,`<meta property="og:url" content="${origin}${path}">`)
    for(const locale of ['es','en','x-default'])meta.push(`<link rel="alternate" hreflang="${locale}" href="${origin}${pathFor(locale==='en'?'en':'es')}">`)
