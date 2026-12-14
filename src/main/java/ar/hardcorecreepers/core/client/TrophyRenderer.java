@@ -22,7 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -83,18 +83,6 @@ public final class TrophyRenderer implements BlockEntityRenderer<TrophyEntity> {
             line(pose, buffers, shortCount(trophy.kills()), 2.78f, .0148f, light);
         }
         pose.popPose();
-        if (distance < 8*8 && mc.player != null && mc.player.isShiftKeyDown() && !mc.options.hideGui && mc.screen == null) {
-            var text = name(trophy);
-            float width = font.width(text);
-            float size = Math.min(.014f, .86f / Math.max(1, width));
-            pose.pushPose();
-            pose.translate(.5, .76 + scale * 1.625, .5);
-            pose.mulPose(camera.rotation());
-            pose.scale(size, -size, size);
-            font.drawInBatch(text, -width/2, -4, trophy.gold() ? 0xffffdb60 : 0xffffffff, true,
-                pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
-            pose.popPose();
-        }
     }
 
     private void line(PoseStack pose, MultiBufferSource buffers, Component text, float y, float max, int light) {
@@ -138,8 +126,15 @@ public final class TrophyRenderer implements BlockEntityRenderer<TrophyEntity> {
     @SubscribeEvent
     public static void inspect(RenderGuiEvent.Post event) {
         var mc = Minecraft.getInstance();
-        if (mc.level == null || mc.options.hideGui || mc.screen != null ||
-            !(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
+        if (mc.level == null || mc.player == null || mc.options.hideGui || mc.screen != null ||
+            mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.ENTITY) return;
+        // Inspect the first visible shape along the crosshair, including the upper
+        // half of tall trophies. Reading a plaque does not extend block interaction.
+        var camera = mc.gameRenderer.getMainCamera();
+        var eye = camera.getPosition();
+        var end = eye.add(net.minecraft.world.phys.Vec3.directionFromRotation(camera.getXRot(), camera.getYRot()).scale(8));
+        var hit = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
+        if (hit.getType() != HitResult.Type.BLOCK) return;
         var pos = hit.getBlockPos();
         if (mc.level.getBlockState(pos).getBlock() instanceof TrophyBlock.Top) pos = pos.below();
         if (!(mc.level.getBlockState(pos).getBlock() instanceof TrophyBlock)

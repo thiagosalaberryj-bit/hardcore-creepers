@@ -82,6 +82,17 @@ def note(k,n,len16,glide):
     elif k=='pluck':
         y=(np.sin(p+1.2*np.exp(-9*t)*np.sin(2*p))+.31*np.sin(2.002*p)+.12*np.sin(3*p))
         y*=env(.002,.083)*np.exp(-t*3.8)
+    elif k=='piano':
+        # Paired strings with a soft hammer and a short damper release.
+        y=.63*np.sin(p)+.37*np.sin(1.0017*p)
+        y+=.39*np.sin(2.001*p)*np.exp(-3*t)+.18*np.sin(3.006*p)*np.exp(-5*t)
+        y+=.09*np.sin(5.024*p)*np.exp(-15*t)
+        y*=env(.004,.105)*(.68*np.exp(-1.95*t)+.32*np.exp(-7*t))
+    elif k=='flute':
+        breath=np.minimum(t*4,1)
+        phase=p+.22*breath*np.sin(tau*5.15*t)
+        y=np.sin(phase)+.21*np.sin(2*phase+.3)+.085*np.sin(3*phase)
+        y*=env(.026,.053)*(.92+.08*np.sin(tau*4.9*t))*np.exp(-.32*t)
     elif k=='brass':
         p+=.14*np.sin(tau*5.1*t)*np.minimum(t*6,1)
         y=.58*np.sin(p)+.48*np.sin(p*1.004)+.4*np.sin(2*p)*np.exp(-t*4)+.23*np.sin(3*p)
@@ -116,6 +127,21 @@ hook=[
     [(0,71,1.3),(3,69,1),(5,66,1.4),(8,62,1.43),(11,66,.87),(13,69,1.3)],
     [(0,68,2.3),(4,65,1),(6,68,1),(8,73,2.33),(12,71,.93),(14,68,1)]
 ]
+# A melody below the fast glass arpeggios. Leave space at the end of
+# each two-bar phrase for a piano answer, then pass the hook back up.
+bridge=[
+    [(0,61,5),(6,64,2.5),(9,66,6)],
+    [(0,64,3.5),(4,61,6)],
+    [(0,62,4),(5,64,1.8),(7,66,3),(11,69,4)],
+    [(0,68,5),(6,65,4)],
+    [(0,66,5),(6,69,2.5),(9,73,6)],
+    [(0,71,3),(3,69,4),(8,68,2.8)],
+    [(0,66,5),(6,62,2.2),(9,66,3),(12,69,3)],
+    [(0,68,5),(6,65,4)]
+]
+answers={1:[(11,69),(13,68),(15,66)],3:[(11,61),(13,65),(15,68)],
+         5:[(11,64),(13,61),(15,64)],7:[(10,68),(12,71),(14,73)]}
+
 # First the falling glass figure, then the reply on the low reed.
 for bar in range(76):
     q=bar*16
@@ -148,7 +174,12 @@ for bar in range(76):
         play('echo',q,sub+12,12,.17,0,bus=low)
         if 36<=bar<44:
             for j,k in enumerate([0,2,1,3,2,0,3,1]):
-                play('glass',q+2*j,ns[k]+12,1.8,.085,(-1)**j*.4)
+                play('glass',q+2*j,ns[k]+12,1.8,.064,(-1)**j*.48)
+            for pos,n,d in bridge[i]:
+                play('flute',q+pos,n,d,.163,.015,-.014,bus=line)
+                if pos==0:play('piano',q,n-12,5,.096,-.2)
+            for pos,n in answers.get(i,[]):
+                play('piano',q+pos,n,1.8,.16,-.11,bus=line)
             if bar>=40:hit(q,.81);tap('snap',q+8,.23)
         elif bar==75:
             play('glass',q,78,9,.17)
@@ -156,7 +187,16 @@ for bar in range(76):
             play('pluck',q,42,11,.22)
         else:
             for j,(pos,n,d) in enumerate(hook[i]):
-                if j<3 or i==0:play('glass',q+pos,n,d+1,.124,.19*(-1)**j,bus=line)
+                if j<3 or i==0:
+                    play('glass',q+pos,n,d+1,.088,.28*(-1)**j,bus=line)
+                if j<3 or bar<4 or bar==72:
+                    play('piano',q+pos,n,d+.45,.153 if j<3 else .132,-.04,bus=line)
+            if bar<4:
+                for pos,n,d in bridge[i]:
+                    play('flute',q+pos,n,d,.093,.08,-.012,bus=line)
+            elif bar==74:
+                play('piano',q+11,68,1.7,.117,bus=line)
+                play('piano',q+13,73,2.4,.139,bus=line)
         if bar==3 or bar==43:tap('hiss',q+12,.094)
         continue
 
@@ -192,7 +232,8 @@ for bar in range(76):
         for j,(pos,n,d) in enumerate(hook[i]):
             if stop and pos>=9:continue
             if 20<=bar<28 and j%2:
-                play('glass',q+pos,n+12,d,.093,.32,bus=line)
+                play('glass',q+pos,n+12,d,.064,.32,bus=line)
+                play('flute',q+pos,n,d+.32,.12,.04,bus=line)
                 play('chop',q+pos,n-12,d,.154,-.28,bus=line)
             else:
                 play('brass',q+pos,n,d,.224,.03,-.117 if j==0 else .04,bus=line)
@@ -201,18 +242,25 @@ for bar in range(76):
                 play('echo',q+pos,n+12,d,.075,.45,bus=line)
         if bar>=52 and not stop and i%2:
             for x,j in [(9,0),(11,2),(14,1)]:
-                play('glass',q+x,ns[j]+12,1,.122,-.48,bus=line)
+                play('glass',q+x,ns[j]+12,1,.081,-.48,bus=line)
     elif 28<=bar<36 or bar>=68:
         for j,x in enumerate(([0,2,5,8,10,13,14] if not stop else [0,3,6])):
             n=ns[[1,0,2,3,1,2,3][j]]
-            play('chop',q+x,n+12,1.25,.164,.12*(-1)**j,-.13,bus=line)
-            if j%3==0:play('glass',q+x,n+24,1.6,.082,-.35)
+            play('chop',q+x,n+12,1.25,.154,.12*(-1)**j,-.13,bus=line)
+            if j in (0,2,4):play('piano',q+x,n,2.4,.127,-.04,bus=line)
+            if j%3==0:play('glass',q+x,n+24,1.6,.056,-.35)
     else:
         for j,(pos,n,d) in enumerate(hook[i]):
             if stop and pos>=7:break
-            if j%2==0 or i==0:
-                play('pluck' if bar<12 else 'echo',q+pos,n,d+.4,.164,(-1)**j*.15,bus=line)
-                if bar>=48:play('glass',q+pos,n+12,d,.067,-.29,bus=line)
+            accent=j%2==0 or i==0
+            if bar<12:
+                play('piano',q+pos,n,d+.42,.186 if accent else .162,-.035,bus=line)
+                if accent:play('pluck',q+pos,n,d+.25,.086,.15,bus=line)
+                if d>2:play('flute',q+pos,n-12,d+.4,.107,.05,-.012,bus=line)
+            else:
+                play('flute',q+pos,n,d+.33,.193 if accent else .155,.02,-.017,bus=line)
+                play('piano',q+pos,n-12,d+.48,.14 if accent else .104,-.16,bus=line)
+                if bar>=48 and accent:play('glass',q+pos,n+12,d,.045,-.38,bus=line)
 
 # Alternating cross delays and a short, filtered stereo room.
 for j,gain in [(1,.218),(2,.116),(3,.054)]:

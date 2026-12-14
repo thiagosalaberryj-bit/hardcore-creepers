@@ -18,7 +18,7 @@ Usá un mundo descartable con comandos habilitados. Preparar el laboratorio camb
 | `/function hc5:lab/blast/demoledor` | Explosión controlada; excluye habilidades/rayos que se prueban por separado. |
 | `/function hc5:lab/distancia/10` | Posición de medición a la distancia definida por el laboratorio. Revisar origen antes de usar. |
 | `/function hc5:lab/dificultad/250` | Fija dificultad de prueba; también existen 25, 40, 100 y 175. |
-| `/function hc5:config/escalado_dano_on` | Activa el escalado adicional de daño de especiales. |
+| `/function hc5:config/escalado_dano_on` | Activa el daño progresivo del perfil para todas las variantes. |
 | `/function hc5:config/escalado_dano_off` | Lo desactiva. |
 | `/function hc5:lab/terreno_on` | Permite destrucción de terreno en el laboratorio. |
 | `/function hc5:lab/terreno_off` | Desactiva destrucción de terreno por la regla correspondiente. |

@@ -1,0 +1,164 @@
+const biomes={
+ normal:['Llanuras, llanuras de girasoles y praderas','Plains, sunflower plains and meadows'],
+ acechador:['Taigas, incluidas las nevadas y las de árboles gigantes','Taigas, including snowy and old growth taigas'],
+ emboscador:['Bosques, abedulares, bosques floridos y oscuros','Forests, birch forests, flower forests and dark forests'],
+ demoledor:['Tierras baldías y cuevas de espeleotemas','Badlands and dripstone caves'],
+ flashbang:['Llanuras nevadas, picos de hielo y laderas nevadas','Snowy plains, ice spikes and snowy slopes'],
+ kamikaze:['Desiertos y sabanas','Deserts and savannas'],
+ cazador:['Selvas, incluidas las de bambú y las dispersas','Jungles, including bamboo and sparse jungles'],
+ corruptor:['Pantanos y manglares','Swamps and mangrove swamps'],
+ fantasma:['Oscuridad profunda, cuevas frondosas y arboledas nevadas','Deep dark, lush caves and snowy groves'],
+ tempestad:['Picos escarpados, helados o rocosos y colinas ventosas','Jagged, frozen or stony peaks and windswept hills'],
+ singularidad:['Cuevas de espeleotemas, picos rocosos y colinas de grava azotadas por el viento','Dripstone caves, stony peaks and windswept gravelly hills']
+}
+const habitat=id=>t(...biomes[id])
+function card(m,chance){
+ const name=entries[m.id][0]
+ return link('mob/'+m.id,`<div class="shot">${img(m.id,'','photo')}<span>${icon('sun')}${day(m.day)}</span>${chance==null?'':`<strong class="odds">${rounded(chance,2)}%</strong>`}</div><div class="caption"><strong>${name}</strong><small><span aria-hidden="true">♥</span> ${pv(attributes(m).hp)}</small>${icon('arrow')}</div>`,'card '+m.id)
+}
+function home(){
+ return `<section class="hero">
+ <canvas id="valley" aria-hidden="true"></canvas>
+ <div class="lead">
+ <h1 aria-label="Hardcore Creepers">${word('HARDCORE',0)}${word('CREEPERS',1)}<span aria-hidden="true">The Bestiary Update!</span></h1>
+ ${link('libro',t('Cómo empezar','Getting started')+'<svg aria-hidden="true" viewBox="0 0 12 12"><path fill="currentColor" d="M1 5h6V3H5V1h3v2h2v2h2v2h-2v2H8v2H5V9h2V7H1z"/></svg>','button')}
+ </div>
+ <button class="explore" aria-label="${t('Bajar al bestiario','Scroll to bestiary')}">
+ <svg viewBox="0 0 20 14" aria-hidden="true"><path fill="currentColor" d="M0 1h4v3h4v3h4V4h4V1h4v5h-4v3h-4v3H8V9H4V6H0z"/></svg></button>
+ </section>
+ <section class="wrap catalog">
+ <div class="row"><h2 tabindex="-1">${img('bestiary')}${t('Bestiario','Bestiary')}</h2>
+ <button class="button" id="compare" aria-controls="comparison" aria-expanded="false">${t('Comparar','Compare')}</button></div>
+ <div id="comparison" class="panel" hidden></div>
+ <div class="filters">${search(t('Buscar por nombre o bioma','Search by name or biome'))}
+ <select id="order" aria-label="${t('Ordenar por','Sort by')}">
+ ${[['day',t('Por día de aparición','By unlock day')],['hp',t('Más vida','Most health')],['speed',t('Más velocidad','Fastest')],['power',t('Más potencia','Most power')],['fuse',t('Mecha más corta','Shortest fuse')]].map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}
+ </select><span id="total" class="label" role="status"></span></div>
+ <div class="grid" id="cards"></div></section>`
+}
+function showCatalog(smooth=true){
+ $('.catalog h2').focus({preventScroll:true})
+ $('.catalog').scrollIntoView({behavior:smooth&&motion.matches?'smooth':'instant'})
+}
+const catalogState={query:'',order:'day',pair:['acechador','demoledor'],expanded:false,distance:3}
+function setupCatalog(){
+ const input=$('.search input'),order=$('#order')
+ input.value=catalogState.query
+ order.value=catalogState.order
+ input.oninput=order.onchange=filterHome
+ filterHome()
+ $('#compare').onclick=()=>{
+  catalogState.expanded=!catalogState.expanded
+  compareVariants()
+ }
+ compareVariants()
+}
+function filterHome(){
+ const query=catalogState.query=$('.search input').value
+ const key=catalogState.order=$('#order').value
+ const matches=monsters.filter(m=>norm([m.id,entries[m.id][0],guide.en.entries[m.id][0],habitat(m.id),day(m.day)].join(' ')).includes(norm(query.trim())))
+ const value=m=>attributes(m)[key]??m[key]
+ matches.sort((a,b)=>(key==='day'||key==='fuse'?1:-1)*(value(a)-value(b)))
+ $('#total').textContent=matches.length+' / '+monsters.length
+ $('#cards').innerHTML=matches.map(m=>card(m)).join('')||nothing()
+}
+function estimateHelp(){
+ return `<details class="estimate-help"><summary>${t('¿Cómo se calcula?','How is this calculated?')}</summary>
+ <p>${t('El daño estima cuántos puntos de vida perderías sin armadura y sin obstáculos, con Minecraft en dificultad Normal. El perfil del mod ajusta los atributos del creeper.','Damage estimates how much health you would lose on Normal Minecraft difficulty, with no armor or cover. The mod profile adjusts the creeper’s stats.')}</p>
+ <p>${t('La velocidad se expresa en bloques por segundo sobre terreno llano, sin efectos ni aceleraciones temporales.','Speed is measured in blocks per second on flat ground without effects or temporary boosts.')}</p></details>`
+}
+
+function compareVariants(){
+ const {pair,expanded}=catalogState,panel=$('#comparison')
+ panel.hidden=!expanded
+ $('#compare').setAttribute('aria-expanded',String(expanded))
+ $('#compare').textContent=expanded?t('Cerrar comparación','Close comparison'):t('Comparar','Compare')
+ if(!expanded){panel.replaceChildren();return}
+ panel.innerHTML=`<div class="duel">
+ <div class="pair">${pair.map((id,i)=>`<div class="contestant">
+ <a class="entry-link"></a>
+ <select aria-label="${t('Variante','Variant')} ${i+1}">${monsters.map(m=>`<option value="${m.id}" ${m.id===id?'selected':''}>${entries[m.id][0]}</option>`).join('')}</select></div>`).join('')}
+ <button id="swap" type="button" aria-label="${t('Intercambiar variantes','Swap variants')}">${icon('arrow')}${icon('back')}</button></div>
+ <div id="versus" aria-live="polite"></div>
+ ${estimateHelp()}</div>
+ <div class="compare-settings">
+ <h3>${img('goal3')}${t('Condiciones','Conditions')}</h3>
+ ${simulation()}
+ <div class="distance"><h4>${t('Distancia a la explosión','Distance from blast')}</h4>
+ <div class="choices">${[3,5,8].map(d=>`<button data-distance="${d}">${d} ${t('bloques','blocks')}</button>`).join('')}</div></div>
+ </div>`
+ const choices=panel.querySelectorAll('.pair select')
+ function choose(){
+  choices.forEach((el,i)=>{
+   const id=pair[i],m=monsters.find(item=>item.id===id)
+   el.value=id
+   const a=el.previousElementSibling
+   a.href=href('mob/'+id)
+   a.setAttribute('aria-label',t('Ver ficha de ','View entry for ')+entries[id][0])
+   a.innerHTML=`<div class="portrait ${id}">${img(id,'','photo')}</div><div>${img('goal'+m.goal)}<span>${day(m.day)}</span>${icon('arrow')}</div>`
+  })
+  renderStats()
+ }
+ $('#swap').onclick=()=>{pair.reverse();choose()}
+ choices.forEach((el,i)=>el.onchange=()=>{
+  if(pair[1-i]===el.value)pair[1-i]=pair[i]
+  pair[i]=el.value
+  choose()
+ })
+ const distances=panel.querySelectorAll('[data-distance]')
+ distances.forEach(button=>button.onclick=()=>{catalogState.distance=+button.dataset.distance;renderStats()})
+ function renderStats(){
+  const d=catalogState.distance
+  distances.forEach(button=>pressed(button,+button.dataset.distance===d))
+  const [left,right]=pair.map(id=>{
+   const m=monsters.find(item=>item.id===id),a=attributes(m),damage=damageAt(a,d)
+   const raw=[a.hp,blocksPerSecond(a.speed),m.scale,a.power,a.fuse,damage]
+   const stats=[...statsFor(m),[t('Daño a ','Damage at ')+d+' '+t('bloques','blocks'),pv(damage)]]
+   return stats.map(([label,value],i)=>({label,value:i===1?rounded(raw[i])+' b/s':value,amount:raw[i],peak:i===2?maxScale(m):raw[i]}))
+  })
+  function side(stat,max){
+   const growth=stat.peak>stat.amount?`<i class="scale-range" style="width:${100*(stat.peak-stat.amount)/max}%"></i>`:''
+   return `<div class="side"><b>${stat.value}</b><div class="stat-track" aria-hidden="true"><i style="width:${max?100*stat.amount/max:0}%"></i>${growth}</div></div>`
+  }
+  $('#versus').innerHTML=left.map((stat,i)=>{
+   const max=Math.max(stat.peak,right[i].peak)
+   return `<div class="stat">${side(stat,max)}<span>${stat.label}</span>${side(right[i],max)}</div>`
+  }).join('')
+ }
+ choose()
+ setupSimulation(()=>{renderStats();filterHome()})
+ setupAccordions()
+}
+function detail(m){
+ const [name,desc,skill,tip]=entries[m.id]
+ const index=monsters.indexOf(m)
+ const neighbor=offset=>monsters[(index+offset+monsters.length)%monsters.length]
+ return `<article class="wrap article">${link('bestiario',icon('back')+t('Bestiario','Bestiary'),'plain')}
+ <div class="split"><div class="portrait ${m.id}">${img(m.id,name,'photo')}</div><div>
+ <div class="kicker">${day(m.day)} &nbsp; / &nbsp; ${index+1} ${t('de','of')} 11</div>
+ <h1>${name}</h1><p>${desc} ${skill}</p>
+ <section class="panel simulator">
+ ${simulation()}
+ <div id="level" class="label"></div>
+ <div id="ability"></div>
+ <div class="meter evolution-meter" aria-hidden="true"><div id="evolution-fill"></div></div>
+ <div id="metrics" aria-live="polite"></div><p class="note" id="fixed"></p>
+ <h3>${t('Daño estimado','Estimated damage')}</h3>
+ <div id="damage" aria-live="polite"></div>
+ ${estimateHelp()}
+ </section>
+ <h3>${t('Biomas preferidos','Preferred biomes')}</h3><p>${habitat(m.id)}.</p>
+ <section class="panel spawn-panel">
+ <div class="row"><h3>${t('Probabilidad de aparición','Spawn chance')}</h3><strong id="variant-odds" aria-live="polite"></strong></div>
+ ${spawnControls()}
+ <p class="note" id="odds-context"></p>
+ ${link('dias',t('Ver todas las variantes','See all variants')+icon('arrow'),'plain')}
+ </section>
+ <aside>${tip}</aside></div>
+ <section class="demo">
+ <h2>${t('Explosión de ','Explosion · ')}${name}</h2>
+ <p>${m.id==='singularidad'?t('Al terminar de crecer, se encoge hasta desaparecer. Entonces se abre el agujero negro y, al cerrarse, llega el impacto. ','After growing, it shrinks out of sight. The black hole opens and deals damage as it closes. '):''}${t('El video contiene destellos y sonido.','The video contains flashes and sound.')}</p>
+ <video controls playsinline poster="media/${m.id}.webp" preload="none" aria-label="${name}" src="media/${m.id}.mp4"></video></section></div>
+ <h2>${t('Desafío de variante','Variant challenge')}</h2><p>${t('Primero completá el estudio con tres bajas. Después podés intentar el desafío.','Study this variant with three kills first. Then attempt the challenge.')}</p>${achievement(goals[m.goal-1])}
+ <div class="row neighbors">${link('mob/'+neighbor(-1).id,icon('back')+entries[neighbor(-1).id][0],'plain')}${link('mob/'+neighbor(1).id,entries[neighbor(1).id][0]+icon('arrow'),'plain')}</div></article>`
+}

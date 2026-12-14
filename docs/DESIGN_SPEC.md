@@ -52,7 +52,7 @@ La vida se expresa en corazones; en código, 1 corazón corresponde a 2 HP. La v
 | Flashbang | 0,5 | 1 | 0,75 | 300% | 128 bloques | 1x | 0% |
 | Singularidad | 27 | 54 | 0,29 | 116% | 40 bloques | 0,4x al inicio | 85% |
 
-El Normal usa 1,5× de daño explosivo. Desde V5.4 conserva la curva heredada de vida y velocidad mediante modificadores propios al clasificarlo. A dificultad 25 empieza con 20,4 puntos de vida máxima y velocidad 0,26.
+El Normal parte de un multiplicador de daño de 1,5× antes de aplicar el perfil y la progresión. Al actualizarlo se retiran sus antiguos modificadores de vida y velocidad.
 
 **Seguimiento no es detección garantizada.** Un `follow_range` de 128 no obliga por sí solo a la IA a localizar y alcanzar un jugador a 128 bloques. Hay que verificar objetivos, línea de visión, navegación, distancia de simulación y chunks cargados.
 
@@ -306,31 +306,17 @@ Ejemplo para bajar solo el daño del Demoledor de 4,5× a 3×. Cambiá la línea
 damageMultiplier = 3.0
 ```
 
-Se conserva el daño original como valor de fábrica. El factor global de 0.5.4 dejó paso a los multiplicadores de cada variante. El daño se aplica después de armadura y combina el multiplicador de la variante con el escalado opcional por dificultad, cuando está activo. Los cambios de perfil se aplican al clasificar creepers nuevos y al actualizar los ya cargados cerca de jugadores, conservando la vida actual hasta el nuevo máximo.
+Se conserva el daño original como valor de fábrica. El factor global de 0.5.4 dejó paso a los multiplicadores de cada variante. El daño se aplica después de armadura y combina el multiplicador de la variante con el escalado opcional por dificultad, cuando está activo. Los cambios de perfil se aplican al clasificar creepers nuevos y al actualizar los ya cargados cerca de jugadores, manteniendo a los sanos con la vida completa y limitando la vida de los heridos al nuevo máximo.
 
 ### Migración desde versiones anteriores
 
 Trabajá sobre una copia del perfil y del mundo. Reemplazá el JAR del mod. Si el mundo todavía usa un ZIP externo de Hardcore Creepers, retiralo de `saves/<mundo>/datapacks/` para cargar las funciones desde el JAR. La primera carga toma el mayor entre el tiempo del mundo y el progreso guardado para iniciar el calendario. Los mundos avanzados pueden desbloquear varias amenazas y cambiar de dificultad de inmediato. Se conservan el perfil, las variantes existentes y el diario. Al importar el reloj de 5.4.0-alpha se suma una sola vez el equivalente a los 25 puntos que esa versión daba al empezar. Si querés conservar una reducción de daño que usabas en 0.5.4, aplicá esa proporción a `damageMultiplier` en las variantes elegidas.
 
-### Escalado adicional de daño
+### Progresión de atributos
 
-El escalado afecta **solo al daño**. Está desactivado por defecto y se puede activar o desactivar por comando. El ajuste se guarda en el mundo.
+Los [límites de cada perfil](PERSONALIZACION.md#progresión) se aplican a partir del desbloqueo. La fracción de avance es la diferencia de puntos entre hoy y el desbloqueo, dividida por la diferencia entre el tope del perfil y el desbloqueo. Se acota entre cero y uno. Si la variante se desbloquea después del tope, conserva sus valores base.
 
-| Dificultad | Factor adicional |
-|---|---:|
-| 0–25 | 1,00 |
-| 40 | 1,10 |
-| 100 | 1,25 |
-| 175 | 1,40 |
-| 250 | 1,60 |
-
-Interpolar entre estas anclas y conservar 1,60 durante todo el tramo posterior a 250. El daño explosivo de una especial combina su multiplicador configurable y este factor opcional.
-
-Los comandos heredados son `hc5:config/escalado_dano_on` y `hc5:config/escalado_dano_off`, que delegan en funciones `hc4`.
-
-### Daño del Normal
-
-El Normal usa 1,5× de daño explosivo hasta convertirse en una variante especial.
+El servidor calcula desde las bases del perfil y publica una nueva revisión cuando cambian las estadísticas. El daño se redondea a centésimas y la reducción de mecha a ticks enteros. El atributo de movimiento se multiplica por la raíz cuadrada del factor de velocidad para aproximar el aumento previsto en bloques por segundo.
 
 ## 12. Experiencia y loot
 

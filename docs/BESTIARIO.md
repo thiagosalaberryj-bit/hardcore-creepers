@@ -40,7 +40,7 @@ Cuando la configuración desactiva una táctica necesaria, el destello, la oscur
 
 ### Singularidad
 
-[Video con sonido (11,4 s)](../assets/bestiario/Singularidad-polvo-cosmico.mp4)
+[Video con sonido (12 s)](../assets/bestiario/explosiones/singularidad.mp4)
 
 **Aparición.** A partir del día 24 de juego puede reemplazar a un creeper en la superficie o bajo tierra en el mundo normal. Tiene un peso base de 0,5 y una afinidad de 3× en cuevas de espeleotemas, picos rocosos y colinas de grava azotadas por el viento. Durante sus dos primeros días el peso de introducción se duplica. Estos pesos son relativos y se normalizan con las demás variantes. No tiene preferencia por lluvia o tormenta.
 
@@ -67,7 +67,7 @@ Su velocidad base es 0,29 y tiene 40 bloques de alcance de seguimiento. La resis
 
 **Combate**
 
-Al verte a 12 bloques prende una mecha de 5 segundos. Los pulsos se superponen y se aceleran de 0,4 a 0,2 segundos entre comienzos. Tras medio segundo empieza a atraerte en un radio de 16 bloques y renueva Lentitud III. El campo te arrastra en espiral sobre el suelo con gravedad base 0,17. El giro se reduce al pasar de 5,5 a 2,5 bloques de distancia horizontal. Más cerca, el tirón apunta al centro. Vos controlás la cámara durante todo el recorrido. Un muro interrumpe el tirón y la Lentitud restante dura hasta medio segundo. Por defecto la mecha sigue encendida aunque te alejes. Consultá **Atributos → Detalles → Mecha cancelable** para comprobarlo en tu mundo. El cuerpo pasa del 40 % al 210 % si hay espacio. Cuando se termina la mecha, ya no podés atacar al creeper. Se corta la atracción y tenés 1,9 segundos para alejarte. El aro se abre durante 0,65 segundos, queda abierto un segundo y se comprime en los últimos 0,25. Al cerrarse, la explosión causa daño una vez y empuja hacia afuera. A las tres espirales que rodean el disco violeta se suman dos corrientes que giran sobre el suelo y suben hacia el centro. Las partículas más lejanas dejan estelas que marcan el giro. El alcance visual de las partículas es independiente del radio de daño. La onda luminosa se expande a ras del suelo y deja polvo cósmico flotando sobre el cráter. Las estrellas y el polvo se apagan sin causar más daño. Con las partículas al mínimo se ve una sola onda y se omite el polvo.
+Al verte a 12 bloques prende una mecha de 5 segundos. Los pulsos se superponen y se aceleran de 0,4 a 0,2 segundos entre comienzos. Tras medio segundo empieza a atraerte en un radio de 16 bloques y renueva Lentitud III. El campo te arrastra en espiral sobre el suelo con gravedad base 0,17. El giro se reduce al pasar de 5,5 a 2,5 bloques de distancia horizontal. Más cerca, el tirón apunta al centro. Vos controlás la cámara durante todo el recorrido. Un muro interrumpe el tirón y la Lentitud restante dura hasta medio segundo. Por defecto la mecha sigue encendida aunque te alejes. Consultá **Atributos → Detalles → Mecha cancelable** para comprobarlo en tu mundo. El cuerpo pasa del 40 % al 210 % si hay espacio. Cuando se termina la mecha, ya no podés atacar al creeper. Se corta la atracción y tenés 1,9 segundos para alejarte. Durante los primeros 0,55 segundos el creeper se encoge hasta desaparecer. Recién entonces se abre el agujero negro durante 0,65 segundos, queda abierto 0,45 y se comprime en los últimos 0,25. Al cerrarse, la explosión causa daño una vez y empuja hacia afuera. A las tres espirales que rodean el disco violeta se suman dos corrientes que giran sobre el suelo y suben hacia el centro. Las partículas más lejanas dejan estelas que marcan el giro. El alcance visual de las partículas es independiente del radio de daño. La onda luminosa se expande a ras del suelo y deja polvo cósmico flotando sobre el cráter. Las estrellas y el polvo se apagan sin causar más daño. Con las partículas al mínimo se ve una sola onda y se omite el polvo.
 
 El daño depende de la distancia hasta el centro de la explosión en el momento del impacto. El suelo y la cobertura pueden cambiar el resultado. Para tu equipo, consultá la estimación en **Atributos**.
 
@@ -99,7 +99,7 @@ Buscá la pestaña **Hardcore Creepers** por el icono del bestiario. Contiene el
 
 Cada desafío de variante da un trofeo colocable. Abrí **Logros → Desafíos**, elegí la ficha y pulsá **Cobrar** con un espacio libre. Si ya habías cobrado los niveles, ahí mismo podés retirar únicamente el trofeo reservado. En **Estadísticas** vas a ver cuántos cobraste de los once.
 
-Agachate a menos de ocho bloques para ver los nombres sobre las figuras. Las once miniaturas conservan la cara y la piel del creeper normal. Se distinguen por el tamaño y por las partículas que se repiten a ambos lados. El Tempestad y su edición dorada tienen el aura animada del creeper cargado de Minecraft, visible incluso con las partículas al mínimo.
+Apuntá a la figura, la base o la placa desde un máximo de ocho bloques para ver el nombre, el dueño y las bajas exactas. Las once miniaturas conservan la cara y la piel del creeper normal. Se distinguen por el tamaño y por las partículas que se repiten a ambos lados. El Tempestad y su edición dorada tienen el aura animada del creeper cargado de Minecraft, visible incluso con las partículas al mínimo.
 
 Colocalo de frente y dejá dos bloques de alto para la figura. El Fantasma entra en uno. Podés romper la base o la parte superior en supervivencia para cambiarlo de lugar. El trofeo conserva el dueño aunque lo coloque otro jugador. Cada placa se actualiza con las bajas del diario del dueño y muestra la última cifra registrada si se desconecta.
 
@@ -176,6 +176,8 @@ El diario se guarda con tu personaje en ese mundo. Registra encuentros aunque to
 - **Día del mundo** usa el calendario de Minecraft a velocidad normal. Si el administrador modifica la velocidad o usa el laboratorio, el libro indica el día de progreso o el día simulado. Al pasar el cursor podés ver el día real del mundo.
 - **Desbloqueadas** incluye todas las variantes habilitadas que ya alcanzaron su fecha, aunque en tu ubicación actual alguna tenga peso cero. Pasá el cursor para consultar la lista sin revelar los nombres desconocidos.
 - **Próx. desbloqueo** y **Tiempo restante** indican el próximo día de desbloqueo y cuántos cambios de día faltan.
+
+En **Atributos → Progresión**, tocá el nombre del perfil para simular otro y cambiá de día con los botones de uno o diez días. **Hoy** recupera el día y perfil del mundo. **Resumen** vuelve a las estadísticas reales. La simulación es local y conserva el progreso de la partida.
 
 La información se consulta al abrir el libro y se actualiza cada dos segundos. **Atributos** muestra los valores de un ejemplar nuevo, antes de efectos temporales o cargas de velocidad. La potencia del Tempestad incluye su estado cargado. El multiplicador de daño incluye el escalado del mundo cuando corresponde. **Hábitat** muestra el día de aparición, la probabilidad del sorteo en tu ubicación antes de comprobar el espacio disponible, el bioma, el clima actual y el más favorable, y los biomas con un peso superior a uno después de aplicar las reglas explícitas del servidor.
 

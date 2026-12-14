@@ -36,5 +36,4 @@ Desktop.ini
 !.env.example
 local.properties
 gradle-local.properties
-
-# Original small ZIPs in archive/ are deliberately tracked.
+.vercel/

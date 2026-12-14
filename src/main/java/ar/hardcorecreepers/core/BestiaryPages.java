@@ -40,7 +40,8 @@ final class BestiaryPages {
         data.putBoolean("paused", profiles.progressionRate.get() == 0);
         var maxima = new CompoundTag();
         Defense defense = null;
-        int factor = Core.read(board, "#factor", 1000);
+        data.putBoolean("scaleDamage", Core.read(board, "#growth_damage", 1) == 1);
+        data.putInt("statLimit", profiles.difficultyCap.get());
         long kills = 0, deaths = 0, encounters = 0, first = Long.MAX_VALUE, last = 0;
         int best = 0;
         String mostDefeated = "";
@@ -51,7 +52,7 @@ final class BestiaryPages {
             var page = new CompoundTag();
             var stats = published.getCompound("values").getCompound(id);
             var metrics = new CompoundTag();
-            attributes(metrics, variant, stats, difficulty);
+            attributes(metrics, variant, stats);
             for (String key : BestiaryStats.METRICS) {
                 maxima.putDouble(key, Math.max(maxima.getDouble(key), metrics.getDouble(key)));
             }
@@ -92,7 +93,8 @@ final class BestiaryPages {
                     for (String biome : profiles.preferredBiomes(id)) biomes.add(StringTag.valueOf(biome));
                     page.put("biomes", biomes);
                     page.put("effects", published.getCompound("abilities").getCompound(id).copy());
-                    combatPage(page, variant, stats, profiles, factor);
+                    page.put("preview", profiles.preview(id));
+                    combatPage(page, variant, stats, profiles);
                     if (defense == null) defense = new Defense(player);
                     defense.preview(page);
                 }
@@ -128,7 +130,7 @@ final class BestiaryPages {
     }
 
     private static void combatPage(CompoundTag page, Variant variant, CompoundTag stats,
-                                   VariantProfiles profiles, int factor) {
+                                   VariantProfiles profiles) {
         var combat = profiles.combat(variant);
         page.putBoolean("tactics", profiles.enhancedAI.get() && combat.variantAI.get()
             && (variant != Variant.DEMOLEDOR || !combat.cancelable()));
@@ -136,15 +138,12 @@ final class BestiaryPages {
         page.putDouble("penetration", combat.penetration() * profiles.balance.penetration);
         if (combat.chargeIntervalSeconds != null) page.putInt("interval", combat.chargeIntervalSeconds.get());
         if (combat.searchSeconds != null) page.putInt("search", combat.searchSeconds.get());
-        // hc4:variant/normal applies these modifiers at spawn. Only specials scale damage.
-        boolean normal = variant == Variant.NORMAL;
-        page.putDouble("damage", stats.getInt("damagePercent") * (normal ? 1000 : factor) / 100000.0);
+        page.putDouble("damage", stats.getInt("damagePercent") / 100.0);
     }
 
-    private static void attributes(CompoundTag page, Variant variant, CompoundTag stats, int difficulty) {
-        boolean normal = variant == Variant.NORMAL;
-        page.putDouble("health", Math.min(1024, stats.getDouble("maxHealth") * (normal ? 1 + difficulty * .0008 : 1)));
-        page.putDouble("speed", stats.getDouble("movementSpeed") * (normal ? 1 + difficulty * .0016 : 1));
+    private static void attributes(CompoundTag page, Variant variant, CompoundTag stats) {
+        page.putDouble("health", stats.getDouble("maxHealth"));
+        page.putDouble("speed", stats.getDouble("movementSpeed"));
         page.putDouble("follow", stats.getDouble("followRange"));
         page.putInt("power", stats.getInt("baseExplosionPower") * (variant == Variant.TEMPESTAD ? 2 : 1));
         page.putInt("fuse", stats.getInt("fuseTicks"));

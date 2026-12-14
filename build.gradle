@@ -9,7 +9,6 @@ base { archivesName = 'hardcore-creepers' }
 tasks.named('processResources') {
     inputs.property('modVersion', modVersion)
     filesMatching('META-INF/neoforge.mods.toml') { expand modVersion: modVersion }
-    from('prototype/datapack') { include 'data/**' }
     ['es_es','es_mx','es_cl','es_ec','es_uy','es_ve'].each { locale ->
         from('src/main/resources/assets/hc5core/lang/es_ar.json') {
             into 'assets/hc5core/lang'
@@ -34,7 +33,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 // Check both languages and all translated datapack messages as part of the normal build.
 def checkLanguage = tasks.register('checkLanguage') {
     def lang = file('src/main/resources/assets/hc5core/lang')
-    def functions = fileTree('prototype/datapack/data') { include '**/*.mcfunction' }
+    def functions = fileTree('src/main/resources/data') { include '**/*.mcfunction' }
     inputs.dir(lang)
     inputs.files(functions)
     doLast {

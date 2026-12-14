@@ -2,7 +2,7 @@
 
 ## Código y datos
 
-Gradle reúne el código Java de `src/main/` y las funciones de `prototype/datapack/data/` en el JAR. Java calcula y persiste la progresión, registra la configuración y aplica el daño original. Las funciones empaquetadas distribuyen las variantes, aplican sus atributos, ejecutan sus habilidades y ofrecen el laboratorio.
+Gradle reúne el código Java de `src/main/` y las funciones de `src/main/resources/data/` en el JAR. Java calcula y persiste la progresión, registra la configuración y aplica el daño original. Las funciones empaquetadas distribuyen las variantes, aplican sus atributos, ejecutan sus habilidades y ofrecen el laboratorio.
 
 Al abrir el mundo, `VariantProfiles` publica las secciones del TOML en el almacenamiento de comandos. Cada cambio de valores incrementa una revisión persistida. La misma función de aplicación sirve para la clasificación inicial y para actualizar una entidad cercana con una revisión anterior. El daño base sigue disponible en `hc5.base` y se aplica una vez en el evento de daño.
 

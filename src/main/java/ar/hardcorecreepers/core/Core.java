@@ -46,7 +46,8 @@ public final class Core {
     private static final VariantProfiles profiles = new VariantProfiles();
     private final Progression progression = new Progression(profiles);
     private volatile boolean profilesChanged;
-    private int profileRevision;
+    private int profileRevision, publishedPoints = -1;
+    private boolean publishedDamage;
     private boolean setupPending;
 
     public Core(ModContainer container, IEventBus modBus) {
@@ -186,7 +187,7 @@ public final class Core {
                 choice.save(source.getServer());
                 setupPending = false;
                 profiles.balance = choice;
-                profileRevision = profiles.publish(source.getServer());
+                syncProfiles(source.getServer(), true);
                 source.sendSuccess(() -> Component.translatable("hc5core.profile.applied",
                     Component.translatable("hc5core.profile." + choice.id())), true);
                 return 1;
@@ -194,6 +195,12 @@ public final class Core {
         }
         event.getDispatcher().register(menu);
         AiLab.register(event, profiles);
+        event.getDispatcher().register(Commands.literal("hc5core_sync")
+            .requires(source -> source.hasPermission(2))
+            .executes(ctx -> {
+                syncProfiles(ctx.getSource().getServer(), false);
+                return 1;
+            }));
         event.getDispatcher().register(Commands.literal("hc5core_choose")
             .requires(source -> source.hasPermission(2))
             .executes(context -> profiles.choose(context.getSource())));
@@ -229,7 +236,7 @@ public final class Core {
     private void start(ServerStartedEvent event) {
         setupPending = Balance.needsSetup(event.getServer());
         profiles.balance = Balance.load(event.getServer());
-        profileRevision = profiles.publish(event.getServer());
+        syncProfiles(event.getServer(), true);
         progression.start(event.getServer());
     }
 
@@ -257,13 +264,29 @@ public final class Core {
     private void tick(ServerTickEvent.Pre event) {
         MinecraftServer server = event.getServer();
         if (server.getScoreboard().getObjective(SYSTEM) == null) return;
-        if (profilesChanged) {
-            profilesChanged = false;
-            profileRevision = profiles.publish(server);
-        }
         write(server.getScoreboard(), "#core", 1);
-        write(server.getScoreboard(), "#profile_revision", profileRevision);
         progression.update(server);
+        boolean force = profilesChanged;
+        profilesChanged = false;
+        syncProfiles(server, force);
+    }
+
+    private void syncProfiles(MinecraftServer server, boolean force) {
+        var board = server.getScoreboard();
+        int manual = read(board, "#override", -1);
+        int points = manual >= 0 ? Math.min(250, manual)
+            : Growth.points(Progression.day(board), profiles.balance.rate,
+                Math.min(profiles.difficultyCap.get(), profiles.balance.cap));
+        boolean damage = read(board, "#growth_damage", 1) == 1;
+        if (force || points != publishedPoints || damage != publishedDamage) {
+            profileRevision = profiles.publish(server, points, damage);
+            publishedPoints = points;
+            publishedDamage = damage;
+        }
+        if (board.getObjective(SYSTEM) != null) {
+            write(board, "#d", points);
+            write(board, "#profile_revision", profileRevision);
+        }
     }
 
     public static Creeper managedExplosion(DamageSource source) {
@@ -280,8 +303,7 @@ public final class Core {
         var board = creeper.getServer().getScoreboard();
         int fallback = creeper.getTags().contains("hc4_normal") ? 150 : 100;
         int base = read(board, creeper, "hc5.base", fallback);
-        int factor = creeper.getTags().contains("hc4_special") ? read(board, "#factor", 1000) : 1000;
-        double multiplier = base * factor / 100000.0;
+        double multiplier = base / 100.0;
         event.setNewDamage((float) (event.getNewDamage() * multiplier));
     }
 

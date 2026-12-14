@@ -1,0 +1,92 @@
+// Run with Node 20+ from the repository root. Only explicitly listed files ship.
+import {readFileSync,readdirSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const out='build/wiki/', assets='src/main/resources/assets/hc5core/', core='src/main/java/ar/hardcorecreepers/core/'
+const read=f=>readFileSync(f,'utf8')
+mkdirSync(out+'media',{recursive:true})
+const copy=(from,to)=>copyFileSync(from,out+to)
+copy('wiki/index.html','index.html')
+for(const file of ['Jersey10-Regular.ttf','OFL.txt'])copy('wiki/fonts/'+file,file)
+
+// Keep the standalone build usable from file:// without an HTTP server.
+function bundle(target,folder,files){
+ const parts=files.map(file=>read('wiki/'+folder+'/'+file).trimEnd())
+ writeFileSync(out+target,parts.join(target.endsWith('.js')?'\n;\n':'\n\n')+'\n')
+}
+bundle('style.css','styles',['base.css','pages.css','bestiary.css','controls.css','navigation.css','cover.css'])
+bundle('cover.js','src/cover',['title.js','valley.js'])
+bundle('app.js','src',[
+ 'shared.js','navigation.js','panoramas.js','stats.js','pages/bestiary.js','pages/progression.js',
+ 'pages/achievements.js','pages/book.js','record.js','pages/commands.js','pages/tuning.js','pages/settings.js','pages/install.js','router.js'
+])
+const media=(from,to)=>copy(from,'media/'+to)
+
+for(const f of ['indice.png','diploma-sala.png','atributos-tempestad.png','progresion-tempestad.png'])media('assets/bestiario/'+f,f)
+media('assets/musica/Punto-de-fuga-final.mp3','punto-de-fuga.mp3')
+for(const f of ['bestiary','ultimo_siseo','diploma'])media(assets+'textures/item/'+f+'.png',f+'.png')
+for(const id of ['book','gunpowder'])media('wiki/media/'+id+'.png',id+'.png')
+media(assets+'textures/item/goals/38.png','locked.png')
+const ribbons=[...read(core+'client/BookRibbon.java').matchAll(/new int\[\]\{([^}]+)\}/g)].map(m=>m[1].split(',').map(Number))
+assert.equal(ribbons.length,3)
+const days=read(core+'WorldDays.java')
+const unlock=Object.fromEntries([...days.matchAll(/case "(\w+)" -> (\d+);/g)].map(([,k,n])=>[k,+n]))
+const curve=[...days.split('SPECIALS =')[1].split('};')[0].matchAll(/\{(\d+),\s*(\d+)\}/g)].map(([,x,y])=>[+x,+y])
+assert.equal(curve.length,7)
+const profiles=read(core+'VariantProfiles.java')
+const difficulty=[...days.split('DIFFICULTY =')[1].split('};')[0].matchAll(/\{(\d+),\s*(\d+)\}/g)].map(([,x,y])=>[+x,+y])
+const balance=read(core+'Balance.java')
+const presets=[...balance.matchAll(/^    (VANILLA|ADVANCED|HARDCORE|CUSTOM)\(([\d., ]+)\)/gm)].map(([,id,values])=>{
+  const [health,,duration,rate,cap,specials,...growth]=values.split(',').map(Number)
+  assert.equal(growth.length,4)
+  return {id:id.toLowerCase(),health,duration,rate,cap,specials,growth}
+})
+const hits=Object.fromEntries([...balance.matchAll(/case "(\w+)" -> vanilla \? ([.\d]+) : ([.\d]+);/g)].map(([,id,v,a])=>[id,[+v,+a,1,1]]))
+assert.equal(presets.length,4)
+assert.equal(difficulty.length,10)
+const monsters=[...profiles.matchAll(/new Settings\(builder, "(\w+)", ([\d., ]+)\)/g)].map(([,id,nums],index)=>{
+  const [hp,speed,range,scale,resist,damage,power,fuse]=nums.split(',').map(Number)
+  assert.ok(unlock[id] && fuse>0 && hp>0)
+  media('assets/variantes/'+id+'.png',id+'.png')
+  for(const ext of ['.mp4','.webp'])media('assets/bestiario/explosiones/'+id+ext,id+ext)
+  assert.ok(hits[id])
+  return {id,day:unlock[id],hp,speed,range,resist,scale,power,damage,hits:hits[id],fuse:fuse/20,goal:index===10?41:28+index}
+}).sort((a,b)=>a.day-b.day)
+assert.equal(monsters.length,11)
+const settings=read(core+'GoalSettings.java')
+const targets=settings.match(/TARGETS = \{([^}]+)\}/)[1].split(',').map(Number)
+assert.equal(targets.length,44)
+// Keep save IDs stable. The book defines the order seen by players.
+const categorySource=read(core+'client/BestiaryScreen.java').split('CATEGORIES =')[1].split('};')[0]
+const categories=[...categorySource.matchAll(/\{([\d, ]+)\}/g)].map(([,row])=>row.split(',').map(Number))
+const order=categories.flat()
+assert.deepEqual([...order].sort((a,b)=>a-b),targets.slice(1).map((_,i)=>i+1))
+const version=read('build.gradle').match(/^version = '([^']+)'/m)[1]
+const functions=readdirSync('src/main/resources/data/hc5/function',{recursive:true})
+  .filter(f=>f.endsWith('.mcfunction')).map(f=>f.replaceAll('\\','/').slice(0,-11)).sort()
+const spawnSource=read(core+'SpawnWeights.java')
+const preferred=Object.fromEntries([...spawnSource.matchAll(/case "(\w+)" -> Set\.of\(([^)]+)\)/g)]
+  .map(([,id,items])=>[id,JSON.parse('['+items+']')]))
+assert.ok(monsters.every(m=>preferred[m.id]?.length))
+const data={monsters,curve,difficulty,presets,ribbons,version,functions,preferred}
+for(const [lang,file] of [['es','es_ar'],['en','en_us']]){
+  const loc=JSON.parse(read(assets+'lang/'+file+'.json'))
+  const get=k=>{assert.ok(loc['hc5core.'+k],k);return loc['hc5core.'+k]}
+  const entries={}
+  for(const {id} of monsters) entries[id]=[get('variant.'+id),...['desc','skill','tip'].map(k=>get('book.'+k+'.'+id))]
+  const goals=targets.slice(1).map((target,i)=>{
+    const id=i+1
+    const group=categories.findIndex(ids=>ids.includes(id))
+    const position=order.indexOf(id)+1
+    if(group===4)return {id,group,position,hint:get('book.hint.'+id)}
+    const [name,task,reward]=['name','task','reward'].map(k=>get('book.goal.'+id+'.'+k).replaceAll('%s',target))
+    if(lang==='es'){
+      const sprite=id===42?'wiki/media/goal42.png':assets+'textures/item/goals/'+id+'.png'
+      media(sprite,'goal'+id+'.png')
+    }
+    return {id,group,position,name,task,reward}
+  })
+  assert.deepEqual([0,1,2,3,4].map(n=>goals.filter(g=>g.group===n).length),[7,11,11,11,3])
+  data[lang]={entries,goals}
+}
+writeFileSync(out+'data.js','const guide = '+JSON.stringify(data,null,1)+';\n')
+console.log('Wiki ES/EN · 11 entries · 40 public goals + 3 hints')

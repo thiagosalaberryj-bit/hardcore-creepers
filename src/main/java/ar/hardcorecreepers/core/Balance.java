@@ -7,16 +7,20 @@ import net.minecraft.server.MinecraftServer;
 
 /** World-local modifiers. Never copy effective values back into the user's TOML. */
 public enum Balance {
-    VANILLA(.60, .35, .55, .65, 100, .68),
-    ADVANCED(.82, .68, .78, .85, 175, .85),
-    HARDCORE(1, 1, 1, 1, 250, 1),
-    CUSTOM(1, 1, 1, 1, 250, 1);
+    VANILLA(.60, .35, .55, .65, 100, .68, 10, 5, 0, 0),
+    ADVANCED(.82, .68, .78, .85, 175, .85, 25, 15, 5, 0),
+    HARDCORE(1, 1, 1, 1, 250, 1, 40, 25, 10, 5),
+    CUSTOM(1, 1, 1, 1, 250, 1, 0, 0, 0, 0);
 
     private static final ResourceLocation STORAGE = ResourceLocation.fromNamespaceAndPath("hc5core", "balance");
     final double health, penetration, duration, rate, specials;
-    final int cap;
+    public final int cap;
+    final Growth growth;
+    public double pace() { return rate; }
 
-    Balance(double health, double penetration, double duration, double rate, int cap, double specials) {
+    Balance(double health, double penetration, double duration, double rate, int cap, double specials,
+            double hpGain, double damageGain, double speedGain, double fuseCut) {
+        growth = new Growth(hpGain, damageGain, speedGain, fuseCut);
         this.health = health;
         this.penetration = penetration;
         this.duration = duration;

@@ -53,9 +53,8 @@ final class Progression {
         int previous = Core.read(board, "#calendar_day", day);
         Core.write(board, "#calendar_day", day);
         // Profile pace affects stats only. Unlocks always follow the shared calendar.
-        int statDay = 1 + (int)Math.floor((day - 1) * profiles.balance.rate);
         Core.write(board, "#auto_appearance", WorldDays.difficulty(day));
-        Core.write(board, "#auto_stats", WorldDays.difficulty(statDay));
+        Core.write(board, "#auto_stats", Growth.points(day, profiles.balance.rate, profiles.balance.cap));
         Core.write(board, "#stat_cap", Math.min(profiles.balance.cap, profiles.difficultyCap.get()));
         if (!first && automatic && day > previous && Core.read(board, "#enabled", 1) == 1
             && profiles.notifications.get() && profiles.newUnlock(previous, day)) {

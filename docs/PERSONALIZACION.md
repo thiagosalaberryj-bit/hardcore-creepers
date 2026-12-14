@@ -41,11 +41,26 @@ Para aislar los ajustes de una partida, cerrala y copiá el TOML de servidor a s
 
 ## Progresión
 
+El crecimiento empieza el día que se desbloquea cada variante. Al completar la mitad de los puntos que le quedan hasta el tope de su perfil, alcanza la mitad del cambio previsto.
+
+| Perfil | Día del tope | Vida | Daño | Velocidad en terreno llano | Mecha |
+|---|---:|---:|---:|---:|---:|
+| Vanilla | 77 | +10 % | +5 % | Sin cambio | Sin cambio |
+| Avanzado | 104 | +25 % | +15 % | +5 % | Sin cambio |
+| Hardcore | 150 | +40 % | +25 % | +10 % | −5 % |
+| Personalizado | 150 | Configurable | Configurable | Configurable | Configurable |
+
+Flashbang conserva su vida base. Las mechas de un segundo o menos se mantienen y las demás nunca bajan de un segundo por progresión. El daño progresivo viene activo. Podés desactivarlo con `/function hc5:config/escalado_dano_off` y restaurarlo con `/function hc5:config/escalado_dano_on`. El interruptor se guarda por mundo.
+
 La sección `[progression]` controla el modo automático. Los niveles manuales del laboratorio siguen disponibles.
 
 | Campo | Predeterminado | Uso |
 |---|---|---|
 | `initialDifficulty` | 0 | Progreso inicial entre 0 y 500. Configuralo antes de iniciar el mundo por primera vez. No reinicia partidas existentes. |
+| `healthGain` | 0.0 | Personalizado. Aumento máximo de vida del 0 al 200 %. |
+| `damageGain` | 0.0 | Personalizado. Aumento máximo del daño del 0 al 200 %. |
+| `speedGain` | 0.0 | Personalizado. Aumento máximo de velocidad del 0 al 100 %. |
+| `fuseReduction` | 0.0 | Personalizado. Reducción de la mecha del 0 al 50 %. |
 | `difficultyCap` | 250 | Tope de las estadísticas entre 0 y 250. |
 | `appearanceCap` | 500 | Limita la frecuencia base de especiales según el día equivalente de la curva de dificultad. El calendario sigue avanzando. Una vez habilitadas las especiales, la curva de referencia comienza en el 7 %. |
 | `progressionRate` | 1.0 | Velocidad entre 0 y 100, con precisión de milésimas. 0 pausa, 0.5 avanza a la mitad y 2 duplica la velocidad. Solo afecta al avance futuro. |

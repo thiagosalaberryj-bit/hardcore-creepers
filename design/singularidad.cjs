@@ -16,23 +16,7 @@ function icon(id,rows){
     Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([n(16),n(16),Buffer.from([8,6,0,0,0])])),
       chunk('IDAT',z.deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]))
 }
-icon(41,[
-'.....kkkkkk.....',
-'...kkpvvllpkk...',
-'..kpvlkkkkvvpk..',
-'.kpvkkbkkbkkvpk.',
-'.kvkkllkkllkkvk.',
-'kpvkkllkkllkkpvk',
-'kvkkkkkllkkkkkvk',
-'kvlkkkllllkkklvk',
-'klvkkklkklkkvlpk',
-'.kvlkkkkkkklvkk.',
-'..kkvvvvvvvkk...',
-'...kggggggggk...',
-'..kgkbkkkkbkgk..',
-'.kggggggggggggk.',
-'.kbbbbbbbbbbbbk.',
-'..kkkkkkkkkkkk..'])
+// Trophy 41 shares its plinth with the other trophies in collectibles.cjs.
 icon(42,[
 '............v...',
 '...........vlv..',

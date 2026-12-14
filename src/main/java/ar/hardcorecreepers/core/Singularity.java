@@ -32,10 +32,11 @@ public final class Singularity {
     private static final Holder<SoundEvent> COLLAPSE = SOUNDS.register("singularity.collapse", SoundEvent::createVariableRangeEvent);
     public static final Holder<SoundEvent> IMPACT = SOUNDS.register("singularity.impact", SoundEvent::createVariableRangeEvent);
     private static final String REMAINING = "hc5core:collapse_ticks";
+    private static final int SHRINK_TICKS = 11;
+    private static final int HORIZON_TICKS = 27;
     public static final int OPEN_TICKS = 13;
     public static final int CLOSE_TICKS = 5;
-    private static final int HOLD_TICKS = 20;
-    private static final int COLLAPSE_TICKS = OPEN_TICKS + HOLD_TICKS + CLOSE_TICKS;
+    private static final int COLLAPSE_TICKS = SHRINK_TICKS + HORIZON_TICKS;
     private static final ResourceLocation GROWTH = ResourceLocation.parse("hc5core:collapse");
     private static final Map<Creeper, Singularity> active = new WeakHashMap<>();
     private static final Map<ServerPlayer, Escape> escapes = new WeakHashMap<>();
@@ -59,6 +60,21 @@ public final class Singularity {
         if (collapsing(c)) {
             int ticks = data.getInt(REMAINING) - 1;
             data.putInt(REMAINING, ticks);
+            if (ticks >= HORIZON_TICKS && !c.isInvisible()) {
+                // Shrink from the actual grown size, even under a low ceiling. Each step
+                // uses the persisted base scale, so a chunk reload can resume mid-shrink.
+                int left = ticks - HORIZON_TICKS;
+                var scale = c.getAttribute(Attributes.SCALE);
+                if (scale != null) {
+                    double ratio = (double) left / (left + 1);
+                    scale.setBaseValue(.0625 + (scale.getBaseValue() - .0625) * ratio * ratio);
+                }
+            }
+            if (ticks == HORIZON_TICKS) {
+                c.setInvisible(true);
+                world.sendParticles(CreeperBlast.HORIZON.get(), c.getX(), c.getY() + 1.65, c.getZ(),
+                    0, power, HORIZON_TICKS, 0, 1);
+            }
             return ticks > 0;
         }
         data.putInt(REMAINING, COLLAPSE_TICKS);
@@ -67,16 +83,16 @@ public final class Singularity {
         c.setNoAi(true);
         c.setNoGravity(true);
         c.setInvulnerable(true);
-        c.setInvisible(true);
         c.setCustomNameVisible(false);
         c.setDeltaMovement(Vec3.ZERO);
         var scale = c.getAttribute(Attributes.SCALE);
         if (scale != null) {
-            scale.removeModifier(GROWTH);
-            scale.setBaseValue(.0625);
+            var growth = scale.getModifier(GROWTH);
+            if (growth != null) {
+                scale.removeModifier(GROWTH);
+                scale.setBaseValue(scale.getBaseValue() + growth.amount());
+            }
         }
-        world.sendParticles(CreeperBlast.HORIZON.get(), c.getX(), c.getY() + 1.65, c.getZ(),
-            0, power, COLLAPSE_TICKS, 0, 1);
         world.playSound(null, c.blockPosition(), COLLAPSE.value(), SoundSource.HOSTILE, 1.6f, 1f);
         return true;
     }

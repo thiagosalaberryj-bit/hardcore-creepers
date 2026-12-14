@@ -57,20 +57,320 @@ for(const [x,y,w] of [[8,3,3],[7,4,3],[6,5,3],[5,6,4],[5,7,6],[4,8,7],[7,9,3],[7
   rect(x,y,w,1,0xffc51b);dot(x,y,0xffffad)
 }
 save('item/goals/17')
-canvas(16,16)
-for(let y=0;y<16;y++)for(let x=0;x<16;x++){
-  const r=Math.hypot(x-7.5,y-7.5)
-  if(r<7.7)dot(x,y,r>6.7?0x111024:r<3.3?0x7ce144:
-    [0x292439,0x141426,0x352f49,0x242538][Math.round(r*2)%4])
-  if(r<6.7&&r>3.5&&Math.abs(x+y-15)<2)dot(x,y,0x585172)
+// Journal art. Left and right outlines share the same pixel grid.
+function badge(id,rows){
+  const palette={x:ink,w:0xffffff,c:0xd8fcff,t:0x66eaff,b:0x1e97d2,n:0x264188,
+    i:0xfff1cd,s:0xc2c9dd,m:0x727b98,d:0x3b3a54,y:0xffe966,g:0xf6a326,o:0x96461e,
+    h:0xff9680,r:0xf53336,a:0xb10d31,v:0x681b37,
+    L:0xd1ff70,G:0x76cc32,E:0x369237,k:0x145436,
+    W:0xffd3fa,P:0xec8bff,p:0xb44ee1,q:0x7628b1,
+    M:0x270e40,R:0x45136a,S:0x622096,Y:0x9036cb,
+    T:0xe3d1bc,H:0xb9a294,J:0x796963,N:0x252442,
+    A:0x100b21,B:0x7244bb,C:0xb684fc,D:0xeadcff,F:0x34235e,U:0x455f85,Z:0x293957}
+  canvas(16,16)
+  if(rows.length!==16)throw Error('Badge height '+id)
+  rows.forEach((row,y)=>{
+    if(row.length!==16)throw Error('Badge '+id+' row '+y)
+    ;[...row].forEach((key,x)=>{
+      if(key==='.')return
+      if(!(key in palette))throw Error('Unknown color '+key)
+      dot(x,y,palette[key])
+    })
+  })
+  save(typeof id==='number'?'item/goals/'+id:'item/'+id)
 }
-rect(6,6,1,1,ink);rect(9,6,1,1,ink);rect(7,8,2,1,ink);dot(6,9,ink);dot(9,9,ink)
-save('item/ultimo_siseo')
-canvas(16,16)
-rect(3,1,10,12,ink);rect(4,2,8,9,0xffc938);rect(4,2,8,1,gold[5]);face(4,2,1,ink)
-rect(1,12,14,4,ink);rect(2,13,12,2,0xfac44e);rect(2,13,12,1,0xffeb75)
-for(const x of [1,14]){rect(x,4,1,5,0x53dfff);rect(x==1?0:15,7,1,4,0xbbffff)}
-save('item/trophy_tempestad_gold')
+// Half a heart of health.
+badge(18,[
+ '................',
+ '...xxxx..xxxx...',
+ '..xhhhhxxmmmdx..',
+ '.xhwwhhrxssmmdx.',
+ '.xhwhrrrmsssmdx.',
+ '.xhrrrrrmssmmdx.',
+ '.xhrrrrrmssmmdx.',
+ '.xarrrrammmmddx.',
+ '..xarrrammmddx..',
+ '...xarramdddx...',
+ '....xaramddx....',
+ '.....xaamdx.....',
+ '......xvdx......',
+ '.......xx.......',
+ '................',
+ '................'
+])
+// Three stars over a crescent for the three variants in one night.
+badge(25,[
+ '.....xxxxxx.....',
+ '...xxnnnnnnxx...',
+ '..xnntnnnynnmx..',
+ '.xnntnnnywynnnx.',
+ '.xntcnnnnynnnnx.',
+ 'xntwcnnnnnnntnnx',
+ 'xnwwcnnnntntwtnx',
+ 'xnwwwnnnnwnntnnx',
+ 'xnwwwcnnnnnnnnnx',
+ 'xnwwwwcnnnnnctnx',
+ 'xntwwwwwccwwtnnx',
+ '.xntcwwwwwctnnx.',
+ '.xnnntttttnnnnx.',
+ '..xnnnnnnnnnnx..',
+ '...xxnnnnnnxx...',
+ '.....xxxxxx.....'
+])
+badge(26,[
+ '.....xxxxxx.....',
+ '...xxwwwwwwxx...',
+ '..xwwwiiiiiisx..',
+ '.xwwiiiiiiiissx.',
+ '.xwiiiiiiiiissx.',
+ '.xiiissiiiisssx.',
+ '.xiixxxiixxxisx.',
+ '.xsxxxxiixxxxsx.',
+ '.xsxxxxssxxxxsx.',
+ '..xisssxxsssix..',
+ '..xmsixxxxismx..',
+ '...xxiiiiiixx...',
+ '....xixssxix....',
+ '....xsxssxsx....',
+ '.....xxxxxx.....',
+ '................'
+])
+// Survivor's gilded heart. A dark inner line keeps the two silhouettes distinct.
+badge(27,[
+ '...xxxx..xxxx...',
+ '..xyyyyxxyyyyx..',
+ '.xyxxxxxxxxxxyx.',
+ 'xyxhwhhxxhhhaxyx',
+ 'xyxwrrrrrrrrrxyx',
+ 'xyxhrrrrrrrrrxyx',
+ 'xgxrrrrrrrrraxyx',
+ 'xgxarrrrrraaaxgx',
+ '.xgxarrrraaaxgx.',
+ '..xgxarraaaxgx..',
+ '...xgxaaaaxgx...',
+ '....xgxvvxgx....',
+ '.....xgxxgx.....',
+ '......xggx......',
+ '.......xx.......',
+ '................'
+])
+// The plinths use the same four rows for every trophy.
+function trophy(id,top){
+  badge(id,[...top,
+    '...xxxxxxxxxx...',
+    '..xmyyyyyyyymx..',
+    '..xdoggggggodx..',
+    '...xxxxxxxxxx...'
+  ])
+}
+// Normal · carved grass block
+trophy(28, [
+ '................',
+ '................',
+ '....xxxxxxxx....',
+ '...xLLLLLLLEx...',
+ '...xLGLGGGGEk...',
+ '...xGxxGGxxEk...',
+ '...xGxxGGxxGk...',
+ '...xGGGxxGGEk...',
+ '...xGGxxxxGEk...',
+ '...xEGxGExEEk...',
+ '...xEEGEGEEEk...',
+ '....xxkkkkxx....'
+])
+// Acechador · gold dust
+trophy(29, [
+ '.............g..',
+ '..g.........gyg.',
+ '.gyg........g...',
+ '..gxxxxxxxxxx...',
+ '...xwiyyyyygx...',
+ '...xyxxyyxxgx.g.',
+ '.g.xyxxyyxxgx...',
+ '...xyyyxxyygx...',
+ '...xyyxxxxggx.g.',
+ '.g.xggxggxgoxgyg',
+ 'gyg.xgggggox..g.',
+ '.g...xoooox.....'
+])
+// Emboscador · canopy and trailing vines
+trophy(30, [
+ '........xx......',
+ '..xxx..xLExxxx..',
+ '..xGLxxLGxGLGx..',
+ '.xxxGLGGEGGExxx.',
+ 'xLGGEEEkkEELGLGx',
+ '.xGkGLLGGLLEGEx.',
+ '.xExkxxGGxxkkGx.',
+ '.xkxGxxEGxxGxEx.',
+ '..kxEEExxGEEkx..',
+ '.xGkxExxxxExxGx.',
+ '..xxkExEExEkxEx.',
+ '..x.xkkEEkkx.x..'
+])
+// Demoledor · ash column
+trophy(31, [
+ '......xxxx......',
+ '...xxxTTTHxxx...',
+ '..xTTHHHHHHTHx..',
+ '..xHHxxHHxxHJx..',
+ '.xTHHxxHHxxHHJx.',
+ 'xTHJHHHxxHHJTHJx',
+ 'xHJJHHxxxxHHHJJx',
+ '.xxJJHxHHxHJJxx.',
+ '...xxxHHJJxxx...',
+ '.....xTHHJx.....',
+ '..xx.xTHHJx.xx..',
+ '.xTHxTHJJHHxHJx.'
+])
+// Cazador · bionic eye
+trophy(32, [
+ '................',
+ '................',
+ '...xxxxxxxxxx...',
+ '...xGGGEGEGEx...',
+ '...xGEGEssmmx...',
+ '...xExxEsrrdx...',
+ '...xExxEmrrdx...',
+ '...xEEExxdddx...',
+ '...xkExxxxEkx...',
+ '...xEkxEExEkx...',
+ '...xkEEEEkkkx...',
+ '....xkkkkkkx....'
+])
+// Kamikaze · burning trail
+trophy(33, [
+ '........x.......',
+ '.......xrx......',
+ '......xrgx..x...',
+ '...x..xygrxxrx..',
+ '..xrxxyiygxrrx..',
+ '..xggyyyyyyygx..',
+ '.xrgyxxyyxxygrx.',
+ '.xryyxxyyxxyyrx.',
+ 'xrgyyyyxxyyyygrx',
+ 'xrgyyyxxxxyyygrx',
+ '.xrggyxggxyggrx.',
+ '..xrrggggggrrx..'
+])
+// Fantasma · floating veil and soul flames
+trophy(34, [
+ '.....xxxxxx.....',
+ '....xwcccctx....',
+ '...xwcctttttx...',
+ '...xcttttttbx...',
+ '.t.xcxxttxxtx.t.',
+ '.tcxtxxttxxbxct.',
+ 'ct.xtttxxttbx.tc',
+ 'twxttbxxxxbbxtwt',
+ 'bt.xbtxttxtbx.tb',
+ '.b.xtttttbtbx.b.',
+ '...xtbxbtxbtx...',
+ '...xbx.xtx.xb...'
+])
+// Corruptor · drifting miasma
+trophy(35, [
+ '.........pY.....',
+ '......pp..Y.....',
+ '.....YYYYS......',
+ '..pY.YSSRS.YY...',
+ '.YYSYSRRRRSYpY..',
+ '.SSRRWWRRWWRSY..',
+ '.RRRRDDMMDDRRR..',
+ '.YSSMMMWWMMMSYS.',
+ 'YSSMMMWWWWMMRRSR',
+ 'SRRMRRWMMWRRMMRM',
+ '.MMMRSSRRSSMMMM.',
+ '....MMMMMMMM....'
+])
+// Tempestad · thunderhead
+const thunderhead = [
+ '................',
+ '......xxxx......',
+ '.....xwssmx.....',
+ '..xxxsmUUUmxxx..',
+ '.xssmUUUUUUsmmx.',
+ '.xmUUwwUUwwmUUx.',
+ 'xsmUUccUUccUUmUx',
+ 'xmUUUUUwwUUUUUZx',
+ 'xUUUZZwwwwZZUUZx',
+ '.xZZZZwZZwZZZZx.',
+ '..xxxZZZZZZxxx..',
+ '.....xxxxxx.....'
+]
+trophy(36, thunderhead)
+const gilded = {s:'i',m:'y',U:'g',Z:'o',c:'i'}
+trophy('trophy_tempestad_gold', thunderhead.map(row => row.replace(/[smUZc]/g, key => gilded[key])))
+// Flashbang · lantern
+trophy(37, [
+ '......xxxx......',
+ '.....xyggyx.....',
+ '.....xg..gx.....',
+ '...xxxyyyyxxx...',
+ '..xiyyyyyyyygx..',
+ '...xgwwwwwwgx...',
+ '.y.xwxxwwxxwx.y.',
+ 'ywyxwxxwwxxwxywy',
+ '.y.xcwwxxwwcx.y.',
+ '...xcwxxxxwcx...',
+ '..xygcxccxcgyx..',
+ '..xggyyyyyyggx..'
+])
+// Singularidad · crystal sphere
+trophy(41, [
+ '......AAAA......',
+ '....ABCCDDBA....',
+ '...ACwCAAACBABB.',
+ '...AwAAAAAACACCB',
+ '..ACADDAADDABACB',
+ '..ACADDAADDACACB',
+ '..ABAAADDAAACDB.',
+ '.BABAADDDDAADB..',
+ 'BCBABADAADCDB...',
+ 'BC.ACBACDDBA....',
+ '.BCDDDDBBBBA....',
+ '..BBBBAAAA......'
+])
+// Punto de fuga · indigo vinyl
+badge('ultimo_siseo', [
+ '.....xxxxxx.....',
+ '...xxNmmNNNxx...',
+ '..xNmmNNNNNNNx..',
+ '.xNmNNNNNNNNNNx.',
+ '.xmNxxLLLLxxNNx.',
+ 'xNmxxLLLLLGxxNNx',
+ 'xNNxLxxLLxxGxNNx',
+ 'xNNxLxxLLxxGxNNx',
+ 'xNNxLGGxxGGExNNx',
+ 'xNNxGGxxxxGExNNx',
+ 'xNNxxGxGGxExxNNx',
+ '.xNNxxEEEExxNNx.',
+ '.xNNNNNNNNNNNNx.',
+ '..xNNNNNNNNNNx..',
+ '...xxNNNNNNxx...',
+ '.....xxxxxx.....'
+])
+// Secret achievement lock
+badge(38,[
+ '.....xxxxxx.....',
+ '....xwssssmx....',
+ '...xwsmmmmmdx...',
+ '...xsx....xdx...',
+ '...xsx....xdx...',
+ '...xsx....xdx...',
+ '..xxxxxxxxxxxx..',
+ '.xyyyyyyyyyyygx.',
+ '.xyggggxxggggox.',
+ '.xygggxxxxgggox.',
+ '.xygggxxxxgggox.',
+ '.xyggggxxggggox.',
+ '.xyggggxxggggox.',
+ '.xgooooooooooox.',
+ '..xxxxxxxxxxxx..',
+ '................'
+])
+
+
 canvas(16,16)
 rect(0,2,16,12,ink);rect(1,3,14,10,0xcb8328);rect(2,4,12,8,0x494083)
 for(const x of [3,7,11]){rect(x,7,3,5,0x7ac64d);dot(x,8,ink);dot(x+2,8,ink);dot(x+1,9,ink)}

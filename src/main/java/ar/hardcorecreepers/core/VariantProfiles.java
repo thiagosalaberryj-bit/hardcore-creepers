@@ -18,6 +18,7 @@ final class VariantProfiles {
     final ModConfigSpec.IntValue difficultyCap;
     final ModConfigSpec.IntValue appearanceCap;
     final ModConfigSpec.DoubleValue progressionRate, minimumNormal, newVariantWeight;
+    final ModConfigSpec.DoubleValue healthGain, damageGain, speedGain, fuseReduction;
     final ModConfigSpec.IntValue bonusDays, studyKills;
     final ModConfigSpec.BooleanValue notifications;
     final GoalSettings goals;
@@ -38,6 +39,14 @@ final class VariantProfiles {
             .defineInRange("appearanceCap", 500, 0, 500);
         progressionRate = builder.comment("Multiplier for future progression. 0 pauses it, 1 is normal.")
             .defineInRange("progressionRate", 1.0, 0, 100);
+        healthGain = builder.comment("Custom profile only. Maximum extra health in percent. Flashbang keeps its base health.")
+            .defineInRange("healthGain", 0.0, 0, 200);
+        damageGain = builder.comment("Custom profile only. Maximum extra explosion damage in percent.")
+            .defineInRange("damageGain", 0.0, 0, 200);
+        speedGain = builder.comment("Custom profile only. Maximum additional ground speed in percent.")
+            .defineInRange("speedGain", 0.0, 0, 100);
+        fuseReduction = builder.comment("Custom profile only. Maximum percent removed from fuses longer than one second.")
+            .defineInRange("fuseReduction", 0.0, 0, 50);
         minimumNormal = builder.comment("Minimum percent of Normal rolls where Normal is eligible.")
             .defineInRange("minimumNormal", 9.0, 0, 100);
         newVariantWeight = builder.comment("Relative weight among special variants after unlocking.")
@@ -98,7 +107,34 @@ final class VariantProfiles {
         return profiles.get(id).spawning.preferredBiomes();
     }
 
-    int publish(MinecraftServer server) {
+    Growth growth(Balance preset) {
+        return preset == Balance.CUSTOM
+            ? new Growth(healthGain.get(), damageGain.get(), speedGain.get(), fuseReduction.get())
+            : preset.growth;
+    }
+
+    private CompoundTag base(String id, Balance preset, CompoundTag effects) {
+        var stats = profiles.get(id).toTag();
+        preset.tune(id, stats, effects);
+        return stats;
+    }
+
+    // Only send base attributes for defeated variants.
+    CompoundTag preview(String id) {
+        var result = new CompoundTag();
+        for (Balance preset : Balance.values()) {
+            var stats = base(id, preset, new CompoundTag());
+            var limits = growth(preset);
+            stats.putDouble("hpGain", limits.health());
+            stats.putDouble("damageGain", limits.damage());
+            stats.putDouble("speedGain", limits.speed());
+            stats.putDouble("fuseCut", limits.fuse());
+            result.put(preset.id(), stats);
+        }
+        return result;
+    }
+
+    int publish(MinecraftServer server, int points, boolean scaleDamage) {
         var storage = server.getCommandStorage();
         CompoundTag previous = storage.get(STORAGE);
         CompoundTag values = new CompoundTag();
@@ -106,8 +142,15 @@ final class VariantProfiles {
         profiles.forEach((id, settings) -> {
             settings.spawning.reload();
             var effects = settings.combat.toTag();
-            var profile = settings.toTag();
-            balance.tune(id, profile, effects);
+            var profile = base(id, balance, effects);
+            double progress = Growth.fraction(points, unlock(id), balance.rate, balance.cap);
+            var initial = new Growth.Stats(profile.getDouble("maxHealth"), profile.getInt("damagePercent"),
+                profile.getDouble("movementSpeed"), profile.getInt("fuseTicks"));
+            var scaled = growth(balance).apply(initial, id, progress, scaleDamage);
+            profile.putDouble("maxHealth", scaled.health());
+            profile.putDouble("movementSpeed", scaled.speed());
+            profile.putInt("damagePercent", scaled.damagePercent());
+            profile.putInt("fuseTicks", scaled.fuseTicks());
             abilities.put(id, effects);
             profile.putString("variant", id);
             values.put(id, profile);

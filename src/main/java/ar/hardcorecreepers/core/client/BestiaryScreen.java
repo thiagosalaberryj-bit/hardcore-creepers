@@ -1,5 +1,7 @@
 package ar.hardcorecreepers.core.client;
 
+import ar.hardcorecreepers.core.Balance;
+import ar.hardcorecreepers.core.Growth;
 import ar.hardcorecreepers.core.Bestiary;
 import ar.hardcorecreepers.core.BestiaryStats;
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
@@ -49,6 +51,8 @@ public final class BestiaryScreen extends Screen {
     private CompoundTag data;
     private int page, tab, sheet, ticks, left, right, top, span;
     private boolean details, bare;
+    private Balance previewProfile;
+    private int previewDay;
     private Section section = Section.GUIDE;
     private int category, goal;
     // IDs are persisted on the server. Group by activity without renumbering existing awards.
@@ -143,6 +147,7 @@ public final class BestiaryScreen extends Screen {
         if (target < 0 || target > ORDER.length) return;
         this.section = Section.GUIDE;
         if (target != page || section != tab) details = false;
+        previewProfile = null;
         page = target;
         tab = section;
         sheet = subpage;
@@ -202,7 +207,16 @@ public final class BestiaryScreen extends Screen {
                     link(right + (i % 2) * (span / 2 + 1), 16 + 18 * (i / 2), span / 2 - 1,
                         tr(TABS[i]), i == tab, () -> turn(page, section, 0));
                 }
+                if (tab == 0 && previewProfile != null) {
+                    growthControls();
+                    navigation();
+                    return;
+                }
                 if (showAttributes()) {
+                    if (entry().contains("preview")) link(right, 201, span - 26, tr("progression"), false, () -> {
+                        resetPreview();
+                        flip();
+                    });
                     link(right, 116, span, tr(bare ? "bare" : "equipped"), false, () -> {
                         bare = !bare;
                         rebuildWidgets();
@@ -236,7 +250,65 @@ public final class BestiaryScreen extends Screen {
     }
 
     private boolean showAttributes() {
-        return tab == 0 && !details && entry().contains("hit3");
+        return tab == 0 && previewProfile == null && !details && entry().contains("hit3");
+    }
+
+    private void resetPreview() {
+        previewProfile = Balance.valueOf(data.getString("profile").toUpperCase(java.util.Locale.ROOT));
+        previewDay = data.getInt("day");
+    }
+
+    private void growthControls() {
+        link(right, 54, span, Component.translatable("hc5core.profile." + previewProfile.id()), true, () -> {
+            Balance[] all = Balance.values();
+            previewProfile = all[(previewProfile.ordinal() + 1) % all.length];
+            flip();
+        });
+        for (int step : new int[]{-10, -1, 1, 10}) {
+            int offset = step == -10 ? 0 : step == -1 ? 22 : step == 1 ? span - 39 : span - 21;
+            link(right + offset, 73, Math.abs(step) == 10 ? 21 : 17,
+                Component.literal((step > 0 ? "+" : "") + step), false, () -> {
+                    previewDay = Math.clamp(previewDay + step, 1, Math.max(data.getInt("day"), Math.max(150, entry().getInt("unlock"))));
+                    rebuildWidgets();
+                });
+        }
+        link(right, 179, span / 2 - 1, tr("today"), false, () -> { resetPreview(); flip(); });
+        link(right + span / 2 + 1, 179, span / 2 - 1, tr("summary"), false, () -> turn(page, 0, 0));
+    }
+
+    private String[] growthValues(Growth.Stats stats) {
+        return new String[]{number(Math.round(stats.health() * 100) / 100.0),
+            "×" + number(stats.damagePercent() / 100.0),
+            number(Math.round(stats.blocksPerSecond() * 10) / 10.0), number(stats.fuseTicks() / 20.0) + "s"};
+    }
+
+    private void growthTable(GuiGraphics g) {
+        var p = entry().getCompound("preview").getCompound(previewProfile.id());
+        int unlock = entry().getInt("unlock");
+        int points = Growth.points(previewDay, previewProfile.pace(), Math.min(previewProfile.cap, data.getInt("statLimit")));
+        double portion = Growth.fraction(points, unlock, previewProfile.pace(), previewProfile.cap);
+        var base = new Growth.Stats(p.getDouble("maxHealth"), p.getInt("damagePercent"),
+            p.getDouble("movementSpeed"), p.getInt("fuseTicks"));
+        var limits = new Growth(p.getDouble("hpGain"), p.getDouble("damageGain"),
+            p.getDouble("speedGain"), p.getDouble("fuseCut"));
+        String[] initial = growthValues(base);
+        String[] current = growthValues(limits.apply(base, id(), portion, data.getBoolean("scaleDamage")));
+        center(g, tr("simDay", previewDay), right + span / 2, top + 77, INK);
+        int first = right + span - 60, last = right + span - 19;
+        center(g, tr("base"), first, top + 95, FADED);
+        center(g, tr("projected"), last, top + 95, GREEN);
+        String[] keys = {"health", "damage", "groundSpeed", "shortFuse"};
+        for (int i = 0; i < keys.length; i++) {
+            int y = top + 107 + i * 13;
+            if (i % 2 == 0) g.fill(right, y - 2, right + span, y + 10, 0x2077452d);
+            g.drawString(font, tr(keys[i]), right + 1, y, INK, false);
+            center(g, Component.literal(decimal(initial[i])), first, y, FADED);
+            center(g, Component.literal(decimal(current[i])), last, y, GREEN);
+        }
+        boolean fixed = limits.apply(base, id(), 1, data.getBoolean("scaleDamage")).equals(base);
+        meter(g, right, top + 159, span, fixed ? 0 : BestiaryStats.segments(portion, 1), GREEN);
+        center(g, previewDay < unlock ? tr("availableDay", unlock) : fixed ? tr("fixed") : tr("growthProgress", Math.round(portion * 100)),
+            right + span / 2, top + 169, FADED);
     }
 
     private void navigation() {
@@ -497,7 +569,7 @@ public final class BestiaryScreen extends Screen {
         switch (tab) {
             case 0 -> {
                 field("health", number(p.getDouble("health")));
-                field("speed", number(p.getDouble("speed")));
+                field("groundSpeed", decimal(number(Math.round(Growth.blocksPerSecond(p.getDouble("speed")) * 10) / 10.0)));
                 field("size", "×" + number(p.getDouble("size")));
                 field("follow", number(p.getDouble("follow")));
                 field("power", p.getInt("power"));
@@ -647,6 +719,7 @@ public final class BestiaryScreen extends Screen {
         for (int i = 0; i < LINES && sheet * LINES + i < lines.size(); i++) {
             g.drawString(font, lines.get(sheet * LINES + i), right, top + 58 + 11 * i, INK, false);
         }
+        if (stage >= 2 && previewProfile != null && tab == 0) growthTable(g);
         if (stage >= 2 && showAttributes()) attributes(g);
         if (stage >= 2 && tab == 3 && sheet == 0) {
             int filled = BestiaryStats.segments(entry().getInt("kills"), data.getInt("study"));
@@ -675,7 +748,8 @@ public final class BestiaryScreen extends Screen {
     private void attributes(GuiGraphics g) {
         var p = entry();
         int labelWidth = 0, valueWidth = 0;
-        String[] values = {number(p.getDouble("health")), number(p.getDouble("speed")),
+        String[] values = {number(Math.round(p.getDouble("health") * 100) / 100.0),
+            number(Math.round(Growth.blocksPerSecond(p.getDouble("speed")) * 10) / 10.0),
             Integer.toString(p.getInt("power")), number(p.getInt("fuse") / 20.0) + " s"};
         for (String key : BestiaryStats.METRICS) labelWidth = Math.max(labelWidth, font.width(tr(key)));
         for (String value : values) valueWidth = Math.max(valueWidth, font.width(value));
@@ -840,6 +914,7 @@ public final class BestiaryScreen extends Screen {
         }
         if (page == 0) overview(g);
         else variant(g);
+        if (page > 0 && showAttributes() && entry().contains("preview")) return;
         center(g, tr("page", page + 1, ORDER.length + 1), right + (span - 25) / 2, top + 205, FADED);
     }
 
@@ -849,6 +924,8 @@ public final class BestiaryScreen extends Screen {
         if (section == Section.RECORD && mx >= left && mx < left + span && my >= top + 86 && my < top + 100)
             g.renderTooltip(font, font.split(tr("encounterHint"), Math.min(185, width / 2 - 18)), mx, my);
         if (section != Section.GUIDE) return;
+        if (page > 0 && previewProfile != null && mx >= right && mx < right + span && my >= top + 54 && my < top + 70)
+            g.renderTooltip(font, font.split(tr("growthHint"), Math.min(185, width / 2 - 18)), mx, my);
         if (page > 0 && showAttributes()
             && mx >= right && mx < right + span && my >= top + 54 && my < top + 116) {
             var hint = tr(my < top + 102 ? "barsHint" : "estimateHint");

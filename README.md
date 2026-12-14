@@ -12,6 +12,10 @@ Hardcore Creepers agrega diez variantes especiales al creeper normal. Cada una t
 
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) · [Descargas en CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/all) · [Registro de cambios](CHANGELOG.md)
 
+## Wiki interactiva
+
+Desde la raíz del repositorio, ejecutá `node wiki/build.mjs` y abrí `build/wiki/index.html`. Podés comparar variantes, ver las explosiones y consultar los comandos en español o inglés. [Compilación, pruebas y despliegue en Vercel](wiki/README.md).
+
 ## Instalar
 
 1. Creá un perfil de Minecraft Java **1.21.1** con **NeoForge 21.1.265**.
@@ -59,8 +63,7 @@ El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita
 
 - [Diseño del mod](docs/DESIGN_SPEC.md) · variantes, estadísticas y habilidades.
 - [Cómo contribuir](CONTRIBUTING.md) · reportes, propuestas y pull requests en GitHub.
-- [Archivos históricos](archive/README.md) · inventario y procedencia del prototipo.
 
 ## Licencia
 
-El código y los datos propios de Hardcore Creepers se distribuyen bajo la [licencia MIT](LICENSE). Los archivos originales archivados, las herramientas y las dependencias de terceros conservan sus licencias y condiciones de origen.
+El código y los datos propios de Hardcore Creepers se distribuyen bajo la [licencia MIT](LICENSE). Las herramientas y las dependencias de terceros conservan sus licencias y condiciones de origen.
