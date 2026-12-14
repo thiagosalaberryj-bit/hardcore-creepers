@@ -1,97 +1,138 @@
-# Hardcore Creepers 2.0.0 — The Bestiary Update
+# Hardcore Creepers
+**The Bestiary Update · Minecraft Java 1.21.1 · NeoForge · Java 21**
 
-**Minecraft Java 1.21.1 · NeoForge · English / Español**
+[English wiki](https://hardcore-creepers-wiki.vercel.app/en/) · [Wiki en español](https://hardcore-creepers-wiki.vercel.app/) · [GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers)
 
-A quickening heartbeat underground means a Demolisher is near. Gold sparks among the spruce trees can mean a Stalker is already tracking you. Hardcore Creepers adds ten special variants alongside the normal creeper. Each has its own warning signs, pursuit tactics and explosion.
+## English
 
-New worlds start with normal creepers. More variants join as your world progresses. By default they spawn in the Overworld. Preferred biomes increase the odds of an encounter, but an unlocked variant can appear elsewhere too.
+A heartbeat quickens underground. Gold sparks drift between the spruce trees. A hiss is only one of the ways you’ll know a creeper is nearby.
 
-### The Bestiary Update
+**Hardcore Creepers adds ten special variants alongside the normal creeper.** Each has its own warning signs, pursuit tactics and explosion. The first two days give you time to prepare. On day three, the Stalker joins the hunt.
 
-Combine **one book and one gunpowder** in any order. Right-click to check your world day, balance profile and next unlock. Spot a creeper to identify it, defeat it to reveal stats and survival tips, then reach three kills to study it and unlock its challenge. Your progress stays with your player if you lose the book.
+### Your field guide
 
-Sleeping advances the calendar. The day shown below is the earliest a variant can appear with default settings.
+Combine **one book and one gunpowder** in any order. Right-click to check the day, your balance profile and the next unlock.
 
-Open the gold bookmark to claim rewards from **43 achievements**. Collect 11 display trophies with owner names and live kill counts. Point at a statue or its plaque to see who earned it. Three secret entries start with hints.
+- Spot a variant to identify it.
+- Defeat it to reveal its stats and survival tips.
+- Defeat it three times in total to unlock its challenge.
 
-![The bestiary in game](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/bestiario/indice.png)
+Your journal tracks encounters and local spawn chances. The book estimates how much damage you’d take with your gear at three, five and eight blocks. If you lose the book, you keep your progress.
 
-### Recognize the warning signs
+![Bestiary index and world progress](https://hardcore-creepers-wiki.vercel.app/media/indice.png)
+
+### Learn the warning signs
+
+Sleeping advances the calendar. These are the earliest days each variant can appear with default settings. Biome and weather affect your chances of meeting one.
 
 | In game | First day | Warning signs |
 | --- | --- | --- |
-| ![Normal](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/normal.png) | **Normal** · 1 | Once it starts hissing, backing away will not stop the fuse. |
-| ![Stalker](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/acechador.png) | **Stalker** · 3 | Watch for gold sparks in the taiga. This small, fast creeper tracks you from a distance. |
-| ![Ambusher](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/emboscador.png) | **Ambusher** · 4 | It hides among leaves and can poison and slow you up close. |
-| ![Demolisher](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/demoledor.png) | **Demolisher** · 6 | A heartbeat speeds up as it gets closer. Get clear before the explosion launches you. |
-| ![Flashbang](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/flashbang.png) | **Flashbang** · 8 | Hear a beep in the snow? Find cover. The flash blinds you but leaves blocks intact. |
-| ![Kamikaze](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/kamikaze.png) | **Kamikaze** · 10 | Look for a red outline and flames in the desert. Its fuse lasts half a second. |
-| ![Hunter](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/cazador.png) | **Hunter** · 12 | A growl signals its charge. When you hide, it searches your last known position. |
-| ![Corruptor](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/corruptor.png) | **Corruptor** · 15 | The purple cloud lingers after the blast. Step outside before its effects refresh. |
-| ![Phantom Creeper](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/fantasma.png) | **Phantom Creeper** · 18 | Follow the blue flames to track it even when it turns invisible. |
-| ![Tempest](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/tempestad.png) | **Tempest** · 21 | Electrical charges increase its speed. Repeated activations shorten the four-second fuse down to two seconds. |
-| ![Singularity](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/singularidad.png) | **Singularity** · 24 | A tiny creeper grows as it pulls you into a spiral. Break line of sight or escape with an ender pearl before the core collapses. |
+| ![Normal](https://hardcore-creepers-wiki.vercel.app/media/normal.png) | **Normal** · 1 | Once it starts hissing, backing away will not stop the fuse. |
+| ![Stalker](https://hardcore-creepers-wiki.vercel.app/media/acechador.png) | **Stalker** · 3 | Watch for gold sparks in the taiga. This small, fast creeper tracks you from a distance. |
+| ![Ambusher](https://hardcore-creepers-wiki.vercel.app/media/emboscador.png) | **Ambusher** · 4 | It hides among leaves and can poison and slow you up close. |
+| ![Demolisher](https://hardcore-creepers-wiki.vercel.app/media/demoledor.png) | **Demolisher** · 6 | A heartbeat speeds up as it gets closer. Get clear before the explosion launches you. |
+| ![Flashbang](https://hardcore-creepers-wiki.vercel.app/media/flashbang.png) | **Flashbang** · 8 | Hear a beep in the snow? Find cover. The flash blinds you but leaves blocks intact. |
+| ![Kamikaze](https://hardcore-creepers-wiki.vercel.app/media/kamikaze.png) | **Kamikaze** · 10 | Dodge its burning trail. Sidestep at the warning sound or take it down before it lands. |
+| ![Hunter](https://hardcore-creepers-wiki.vercel.app/media/cazador.png) | **Hunter** · 12 | A growl signals its charge. When you hide, it searches your last known position. |
+| ![Corruptor](https://hardcore-creepers-wiki.vercel.app/media/corruptor.png) | **Corruptor** · 15 | The purple cloud lingers after the blast. Step outside before its effects refresh. |
+| ![Phantom Creeper](https://hardcore-creepers-wiki.vercel.app/media/fantasma.png) | **Phantom Creeper** · 18 | Follow the blue flames to track it even when it turns invisible. |
+| ![Tempest](https://hardcore-creepers-wiki.vercel.app/media/tempestad.png) | **Tempest** · 21 | Electrical charges increase its speed. Repeated activations shorten the four-second fuse down to two seconds. |
+| ![Singularity](https://hardcore-creepers-wiki.vercel.app/media/singularidad.png) | **Singularity** · 24 | A tiny creeper grows as it pulls you into a spiral. Break line of sight or escape with an ender pearl before the core collapses. |
 
-### A world that grows more dangerous
+[Compare variants and watch all 11 explosions](https://hardcore-creepers-wiki.vercel.app/en/bestiario/)
 
-On day 24, watch for a tiny creeper surrounded by violet sparks. Singularity grows as it pulls you in. When it shrinks out of sight, the black hole opens. Get clear before it collapses.
+### How much can your shield stop?
 
-Each variant starts growing stronger from its unlock day. Vanilla caps health and damage gains at 10% and 5%. Advanced also increases speed. Hardcore can shorten fuses. Check the book for your world’s actual values.
+A raised shield facing the blast blocks all of a normal creeper’s impact and 30% of a Corruptor’s. **Bulwark** adds five percentage points per level. At level V, that 30% becomes 55%. You still need to get out of the toxic cloud.
 
-Use `/hc5_profile` to choose Vanilla (10 hearts), Advanced (20), Hardcore (30) or Custom. Hearts indicate the intended player health for each profile. You keep your own health and armor. Custom uses your world settings directly. [Bestiary guide in Spanish](https://github.com/thiagosalaberryj-bit/hardcore-creepers/blob/main/docs/BESTIARIO.md)
+[Watch the same encounter with and without Bulwark](https://hardcore-creepers-wiki.vercel.app/en/libro/)
 
-Open **Mods → Hardcore Creepers → Config** to tune abilities, spawns, damage and progression. In multiplayer, server admins control balance while each player chooses local visuals and sound. To test variants, open `/function hc5:lab/menu` in a separate world with commands enabled. The lab changes rules and blocks.
+### 43 achievements and 11 trophies
+
+Claim rewards from the gold bookmark. Each variant has a trophy you can display. Look at the statue or its plaque to see the owner and their kill count.
+
+Three secret achievements start with a hint. One rewards you with the **Punto de fuga** music disc. The other two are yours to discover.
+
+![Kamikaze, Tempest and Normal trophies](https://hardcore-creepers-wiki.vercel.app/media/trofeos.png)
+
+### Set the pace
+
+Use `/hc5_profile` to choose Vanilla, Advanced, Hardcore or Custom. As the days pass, creepers can gain health, deal more damage, move faster or shorten their fuses. Check your bestiary for the values in your world.
+
+[Explore progression](https://hardcore-creepers-wiki.vercel.app/en/dias/) · [Settings and commands](https://hardcore-creepers-wiki.vercel.app/en/config/)
 
 ### Installation
 
-**Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**
+Use **Minecraft Java 1.21.1, NeoForge 21.1.265 and Java 21**. Install the same JAR in the client and server `mods` folders. Improved Mobs is optional. The mod supports English and Spanish.
 
-Install the same JAR in the client and server `mods` folders. Back up your world before updating. Your profile and elapsed time carry over, so older worlds may unlock several variants immediately. Improved Mobs is optional. The tested combination uses Improved Mobs 1.16.1 and TenshiLib 2.4.0. The mod and lab support English and Spanish per player.
+Back up your world before updating. Your profile and elapsed time carry over, so several variants may unlock immediately in an older world.
+
+[Installation and upgrade guide](https://hardcore-creepers-wiki.vercel.app/en/instalar/)
 
 ---
 
 ## Español
 
-Si escuchás un latido cada vez más rápido bajo tierra, el Demoledor está cerca. Si ves chispas doradas entre los abetos, el Acechador ya puede estar siguiéndote. Hardcore Creepers agrega diez variantes especiales al creeper normal. Cada una tiene sus propias señales, forma de perseguirte y explosión.
+Un latido se acelera bajo tierra. Entre los abetos aparecen chispas doradas. El siseo es solo una de las señales de que hay un creeper cerca.
 
-En un mundo nuevo empezás con creepers normales. Las variantes se suman a medida que avanza la partida. Por defecto aparecen en el mundo normal. Sus biomas preferidos aumentan la probabilidad de encontrarlas, pero también pueden aparecer en otros lugares.
+**Hardcore Creepers agrega diez variantes especiales al creeper normal.** Cada una tiene sus propias señales, su forma de perseguirte y su explosión. Tenés dos días para prepararte. Al tercero, el Acechador se suma a la cacería.
 
-### The Bestiary Update
+### Tu guía de campo
 
-Combiná **un libro y una pólvora** en cualquier orden. Con clic derecho podés consultar el día de tu mundo, el perfil de balance y el próximo desbloqueo. Avistá un creeper para identificarlo, derrotalo para conocer sus atributos y consejos, y alcanzá tres bajas para estudiarlo y abrir su desafío. Si perdés el libro, conservás el progreso.
+Combiná **un libro y una pólvora** en cualquier orden. Abrí el bestiario con clic derecho para consultar el día, el perfil de tu mundo y el próximo desbloqueo.
 
-Dormir adelanta el calendario. La tabla indica el primer día en que puede aparecer cada variante con los ajustes predeterminados.
+- Avistá una variante para identificarla.
+- Derrotala para revelar sus atributos y consejos de supervivencia.
+- Conseguí tres bajas de esa variante para desbloquear su desafío.
 
-Abrí el marcador dorado para cobrar los premios de **43 logros**. Coleccioná once trofeos con el nombre del dueño y su contador de bajas. Apuntá a la figura o a la placa para consultar quién la consiguió. Los tres logros secretos empiezan con una pista.
+El diario registra tus encuentros. En cada ficha podés consultar la probabilidad de aparición en tu ubicación y el daño que recibirías con tu equipo a tres, cinco y ocho bloques. Si perdés el libro, conservás tu progreso.
 
-### Cómo reconocerlos
+![Índice del bestiario y progreso del mundo](https://hardcore-creepers-wiki.vercel.app/media/indice.png)
+
+### Aprendé a reconocer las señales
+
+Dormir adelanta el calendario. La tabla indica el primer día en que puede aparecer cada variante con los ajustes predeterminados. El bioma y el clima influyen en la probabilidad de encontrarla.
 
 | En el juego | Desde el día | Señales |
 | --- | --- | --- |
-| ![Normal](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/normal.png) | **Normal** · 1 | Cuando empieza el siseo, alejarte ya no apaga la mecha. |
-| ![Acechador](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/acechador.png) | **Acechador** · 3 | Las chispas doradas lo delatan en la taiga. Es chico, rápido y te sigue desde lejos. |
-| ![Emboscador](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/emboscador.png) | **Emboscador** · 4 | Se oculta entre las hojas del bosque. De cerca puede envenenarte y ralentizarte. |
-| ![Demoledor](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/demoledor.png) | **Demoledor** · 6 | El latido se acelera con cada paso. Alejate antes de que su explosión te lance por el aire. |
-| ![Flashbang](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/flashbang.png) | **Flashbang** · 8 | Si escuchás un pitido en la nieve, buscá cobertura. El destello te deja sin visión y el terreno queda intacto. |
-| ![Kamikaze](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/kamikaze.png) | **Kamikaze** · 10 | Buscá el contorno rojo y las llamas en el desierto. Su mecha dura medio segundo. |
-| ![Cazador](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/cazador.png) | **Cazador** · 12 | Un gruñido anuncia su carrera. Si te escondés, revisa el último lugar donde te vio. |
-| ![Corruptor](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/corruptor.png) | **Corruptor** · 15 | La nube violeta permanece después de la explosión. Salí de ella para que sus efectos no se renueven. |
-| ![Fantasma](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/fantasma.png) | **Fantasma** · 18 | Seguí las llamas azules. Marcan su posición incluso cuando se vuelve invisible. |
-| ![Tempestad](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/tempestad.png) | **Tempestad** · 21 | Las cargas eléctricas lo aceleran. Cada reactivación seguida acorta su mecha de cuatro segundos hasta un mínimo de dos. |
-| ![Singularidad](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/3102dbb2ceec7a1641a180f1b8ff50a813cd235e/assets/variantes/singularidad.png) | **Singularidad** · 24 | Empieza diminuto y crece mientras te atrae en espiral. Cortá la línea de visión o escapá con una perla de ender antes del colapso. |
+| ![Normal](https://hardcore-creepers-wiki.vercel.app/media/normal.png) | **Normal** · 1 | Cuando empieza el siseo, alejarte ya no apaga la mecha. |
+| ![Acechador](https://hardcore-creepers-wiki.vercel.app/media/acechador.png) | **Acechador** · 3 | Las chispas doradas lo delatan en la taiga. Es chico, rápido y te sigue desde lejos. |
+| ![Emboscador](https://hardcore-creepers-wiki.vercel.app/media/emboscador.png) | **Emboscador** · 4 | Se oculta entre las hojas del bosque. De cerca puede envenenarte y ralentizarte. |
+| ![Demoledor](https://hardcore-creepers-wiki.vercel.app/media/demoledor.png) | **Demoledor** · 6 | El latido se acelera con cada paso. Alejate antes de que su explosión te lance por el aire. |
+| ![Flashbang](https://hardcore-creepers-wiki.vercel.app/media/flashbang.png) | **Flashbang** · 8 | Si escuchás un pitido en la nieve, buscá cobertura. El destello te deja sin visión y el terreno queda intacto. |
+| ![Kamikaze](https://hardcore-creepers-wiki.vercel.app/media/kamikaze.png) | **Kamikaze** · 10 | Evitá la estela de fuego. Al oír el aviso, corré de costado o derrotalo en el aire. |
+| ![Cazador](https://hardcore-creepers-wiki.vercel.app/media/cazador.png) | **Cazador** · 12 | Un gruñido anuncia su carrera. Si te escondés, revisa el último lugar donde te vio. |
+| ![Corruptor](https://hardcore-creepers-wiki.vercel.app/media/corruptor.png) | **Corruptor** · 15 | La nube violeta permanece después de la explosión. Salí de ella para que sus efectos no se renueven. |
+| ![Fantasma](https://hardcore-creepers-wiki.vercel.app/media/fantasma.png) | **Fantasma** · 18 | Seguí las llamas azules. Marcan su posición incluso cuando se vuelve invisible. |
+| ![Tempestad](https://hardcore-creepers-wiki.vercel.app/media/tempestad.png) | **Tempestad** · 21 | Las cargas eléctricas lo aceleran. Cada reactivación seguida acorta su mecha de cuatro segundos hasta un mínimo de dos. |
+| ![Singularidad](https://hardcore-creepers-wiki.vercel.app/media/singularidad.png) | **Singularidad** · 24 | Empieza diminuto y crece mientras te atrae en espiral. Cortá la línea de visión o escapá con una perla de ender antes del colapso. |
 
-### El mundo se vuelve más peligroso
+[Compará las variantes y mirá las once explosiones](https://hardcore-creepers-wiki.vercel.app/es/bestiario/)
 
-Desde el día 24, prestá atención a las chispas violetas. Singularidad crece mientras te atrae en espiral. Cuando se encoge hasta desaparecer, se abre el agujero negro. Alejate antes de que colapse.
+### ¿Cuánto aguanta tu escudo?
 
-Cada variante empieza a mejorar desde su desbloqueo. En Vanilla puede ganar hasta un 10 % de vida y un 5 % de daño. Avanzado también aumenta la velocidad y Hardcore puede acortar la mecha. Consultá los valores de tu mundo en el libro.
+De frente, el escudo bloquea todo el impacto de un creeper normal y el 30 % del impacto de un Corruptor. **Baluarte** suma cinco puntos porcentuales por nivel. Con Baluarte V, ese 30 % pasa al 55 %. Igual vas a tener que salir de la nube tóxica.
 
-Usá `/hc5_profile` para elegir Vanilla (10 corazones), Avanzado (20), Hardcore (30) o Personalizado. Los corazones son una referencia para elegir el desafío. Conservás tu vida y tu armadura. Personalizado usa los ajustes de tu mundo. [Guía de perfiles y configuración](https://github.com/thiagosalaberryj-bit/hardcore-creepers/blob/main/docs/PERSONALIZACION.md)
+[Mirá el mismo encuentro con y sin Baluarte](https://hardcore-creepers-wiki.vercel.app/es/libro/)
 
-En **Mods → Hardcore Creepers → Configurar** podés ajustar habilidades, apariciones, daño y progresión. En multijugador, el administrador define el balance y cada jugador elige sus efectos visuales y de sonido. Para probar los creepers, abrí `/function hc5:lab/menu` en una partida aparte con comandos. El laboratorio modifica reglas y bloques.
+### 43 logros y 11 trofeos
+
+Cobrá tus recompensas desde el marcador dorado. Cada variante tiene un trofeo que podés exhibir. Apuntá a la estatua o a su placa para ver el nombre del dueño y su contador de bajas.
+
+Tres logros secretos empiezan con una pista. Uno te da el disco **«Punto de fuga»**. Los otros dos te toca descubrirlos jugando.
+
+![Trofeos de Kamikaze, Tempestad y Normal](https://hardcore-creepers-wiki.vercel.app/media/trofeos.png)
+
+### Elegí el ritmo de tu mundo
+
+Usá `/hc5_profile` para elegir Vanilla, Avanzado, Hardcore o Personalizado. Con el paso de los días, los creepers pueden ganar vida, hacer más daño, moverse más rápido o acortar la mecha. Consultá los valores de tu mundo en el bestiario.
+
+[Explorá la progresión](https://hardcore-creepers-wiki.vercel.app/es/dias/) · [Ajustes y comandos](https://hardcore-creepers-wiki.vercel.app/es/config/)
 
 ### Instalación
 
-**Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**
+Usá **Minecraft Java 1.21.1, NeoForge 21.1.265 y Java 21**. Instalá el mismo JAR en la carpeta `mods` del cliente y del servidor. Improved Mobs es opcional. El mod está disponible en español e inglés.
 
-Instalá el mismo JAR en la carpeta `mods` del cliente y del servidor. Hacé una copia del mundo antes de actualizar. Conservás tu perfil y el tiempo acumulado. En mundos avanzados pueden desbloquearse varias variantes de inmediato. Improved Mobs es opcional. La combinación probada usa Improved Mobs 1.16.1 y TenshiLib 2.4.0. El mod y el laboratorio se muestran en español o inglés según el idioma de cada jugador.
+Hacé una copia del mundo antes de actualizar. Conservás el perfil y el tiempo acumulado, así que en mundos avanzados pueden desbloquearse varias variantes de inmediato.
+
+[Guía de instalación y actualización](https://hardcore-creepers-wiki.vercel.app/es/instalar/)
