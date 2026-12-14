@@ -24,7 +24,8 @@ try{
   const heart=await p.locator('.heart').boundingBox()
   assert.ok(Math.abs(heart.width-heart.height)<1,'Square heart')
   const logo=await p.locator('link[rel="icon"]').getAttribute('href')
-  assert.equal(logo,'media/logo.png')
+  assert.equal(logo,'media/bestiary.png')
+  assert.equal(await p.locator('link[rel="apple-touch-icon"]').getAttribute('href'),logo)
   for(const selector of ['.brand img','.footer-brand img']){
    assert.equal(await p.locator(selector).getAttribute('src'),'media/bestiary.png')
    assert.equal(await p.locator(selector).evaluate(im=>im.naturalWidth),16)
