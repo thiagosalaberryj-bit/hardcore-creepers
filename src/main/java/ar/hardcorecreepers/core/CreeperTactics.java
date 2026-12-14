@@ -23,7 +23,7 @@ public final class CreeperTactics extends Goal {
     private Variant variant;
     private UUID opponent;
     private Vec3 lastSeen, anchor;
-    private int sightTick, nextCheck, expires, side, blockedSince, waitUntil, nextDash;
+    private int sightTick, nextCheck, expires, side, blockedSince, waitUntil;
     private boolean tracking;
     private int nextRoute, retryRoute;
     private Vec3 routedPosition;
@@ -128,8 +128,7 @@ public final class CreeperTactics extends Goal {
                 }
                 yield hold("hide", waitUntil - now);
             }
-            case DEMOLEDOR, CAZADOR, TEMPESTAD, SINGULARIDAD -> false;
-            case KAMIKAZE -> d <= 7 && now >= nextDash && route(lastSeen, 1.45, 12, "dash");
+            case DEMOLEDOR, CAZADOR, TEMPESTAD, SINGULARIDAD, KAMIKAZE -> false;
             case FANTASMA -> {
                 if (!mob.isInvisible() || d < 5) yield false;
                 side *= -1;
@@ -202,10 +201,6 @@ public final class CreeperTactics extends Goal {
         else mob.getNavigation().moveTo(path, pace);
         // Ignite through the normal fuse. Do not edit blocks or bypass terrain protection.
         if (variant == Variant.DEMOLEDOR) mob.ignite();
-        if (variant == Variant.KAMIKAZE) {
-            nextDash = mob.tickCount + 40;
-            mob.playSound(SoundEvents.FIRECHARGE_USE, .65f, 1.35f);
-        }
         announce(action);
     }
 
@@ -253,9 +248,6 @@ public final class CreeperTactics extends Goal {
             if (mob.getTags().contains("hc5_ai_demo")) {
                 announce("track", Math.round(mob.distanceTo(p)));
             }
-        } else if (variant == Variant.KAMIKAZE) {
-            ((ServerLevel)mob.level()).sendParticles(ParticleTypes.SMALL_FLAME, mob.getX(), mob.getY() + .15,
-                mob.getZ(), 7, .2, .1, .2, .025);
         }
     }
 

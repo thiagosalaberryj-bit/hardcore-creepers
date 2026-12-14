@@ -134,6 +134,7 @@ final class BestiaryPages {
         var combat = profiles.combat(variant);
         page.putBoolean("tactics", profiles.enhancedAI.get() && combat.variantAI.get()
             && (variant != Variant.DEMOLEDOR || !combat.cancelable()));
+        page.putInt("block", combat.shieldBlock.get());
         page.putBoolean("cancel", combat.cancelable());
         page.putDouble("penetration", combat.penetration() * profiles.balance.penetration);
         if (combat.chargeIntervalSeconds != null) page.putInt("interval", combat.chargeIntervalSeconds.get());
@@ -154,10 +155,13 @@ final class BestiaryPages {
         private final ServerPlayer player;
         private final DamageSource source;
         private final float armor, toughness, protection;
-        private final int resistance;
+        private final int resistance, shieldLevel;
 
         Defense(ServerPlayer player) {
             this.player = player;
+            var shield = player.getMainHandItem().is(net.minecraft.world.item.Items.SHIELD)
+                ? player.getMainHandItem() : player.getOffhandItem();
+            shieldLevel = shield.is(net.minecraft.world.item.Items.SHIELD) ? Bulwark.level(shield, player.level()) : -1;
             source = player.damageSources().source(DamageTypes.PLAYER_EXPLOSION);
             armor = player.getArmorValue();
             toughness = (float) player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
@@ -168,14 +172,17 @@ final class BestiaryPages {
 
         void preview(CompoundTag page) {
             double multiplier = page.getDouble("damage");
+            int blocked = shieldLevel < 0 ? 0 : Bulwark.percent(page.getInt("block"), shieldLevel);
+            if (shieldLevel >= 0) page.putInt("shield", blocked);
             for (int distance : BestiaryStats.DISTANCES) {
                 float raw = BestiaryStats.openAir(page.getInt("power"), distance);
                 float scaled = source.type().scaling().getScalingFunction()
                     .scaleDamage(source, player, raw, player.level().getDifficulty());
+                page.putFloat("bare" + distance, (float) (mitigate(scaled, 0) * multiplier));
+                scaled -= scaled * (blocked / 100f);
                 float equipped = CombatRules.getDamageAfterAbsorb(player, scaled, source, armor, toughness);
                 // Core.damage scales the hit after mitigation and before absorption.
                 page.putFloat("hit" + distance, (float) (mitigate(equipped, protection) * multiplier));
-                page.putFloat("bare" + distance, (float) (mitigate(scaled, 0) * multiplier));
             }
         }
 

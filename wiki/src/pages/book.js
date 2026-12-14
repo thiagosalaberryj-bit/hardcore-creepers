@@ -5,8 +5,10 @@ function book(){
  <span>${img('book')}${t('1 libro','1 book')}</span>
  + <span>${img('gunpowder')}${t('1 pólvora','1 gunpowder')}</span>
  ${icon('arrow')}<span>${img('bestiary')}${t('Bestiario','Bestiary')}</span></div>
+ <div class="book-links">
+ <button type="button" id="find-bulwark" class="plain">${img('enchanted_book')}${t('Ver Baluarte en acción','See Bulwark in action')}${icon('arrow')}</button>
  ${link('instalar',t('Instalación y actualización','Installation and upgrades')+icon('arrow'),'plain')}
- </div>
+ </div></div>
  <h2>${t('Los tres marcadores','Three bookmarks')}</h2>
  <div class="panel bookmarks">
  <div class="choices">${[t('Fichas','Entries'),t('Logros','Goals'),t('Diario','Journal')].map((label,i)=>`<button data-mark="${i}" aria-controls="bookmark">${label}</button>`).join('')}</div>
@@ -15,21 +17,33 @@ function book(){
  <p class="note">${t('En el juego, usá las flechas para pasar de página, Inicio para el índice y Esc para cerrar.','In game, use the arrow keys to turn pages, Home for the index and Esc to close.')}</p>
  ${img('indice',t('Índice del libro','In-game index in Spanish'),'screen')}
  <h2>${t('Cómo completar una ficha','Completing an entry')}</h2>
- <ol>${(lang==='es'?['Antes del día de desbloqueo vas a ver un candado. Después aparece la silueta.','Mirá al creeper visible a 32 bloques o menos, sin obstáculos, para identificarlo.','Con la primera baja se revelan atributos, habilidades, hábitat y consejos. En Atributos → Progresión, tocá el perfil y usá los botones de día para comparar sin modificar tu mundo. Compará el daño estimado a 3, 5 y 8 bloques según tu equipo.','Con tres bajas se completa el estudio y se abre el desafío. Si perdés el libro, fabricá otro. El servidor conserva tu diario.']:['A lock marks future unlocks. Once eligible, each unknown variant has a silhouette.','Look directly at a visible creeper within 32 blocks with a clear line of sight.','The first kill reveals attributes, abilities, habitat and tips. In Stats → Growth, click the profile and use the day buttons to preview changes without editing your world. Compare estimated damage at 3, 5 and 8 blocks with your equipment.','Three kills complete the study and open the challenge. If you lose the book, craft another one. Your journal stays on the server.']).map(s=>`<li>${s}</li>`).join('')}</ol>
+ <ol>${(lang==='es'?['Antes del día de desbloqueo vas a ver un candado. Después aparece la silueta.','Mirá al creeper visible a 32 bloques o menos, sin obstáculos, para identificarlo.','Con la primera baja se revelan atributos, habilidades, hábitat y consejos. En Atributos → Progresión, tocá el perfil y usá los botones de día para comparar sin modificar tu mundo. Compará el daño estimado a 3, 5 y 8 bloques según tu equipo. Si llevás un escudo en la mano, la ficha incluye el bloqueo frontal y el nivel de Baluarte.','Con tres bajas se completa el estudio y se abre el desafío. Si perdés el libro, fabricá otro. El servidor conserva tu diario.']:['A lock marks future unlocks. Once eligible, each unknown variant has a silhouette.','Look directly at a visible creeper within 32 blocks with a clear line of sight.','The first kill reveals attributes, abilities, habitat and tips. In Stats → Growth, click the profile and use the day buttons to preview changes without editing your world. Compare estimated damage at 3, 5 and 8 blocks with your equipment. Holding a shield includes frontal blocking and its Bulwark level.','Three kills complete the study and open the challenge. If you lose the book, craft another one. Your journal stays on the server.']).map(s=>`<li>${s}</li>`).join('')}</ol>
  <div class="choices" id="preview-choices">
  <button data-shot="atributos">${t('Atributos','Stats')}</button>
  <button data-shot="progresion">${t('Progresión','Growth')}</button>
  </div>
  <div id="book-screen"></div>
+ ${bulwarkDemo()}
  <h2>${t('Trofeos y coleccionables','Trophies and collectibles')}</h2>
- <p>${t('Cada desafío da una de las once estatuas. Dejá dos bloques de altura. Apuntá a la figura, la base o la placa desde un máximo de ocho bloques para ver el nombre, el dueño y sus bajas.','Each challenge awards one of eleven statues. Allow two blocks of height. Aim at the figure, base or plaque from up to eight blocks away to see its name, owner and kill count.')}</p>
+ <p>${t('Cada desafío de variante te da un trofeo. Hay once para coleccionar. Dejá dos bloques de altura para colocarlo y apuntá a la figura, la base o la placa desde ocho bloques o menos para ver el dueño y sus bajas.','Each variant challenge awards a trophy. There are eleven to collect. Leave two blocks of height to place one. Aim at the figure, base or plaque from up to eight blocks away to see the owner and their kill count.')}</p>
+ <figure class="trophy-shelf">
+ ${img('trofeos',t('Trofeos de Kamikaze, Tempestad y Normal con sus placas de bajas','Kamikaze, Tempest and Normal trophies with their kill counters'),'screen')}
+ <figcaption>${['kamikaze','tempestad','normal'].map(id=>{
+  const m=monsters.find(item=>item.id===id)
+  return link('mob/'+id,img('goal'+m.goal)+entries[id][0]+icon('arrow'),'plain')
+ }).join('')}</figcaption>
+ </figure>
+ <h3>${t('Diploma de maestría','Mastery diploma')}</h3>
+ <p>${t('Al completar «Experto en explosivos» podés colgar tu diploma en la pared. Si lo perdés, abrí el libro y elegí Logros → Descubrimiento → Experto en explosivos → Reponer diploma. Dejá un espacio libre en el inventario. La reposición no vuelve a dar niveles.','Complete the Explosives Expert achievement to earn a diploma you can hang on the wall. If you lose it, open Goals → Discovery → goal 7 → Replace diploma. Leave a free inventory slot. Replacing it does not award more levels.')}</p>
  ${img('diploma-sala',t('Diploma de maestría en la biblioteca','Mastery diploma in the library'),'screen')}
- <p>${t('El diploma se puede colgar. Reservá una pared de cuatro por dos bloques para el cuadro animado. En el juego, un siseo del creeper acompaña el final del disco. Escuchá acá la pista original sin ese efecto.','Hang your diploma and leave a four-by-two space for the animated painting. In game, a creeper hiss accompanies the end of the record. Listen to the original track here without the effect.')}</p>
- <p>${t('Si perdés el diploma, sostené el libro y buscá Logros → Descubrimiento → Experto en explosivos → Reponer diploma. Dejá un espacio libre. La reposición no vuelve a dar niveles.','Lost your diploma? Hold the book and open Achievements → Discovery → goal 7. Request a replacement with a free inventory slot. This does not repeat the level reward.')}</p>
+ <h3>${t('Recompensas secretas','Secret rewards')}</h3>
+ <p>${t('Una de las tres recompensas secretas es el disco <strong>«Punto de fuga»</strong>. Las otras dos te toca descubrirlas jugando.','One of the three secret rewards is the <strong>“Punto de fuga”</strong> music disc. You’ll have to discover the other two in game.')}</p>
+ <p class="note">${t('En el juego, el disco termina con el siseo de un creeper. Acá podés escuchar la pista original sin ese efecto.','In game, the disc ends with a creeper hiss. Listen to the original track without that effect here.')}</p>
  <div id="record-slot"></div>
  ${link('logros',t('Ver los 43 logros','Browse all 43 achievements')+icon('arrow'),'plain')}</article>`
 }
 function setupBook(){
+ setupBulwark()
  const shots=document.querySelectorAll('[data-shot]')
  function preview(button){
   for(const b of shots)pressed(b,b===button)

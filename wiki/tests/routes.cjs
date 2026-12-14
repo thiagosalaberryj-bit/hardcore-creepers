@@ -27,7 +27,7 @@ async function test(){
   assert.ok(html.includes('<title>'+title+'</title>'))
   assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'))
   assert.ok(html.includes('lang="'+key.slice(0,2)+'"'))
-  assert.ok(html.includes('<h1>')&&!html.includes('noindex'))
+  assert.ok(/<h1[ >]/.test(html)&&!html.includes('noindex'))
   for(const lang of ['es','en']){
    assert.ok(html.includes('hreflang="'+lang+'" href="'+origin+routes[lang+key.slice(2)].path+'"'))
   }
@@ -44,6 +44,23 @@ async function test(){
    if(url.origin!==origin||!existsSync(file)){errors.push(url.href);return r.abort()}
    return r.fulfill({path:file})
   })
+  for(const prefix of ['/','/en/']){
+   let resume
+   const waiting=new Promise(resolve=>{resume=resolve})
+   await page.route('**/data.js',async r=>{await waiting;await r.fallback()})
+   const loaded=page.goto(origin+prefix,{waitUntil:'load'})
+   await page.locator('#valley').waitFor()
+   await page.waitForFunction(()=>document.querySelector('#valley').getContext('2d').getImageData(0,0,1,1).data[3]===255)
+   const hero=await page.locator('.hero').elementHandle()
+   assert.equal(await page.locator('.glyph').count(),16)
+   assert.equal(await page.locator('.lead .button').innerText(),prefix==='/'?'Cómo empezar':'Getting started')
+   assert.ok((await page.locator('main article').boundingBox()).y>=page.viewportSize().height)
+   resume()
+   await loaded
+   assert.ok(await hero.evaluate(el=>el.isConnected))
+   assert.equal(await page.locator('.card').count(),11)
+   await page.unroute('**/data.js')
+  }
   await page.goto(origin+'/#es/mob/tempestad')
   await page.waitForURL(origin+'/es/mob/tempestad/')
   await page.locator('.lang').click()

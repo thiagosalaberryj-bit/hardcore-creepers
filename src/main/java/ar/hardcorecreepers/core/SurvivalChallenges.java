@@ -267,7 +267,6 @@ final class SurvivalChallenges {
             case ACECHADOR -> 29;
             case EMBOSCADOR -> 30;
             case CAZADOR -> 32;
-            case KAMIKAZE -> 33;
             default -> 0;
         };
         if (id == 0 || id == 32 && !starting) return;
@@ -284,7 +283,7 @@ final class SurvivalChallenges {
                 if (window == null || window.end != Long.MAX_VALUE) return;
             }
         }
-        long end = starting && id != 32 ? Long.MAX_VALUE : now(p) + (id == 29 ? 60 : id == 33 ? 40 : 200);
+        long end = starting && id != 32 ? Long.MAX_VALUE : now(p) + (id == 29 ? 60 : 200);
         r.windows.put(c.getUUID(), new Window(id, end));
     }
 
@@ -298,6 +297,9 @@ final class SurvivalChallenges {
         // kill() runs before encounter() adds this kill, so the study kill cannot win the trophy.
         if (!studied(state, variant)) return;
         switch (variant) {
+            case KAMIKAZE -> {
+                if (((Kamikaze.View)c).hc5$airborne()) state.putInt("goal33", 1);
+            }
             case DEMOLEDOR -> {
                 if (c.isIgnited() || c.getSwellDir() > 0) state.putInt("goal31", 1);
             }

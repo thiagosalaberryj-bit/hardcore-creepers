@@ -96,8 +96,7 @@ a.mini:hover{background:#e2ecbe}
 .side:last-child{text-align:left}
 .side b{font:inherit;color:#376023}
 .side:last-child b{color:#8d4311}
-.stat-track{display:flex;flex-direction:row-reverse;margin-top:4px;height:10px;border:2px solid #523f2d;background:#e3d2ad}
-.side:last-child .stat-track{flex-direction:row}
+.stat-track{display:flex;margin-top:4px;height:10px;border:2px solid #523f2d;background:#e3d2ad}
 .stat-track i{background-color:var(--left);box-shadow:inset 0 2px #ffffff60}
 .side:last-child i{background-color:var(--right)}
 .stat-track .scale-range{background-image:repeating-linear-gradient(120deg,#ffffff7a 0 3px,transparent 3px 6px)}

@@ -13,6 +13,10 @@
 .simulator .ticks{grid-template-columns:repeat(6,minmax(0,1fr))}
 .simulator .presets{grid-auto-flow:row;grid-template-columns:1fr 1fr}
 .simulator h3{font-size:26px}
+.shield-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 8px;font-weight:bold}
+.shield-picker select{flex:1;min-width:0;max-width:100%}
+#shield-note{margin:6px 0;color:#395713}
+#damage small{display:block;margin:6px 0;color:#644d31}
 #damage{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;margin:10px 0}
 #damage div{font-size:14px;background:#f0e3c7;padding:8px 2px;box-shadow:inset 0 -3px #dac69f}
 #damage strong{display:block;font:26px/1.2 var(--display);color:#99351f}

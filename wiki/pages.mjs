@@ -1,4 +1,8 @@
-import {mkdirSync,writeFileSync,rmSync} from 'node:fs'
+import {mkdirSync,writeFileSync,rmSync,readFileSync} from 'node:fs'
+import headerMarkup from './src/header.js'
+import hero from './src/cover/title.js'
+
+const valley=readFileSync(new URL('./src/cover/valley.js',import.meta.url),'utf8')
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sections={
@@ -50,6 +54,7 @@ export function publishPages(data,template,out){
   ]
   if(preview)meta.push('<meta name="robots" content="noindex">')
   if(origin){
+   meta.push('<link rel="preload" href="Jersey10-Regular.ttf" as="font" type="font/ttf" crossorigin>')
    meta.push(`<link rel="canonical" href="${origin}${path}">`,`<meta property="og:url" content="${origin}${path}">`)
    for(const locale of ['es','en','x-default'])meta.push(`<link rel="alternate" hreflang="${locale}" href="${origin}${pathFor(locale==='en'?'en':'es')}">`)
   }
@@ -67,10 +72,19 @@ export function publishPages(data,template,out){
   else if(page==='instalar')content=`<p>${t('Instalá el mismo JAR en cliente y servidor. El bestiario requiere la versión','Use the same JAR on client and server. The bestiary requires version')} ${data.version}.</p>`
   else if(page==='config')content='<ul>'+data.functions.map(f=>`<li><code>/function hc5:${escape(f)}</code></li>`).join('')+'</ul>'
   else content=data.monsters.map(m=>`<h2>${link('mob/'+m.id)}</h2><p>${t('Día','Day')} ${m.day} · ${escape(entries[m.id][1])}</p>`).join('')
-  const article=`<article class="wrap article"><a href="${pathFor(other)}" hreflang="${other}">${t('English','Español')}</a><h1>${escape(name)}</h1><p>${escape(description)}</p><p>${links}</p>${content}</article>`
+  const heading=page?`<h1>${escape(name)}</h1>`:''
+  const article=`<article class="wrap article"><a href="${pathFor(other)}" hreflang="${other}">${t('English','Español')}</a>${heading}<p>${escape(description)}</p><p>${links}</p>${content}</article>`
+  // Paint the valley before the deferred catalog scripts arrive. Keep the
+  // static guide below the fold for readers without JavaScript.
+  const intro=page?'':hero(t,routes[language+'/libro'].path,'enter')+
+   `<script>const initialValley=animateValley(document.getElementById('valley'))</script>`
+  const header=headerMarkup(t,slug=>routes[language+'/'+slug].path,pathFor(other),
+   page==='bestiario'||page==='mob'?'':page)
   const depth=path.split('/').filter(Boolean).length
   const html=template.replace('{{language}}',language).replace('{{base}}','../'.repeat(depth)||'index.html')
-   .replace('{{metadata}}',()=>meta.join('\n')).replace('{{article}}',()=>article)
+   .replace('{{metadata}}',()=>meta.join('\n')).replace('{{header}}',()=>header)
+   .replace('{{landscape}}',()=>page?'<script defer src="valley.js"></script>':`<script>${valley}</script>`)
+   .replace('{{article}}',()=>intro+article)
   const dir=out+path.slice(1)
   mkdirSync(dir,{recursive:true})
   writeFileSync(dir+'index.html',html)

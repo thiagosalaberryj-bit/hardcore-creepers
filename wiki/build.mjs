@@ -15,17 +15,19 @@ function bundle(target,folder,files){
  writeFileSync(out+target,parts.join(target.endsWith('.js')?'\n;\n':'\n\n')+'\n')
 }
 bundle('style.css','styles',['base.css','pages.css','bestiary.css','controls.css','navigation.css','cover.css'])
-bundle('cover.js','src/cover',['title.js','valley.js'])
+bundle('cover.js','src/cover',['title.js'])
+bundle('valley.js','src/cover',['valley.js'])
 bundle('app.js','src',[
- 'shared.js','navigation.js','panoramas.js','stats.js','pages/bestiary.js','pages/progression.js',
- 'pages/achievements.js','pages/book.js','record.js','pages/commands.js','pages/tuning.js','pages/settings.js','pages/install.js','router.js'
+ 'header.js','shared.js','navigation.js','panoramas.js','stats.js','pages/bestiary.js','pages/progression.js',
+ 'pages/achievements.js','pages/bulwark.js','pages/book.js','record.js','pages/commands.js','pages/tuning.js','pages/settings.js','pages/install.js','router.js'
 ])
 const media=(from,to)=>copy(from,'media/'+to)
 
-for(const f of ['indice.png','diploma-sala.png','atributos-tempestad.png','progresion-tempestad.png'])media('assets/bestiario/'+f,f)
+for(const f of ['indice.png','trofeos.png','diploma-sala.png','atributos-tempestad.png','progresion-tempestad.png'])media('assets/bestiario/'+f,f)
 media('assets/musica/Punto-de-fuga-final.mp3','punto-de-fuga.mp3')
 for(const f of ['bestiary','ultimo_siseo','diploma'])media(assets+'textures/item/'+f+'.png',f+'.png')
-for(const id of ['book','gunpowder'])media('wiki/media/'+id+'.png',id+'.png')
+for(const id of ['book','gunpowder','enchanted_book'])media('wiki/media/'+id+'.png',id+'.png')
+for(const id of ['shield','bulwark'])for(const ext of ['mp4','webp'])media('wiki/media/'+id+'.'+ext,id+'.'+ext)
 media(assets+'textures/item/goals/38.png','locked.png')
 const ribbons=[...read(core+'client/BookRibbon.java').matchAll(/new int\[\]\{([^}]+)\}/g)].map(m=>m[1].split(',').map(Number))
 assert.equal(ribbons.length,3)
@@ -44,13 +46,20 @@ const presets=[...balance.matchAll(/^    (VANILLA|ADVANCED|HARDCORE|CUSTOM)\(([\
 const hits=Object.fromEntries([...balance.matchAll(/case "(\w+)" -> vanilla \? ([.\d]+) : ([.\d]+);/g)].map(([,id,v,a])=>[id,[+v,+a,1,1]]))
 assert.equal(presets.length,4)
 assert.equal(difficulty.length,10)
+const shieldDefaults=read(core+'CombatSettings.java').split('.defineInRange("shieldBlock", switch (id) {')[1].split('}, 0, 100)')[0]
+const blocks=new Map()
+for(const [,ids,percent] of shieldDefaults.matchAll(/case (.*?) -> (\d+);/g)){
+  for(const id of ids.match(/\w+/g))blocks.set(id,+percent)
+}
+const fallbackBlock=+shieldDefaults.match(/default -> (\d+);/)[1]
+assert.equal(blocks.size,9)
 const monsters=[...profiles.matchAll(/new Settings\(builder, "(\w+)", ([\d., ]+)\)/g)].map(([,id,nums],index)=>{
   const [hp,speed,range,scale,resist,damage,power,fuse]=nums.split(',').map(Number)
   assert.ok(unlock[id] && fuse>0 && hp>0)
   media('assets/variantes/'+id+'.png',id+'.png')
   for(const ext of ['.mp4','.webp'])media('assets/bestiario/explosiones/'+id+ext,id+ext)
   assert.ok(hits[id])
-  return {id,day:unlock[id],hp,speed,range,resist,scale,power,damage,hits:hits[id],fuse:fuse/20,goal:index===10?41:28+index}
+  return {id,block:blocks.get(id)??fallbackBlock,day:unlock[id],hp,speed,range,resist,scale,power,damage,hits:hits[id],fuse:fuse/20,goal:index===10?41:28+index}
 }).sort((a,b)=>a.day-b.day)
 assert.equal(monsters.length,11)
 const settings=read(core+'GoalSettings.java')

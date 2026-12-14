@@ -217,7 +217,9 @@ public final class BestiaryScreen extends Screen {
                         resetPreview();
                         flip();
                     });
-                    link(right, 116, span, tr(bare ? "bare" : "equipped"), false, () -> {
+                    var gear = !bare && entry().contains("shield") ? tr("shield", entry().getInt("shield"))
+                        : tr(bare ? "bare" : "equipped");
+                    link(right, 116, span, gear, false, () -> {
                         bare = !bare;
                         rebuildWidgets();
                     });

@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 final class CombatSettings {
     private final ModConfigSpec.BooleanValue cancelable;
     final ModConfigSpec.BooleanValue variantAI;
+    final ModConfigSpec.IntValue shieldBlock;
     private final ModConfigSpec.DoubleValue knockback, penetration;
     private final List<Effect> effects = new ArrayList<>();
     private ModConfigSpec.IntValue range, cooldown, duration;
@@ -24,6 +25,18 @@ final class CombatSettings {
             case "normal", "acechador", "demoledor", "kamikaze", "corruptor", "singularidad" -> false;
             default -> true;
         });
+        shieldBlock = builder.comment("Percentage of a frontal blast blocked before armor, without Bulwark.")
+            .defineInRange("shieldBlock", switch (id) {
+                case "acechador" -> 65;
+                case "emboscador", "fantasma" -> 50;
+                case "demoledor" -> 5;
+                case "kamikaze" -> 40;
+                case "cazador" -> 35;
+                case "corruptor" -> 30;
+                case "tempestad" -> 10;
+                case "singularidad" -> 15;
+                default -> 100;
+            }, 0, 100);
         knockback = builder.defineInRange("blastKnockback", 1.0, 0, 5);
         double floor = switch (id) {
             case "acechador" -> .25;

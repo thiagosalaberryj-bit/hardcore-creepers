@@ -1,9 +1,13 @@
-// Static pixel panoramas. Keep the book's daylight valley and frame the other
-// locations around the central heading at both narrow and panoramic widths.
-function paintBanner(canvas,page){
- if(page==='libro')return valleyScene(canvas,568,216)(10)
+function animateBanner(canvas,page){
+ if(page==='libro')return animateLandscape(canvas,()=>[568,216],valleyScene)
+ return animateLandscape(canvas,()=>[544,118],(surface,w,h)=>bannerScene(surface,w,h,page))
+}
+
+function bannerScene(canvas,w,h,page){
+ canvas.width=w
+ canvas.height=h
  const ctx=canvas.getContext('2d')
- const w=canvas.width=544,h=canvas.height=118
+ const lights=[],towers=[]
  let seed=535
  const rand=n=>{seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
  function box(x,y,a,b,c){
@@ -34,6 +38,7 @@ function paintBanner(canvas,page){
   }
  }
  function torch(x,y){
+  lights.push([x,y+6])
   box(x-1,0,2,y,'#282437')
   box(x-5,y,10,14,'#20192a')
   box(x-3,y+2,6,9,'#ef842d')
@@ -88,26 +93,120 @@ function paintBanner(canvas,page){
    box(a,b,8,62,'#7c43c3');box(a,b,3,43,'#c483ff');box(a+2,b-4,4,5,'#ecd7ff')
   }
  }else{
-  sky(['#1c3150','#446592','#7aa39f'])
-  for(let i=0;i<100;i++)box(rand(w),rand(83),2,2,'#fffce09a')
-  glow(400,46,'#fff1ae')
-  ridge(103,29,'#27405a')
-  for(const x of [19,104,420,505]){
-   const y=x===19||x===505?26:44
-   for(let j=0;j<12;j++){
-    box(x-7+j*5,y-22+Math.floor(j/3)*2,5,4,'#e6aa40')
-    box(x-7+j*5,y-18+Math.floor(j/3)*2,5,31,'#a42833')
-   }
-   box(x,y,42,106,'#373248')
-   for(let j=0;j<10;j++){
-    box(x+2,y+j*7+1,38,6,j%2?'#605574':'#50475e')
-    box(x+9+j%2*16,y+j*7,2,7,'#373248')
-   }
-   for(let i=0;i<4;i++)box(x+i*12,y-7,7,9,'#827791')
-   box(x+15,y+9,11,18,'#292335')
-   box(x+17,y+11,7,14,'#ffce61')
-   box(x+19,y+13,3,10,'#fff7b4')
+  sky(['#101932','#172749','#233b64','#324c78','#4a6290','#677b9c'])
+  for(let i=0;i<100;i++){
+   const size=i%6===0?2:1
+   box(rand(w),rand(78),size,size,'#d9e6ffa8')
   }
-  for(let i=0;i<45;i++)box(rand(w),84+rand(23),25,36,'#182a39')
+  glow(365,43,'#dceaff')
+  ridge(103,29,'#23365a')
+  ridge(114,24,'#182542')
+  for(const x of [16,107,395,486])towers.push([x,x===16||x===486?67:61])
+ }
+
+ // Cache the landscape behind the moving elements.
+ const backdrop=document.createElement('canvas')
+ backdrop.width=w
+ backdrop.height=h
+ backdrop.getContext('2d').drawImage(canvas,0,0)
+ const motes=Array.from({length:96},()=>[rand(w),rand(h),rand(60)/10])
+ function glint(x,y,color){
+  box(x-1,y,3,1,color)
+  box(x,y-1,1,3,color)
+ }
+ function tower(x,y,time){
+  // Cool light on the edges facing the moon, warm light inside the slit.
+  const left=x<365
+  box(x,y,42,h,'#161932')
+  for(let j=0;j<9;j++){
+   const row=y+j*7+1
+   box(x+2,row,38,6,j%2?'#363758':'#414264')
+   box(x+(left?2:33),row,7,6,'#292b4b')
+   box(x+(left?38:2),row,2,6,'#59648b')
+   box(x+10+j%2*16,row,1,6,'#21233e')
+  }
+  box(x-1,y,44,6,'#282b4a')
+  box(x-1,y,44,1,'#6979a3')
+  box(x,y+5,42,2,'#151932')
+  for(let i=0;i<4;i++){
+   const a=x+i*12
+   box(a,y-7,6,11,'#464d72')
+   box(a,y-7,6,1,'#8595bc')
+   box(a+(left?5:0),y-6,1,10,'#65759c')
+  }
+  box(x+15,y+9,12,18,'#17152c')
+  box(x+17,y+11,8,14,'#b66843')
+  box(x+18,y+12,6,12,'#ffc269')
+  const pulse=Math.round(Math.sin(time*3+x)+.4*Math.sin(time*7+y))
+  box(x+19,y+14+pulse,4,8,'#ffedac')
+  box(x+14,y+27,14,2,'#75617a')
+ }
+ function pennant(x,y,time){
+  // The hoist stays fixed while the wave travels towards the forked tip.
+  box(x-1,y-2,3,33,'#13152b')
+  box(x,y,1,32,'#7784a7')
+  box(x-2,y-3,5,4,'#1d203c')
+  box(x-1,y-3,3,3,'#a58c78')
+  box(x-1,y-3,3,1,'#d9c6a9')
+  const phase=time*3.4+x
+  for(let i=0;i<33;i++){
+   const wave=phase-i*.29
+   const top=y+1+Math.round(i/34*(Math.sin(wave)*2.6+Math.sin(phase*.7)*1.1))
+   const fold=Math.cos(wave)
+   // Indigo in shaded folds, muted wine on the ridges and a thin moonlit seam.
+   const color=fold>.5?'#a13a57':fold>0?'#84294d':fold>-.55?'#632147':'#451d40'
+   const cut=Math.max(0,i-25)
+   const u=x+2+i
+   box(u,top,1,1,fold>0?'#c0748b':'#8c4c70')
+   box(u,top+1,1,7-cut,color)
+   box(u,top+8+cut,1,8-cut,color)
+   box(u,top+16,1,1,'#2e1837')
+   const d=Math.abs(i-10)
+   if(d<=4)box(u,top+4+d,1,9-2*d,fold>0?'#d2c1bf':'#a296ae')
+   if(d<=1)box(u,top+7+d,1,3-2*d,color)
+  }
+ }
+ return time=>{
+  ctx.drawImage(backdrop,0,0)
+  for(const [x,y] of lights){
+   const pulse=Math.sin(time*3+x)+.45*Math.sin(time*7+y)
+   ctx.globalAlpha=.16+.05*pulse
+   box(x-8,y-8,17,17,'#ffb82f')
+   box(x-4,y-5,9,11,'#ffdc4c')
+   ctx.globalAlpha=1
+   box(x-1,y-2+pulse,3,4,'#fffacf')
+  }
+  for(const [x,y,p] of motes){
+   const drift=Math.sin(time*1.4+p)
+   if(page==='instalar'){
+    const size=p>4?2:1
+    box((x+time*5+drift*3+w)%w,(y+time*(7+p))%h,size,size,'#f5fdffdb')
+   }else if(page==='dias'){
+    if(p>2)continue
+    const u=(x+time*(10+p*4))%w,v=(y+time*6+drift*4+h)%h
+    box(u,v,3,1,p>1?'#ffb54d':'#ed6845')
+    box(u+(drift>0?2:0),v-1,1,1,'#ffdb85')
+   }else if(page==='config'){
+    if(p>2.3)continue
+    const rise=(y+time*(5+p))%h
+    ctx.globalAlpha=Math.sin(Math.PI*rise/h)*(.65+.3*drift)
+    glint(x+drift*3,h-rise,p>1?'#e1adff':'#a465f6')
+   }else if(y<70&&p<3){
+    ctx.globalAlpha=Math.max(0,Math.sin(time*(1+p*.5)+x))
+    glint(x,y,'#fff9ba')
+   }
+  }
+  ctx.globalAlpha=1
+  if(page==='logros'){
+   const t=time%9
+   if(t<1.6){
+    const x=375-t*112,y=22+t*28
+    for(let i=0;i<7;i++)box(x+i*3,y-i,3,1,'#fff2ae88')
+    glint(x,y,'#ffffff')
+   }
+   // The sky and the flagpoles are both behind the battlements.
+   for(const [x,y] of towers)pennant(x+15,y-30,time)
+   for(const [x,y] of towers)tower(x,y,time)
+  }
  }
 }

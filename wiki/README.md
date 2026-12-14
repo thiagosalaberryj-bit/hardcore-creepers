@@ -37,7 +37,7 @@ Después de publicar, comprobá que el dominio público sirva `/robots.txt` y `/
 | [build.mjs](build.mjs) | Orden de los archivos, extracción de datos del mod y copia de recursos |
 | [pages.mjs](pages.mjs) | Páginas estáticas, rutas, metadatos y mapa del sitio |
 
-Cada ficha carga su grabación y vista previa desde [explosiones](../assets/bestiario/explosiones/). Los dos ingredientes de la receta en `media/` provienen del cliente de Minecraft Java 1.21.1.
+Cada ficha carga su grabación y vista previa desde [explosiones](../assets/bestiario/explosiones/). Los ingredientes de la receta y el libro encantado en `media/` provienen del cliente de Minecraft Java 1.21.1. Los videos `shield.mp4` y `bulwark.mp4` muestran el mismo ensayo con el Corruptor en el día 15 del perfil Vanilla. Los PV de la ficha se midieron al recibir el impacto, antes de los efectos de la nube.
 
 Las marcas de Logros e Instalación se guardan en `localStorage` cuando el navegador lo permite. Cada logro conserva su identificador al cambiar la posición que ocupa en el libro. Las marcas son independientes de la partida y se comparten entre los dos idiomas. Si el almacenamiento está bloqueado, se conservan solo durante la visita.
 
@@ -45,7 +45,7 @@ Al publicar el JAR, actualizá el aviso en [install.js](src/pages/install.js), v
 
 ## Compilación y pruebas
 
-La compilación reúne los scripts y estilos para que la carpeta de salida funcione también sin servidor. Extrae del mod los dos idiomas, el calendario, los atributos, los biomas preferidos, las funciones públicas, los iconos y el orden del libro. De los tres secretos solo incluye las pistas. Editá las fuentes dentro de `wiki/` porque cada compilación regenera los archivos de `build/wiki/`.
+La compilación reúne los scripts y estilos para que la carpeta de salida funcione también sin servidor. Extrae del mod los dos idiomas, el calendario, los atributos, los biomas preferidos, las funciones públicas, los iconos y el orden del libro. El listado de logros muestra solo las pistas de los tres secretos. La sección del libro presenta el disco «Punto de fuga» sin revelar cómo conseguirlo ni cuáles son los otros dos premios. Editá las fuentes dentro de `wiki/` porque cada compilación regenera los archivos de `build/wiki/`.
 
 Con Playwright y Chrome instalados, ejecutá `node wiki/tests/smoke.cjs` después de compilar. La prueba admite una ruta alternativa al HTML como argumento y la variable `WIKI_BROWSER` para elegir el canal del navegador. Comprueba ambos idiomas, cinco anchos de pantalla, el título, la navegación, la búsqueda, la progresión, el comparador, las fichas, los marcadores del libro, los perfiles, las listas de instalación y logros, las pistas, la música y el video.
 

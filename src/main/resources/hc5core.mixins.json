@@ -9,6 +9,8 @@
     "ExplosionDamageMixin",
     "ImprovedMobsDamageMixin",
     "CreeperMixin",
+    "ShieldItemMixin",
+    "EnchantmentHelperMixin",
     "MeleeAttackGoalMixin",
     "SwellGoalMixin",
     "LightningMixin"

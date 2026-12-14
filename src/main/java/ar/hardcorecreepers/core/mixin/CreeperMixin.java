@@ -6,6 +6,8 @@ import ar.hardcorecreepers.core.Core;
 import ar.hardcorecreepers.core.CreeperPlayerTargetGoal;
 import ar.hardcorecreepers.core.CreeperTactics;
 import ar.hardcorecreepers.core.Flashbang;
+import ar.hardcorecreepers.core.Kamikaze;
+import net.minecraft.world.entity.monster.Monster;
 import ar.hardcorecreepers.core.Singularity;
 import ar.hardcorecreepers.core.StormBlink;
 import ar.hardcorecreepers.core.StormFuse;
@@ -49,7 +51,31 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Creeper.class)
-abstract class CreeperMixin implements StormFuseSync.View {
+abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamikaze.View {
+    private CreeperMixin(EntityType<? extends Monster> type, Level level) { super(type, level); }
+
+    @Shadow private void explodeCreeper() { throw new AssertionError(); }
+    @Unique private Kamikaze hc5$jump;
+
+    @Override
+    public boolean hc5$airborne() {
+        return hc5$jump != null && hc5$jump.airborne() && !onGround();
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (hc5$jump != null && hc5$jump.moving() && isAlive()) hc5$jump.travel((Creeper)(Object)this);
+        else super.travel(input);
+    }
+
+    @Inject(method="tick", at=@At("RETURN"))
+    private void hc5$land(CallbackInfo ci) {
+        if (hc5$jump != null && isAlive() && hc5$jump.landed((Creeper)(Object)this)) {
+            hc5$jump = null;
+            explodeCreeper();
+        }
+    }
+
     @Unique private static final ResourceLocation hc52$SPEED_CHARGE =
         ResourceLocation.fromNamespaceAndPath("hc5core", "tempestad_charge");
     @Unique private static final double hc52$SPEED_PER_CHARGE = 0.02;
@@ -97,6 +123,14 @@ abstract class CreeperMixin implements StormFuseSync.View {
             hc5$warningRing(c, maxSwell - swell);
         }
         if (!(c.level() instanceof ServerLevel level) || !c.isAlive() || !c.getTags().contains("hc5_ready") || c.getTags().contains("hc4_blast")) return;
+        if (c.getTags().contains("hc4_kamikaze") && Core.tacticsEnabled(c)) {
+            if (hc5$jump == null) hc5$jump = new Kamikaze();
+            if (hc5$jump.tick(c, level)) {
+                swell = 0;
+                c.setSwellDir(-1);
+                return;
+            }
+        } else hc5$jump = null;
         if (c.getTags().contains("hc4_singularidad"))
             Singularity.tick(c, level, swell, maxSwell);
         // Lock only after vanilla AI has actually started the fuse.
@@ -318,6 +352,12 @@ abstract class CreeperMixin implements StormFuseSync.View {
             ? Flashbang.EXPLOSION : SoundEvents.GENERIC_EXPLODE;
         return level.explode(source, Explosion.getDefaultDamageSource(level, source), null, x, y, z,
             power, false, interaction, blast, blast, sound);
+    }
+
+    // Never transfer the runner's permanent fire resistance or variant marker to survivors.
+    @Inject(method = "spawnLingeringCloud", at = @At("HEAD"), cancellable = true)
+    private void hc5$skipKamikazeCloud(CallbackInfo ci) {
+        if (getTags().contains("hc4_managed") && getTags().contains("hc4_kamikaze")) ci.cancel();
     }
 
     @ModifyArg(method = "spawnLingeringCloud", at = @At(value = "INVOKE",

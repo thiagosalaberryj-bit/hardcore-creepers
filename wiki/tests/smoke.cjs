@@ -26,8 +26,8 @@ try{
   const logo=await p.locator('link[rel="icon"]').getAttribute('href')
   assert.equal(logo,'media/logo.png')
   for(const selector of ['.brand img','.footer-brand img']){
-   assert.equal(await p.locator(selector).getAttribute('src'),logo)
-   assert.equal(await p.locator(selector).evaluate(im=>im.naturalWidth),512)
+   assert.equal(await p.locator(selector).getAttribute('src'),'media/bestiary.png')
+   assert.equal(await p.locator(selector).evaluate(im=>im.naturalWidth),16)
   }
   await p.screenshot({path:`build/wiki-${width}.png`})
   if(width<1000){
@@ -95,11 +95,16 @@ try{
    await p.locator('.pair select').first().selectOption('demoledor')
    assert.equal(await p.locator('.pair select').last().inputValue(),'acechador')
    assert.equal(await p.locator('.stat').count(),6)
+   assert.ok(await p.locator('.stat-track').evaluateAll(tracks=>tracks.length===12&&tracks.every(track=>
+    Math.abs(track.firstElementChild.getBoundingClientRect().left-track.getBoundingClientRect().left-track.clientLeft)<1)))
    await p.locator('#swap').click()
    assert.equal(await p.locator('.pair select').last().inputValue(),'demoledor')
    await p.locator('#swap').click()
    await p.locator('[data-distance="8"]').click()
    assert.match(await p.locator('#versus .stat > span').last().textContent(),/8 /)
+   await p.locator('#shield').selectOption('5')
+   assert.match(await p.locator('#versus .stat').last().textContent(),/−30%/)
+   await p.locator('#shield').selectOption('-1')
    await p.locator('[data-distance="3"]').click()
    await p.locator('.pair select').first().selectOption('acechador')
    await p.locator('#compare').click()
@@ -108,10 +113,35 @@ try{
     assert.equal(await p.locator('.evolution tbody tr').count(),4)
     assert.match(await p.locator('#variant-odds').textContent(),/^\d+([,.]\d+)?%$/)
     assert.equal(await p.locator('#damage strong').count(),3)
+    if(id==='corruptor'){
+     const hit=async()=>parseFloat((await p.locator('#damage strong').first().textContent()).replace(',','.'))
+     const raw=await hit()
+     for(const level of [0,1,2,3,4,5]){
+      await p.locator('#shield').selectOption(String(level))
+      assert.ok(Math.abs(await hit()-raw*(.7-.05*level))<.02)
+     }
+     await p.locator('#shield').selectOption('-1')
+    }
     assert.equal(await p.locator('video').getAttribute('src'),'media/'+id+'.mp4')
     if(width===1360&&lang==='es')await play('video')
    }
    await go('libro')
+   await p.locator('.trophy-shelf .screen').evaluate(image=>image.decode())
+   assert.deepEqual(await p.locator('.trophy-shelf a').evaluateAll(links=>links.map(a=>a.hash)),
+    ['kamikaze','tempestad','normal'].map(id=>'#'+lang+'/mob/'+id))
+   assert.match(await p.locator('#record-slot + a').textContent(),/43/)
+   assert.match(await p.locator('main p strong').last().textContent(),/Punto de fuga/)
+   assert.equal(await p.locator('.takes video').count(),2)
+   if(width===1360||width===320){
+    await p.locator('#find-bulwark').click()
+    await p.locator('#trial-play').click()
+    await p.waitForFunction(()=>[...document.querySelectorAll('.takes video')].every(v=>v.currentTime>.1&&!v.paused))
+    await p.locator('#trial-play').click()
+    const times=await p.locator('.takes video').evaluateAll(vs=>vs.map(v=>v.currentTime))
+    assert.ok(Math.abs(times[0]-times[1])<.15)
+    await p.locator('#trial-seek').evaluate(el=>{el.value=3.5;el.dispatchEvent(new Event('input'))})
+    assert.ok(await p.locator('.takes video').evaluateAll(vs=>vs.every(v=>v.paused&&v.currentTime===3.5)))
+   }
    assert.ok(await p.locator('[data-shot="progresion"]').isDisabled())
    await p.locator('[data-shot="atributos"]').click()
    assert.equal(await p.locator('#book-screen img').getAttribute('src'),'media/atributos-tempestad.png')

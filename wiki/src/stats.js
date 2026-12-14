@@ -116,6 +116,16 @@ function growthTable(m){
  return `<table class="evolution"><thead><tr><th>${t('Atributo','Stat')}</th><th>${t('Base','Base')}</th><th>${day(worldDay)}</th><th>${t('Tope','Cap')}</th></tr></thead>
  <tbody>${growthLabels().map((name,i)=>`<tr><th scope="row">${name}</th>${columns.map(col=>`<td>${col[i]}</td>`).join('')}</tr>`).join('')}</tbody></table>`
 }
+let shieldLevel=-1
+function shieldControl(){
+ const name=t('Baluarte','Bulwark')
+ const options=[t('Sin escudo','No shield'),t('Escudo normal','Plain shield'),...['I','II','III','IV','V'].map(n=>name+' '+n)]
+ return `<label class="shield-picker">${t('Bloqueo frontal','Frontal block')}
+ <select id="shield">${options.map((label,i)=>`<option value="${i-1}" ${shieldLevel===i-1?'selected':''}>${label}</option>`).join('')}</select></label>`
+}
+function shieldPercent(m){
+ return shieldLevel<0?0:Math.min(100,m.block+5*shieldLevel)
+}
 function simulation(){
  return `${profileChoices()}<div class="row"><label for="day">${t('Día de juego','In-game day')}</label><output for="day" id="value"></output></div>
  <input id="day" type="range" min="1" max="150" value="${worldDay}">
@@ -126,6 +136,8 @@ function simulation(){
 }
 function setupSimulation(update){
  const range=$('#day')
+ const shield=$('#shield')
+ if(shield)shield.onchange=()=>{shieldLevel=Number(shield.value);refresh()}
  function refresh(){
   $('.tune-growth').hidden=selectedProfile!==3
   for(const input of document.querySelectorAll('[data-gain]')){
@@ -164,5 +176,11 @@ function updateDetail(m){
  }
  effects.kamikaze=effects.fantasma
  $('#ability').textContent=effects[m.id]||''
- $('#damage').innerHTML=[3,5,8].map(n=>`<div>${n} ${t('bloques','blocks')}<strong>${pv(damageAt(stats,n))}</strong></div>`).join('')
+ const block=shieldPercent(m)
+ $('#shield-note').textContent=shieldLevel<0?t('Con un escudo normal bloquearías el ','A plain shield would block ')+m.block+'%.':
+  t('Bloqueás el ','You block ')+block+t('% del impacto.','% of the blast.')
+ $('#damage').innerHTML=[3,5,8].map(n=>{
+  const raw=damageAt(stats,n)
+  return `<div>${n} ${t('bloques','blocks')}<strong>${pv(raw*(1-block/100))}</strong>${shieldLevel<0?'':`<small>${t('Sin escudo','Unblocked')}<br>${pv(raw)}</small>`}</div>`
+ }).join('')
 }

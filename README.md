@@ -14,7 +14,7 @@ Hardcore Creepers agrega diez variantes especiales al creeper normal. Cada una t
 
 ## Wiki interactiva
 
-Desde la raíz del repositorio, ejecutá `node wiki/build.mjs` y abrí `build/wiki/index.html`. Podés comparar variantes, ver las explosiones y consultar los comandos en español o inglés. [Compilación, pruebas y despliegue en Vercel](wiki/README.md).
+Desde la raíz del repositorio, ejecutá `node wiki/build.mjs` y abrí `build/wiki/index.html`. Podés comparar variantes por día y perfil, ver el salto del Kamikaze y consultar los comandos en español o inglés. En **El libro**, dos videos sincronizados muestran el mismo impacto con un escudo normal y con Baluarte V. [Compilación, pruebas y despliegue en Vercel](wiki/README.md).
 
 ## Instalar
 

@@ -107,7 +107,7 @@ public enum Balance {
         }
         // Keep the fast flanker closer to its territory than the long-range Hunter.
         if (id.equals("acechador")) stats.putDouble("followRange", Math.min(48, stats.getDouble("followRange")));
-        // Leave slowing traps to the ambusher. The ghost obscures sight and the runner dashes.
+        // Leave slowing traps to the ambusher. The ghost obscures sight and the runner leaps.
         if (id.equals("fantasma") || id.equals("kamikaze")) abilities.remove("slowness");
         if (id.equals("emboscador")) abilities.remove("blindness");
     }

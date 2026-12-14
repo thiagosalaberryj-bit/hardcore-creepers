@@ -6,7 +6,32 @@
 
 Cambios desde la 1.5.0 · 14 de diciembre de 2026
 
-Fabricá un bestiario con **un libro y una pólvora**. Cada encuentro completa tu diario. A partir del día 24, el nuevo creeper Singularidad puede atraerte hacia un agujero negro.
+Fabricá un bestiario con **un libro y una pólvora**. Estudiá las once variantes, completá 43 logros y exhibí tus trofeos. Encantá el escudo con Baluarte, esquivá el salto del Kamikaze y preparate para el agujero negro de Singularidad a partir del día 24.
+
+### Escudos y Baluarte
+
+- El escudo levantado de frente bloquea una parte del impacto antes de aplicar la armadura. Las habilidades especiales, como la nube del Corruptor, siguen activas.
+- **Baluarte I–V** suma 5 puntos porcentuales por nivel, hasta el 100 %. Podés encantar un escudo o un libro en la mesa, comerciar con bibliotecarios y encontrar libros en mazmorras y bibliotecas de fortalezas. Combiná dos IV en el yunque para llegar a V. Es compatible con Irrompibilidad y Reparación.
+- El libro calcula el daño según el escudo en mano. La wiki permite comparar el impacto con y sin bloqueo. El servidor puede ajustar `shieldBlock` en las habilidades de cada variante.
+
+| Variante | Escudo normal | Baluarte V |
+|---|---:|---:|
+| Normal | 100 % | 100 % |
+| Acechador | 65 % | 90 % |
+| Emboscador | 50 % | 75 % |
+| Demoledor | 5 % | 30 % |
+| Flashbang | 100 % | 100 % |
+| Kamikaze | 40 % | 65 % |
+| Cazador | 35 % | 60 % |
+| Corruptor | 30 % | 55 % |
+| Fantasma | 50 % | 75 % |
+| Tempestad | 10 % | 35 % |
+| Singularidad | 15 % | 40 % |
+
+### Kamikaze
+
+- Durante la persecución deja una estela que dura 3 segundos e inflige un corazón por segundo antes de defensas. Las llamas no se acumulan, no se propagan y no encienden bloques.
+- Entre 7 y 10 bloques toma impulso durante 0,8 segundos. Salta hacia el lugar donde estabas al oír el aviso y explota al aterrizar. Puede elevarse hasta 5 bloques sobre el punto de partida. Si salta desde una altura, calcula una caída más larga.
 
 ### Antes de actualizar
 
@@ -19,7 +44,7 @@ Fabricá un bestiario con **un libro y una pólvora**. Cada encuentro completa t
 - Abrilo con clic derecho. La portada indica el día, la dificultad, el perfil y el próximo desbloqueo. El mundo sigue en marcha mientras leés.
 - Avistá una variante para identificarla, derrotala para revelar sus atributos y consejos, y conseguí tres bajas para estudiarla y abrir su desafío. El progreso se conserva aunque pierdas el libro.
 - Las once fichas incluyen modelos giratorios, habilidades y hábitats. Consultá la probabilidad de aparición en tu ubicación y cómo influyen el bioma y el clima.
-- En **Atributos** podés comparar la vida, velocidad, potencia y mecha. Revisá el daño estimado a 3, 5 y 8 bloques con tu equipo o sin armadura.
+- En **Atributos** podés comparar la vida, velocidad, potencia y mecha. Revisá el daño estimado a 3, 5 y 8 bloques con tu equipo o sin armadura ni escudo.
 - El diario guarda bajas, muertes y las fechas del primer y último encuentro. El libro y el laboratorio están disponibles en español e inglés.
 
 ### Singularidad
@@ -57,15 +82,15 @@ Cada variante empieza a mejorar desde su desbloqueo. Con el ritmo predeterminado
 - Cada variante tiene un trofeo con icono propio, pedestal dorado y contador de bajas. Apuntá a la figura o a la placa para ver el dueño y la cantidad exacta sin agacharte.
 - «Experto en explosivos» entrega un diploma personal. Podés reponerlo desde el libro sin volver a cobrar los niveles. La pestaña de creativo reúne los 16 objetos del mod.
 - «David contra Goliat» requiere el golpe final con espada. «Intocable» exige diez bajas seguidas, incluida una de un especial, sin recibir daño de creepers. Para «¿Otra vez vos?» recibí daño de cinco explosiones de una misma variante sin bloquear. En cada ocasión tenés que quedar con dos corazones o menos y sobrevivir cinco segundos.
-- Si probaste una versión preliminar, se conservan los logros obtenidos y los premios pendientes. Se reinicia el progreso parcial de «¿Otra vez vos?».
 
 ### Wiki y recursos
 
-- El libro verde del bestiario es el nuevo logo del mod, el repositorio y la wiki.
-- Cada ficha y sección tiene su propia dirección en español e inglés. Los enlaces anteriores siguen funcionando.
-- La [wiki bilingüe](wiki/README.md) incluye videos de las once explosiones, un comparador por día y perfil, probabilidades de aparición, una guía de comandos y un asistente de configuración. Las listas de logros e instalación se guardan en el navegador.
-- La nueva mezcla de «Punto de fuga» refuerza la melodía con piano y flauta. El reproductor sigue sonando al cambiar de sección.
-- Las funciones del datapack se integraron en `src/main/resources/data`. Se retiraron el prototipo y los archivos de referencia obsoletos.
+- El libro verde del bestiario es el nuevo logo del mod, el repositorio y la wiki. Cada sección tiene un paisaje animado y cada ficha tiene su propia dirección en español e inglés.
+- En la [wiki bilingüe](wiki/README.md) podés ver las once explosiones y comparar dos variantes según el día, el perfil, la distancia y el escudo.
+- En **El libro** hay ejemplos de trofeos y dos videos sincronizados del Corruptor a tres bloques. Compará cuánta vida te queda con un escudo normal y con Baluarte V.
+- Consultá las probabilidades de aparición y usá la guía de comandos y el asistente de configuración. Las listas de logros e instalación se guardan en el navegador.
+- El disco «Punto de fuga» es una de las tres recompensas secretas. En la wiki podés escucharlo mientras recorrés las secciones.
+- Las funciones del datapack vienen incluidas en el mod.
 
 ## 1.5.0 — 12 de diciembre de 2026
 

@@ -1,4 +1,4 @@
-let stopLandscape,firstVisit=true
+let stopLandscape=typeof initialValley==='function'?initialValley:null,firstVisit=true
 const routeByPath=new Map(Object.entries(guide.routes).map(([key,r])=>[r.path,key]))
 function navigate(path){
  if(!online){location.hash=path;return}
@@ -27,32 +27,37 @@ function render(){
  const route=guide.routes[current]
  if(online&&legacy===current)history.replaceState(null,'',route.path)
  lang=language
- const pages={'':t('Bestiario','Bestiary'),libro:t('El libro','The book'),dias:t('Progresión','Progression'),logros:t('Logros','Achievements'),config:t('Ajustes','Settings'),instalar:t('Instalación','Install')}
  const mob=monsters.find(m=>m.id===id)
  const catalog=page==='bestiario'
  const key=(page==='mob'||catalog)?'':page
  ;({entries,goals}=guide[lang])
+ const reuseCover=firstVisit&&!page&&!!$('#valley')&&document.documentElement.lang===lang
  document.documentElement.lang=lang
  updateMetadata(route,current.slice(3))
  const fromHome=!!$('#valley')
- navigation(pages,key,page,id)
+ navigation(key,page,id)
  if(catalog&&fromHome&&$('main').lang===lang){showCatalog();return}
  $('main').lang=lang
  $('main').dataset.page=page||'home'
- stopLandscape?.()
- stopLandscape=null
- $('main').innerHTML=page==='mob'?detail(mob):({'':home,bestiario:home,libro:book,logros:achievements,config:settings,dias:calendar,instalar:install})[page]()
+ if(reuseCover){
+  $('main article').outerHTML=catalogMarkup()
+  $('.lead .button').href=href('libro')
+ }else{
+  stopLandscape?.()
+  stopLandscape=null
+  $('main').innerHTML=!page||catalog?hero(t,href('libro'),firstVisit?'enter':'return')+catalogMarkup()
+   :page==='mob'?detail(mob):({libro:book,logros:achievements,config:settings,dias:calendar,instalar:install})[page]()
+ }
  $('footer').innerHTML=`<div class="wrap">
- <div><a class="footer-brand" href="${href('')}">${img('logo')}Hardcore Creepers</a>
+ <div><a class="footer-brand" href="${href('')}">${img('bestiary')}Hardcore Creepers</a>
  <p>© 2026 · ${t('Creado por','Created by')} <a href="https://github.com/thiagosalaberryj-bit">@thiagosalaberryj-bit</a></p></div>
  <div class="actions">${link('instalar',t('Instalación','Installation'))}
  <a href="${site}">CurseForge ${icon('exit')}</a><a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers">GitHub ${icon('exit')}</a></div></div>`
  $('.footer-brand').onclick=()=>{if(!page)window.scrollTo({top:0,behavior:motion.matches?'smooth':'instant'})}
  if(!page||catalog){
   setupCatalog()
-  $('.lead').classList.add(firstVisit?'enter':'return')
   firstVisit=false
-  stopLandscape=animateValley($('#valley'))
+  stopLandscape??=animateValley($('#valley'))
   $('.explore').onclick=()=>navigate(href('bestiario'))
  }
  routeRecord()
@@ -62,10 +67,7 @@ function render(){
  if(page==='config')setupProfiles()
  if(page==='libro')setupBook()
  if(page==='instalar')setupInstall()
- if($('.panorama')){
-  const canvas=$('.panorama')
-  paintBanner(canvas,page)
- }
+ if($('.panorama'))stopLandscape=animateBanner($('.panorama'),page)
  if(catalog){showCatalog(false);return}
  window.scrollTo(0,0)
 }

@@ -1,18 +1,11 @@
 const compact=matchMedia('(max-width:1040px)')
-function navigation(pages,key,page,id){
+function navigation(key,page,id){
  const header=$('header')
  const languageHref=href(page+(id?'/'+id:''),t('en','es'))
  // Keep the same controls during navigation so closing and focus survive a route change.
  if(header.dataset.language!==lang){
   header.dataset.language=lang
-  const links=Object.entries(pages).map(([k,n])=>link(k||"bestiario",n)).join('')
-  const external=`<a class="external" href="${site}">CurseForge ${icon('exit')}</a>`
-  const langLink=`<a class="lang" href="${languageHref}" aria-label="${t('Read in English','Leer en español')}">${icon('globe')}${t('EN','ES')}</a>`
-  header.innerHTML=`<div class="shade" aria-hidden="true"></div><div class="wrap">
- ${link('',img('logo')+'HC Wiki','brand')}
- <div class="tools">${langLink}
- <button id="toggle" aria-controls="sections" aria-label="${t('Menú','Menu')}" aria-expanded="false"><span></span></button></div>
- <nav id="sections" aria-label="${t('Secciones','Sections')}">${links}${external}</nav></div>`
+  header.innerHTML=headerMarkup(t,href,languageHref,key)
  }
  $('.lang').href=languageHref
  const toggle=$('#toggle'),menu=$('#sections')

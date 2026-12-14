@@ -73,6 +73,10 @@ public final class Core {
         bus.addListener(this::translateLegacyName);
         bus.addListener(this::tick);
         bus.addListener(this::damage);
+        bus.addListener(Bulwark::block);
+        bus.addListener(Bulwark::trades);
+        bus.addListener(Bulwark::loot);
+        bus.addListener(Kamikaze::trailTick);
         bus.addListener(this::drops);
         bus.addListener(this::mount);
         bus.addListener(this::useItem);

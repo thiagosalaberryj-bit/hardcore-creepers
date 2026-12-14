@@ -1,5 +1,16 @@
 # Personalización de Hardcore Creepers
 
+## Bloqueo frontal
+
+En `hardcore-creepers-server.toml`, cada variante admite `shieldBlock` entre 0 y 100 en su sección de habilidades. Se aplica en todos los perfiles. Por ejemplo, con el siguiente ajuste el Corruptor conserva un 70 % de daño antes de la armadura frente a un escudo normal y un 45 % frente a Baluarte V.
+
+```toml
+[corruptor.abilities]
+shieldBlock = 30
+```
+
+Para desactivar el salto y la estela, cambiá `variantAI` a `false` en `[kamikaze.abilities]`. El desafío pasa a pedir cinco bajas tras el estudio.
+
 ## Perfiles por mundo
 
 En la 1.5 el dueño de una partida nueva o el primer operador que entra en un servidor nuevo recibe el selector. También podés abrirlo con `/hc5_profile` o desde **Balance del mundo** en el laboratorio. Elegí un perfil y pulsá **Aplicar al mundo**. Esc conserva el perfil actual. Si actualizás una partida, se mantiene **Personalizado** sin abrir el menú.
@@ -17,7 +28,7 @@ Los porcentajes multiplican los valores del TOML. Si configuraste un tope menor,
 
 En Vanilla y Avanzado cada variante tiene su propio ajuste de daño. El daño a través de cobertura se reduce al bajar la penetración mínima al 35 % o 68 % de la configurada. El peso de las variantes especiales se multiplica por 0,68 o 0,85. El Demoledor y el Tempestad reciben este ajuste dos veces. Los pesos se vuelven a repartir entre las variantes disponibles.
 
-En los tres perfiles predefinidos, el Acechador tiene un alcance máximo de 48 bloques. El Emboscador conserva veneno y lentitud sin ceguera. El Kamikaze depende de su embestida y el Fantasma de sus efectos visuales. Ninguno de estos dos aplica lentitud con su habilidad de proximidad. Para usar directamente todos los valores configurados, elegí Personalizado. El kit en ese perfil conserva los 30 corazones de la 1.4.
+En los tres perfiles predefinidos, el Acechador tiene un alcance máximo de 48 bloques. El Emboscador conserva veneno y lentitud sin ceguera. El Kamikaze depende de su salto y la estela de fuego y el Fantasma de sus efectos visuales. Ninguno de estos dos aplica lentitud con su habilidad de proximidad. Para usar directamente todos los valores configurados, elegí Personalizado. El kit en ese perfil conserva los 30 corazones de la 1.4.
 
 El Demoledor lanza una onda rápida de humo que atraviesa al jugador. Pequeñas nubes de polvo se quedan cerca del centro y más lejos sobre el terreno hasta que se disipa el hongo. Con la duración predeterminada, el hongo de humo permanece formado más de tres segundos antes de disiparse. El temblor se ajusta en **Imagen y sonido locales → Demoledor** con `cameraShake` entre 0 y 1. Empieza apagado y se omite con partículas mínimas. Los fragmentos son visuales, sin objetos nuevos.
 

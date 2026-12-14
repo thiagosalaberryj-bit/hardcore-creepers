@@ -16,17 +16,8 @@ function card(m,chance){
  const name=entries[m.id][0]
  return link('mob/'+m.id,`<div class="shot">${img(m.id,'','photo')}<span>${icon('sun')}${day(m.day)}</span>${chance==null?'':`<strong class="odds">${rounded(chance,2)}%</strong>`}</div><div class="caption"><strong>${name}</strong><small><span aria-hidden="true">♥</span> ${pv(attributes(m).hp)}</small>${icon('arrow')}</div>`,'card '+m.id)
 }
-function home(){
- return `<section class="hero">
- <canvas id="valley" aria-hidden="true"></canvas>
- <div class="lead">
- <h1 aria-label="Hardcore Creepers">${word('HARDCORE',0)}${word('CREEPERS',1)}<span aria-hidden="true">The Bestiary Update!</span></h1>
- ${link('libro',t('Cómo empezar','Getting started')+'<svg aria-hidden="true" viewBox="0 0 12 12"><path fill="currentColor" d="M1 5h6V3H5V1h3v2h2v2h2v2h-2v2H8v2H5V9h2V7H1z"/></svg>','button')}
- </div>
- <button class="explore" aria-label="${t('Bajar al bestiario','Scroll to bestiary')}">
- <svg viewBox="0 0 20 14" aria-hidden="true"><path fill="currentColor" d="M0 1h4v3h4v3h4V4h4V1h4v5h-4v3h-4v3H8V9H4V6H0z"/></svg></button>
- </section>
- <section class="wrap catalog">
+function catalogMarkup(){
+ return ` <section class="wrap catalog">
  <div class="row"><h2 tabindex="-1">${img('bestiary')}${t('Bestiario','Bestiary')}</h2>
  <button class="button" id="compare" aria-controls="comparison" aria-expanded="false">${t('Comparar','Compare')}</button></div>
  <div id="comparison" class="panel" hidden></div>
@@ -65,6 +56,7 @@ function filterHome(){
 function estimateHelp(){
  return `<details class="estimate-help"><summary>${t('¿Cómo se calcula?','How is this calculated?')}</summary>
  <p>${t('El daño estima cuántos puntos de vida perderías sin armadura y sin obstáculos, con Minecraft en dificultad Normal. El perfil del mod ajusta los atributos del creeper.','Damage estimates how much health you would lose on Normal Minecraft difficulty, with no armor or cover. The mod profile adjusts the creeper’s stats.')}</p>
+ <p>${t('Levantá el escudo de frente. Baluarte suma 5 puntos de bloqueo por nivel hasta el 100 %. La nube y otras habilidades siguen activas. Encantá un escudo o un libro en la mesa, comerciá con bibliotecarios o buscá libros en mazmorras y bibliotecas de fortalezas. Para conseguir Baluarte V, combiná dos IV en el yunque.','Face the blast with your shield raised. Bulwark adds 5 percentage points per level up to 100%. Clouds and other abilities still apply. Enchant a shield or book at the table, trade with librarians or find books in dungeons and stronghold libraries. Combine two IVs at an anvil for Bulwark V.')}</p>
  <p>${t('La velocidad se expresa en bloques por segundo sobre terreno llano, sin efectos ni aceleraciones temporales.','Speed is measured in blocks per second on flat ground without effects or temporary boosts.')}</p></details>`
 }
 
@@ -84,6 +76,7 @@ function compareVariants(){
  <div class="compare-settings">
  <h3>${img('goal3')}${t('Condiciones','Conditions')}</h3>
  ${simulation()}
+ ${shieldControl()}
  <div class="distance"><h4>${t('Distancia a la explosión','Distance from blast')}</h4>
  <div class="choices">${[3,5,8].map(d=>`<button data-distance="${d}">${d} ${t('bloques','blocks')}</button>`).join('')}</div></div>
  </div>`
@@ -111,9 +104,9 @@ function compareVariants(){
   const d=catalogState.distance
   distances.forEach(button=>pressed(button,+button.dataset.distance===d))
   const [left,right]=pair.map(id=>{
-   const m=monsters.find(item=>item.id===id),a=attributes(m),damage=damageAt(a,d)
+   const m=monsters.find(item=>item.id===id),a=attributes(m),damage=damageAt(a,d)*(1-shieldPercent(m)/100)
    const raw=[a.hp,blocksPerSecond(a.speed),m.scale,a.power,a.fuse,damage]
-   const stats=[...statsFor(m),[t('Daño a ','Damage at ')+d+' '+t('bloques','blocks'),pv(damage)]]
+   const stats=[...statsFor(m),[t('Daño a ','Damage at ')+d+' '+t('bloques','blocks'),pv(damage)+(shieldLevel<0?'':' · −'+shieldPercent(m)+'%')]]
    return stats.map(([label,value],i)=>({label,value:i===1?rounded(raw[i])+' b/s':value,amount:raw[i],peak:i===2?maxScale(m):raw[i]}))
   })
   function side(stat,max){
@@ -144,6 +137,8 @@ function detail(m){
  <div class="meter evolution-meter" aria-hidden="true"><div id="evolution-fill"></div></div>
  <div id="metrics" aria-live="polite"></div><p class="note" id="fixed"></p>
  <h3>${t('Daño estimado','Estimated damage')}</h3>
+ ${shieldControl()}
+ <p class="note" id="shield-note" aria-live="polite"></p>
  <div id="damage" aria-live="polite"></div>
  ${estimateHelp()}
  </section>

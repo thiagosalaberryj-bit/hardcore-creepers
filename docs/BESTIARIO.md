@@ -32,7 +32,7 @@ Estudiá cada variante antes de intentar su desafío. El candado muestra las baj
 
 Para sobrevivir a una explosión tenés que recibir daño o empuje y seguir vivo cinco segundos después. Cada explosión suma una sola vez, incluso si recibís ambos. Para «A corazón lleno» tenés que perder vida real y volver a tu vida máxima antes de morir. Para «Antibombas» tiene que activarse un tótem por una explosión de creeper.
 
-El contador sobre la barra rápida te indica cuánto tiempo queda. El Emboscador te da diez segundos desde que sale de su escondite y también vale el golpe que lo saca si es letal. El Cazador te da diez segundos desde que empieza a buscarte. Si vuelve a verte, el reloj sigue corriendo. El Acechador da tres segundos después de flanquear y el Kamikaze dos después de embestir.
+El contador sobre la barra rápida te indica cuánto tiempo queda. El Emboscador te da diez segundos desde que sale de su escondite y también vale el golpe que lo saca si es letal. El Cazador te da diez segundos desde que empieza a buscarte. Si vuelve a verte, el reloj sigue corriendo. El Acechador da tres segundos después de flanquear. Para conseguir **¡Al vuelo!**, derrotá al Kamikaze durante el salto. El aviso previo y las caídas normales no cuentan.
 
 Para «Antídoto» salí de la nube y tomá leche dentro de los diez segundos desde el primer efecto. La leche tiene que quitarte al menos un efecto de esa nube. Después, aguantá cinco segundos fuera. Si morís o te desconectás, se corta el intento.
 
@@ -187,7 +187,7 @@ Después de derrotar a una variante, sus barras comparan vida, velocidad, potenc
 
 **Daño estimado** calcula la explosión directa a 3, 5 y 8 bloques, en terreno abierto y a la misma altura. Hacé clic en **Tu equipo** para comparar sin armadura ni protección de encantamientos. Conservás el efecto de Resistencia en ambos casos. Cambiar la vista deja tu equipo puesto.
 
-Todas las fichas usan las columnas **Distancia**, **Daño** y **Te quedan**. En pantallas estrechas el primer encabezado indica la unidad en bloques. El daño se expresa en corazones, redondeado a una décima. **Te quedan** indica la vida roja restante tras consumir primero la absorción. **Letal** se calcula antes del redondeo. La estimación supone supervivencia sin escudo ni tótem y excluye rayos, nubes, caídas y cambios externos al cálculo del mod.
+Todas las fichas usan las columnas **Distancia**, **Daño** y **Te quedan**. En pantallas estrechas el primer encabezado indica la unidad en bloques. El daño se expresa en corazones, redondeado a una décima. **Te quedan** indica la vida roja restante tras consumir primero la absorción. **Letal** se calcula antes del redondeo. Si tenés un escudo en la mano, la ficha muestra el porcentaje de bloqueo frontal con Baluarte incluido. La estimación aplica el bloqueo antes de la armadura. Tocá la línea del equipo para comparar sin armadura ni escudo. El cálculo excluye tótems, rayos, nubes, caídas y cambios externos al cálculo del mod.
 
 ![Ficha del Tempestad con daño estimado y vida restante](../assets/bestiario/atributos-tempestad.png)
 
@@ -200,7 +200,7 @@ La revisión usa los [escenarios de IA](IA.md) y las diferencias introducidas po
 | Normal y Acechador | El Normal se abre si ataca en pareja. El Acechador cambia su ángulo cuando lo mirás y se sacude la lentitud. |
 | Emboscador y Corruptor | El primero espera junto a las hojas y actúa por proximidad. El segundo intenta interceptarte y deja una zona peligrosa después de explotar. |
 | Cazador y Flashbang | El Cazador necesita verte para recordar tu posición. El Flashbang puede detectarte detrás de una pared y prioriza combates. |
-| Kamikaze y Fantasma | El Kamikaze acelera al final de la carrera. El Fantasma se oculta y cambia de dirección. |
+| Kamikaze y Fantasma | El Kamikaze deja fuego temporal y salta hacia la posición que ocupabas al oír el aviso. El Fantasma se oculta y cambia de dirección. |
 | Demoledor y Tempestad | El Demoledor puede encender la mecha frente a un muro. El Tempestad cambia de flanco y su mecha puede acortarse al reactivarse. |
 
 Estas tácticas dependen de la IA activa y las habilidades del mundo. Los perfiles predefinidos ya separan los efectos del Emboscador, el Kamikaze y el Fantasma. Personalizado conserva los efectos elegidos por el administrador. No se agregó una variante ni se modificaron los drops.

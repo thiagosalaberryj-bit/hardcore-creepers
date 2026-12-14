@@ -43,6 +43,7 @@ function tuningFields(id){
   enabled:[t('Aparición natural','Natural spawning'),true],
   'spawning.spawnWeight':[t('Peso de aparición','Spawn weight'),id==='singularidad'?.5:1,0,100],
   'spawning.preferredBiomeWeight':[t('Peso en biomas preferidos','Preferred biome weight'),biomeBonus(id),0,100],
+  'abilities.shieldBlock':[t('Bloqueo del escudo (%)','Shield block (%)'),m.block,0,100,1],
   'abilities.variantAI':[t('Tácticas de la variante','Variant tactics'),true]
  }
 }

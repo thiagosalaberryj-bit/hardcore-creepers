@@ -65,7 +65,7 @@ Estudiá primero la variante correspondiente. La baja que completa el estudio to
 | 30 | Emboscador | Emboscada fallida | Derrotalo en los 10 segundos posteriores a que abandone su escondite entre las hojas. | +8 |
 | 31 | Demoledor | Demolición controlada | Derrotalo mientras tiene la mecha encendida. | +12 |
 | 32 | Cazador | El cazador cazado | Dejá que te detecte, cortá su línea de visión y derrotalo en los 10 segundos desde que inicia la búsqueda. | +10 |
-| 33 | Kamikaze | Frenada de emergencia | Derrotalo durante su embestida o en los 2 segundos posteriores. | +10 |
+| 33 | Kamikaze | ¡Al vuelo! | Derrotalo en pleno salto antes de que aterrice. | +10 |
 | 34 | Fantasma | Cazafantasmas | Derrotalo mientras está invisible. | +12 |
 | 35 | Corruptor | Antídoto | Recibí un efecto de su nube, salí y eliminá los efectos de esa nube tomando leche antes de 10 segundos. Sobreviví otros 5 segundos fuera. | +10 |
 | 36 | Tempestad | Dios del trueno | Derrotalo con sus cinco cargas acumuladas. | +15 |

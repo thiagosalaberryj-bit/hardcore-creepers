@@ -153,3 +153,18 @@ function word(str,row){
  ${order.map(i=>piece(i,'base')+piece(i,'walls')).join('')}
  ${letters.map((_,i)=>piece(i,'face')).join('')}</svg>`
 }
+
+function hero(t,bookUrl,animation){
+ return `<section class="hero">
+ <canvas id="valley" aria-hidden="true"></canvas>
+ <div class="lead ${animation}">
+ <h1 aria-label="Hardcore Creepers">${word('HARDCORE',0)}${word('CREEPERS',1)}<span aria-hidden="true">The Bestiary Update!</span></h1>
+ <a class="button" href="${bookUrl}">${t('Cómo empezar','Getting started')}<svg aria-hidden="true" viewBox="0 0 12 12"><path fill="currentColor" d="M1 5h6V3H5V1h3v2h2v2h2v2h-2v2H8v2H5V9h2V7H1z"/></svg></a>
+ </div>
+ <button class="explore" aria-label="${t('Bajar al bestiario','Scroll to bestiary')}">
+ <svg viewBox="0 0 20 14" aria-hidden="true"><path fill="currentColor" d="M0 1h4v3h4v3h4V4h4V1h4v5h-4v3h-4v3H8V9H4V6H0z"/></svg></button>
+ </section>`
+}
+
+// The static pages and client-side navigation use the same SVG and controls.
+if(typeof module!=="undefined")module.exports=hero

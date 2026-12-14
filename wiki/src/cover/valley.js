@@ -226,6 +226,16 @@ function valleyScene(canvas,W,H){
 }
 
 function animateValley(canvas){
+ return animateLandscape(canvas,()=> {
+  const ratio=canvas.clientWidth/canvas.clientHeight
+  if(!Number.isFinite(ratio)||!ratio)return
+  const h=Math.min(520,Math.max(216,Math.round(186/ratio)))
+  return [Math.min(1440,Math.max(1,Math.round(h*ratio))),h]
+ },valleyScene)
+}
+
+// One visible canvas per route. Also stop the clock when the tab is hidden.
+function animateLandscape(canvas,dimensions,scene){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let draw,frame,visible=false,last=0,time=0
  function tick(now){
@@ -241,12 +251,11 @@ function animateValley(canvas){
   if(visible&&draw&&!reduced.matches&&!document.hidden)frame=requestAnimationFrame(tick)
  }
  function size(){
-  const ratio=canvas.clientWidth/canvas.clientHeight
-  if(!Number.isFinite(ratio)||!ratio)return
-  const h=Math.min(520,Math.max(216,Math.round(186/ratio)))
-  const w=Math.min(1440,Math.max(1,Math.round(h*ratio)))
+  const size=dimensions()
+  if(!size)return
+  const [w,h]=size
   if(draw&&canvas.width===w&&canvas.height===h)return
-  draw=valleyScene(canvas,w,h)
+  draw=scene(canvas,w,h)
   draw(time)
   sync()
  }
