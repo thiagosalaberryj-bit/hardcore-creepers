@@ -11,7 +11,7 @@ Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
 - Explorá las once variantes en español o inglés, desde el celular o la computadora. Cada ficha incluye una grabación de la explosión, consejos y probabilidades de aparición según el día, el bioma y el clima.
 - Compará dos variantes con el mismo perfil y día. Elegí una distancia de 3, 5 u 8 bloques para contrastar el daño estimado. La ayuda explica cómo influyen la dificultad de Minecraft, la armadura y la cobertura.
 - Consultá la receta y las páginas del libro, buscá comandos por acción, copiá ajustes del servidor y seguí la guía de instalación. Las listas de logros e instalación se guardan en el navegador, por separado de tu partida.
-- El reproductor de «Punto de fuga» sigue sonando al cambiar de sección. La nueva mezcla refuerza la melodía y suma respuestas de piano y flauta. El logro «Velocidad de escape» estrena en la wiki una perla con ojo y estela violeta.
+- El reproductor de «Punto de fuga» sigue sonando al cambiar de sección. La nueva mezcla refuerza la melodía y suma respuestas de piano y flauta.
 
 ### Calendario y balance
 

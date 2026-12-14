@@ -79,10 +79,7 @@ for(const [lang,file] of [['es','es_ar'],['en','en_us']]){
     const position=order.indexOf(id)+1
     if(group===4)return {id,group,position,hint:get('book.hint.'+id)}
     const [name,task,reward]=['name','task','reward'].map(k=>get('book.goal.'+id+'.'+k).replaceAll('%s',target))
-    if(lang==='es'){
-      const sprite=id===42?'wiki/media/goal42.png':assets+'textures/item/goals/'+id+'.png'
-      media(sprite,'goal'+id+'.png')
-    }
+    if(lang==='es')media(assets+'textures/item/goals/'+id+'.png','goal'+id+'.png')
     return {id,group,position,name,task,reward}
   })
   assert.deepEqual([0,1,2,3,4].map(n=>goals.filter(g=>g.group===n).length),[7,11,11,11,3])
