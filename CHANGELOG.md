@@ -1,65 +1,71 @@
 # Registro de cambios
 
-## 2.0.0 — The Bestiary Update (en preparación)
+## 2.0.0 — The Bestiary Update
 
-Cambios desde la 1.5.0 · Actualizado el 14 de diciembre de 2026
+**Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**
 
-Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+Cambios desde la 1.5.0 · 14 de diciembre de 2026
 
-### Wiki interactiva
+Fabricá un bestiario con **un libro y una pólvora**. Cada encuentro completa tu diario. A partir del día 24, el nuevo creeper Singularidad puede atraerte hacia un agujero negro.
 
-- Explorá las once variantes en español o inglés, desde el celular o la computadora. Cada ficha incluye una grabación de la explosión, consejos y probabilidades de aparición según el día, el bioma y el clima.
-- Compará dos variantes con el mismo perfil y día. Elegí una distancia de 3, 5 u 8 bloques para contrastar el daño estimado. La ayuda explica cómo influyen la dificultad de Minecraft, la armadura y la cobertura.
-- Consultá la receta y las páginas del libro, buscá comandos por acción, copiá ajustes del servidor y seguí la guía de instalación. Las listas de logros e instalación se guardan en el navegador, por separado de tu partida.
-- El reproductor de «Punto de fuga» sigue sonando al cambiar de sección. La nueva mezcla refuerza la melodía y suma respuestas de piano y flauta.
+### Antes de actualizar
 
-### Calendario y balance
+- Hacé una copia del mundo e instalá la misma versión en el cliente y el servidor. Si conservás el antiguo datapack por separado, retiralo antes de abrir la copia. Improved Mobs sigue siendo opcional.
+- Se conservan el perfil y el tiempo acumulado. En mundos avanzados pueden desbloquearse varias variantes de inmediato. El diario registra los encuentros a partir de la actualización.
+- Los ajustes ya guardados en el servidor se respetan. Si tu mundo tenía un mínimo del 15 % de normales, conservá ese valor o ajustá `progression.minimumNormal` a 9 para usar el nuevo mínimo.
 
-- Cada variante empieza a mejorar cuando se desbloquea. El libro y la wiki permiten comparar los atributos iniciales, los del día elegido y los máximos del perfil. Con el ritmo predeterminado se alcanzan estos límites.
+### Un libro para cada jugador
 
-| Perfil | Día | Dificultad | Vida | Daño | Velocidad | Mecha |
-|---|---:|---:|---:|---:|---:|---:|
-| Vanilla | 77 | 100 | +10 % | +5 % | — | — |
-| Avanzado | 104 | 175 | +25 % | +15 % | +5 % | — |
-| Hardcore | 150 | 250 | +40 % | +25 % | +10 % | −5 % |
-
-- Personalizado permite ajustar los cuatro cambios. Flashbang conserva su vida base. La progresión respeta las mechas de un segundo o menos. Podés desactivar el aumento de daño por mundo con `/function hc5:config/escalado_dano_off`.
-- Los dos primeros días solo aparecen normales. El Acechador entra el día 3, el Emboscador el 4, el Demoledor el 6, el Tempestad el 21 y Singularidad el 24. Cada especial gana peso durante sus primeros dos días. El calendario y la frecuencia son configurables.
-- En Avanzado, en llanuras despejadas, la probabilidad de especiales llega al 7 % el día 3, al 20 % el 6, al 50 % el 21, al 72 % el 30 y al 91 % el 50. El mínimo de normales predeterminado baja al 9 %. Los servidores conservan las opciones guardadas.
-- Antes de aplicar el crecimiento, el Demoledor de Vanilla hace unos 12 corazones de daño a ocho bloques con armadura completa de hierro, sin cobertura y en dificultad Normal.
-### Libro y logros
-
-- Combiná un libro y una pólvora en cualquier orden. Con clic derecho podés consultar el perfil, la dificultad, la progresión, el día y el próximo desbloqueo.
-- Los hitos de 100, 250 y 500 bajas dan 8, 10 y 15 niveles. En total, los 43 logros dan 458 niveles por defecto. Se conservan los premios materiales.
-- Las fichas tienen siluetas giratorias, candados y marcas doradas. Hábitat indica la probabilidad local y el clima favorable.
-- Descubrí once fichas con modelos giratorios, habilidades, atributos, biomas y consejos. Las fichas usan los valores del servidor.
-- En Atributos, compará las barras de vida, velocidad, potencia y mecha. Consultá el daño estimado a 3, 5 y 8 bloques con tu equipo o sin armadura. Detalles conserva la ficha numérica completa.
-- Portada frontal de 16 × 16 y marcadores de Bestiario, Logros y Estadísticas. Las fichas de daño mantienen las tres columnas para todas las variantes.
-- El libro tiene 43 logros con iconos propios. Las pistas de los tres secretos se pueden leer desde el principio. El título, objetivo y premio se revelan al conseguirlos. Los tres logros de Singularidad se integran en Combate, Supervivencia y Desafíos. Abrí el marcador dorado para cobrar niveles y objetos una vez por jugador.
-- La pestaña de creativo Hardcore Creepers agrupa los 16 objetos del mod. El aviso del Flashbang se oye también en creativo a 12 bloques o menos con visión directa cuando no tiene un objetivo de supervivencia.
+- Abrilo con clic derecho. La portada indica el día, la dificultad, el perfil y el próximo desbloqueo. El mundo sigue en marcha mientras leés.
+- Avistá una variante para identificarla, derrotala para revelar sus atributos y consejos, y conseguí tres bajas para estudiarla y abrir su desafío. El progreso se conserva aunque pierdas el libro.
+- Las once fichas incluyen modelos giratorios, habilidades y hábitats. Consultá la probabilidad de aparición en tu ubicación y cómo influyen el bioma y el clima.
+- En **Atributos** podés comparar la vida, velocidad, potencia y mecha. Revisá el daño estimado a 3, 5 y 8 bloques con tu equipo o sin armadura.
+- El diario guarda bajas, muertes y las fechas del primer y último encuentro. El libro y el laboratorio están disponibles en español e inglés.
 
 ### Singularidad
 
-- El daño base de Singularidad pasa de 1,65× a 2,80×. El radio de daño se mantiene.
-- Singularidad activa su mecha a 12 bloques. En 5 segundos crece del 40 % al 210 % y atrae en espiral a los jugadores visibles en un radio de 16 bloques. El tirón se endereza a corta distancia y la cámara queda bajo tu control. El campo aplica Lentitud III. Al terminar la mecha, el creeper se encoge durante 0,55 segundos. Después, el agujero negro se abre en 0,65 segundos, permanece abierto 0,45 y se comprime en 0,25. Al cerrarse causa un único impacto con empuje hacia afuera, destello y onda expansiva. Los pulsos de atracción se superponen y se aceleran durante la carga. Dos corrientes horizontales de partículas se suman a las tres espirales del disco violeta. Las partículas llegan desde más lejos y las chispas dejan estelas. El sonido de absorción acompaña los 1,9 segundos del efecto. El brillo del impacto tarda más en apagarse. La onda expansiva recorre el suelo y deja una estela de polvo violeta y estrellas que se apagan sobre el cráter. Sus tres desafíos premian la espada, la perla y la flecha.
+- La décima variante especial empieza al 40 % del tamaño normal. De forma predeterminada, activa la mecha a 12 bloques y crece hasta el 210 % en cinco segundos si tiene espacio.
+- Durante la carga, atrae en espiral a los jugadores visibles en un radio de 16 bloques y aplica Lentitud III. Podés cortar la línea de visión o escapar con una perla de ender.
+- Al terminar la mecha, el creeper se encoge hasta desaparecer. El agujero negro se abre, se comprime y provoca un único impacto con empuje hacia afuera. La secuencia completa dura 1,9 segundos. La onda de polvo violeta que queda sobre el cráter es visual.
+- Tres logros ponen a prueba tu manejo de la espada, la perla y el arco.
 
-### Desafíos y recompensas
+### Calendario y dificultad
 
-- Para conseguir por primera vez el diploma y el museo cuentan las once variantes. Se conservan los logros obtenidos y los premios pendientes.
-- Supervivencia y Desafíos suman 20 objetivos, temporizadores y alternativas según la configuración.
-- Cobrá diez trofeos en Desafíos y uno en Singularidad. Cada miniatura tiene su propia escala y partículas. La placa se actualiza con tus bajas. Apuntá a la figura o a la placa para ver el dueño y la cantidad exacta sin agacharte. Si tenías un trofeo reservado, podés retirarlo sin repetir el desafío ni duplicar los niveles.
-- Las figuras conservan la cara clásica y se distinguen por el tamaño y las partículas. Ambos Tempestad llevan el aura del creeper cargado de Minecraft. Los once iconos de trofeo comparten un pedestal dorado y distinguen a cada variante por su silueta. También se renovaron el disco y los iconos de supervivencia y secretos.
-- Estudiá cada variante para abrir su desafío. «David contra Goliat» exige el golpe final con espada. «Antes del trueno» pide derrotar al Tempestad durante la mecha y otorga 15 niveles por defecto. Si ya tenés un valor guardado en `achievements.levels.goal17`, el servidor lo conserva.
-- «Intocable» requiere diez bajas seguidas, incluida una de un especial, sin recibir daño de creepers y entrega una manzana dorada encantada. «¿Otra vez vos?» requiere sobrevivir cinco veces a explosiones de una misma variante en ambos modos. Tenés que perder vida sin bloquear, quedar con dos corazones o menos y sobrevivir cinco segundos. Se conservan los logros obtenidos. El progreso parcial anterior de «¿Otra vez vos?» se reinicia.
-- «Extinción verde» y «Pesadilla de los creepers» entregan uno y tres lingotes de netherita, respectivamente. «Por los pelos» y «Tierra contaminada» dan cinco manzanas doradas cada uno. «Antes del trueno» incluye un tridente con Lealtad III e Irrompibilidad III. «Pararrayos» conserva el lingote y «Museo de la pólvora», la estrella del Nether junto con la figura.
-- «Experto en explosivos» otorga un diploma personal para colgar en la pared. Podés reponerlo desde la ficha del logro sin volver a cobrar los niveles. «Foto de familia» muestra las once variantes con el Tempestad en el centro, con luces y partículas animadas.
+Los dos primeros días solo aparecen creepers normales. Dormir adelanta el calendario. Cada fecha habilita una variante que gana peso durante sus dos primeros días. La aparición depende también del bioma, el clima y los ajustes del mundo.
 
-### Mundos existentes y mantenimiento
+| Día | 3 | 4 | 6 | 8 | 10 | 12 | 15 | 18 | 21 | 24 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Variante | Acechador | Emboscador | Demoledor | Flashbang | Kamikaze | Cazador | Corruptor | Fantasma | Tempestad | Singularidad |
 
-- Las funciones y los datos del antiguo prototipo se integraron en `src/main/resources/data`. Se retiraron los archivos de prueba, referencias y documentos obsoletos. La wiki se compila con Node y tiene configuración para Vercel.
-- Cada jugador lleva su propio diario con bajas, muertes, primer y último encuentro. La tercera baja de una variante completa su estudio.
-- Las partidas existentes conservan su perfil y tiempo acumulado. Al pasar al nuevo calendario, los mundos avanzados pueden subir de dificultad y desbloquear variantes de inmediato. El diario empieza a registrar encuentros a partir de la actualización.
-- Instalá la misma versión en cliente y servidor. Incluye español e inglés. Improved Mobs sigue siendo opcional.
+En Avanzado, en llanuras despejadas, la probabilidad de especiales llega al 7 % el día 3, al 50 % el día 21 y al 91 % el día 50. Los normales siguen apareciendo.
+
+Cada variante empieza a mejorar desde su desbloqueo. Con el ritmo predeterminado, estos son los cambios máximos sobre sus valores iniciales en cada perfil.
+
+| Perfil | Día del tope | Puntos de dificultad | Vida | Daño | Velocidad | Mecha |
+|---|---:|---:|---:|---:|---:|---:|
+| Vanilla | 77 | 100 | +10 % | +5 % | Sin cambio | Sin cambio |
+| Avanzado | 104 | 175 | +25 % | +15 % | +5 % | Sin cambio |
+| Hardcore | 150 | 250 | +40 % | +25 % | +10 % | −5 % |
+
+- Personalizado permite ajustar los cuatro cambios. Flashbang conserva su vida base y las mechas de un segundo o menos mantienen su duración.
+- Desactivá el aumento del daño con `/function hc5:config/escalado_dano_off` o restauralo con `/function hc5:config/escalado_dano_on`. El ajuste se guarda por mundo.
+- El Demoledor tiene un daño inicial menor en Vanilla. El aviso del Flashbang también se oye en creativo con visión directa a 12 bloques o menos si no tiene un objetivo de supervivencia.
+
+### 43 logros y 11 trofeos
+
+- El marcador dorado reúne los objetivos por categoría. Los tres secretos empiezan con una pista. Cobrá los premios una vez por jugador con espacio en el inventario. La configuración predeterminada reparte 458 niveles en total, además de objetos.
+- Cada variante tiene un trofeo con icono propio, pedestal dorado y contador de bajas. Apuntá a la figura o a la placa para ver el dueño y la cantidad exacta sin agacharte.
+- «Experto en explosivos» entrega un diploma personal. Podés reponerlo desde el libro sin volver a cobrar los niveles. La pestaña de creativo reúne los 16 objetos del mod.
+- «David contra Goliat» requiere el golpe final con espada. «Intocable» exige diez bajas seguidas, incluida una de un especial, sin recibir daño de creepers. Para «¿Otra vez vos?» recibí daño de cinco explosiones de una misma variante sin bloquear. En cada ocasión tenés que quedar con dos corazones o menos y sobrevivir cinco segundos.
+- Si probaste una versión preliminar, se conservan los logros obtenidos y los premios pendientes. Se reinicia el progreso parcial de «¿Otra vez vos?».
+
+### Wiki y recursos
+
+- El libro verde del bestiario es el nuevo logo del mod, el repositorio y la wiki.
+- Cada ficha y sección tiene su propia dirección en español e inglés. Los enlaces anteriores siguen funcionando.
+- La [wiki bilingüe](wiki/README.md) incluye videos de las once explosiones, un comparador por día y perfil, probabilidades de aparición, una guía de comandos y un asistente de configuración. Las listas de logros e instalación se guardan en el navegador.
+- La nueva mezcla de «Punto de fuga» refuerza la melodía con piano y flauta. El reproductor sigue sonando al cambiar de sección.
+- Las funciones del datapack se integraron en `src/main/resources/data`. Se retiraron el prototipo y los archivos de referencia obsoletos.
 
 ## 1.5.0 — 12 de diciembre de 2026
 

@@ -5,7 +5,9 @@ const t=(es,en)=>lang==='es'?es:en
 const day=n=>`${t('Día','Day')} ${n}`
 const number=n=>n.toLocaleString(lang==='es'?'es-AR':'en-US',{maximumFractionDigits:4})
 const site='https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers'
-const href=page=>`#${lang}/${page}`
+const online=location.protocol==='https:'||location.protocol==='http:'
+if(online)document.querySelector('base').href='/'
+const href=(page,language=lang)=>online?guide.routes[language+'/'+page].path:`#${language}/${page}`
 const img=(id,alt='',cls='pixel')=>`<img class="${cls}" src="media/${id}.png" alt="${alt}">`
 const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${{
  globe:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2',arrow:'M4 12h16m-7-7 7 7-7 7',exit:'M5 19 19 5M6 5h13v13',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',

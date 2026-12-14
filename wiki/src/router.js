@@ -1,15 +1,39 @@
 let stopLandscape,firstVisit=true
+const routeByPath=new Map(Object.entries(guide.routes).map(([key,r])=>[r.path,key]))
+function navigate(path){
+ if(!online){location.hash=path;return}
+ if(location.pathname!==path)history.pushState(null,'',path)
+ render()
+}
+function updateMetadata(route,slug){
+ document.title=route.title
+ $('meta[name="description"]').content=route.description
+ $('meta[property="og:title"]').content=route.title
+ $('meta[property="og:description"]').content=route.description
+ const canonical=$('link[rel="canonical"]')
+ if(!canonical)return
+ const origin=new URL(canonical.href).origin
+ canonical.href=origin+route.path
+ $('meta[property="og:url"]').content=canonical.href
+ for(const link of document.querySelectorAll('link[hreflang]')){
+  link.href=origin+guide.routes[(link.hreflang==='en'?'en':'es')+'/'+slug].path
+ }
+}
 function render(){
- let [,page='',id='']=location.hash.slice(1).split('/')
- lang=location.hash.startsWith('#en/')?'en':'es'
+ const legacy=location.hash.slice(1)
+ const keyFromPath=routeByPath.get(location.pathname.replace(/index\.html$/,''))
+ const current=Object.hasOwn(guide.routes,legacy)?legacy:keyFromPath||'es/'
+ const [language,page,id='']=current.split('/')
+ const route=guide.routes[current]
+ if(online&&legacy===current)history.replaceState(null,'',route.path)
+ lang=language
  const pages={'':t('Bestiario','Bestiary'),libro:t('El libro','The book'),dias:t('Progresión','Progression'),logros:t('Logros','Achievements'),config:t('Ajustes','Settings'),instalar:t('Instalación','Install')}
  const mob=monsters.find(m=>m.id===id)
  const catalog=page==='bestiario'
- if(page!=='mob'||!mob){id='';if(!catalog&&!Object.hasOwn(pages,page))page=''}
  const key=(page==='mob'||catalog)?'':page
  ;({entries,goals}=guide[lang])
  document.documentElement.lang=lang
- document.title=(id?entries[id][0]:pages[key])+' · Hardcore Creepers Wiki'
+ updateMetadata(route,current.slice(3))
  const fromHome=!!$('#valley')
  navigation(pages,key,page,id)
  if(catalog&&fromHome&&$('main').lang===lang){showCatalog();return}
@@ -19,7 +43,7 @@ function render(){
  stopLandscape=null
  $('main').innerHTML=page==='mob'?detail(mob):({'':home,bestiario:home,libro:book,logros:achievements,config:settings,dias:calendar,instalar:install})[page]()
  $('footer').innerHTML=`<div class="wrap">
- <div><a class="footer-brand" href="${href('')}">${img('bestiary')}Hardcore Creepers</a>
+ <div><a class="footer-brand" href="${href('')}">${img('logo')}Hardcore Creepers</a>
  <p>© 2026 · ${t('Creado por','Created by')} <a href="https://github.com/thiagosalaberryj-bit">@thiagosalaberryj-bit</a></p></div>
  <div class="actions">${link('instalar',t('Instalación','Installation'))}
  <a href="${site}">CurseForge ${icon('exit')}</a><a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers">GitHub ${icon('exit')}</a></div></div>`
@@ -29,7 +53,7 @@ function render(){
   $('.lead').classList.add(firstVisit?'enter':'return')
   firstVisit=false
   stopLandscape=animateValley($('#valley'))
-  $('.explore').onclick=()=>{if(location.hash===href('bestiario'))showCatalog();else location.hash=href('bestiario')}
+  $('.explore').onclick=()=>navigate(href('bestiario'))
  }
  routeRecord()
  if(page==='dias')setupSpawnPreview(updateDay)
@@ -45,5 +69,14 @@ function render(){
  if(catalog){showCatalog(false);return}
  window.scrollTo(0,0)
 }
-window.addEventListener('hashchange',render)
+if(online){
+ window.addEventListener('popstate',render)
+ document.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return
+  const a=event.target.closest('a[href]')
+  if(!a||a.target||a.hasAttribute('download')||a.origin!==location.origin||!routeByPath.has(a.pathname))return
+  event.preventDefault()
+  navigate(a.pathname)
+ })
+}else window.addEventListener('hashchange',render)
 render()

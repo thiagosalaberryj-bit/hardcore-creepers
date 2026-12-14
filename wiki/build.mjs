@@ -1,11 +1,12 @@
 // Run with Node 20+ from the repository root. Only explicitly listed files ship.
 import {readFileSync,readdirSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {publishPages} from './pages.mjs'
 const out='build/wiki/', assets='src/main/resources/assets/hc5core/', core='src/main/java/ar/hardcorecreepers/core/'
 const read=f=>readFileSync(f,'utf8')
 mkdirSync(out+'media',{recursive:true})
 const copy=(from,to)=>copyFileSync(from,out+to)
-copy('wiki/index.html','index.html')
+copy('assets/hardcore-creepers-logo.png','media/logo.png')
 for(const file of ['Jersey10-Regular.ttf','OFL.txt'])copy('wiki/fonts/'+file,file)
 
 // Keep the standalone build usable from file:// without an HTTP server.
@@ -85,5 +86,6 @@ for(const [lang,file] of [['es','es_ar'],['en','en_us']]){
   assert.deepEqual([0,1,2,3,4].map(n=>goals.filter(g=>g.group===n).length),[7,11,11,11,3])
   data[lang]={entries,goals}
 }
+data.routes=publishPages(data,read('wiki/index.html'),out)
 writeFileSync(out+'data.js','const guide = '+JSON.stringify(data,null,1)+';\n')
 console.log('Wiki ES/EN · 11 entries · 40 public goals + 3 hints')

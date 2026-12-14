@@ -1,5 +1,6 @@
 {
   "buildCommand": "node wiki/build.mjs",
   "outputDirectory": "build/wiki",
-  "framework": null
+  "framework": null,
+  "trailingSlash": true
 }

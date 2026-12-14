@@ -23,7 +23,12 @@ try{
   assert.ok(delays.every((delay,i)=>!i||delay>delays[i-1]),'Letter order')
   const heart=await p.locator('.heart').boundingBox()
   assert.ok(Math.abs(heart.width-heart.height)<1,'Square heart')
-  assert.equal(await p.locator('img[src$="logo.png"]').count(),0)
+  const logo=await p.locator('link[rel="icon"]').getAttribute('href')
+  assert.equal(logo,'media/logo.png')
+  for(const selector of ['.brand img','.footer-brand img']){
+   assert.equal(await p.locator(selector).getAttribute('src'),logo)
+   assert.equal(await p.locator(selector).evaluate(im=>im.naturalWidth),512)
+  }
   await p.screenshot({path:`build/wiki-${width}.png`})
   if(width<1000){
    const menu=p.locator('#toggle')
@@ -132,6 +137,10 @@ try{
    await p.locator('#amount').fill('60')
    assert.equal(await p.locator('#toml code').textContent(),'fuseTicks = 60')
    await go('instalar')
+   const notes=p.locator('.release-notes')
+   await notes.locator('summary').click()
+   assert.deepEqual(await notes.locator('a').evaluateAll(links=>links.map(a=>a.hash)),['libro','dias','logros'].map(id=>'#'+lang+'/'+id))
+   await notes.locator('summary').click()
    await p.locator('[data-step="new-profile"]').check()
    assert.equal(await p.locator('progress').getAttribute('value'),'1')
    await p.locator('[data-mode="upgrade"]').click()

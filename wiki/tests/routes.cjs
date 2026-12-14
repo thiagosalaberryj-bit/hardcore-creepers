@@ -1,0 +1,72 @@
+// Run after node wiki/build.mjs. Serve a simulated deployment through Playwright.
+const assert=require('node:assert/strict')
+const {readFileSync,existsSync,mkdtempSync}=require('node:fs')
+const {chromium}=require('playwright')
+const read=file=>readFileSync(file,'utf8')
+const guide=JSON.parse(read('build/wiki/data.js').slice('const guide = '.length).trim().slice(0,-1))
+const origin='https://wiki.example.org'
+const out=mkdtempSync('build/test-pages-')+'/'
+async function test(){
+ const {publishPages}=await import('../pages.mjs')
+ const template=read('wiki/index.html')
+ delete process.env.SITE_URL
+ process.env.VERCEL_PROJECT_PRODUCTION_URL=new URL(origin).host
+ process.env.VERCEL_ENV='preview'
+ publishPages(guide,template,out)
+ assert.match(read(out+'index.html'),/content="noindex"/)
+ assert.ok(!existsSync(out+'sitemap.xml'))
+ process.env.VERCEL_ENV='production'
+ const routes=publishPages(guide,template,out)
+ assert.equal(Object.keys(routes).length,36)
+ const sitemap=read(out+'sitemap.xml')
+ assert.ok(read(out+'robots.txt').includes(origin+'/sitemap.xml'))
+ assert.equal(new Set(Object.values(routes).map(r=>r.title)).size,36)
+ for(const [key,{path,title}] of Object.entries(routes)){
+  const html=read(out+path.slice(1)+'index.html')
+  assert.ok(sitemap.includes('<loc>'+origin+path+'</loc>'))
+  assert.ok(html.includes('<title>'+title+'</title>'))
+  assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'))
+  assert.ok(html.includes('lang="'+key.slice(0,2)+'"'))
+  assert.ok(html.includes('<h1>')&&!html.includes('noindex'))
+  for(const lang of ['es','en']){
+   assert.ok(html.includes('hreflang="'+lang+'" href="'+origin+routes[lang+key.slice(2)].path+'"'))
+  }
+ }
+ const browser=await chromium.launch({channel:process.env.WIKI_BROWSER||'chrome'})
+ try{
+  const page=await browser.newPage({reducedMotion:'reduce'})
+  page.setDefaultTimeout(5000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route('**/*',r=>{
+   const url=new URL(r.request().url())
+   const file=url.pathname.endsWith('/')?out+url.pathname.slice(1)+'index.html':'build/wiki'+url.pathname
+   if(url.origin!==origin||!existsSync(file)){errors.push(url.href);return r.abort()}
+   return r.fulfill({path:file})
+  })
+  await page.goto(origin+'/#es/mob/tempestad')
+  await page.waitForURL(origin+'/es/mob/tempestad/')
+  await page.locator('.lang').click()
+  await page.waitForURL(origin+'/en/mob/tempestad/')
+  assert.equal(await page.locator('h1').innerText(),'Tempest')
+  await page.reload()
+  assert.equal(await page.locator('h1').innerText(),'Tempest')
+  await page.locator('nav a[href="/en/libro/"]').click()
+  await page.locator('audio').evaluate(el=>{el.muted=true;return el.play()})
+  const audio=await page.locator('audio').elementHandle()
+  await page.locator('nav a[href="/en/logros/"]').click()
+  assert.ok(await audio.evaluate(el=>el.isConnected&&!el.paused))
+  await page.goBack()
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),origin+'/en/libro/')
+  await page.goForward()
+  assert.equal(await page.locator('.goal').count(),43)
+  await page.locator('.brand').click()
+  await page.locator('.explore').click()
+  await page.waitForURL(origin+'/en/bestiario/')
+  await page.locator('.card').first().click()
+  await page.waitForURL(origin+'/en/mob/normal/')
+  assert.deepEqual(errors,[])
+  console.log('36 static pages, production sitemap, preview, legacy links, deep links, history and audio OK')
+ }finally{await browser.close()}
+}
+test().catch(error=>{console.error(error);process.exitCode=1})
