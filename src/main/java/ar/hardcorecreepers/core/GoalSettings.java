@@ -8,7 +8,7 @@ final class GoalSettings {
         10, 2, 8, 5, 5, 10, 5, 8, 3, 20, 5, 8, 8, 12, 10, 10, 12, 10, 15, 12, 10, 15, 20, 25, 15, 18};
     private static final int[] TARGETS = {0, 1, 1, 5, 3, 5, 11, 11, 1, 50, 100, 250, 500, 1000, 50, 1, 10, 1,
         1, 1, 1, 10, 1, 5, 1, 3, 5, 100, 25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
-    final ModConfigSpec.BooleanValue rewards, items, trophies, automatic, creative, laboratory;
+    final ModConfigSpec.BooleanValue rewards, items, trophies, automatic, creative, laboratory, adaptiveMastery;
     private final ModConfigSpec.IntValue[] levels = new ModConfigSpec.IntValue[COUNT + 1];
     private final ModConfigSpec.IntValue[] targets = new ModConfigSpec.IntValue[COUNT + 1];
 
@@ -21,6 +21,8 @@ final class GoalSettings {
         automatic = builder.comment("Automatically claim earned rewards when there is room.").define("autoClaim", false);
         creative = builder.define("allowCreative", false);
         laboratory = builder.define("allowLab", false);
+        adaptiveMastery = builder.comment("Limit discovery goals and museum requirements to enabled variants, including future unlocks.")
+            .define("adaptiveMastery", false);
         builder.push("levels");
         for (int i = 1; i <= COUNT; i++) levels[i] = builder.defineInRange("goal" + i, LEVELS[i], 0, 1000);
         builder.pop();

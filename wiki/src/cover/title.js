@@ -158,7 +158,7 @@ function hero(t,bookUrl,animation){
  return `<section class="hero">
  <canvas id="valley" aria-hidden="true"></canvas>
  <div class="lead ${animation}">
- <h1 aria-label="Hardcore Creepers">${word('HARDCORE',0)}${word('CREEPERS',1)}<span aria-hidden="true">The Bestiary Update!</span></h1>
+ <h1 aria-label="Hardcore Creepers">${word('HARDCORE',0)}${word('CREEPERS',1)}<span aria-hidden="true">${t('¡Pulido y accesibilidad!','Polish & Accessibility!')}</span></h1>
  <a class="button" href="${bookUrl}">${t('Cómo empezar','Getting started')}<svg aria-hidden="true" viewBox="0 0 12 12"><path fill="currentColor" d="M1 5h6V3H5V1h3v2h2v2h2v2h-2v2H8v2H5V9h2V7H1z"/></svg></a>
  </div>
  <button class="explore" aria-label="${t('Bajar al bestiario','Scroll to bestiary')}">

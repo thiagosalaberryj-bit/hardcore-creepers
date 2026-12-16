@@ -1,4 +1,6 @@
-# Bestiario de creepers · 2.0.0
+# Bestiario de creepers · 2.0.1
+
+Por defecto, la maestría y el museo requieren las once variantes. Si el servidor activa la [maestría adaptada](PERSONALIZACION.md#protección-de-bloques-y-maestría), consultá el objetivo de cada logro. El porcentaje del diario sigue midiendo el catálogo completo.
 
 Poné **un libro y una pólvora** en dos casillas cualesquiera del inventario o de la mesa de trabajo. Con el bestiario en la mano, hacé clic derecho. Podés usar las flechas del teclado para pasar de página, Inicio para volver al índice y Esc para cerrar. El mundo sigue corriendo mientras leés.
 

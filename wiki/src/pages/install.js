@@ -1,20 +1,20 @@
 function install(){
  return `<article class="wrap article reading">${title(t('Instalación','Installation'),'Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21')}
- <aside>${t('Para usar el bestiario, elegí Hardcore Creepers ','For the bestiary, choose Hardcore Creepers ')}${guide.version}${t(' en CurseForge. Comprobá que el archivo sea para Minecraft Java 1.21.1 y NeoForge.',' on CurseForge. Check that the file is for Minecraft Java 1.21.1 and NeoForge.')}</aside>
+ <aside>${t('Buscá en CurseForge el archivo','Look for')} <code>hardcore-creepers-${guide.version}.jar</code> ${t('para NeoForge.','for NeoForge on CurseForge.')}</aside>
  <details class="release-notes">
- <summary>${t('Novedades de la','What’s new in')} ${guide.version} · The Bestiary Update</summary>
- <p>${t('Combiná un libro y una pólvora. El bestiario registra tus encuentros con once variantes. La tercera baja de cada una abre su desafío.','Combine a book and one gunpowder. The bestiary records your encounters with all eleven variants. Defeat each one three times to unlock its challenge.')}</p>
- <p>${t('El Acechador puede aparecer desde el día 3. A partir del día 24, Singularidad puede arrastrarte hacia un agujero negro. El perfil de tu mundo define cuánto cambian los atributos con el tiempo.','Stalkers can appear from day 3. From day 24, Singularity can pull you into a black hole. Your world profile determines how much each variant’s stats change over time.')}</p>
- <p>${t('El bloqueo frontal depende de la variante. Baluarte suma 5 puntos porcentuales por nivel. En El libro podés comparar dos videos del mismo impacto con y sin el encantamiento.','Frontal shield protection depends on the variant. Bulwark adds 5 percentage points per level. Open The book to compare two recordings of the same blast with and without the enchantment.')}</p>
- <p>${t('El Kamikaze deja una estela de fuego y salta hacia donde estabas al oír el aviso. Movete de costado para esquivarlo. Si lo derrotás en el aire, evitás la explosión.','The Kamikaze leaves a trail of fire and leaps toward your position at the warning sound. Step sideways to dodge it. Defeat it in midair to prevent the explosion.')}</p>
- <p>${t('El marcador dorado reúne 43 logros, tres de ellos secretos. Podés colocar un trofeo por variante y ver cuántas veces la derrotaste.','The gold bookmark lists 43 achievements, including three secrets. Display a trophy for each variant and check your kill count on its plaque.')}</p>
- <div class="actions">${link('libro',t('Fabricar el libro','Craft the book')+icon('arrow'),'plain')}
+ <summary>${guide.version} · ${t('Pulido y accesibilidad','Polish & Accessibility')}</summary>
+ <p>${t('El Flashbang permite cambiar el destello blanco por una pantalla oscura con partículas atenuadas. Podés bajar o silenciar el pitido por separado. El efecto dura lo mismo.','Flashbang can now darken the screen and dim particles in place of the white flash. Lower or mute the ringing separately. The effect lasts just as long.')}</p>
+ <p>${t('Elegí qué variantes pueden romper bloques sin cambiar el daño que causan a los jugadores.','Choose which variants can break blocks without changing the damage they deal to players.')}</p>
+ <p>${t('Con la maestría adaptada, los logros 3 a 7 y el museo solo piden variantes habilitadas. Las variantes de días futuros siguen contando.','With adaptive mastery, only enabled variants count toward the requirements for achievements 3–7 and the museum. This includes variants that unlock later.')}</p>
+ <p>${t('Por defecto, todo funciona como en la 2.0.0. Conservá tus archivos TOML al actualizar.','The defaults preserve 2.0.0 behavior. Keep your TOML files when upgrading.')}</p>
+ <div class="actions">${link('config',t('Ver ajustes','View settings')+icon('arrow'),'plain')}
+ ${link('libro',t('Fabricar el libro','Craft the book')+icon('arrow'),'plain')}
  ${link('dias',t('Ver el calendario','View the calendar')+icon('arrow'),'plain')}
  ${link('logros',t('Explorar logros','Explore achievements')+icon('arrow'),'plain')}</div>
  </details>
  <div class="choices install-mode">
  <button data-mode="new">${t('Instalación nueva','Fresh install')}</button>
- <button data-mode="upgrade">${t('Desde 1.5.0','From 1.5.0')}</button></div>
+ <button data-mode="upgrade">${t('Actualizar','Upgrade')}</button></div>
  <div class="panel tracker" aria-live="polite"></div>
  <ol class="steps"></ol>
  <div class="actions"><a class="button" href="${site}/files/all">CurseForge ${icon('exit')}</a>${link('libro',t('Fabricar el libro','Craft the book')+icon('arrow'),'plain')}</div></article>`

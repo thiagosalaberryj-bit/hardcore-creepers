@@ -1,6 +1,18 @@
 # Laboratorio y pruebas
 
-Para la versión 2.0.0, usá `build/libs/hardcore-creepers-2.0.0.jar`. El [laboratorio de IA](IA.md) incluye los escenarios y los controles para volver al comportamiento anterior.
+Para la versión 2.0.1, usá `build/libs/hardcore-creepers-2.0.1.jar`. El [laboratorio de IA](IA.md) incluye los escenarios y los controles para volver al comportamiento anterior.
+
+## Compatibilidad con la 2.0.0
+
+Pruebas locales del 16 de diciembre de 2026 con Minecraft 1.21.1, NeoForge 21.1.265 y Java 21. Se usaron un servidor dedicado local, un cliente con un auxiliar de pruebas y copias de un mundo de prueba sin Improved Mobs. El JAR final tiene SHA-256 `dd72be0ab4787bb645b4e397e931df001d63a877946e5aacdcf81498a3648058`. Después de las sesiones solo se agregaron dos textos de configuración por idioma. Se cotejaron las 108 clases del JAR con las probadas.
+
+1. Abrí el mundo con la 2.0.0 en ambos lados. Anotá los datos del diario, los trofeos colocados, los niveles y los premios cobrados. Guardá una copia para cada prueba.
+2. Actualizá solo el servidor, solo el cliente y después ambos. En los tres casos coincidió el contenido del bestiario salvo la hora del último encuentro. Se conservaron el perfil Avanzado, día 32, dificultad 69, 30 bajas, el trofeo colocado con 29 bajas y 17 niveles. Repetir el cobro del trofeo no entregó niveles. La actualización mantuvo los 56 valores de cliente y 374 de servidor de la prueba.
+3. En versiones mixtas, NeoForge registró advertencias de corrección de claves durante la sincronización. Ambas conexiones funcionaron. Usá la misma versión en ambos lados para que coincidan los textos de los objetivos adaptados. El cliente 2.0.0 sigue mostrando el requisito de once variantes.
+4. Con ambos lados en la 2.0.1 y `mobGriefing` activo, una explosión de Normal eliminó el bloque central de tierra. Con `terrainDamage = false` en `[normal.abilities]`, ese bloque se conservó. Con solo Normal habilitado y `adaptiveMastery = true`, el estudio y el trofeo ya registrados permitieron completar la maestría y el museo. Los premios siguieron registrados al reabrir.
+5. Aplicá el efecto `hc5core:flashed` durante seis segundos. Se verificaron la pantalla blanca original y la oscura con `darkFlash`. El cliente registró volumen 0,7 con el valor inicial y ninguna instancia del pitido con `ringingVolume = 0.0`, incluso con el efecto activo. No se midió el audio físico.
+
+La tarea `checkCompatibility` de Gradle comprueba el orden de las variantes y la corrección de configuraciones en memoria. Ver también las [pruebas de la 2.0.1 con el modpack completo](pruebas/2.0.1-modpack.md).
 
 ## Laboratorio
 

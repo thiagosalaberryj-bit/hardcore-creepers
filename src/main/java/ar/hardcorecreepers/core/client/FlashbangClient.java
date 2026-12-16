@@ -1,5 +1,6 @@
 package ar.hardcorecreepers.core.client;
 
+import ar.hardcorecreepers.core.BlastPreferences;
 import ar.hardcorecreepers.core.Flashbang;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -21,6 +22,7 @@ public final class FlashbangClient {
     private static final int FADE_TICKS = 20;
     private static LocalPlayer ringingPlayer;
     private static SoundInstance ringing;
+    private static float playingVolume;
 
     private FlashbangClient() {}
 
@@ -32,7 +34,7 @@ public final class FlashbangClient {
         float remaining = flashed.getDuration() - delta.getGameTimeDeltaPartialTick(false);
         int alpha = Math.round(255 * Mth.clamp(remaining / FADE_TICKS, 0, 1));
         graphics.fill(RenderType.guiOverlay(), 0, 0, graphics.guiWidth(), graphics.guiHeight(),
-            (alpha << 24) | 0xFFFFFF);
+            (alpha << 24) | (BlastPreferences.darkFlash() ? 0x101218 : 0xFFFFFF));
         graphics.flush();
     }
 
@@ -41,14 +43,16 @@ public final class FlashbangClient {
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
         boolean flashed = player != null && player.hasEffect(Flashbang.FLASHED);
-        if (ringing != null && (!flashed || ringingPlayer != player)) {
+        float volume = flashed ? .7F * BlastPreferences.ringingVolume() : 0;
+        if (ringing != null && (volume != playingVolume || ringingPlayer != player)) {
             minecraft.getSoundManager().stop(ringing);
             ringing = null;
             ringingPlayer = null;
         }
-        if (flashed && ringing == null) {
+        if (volume > 0 && ringing == null) {
             ringing = new SimpleSoundInstance(Flashbang.RINGING.value().getLocation(), SoundSource.PLAYERS,
-                0.7F, 1.0F, RandomSource.create(), true, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+                volume, 1.0F, RandomSource.create(), true, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+            playingVolume = volume;
             ringingPlayer = player;
             minecraft.getSoundManager().play(ringing);
         }

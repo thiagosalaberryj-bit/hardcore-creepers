@@ -1,4 +1,4 @@
-// Run with Node 20+ from the repository root. Only explicitly listed files ship.
+// Run with Node 22+ from the repository root. Only explicitly listed files ship.
 import {readFileSync,readdirSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {publishPages} from './pages.mjs'

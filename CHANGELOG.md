@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 2.0.1 — Pulido y accesibilidad
+
+Cambios desde la 2.0.0 · 16 de diciembre de 2026 · Minecraft Java 1.21.1 · NeoForge 21.1.265
+
+- El Flashbang admite una pantalla oscura con partículas atenuadas y volumen independiente para el pitido. La duración del efecto se conserva.
+- Cada variante que rompe bloques permite desactivar esa destrucción sin cambiar el daño a jugadores ni las reglas de otros mobs.
+- La maestría adaptada permite excluir variantes deshabilitadas de los logros de descubrimiento 3 a 7 y del museo. Es opcional y conserva los premios obtenidos.
+- Los [ajustes nuevos](docs/PERSONALIZACION.md#protección-de-bloques-y-maestría) mantienen por defecto el comportamiento de la 2.0.0. Se conservan los identificadores del mundo, las once variantes, los 43 logros y los protocolos de red.
+
 ## 2.0.0 — The Bestiary Update
 
 **Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**

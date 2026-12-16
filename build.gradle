@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'ar.hardcorecreepers'
-version = '2.0.0'
+version = '2.0.1'
 def modVersion = version.toString()
 base { archivesName = 'hardcore-creepers' }
 tasks.named('processResources') {
@@ -70,7 +70,13 @@ def checkLanguage = tasks.register('checkLanguage') {
     }
 }
 sourceSets {
-    fuseCheck { compileClasspath += sourceSets.main.output }
+    fuseCheck { compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath }
+}
+def checkCompatibility = tasks.register('checkCompatibility', JavaExec) {
+    dependsOn tasks.named('fuseCheckClasses')
+    classpath = sourceSets.fuseCheck.output + sourceSets.main.runtimeClasspath
+    mainClass = 'ar.hardcorecreepers.core.CompatibilityCheck'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 def checkStormFuse = tasks.register('checkStormFuse', JavaExec) {
     dependsOn tasks.named('fuseCheckClasses')
@@ -168,4 +174,4 @@ def checkCollectibles = tasks.register('checkCollectibles') {
             throw new GradleException('Invalid collectible assets')
     }
 }
-tasks.named('check') { dependsOn checkLanguage, checkStormFuse, checkWorldDays, checkBestiaryStats, checkGoalIcons, checkTrophies, checkCollectibles }
+tasks.named('check') { dependsOn checkLanguage, checkStormFuse, checkWorldDays, checkBestiaryStats, checkGoalIcons, checkTrophies, checkCollectibles, checkCompatibility }

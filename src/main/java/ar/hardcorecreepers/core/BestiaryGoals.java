@@ -32,7 +32,7 @@ final class BestiaryGoals {
         profiles = settings;
         config = settings.goals;
         SurvivalChallenges.register(bus, settings);
-        SecretGoals.register(bus, config);
+        SecretGoals.register(bus, profiles);
         bus.addListener(BestiaryGoals::crafted);
         bus.addListener(BestiaryGoals::shot);
         bus.addListener(BestiaryGoals::damage);
@@ -157,28 +157,34 @@ final class BestiaryGoals {
         return state.getInt(variant.getSerializedName()) >= profiles.studyKills.get();
     }
 
-    private static int[] progress(ServerPlayer player, CompoundTag state) {
-        int seen = 0, studied = 0, kills = 0;
+    private record Progress(int[] counts, int required) {}
+
+    private static Progress progress(ServerPlayer player, CompoundTag state) {
+        var required = profiles.masteryVariants();
+        int seen = 0, studied = 0, kills = 0, specials = 0;
         for (Variant v : Variant.values()) {
             String id = v.getSerializedName();
             if (!state.contains(id)) continue;
-            seen++;
             int count = state.getInt(id);
             kills += count;
+            if (v != Variant.NORMAL) specials++;
+            if (!required.contains(v)) continue;
+            seen++;
             if (count >= profiles.studyKills.get()) studied++;
         }
-        int[] result = java.util.Arrays.copyOf(new int[]{0, state.getBoolean("crafted") ? 1 : 0, seen - (state.contains("normal") ? 1 : 0),
+        int[] result = java.util.Arrays.copyOf(new int[]{0, state.getBoolean("crafted") ? 1 : 0, specials,
             seen, studied, studied, seen, studied, kills, kills, kills, kills, kills, kills,
             state.getInt("range"), state.getBoolean("swordDuel") ? 1 : 0, state.getInt("streak"), state.getBoolean("stormFuse") ? 1 : 0}, GoalSettings.COUNT + 1);
         SurvivalChallenges.progress(player, state, result);
-        return result;
+        return new Progress(result, required.size());
     }
 
     private record Requirement(int target, int count, Variant alternative) {
-        static Requirement forGoal(ServerPlayer player, CompoundTag state, int id, int[] progress) {
+        static Requirement forGoal(ServerPlayer player, CompoundTag state, int id, Progress progress) {
             var variant = SurvivalChallenges.alternative(player, id);
             int target = variant == null ? config.target(id) : 5;
-            int count = variant == null ? progress[id] : state.getInt(variant.getSerializedName());
+            if (id >= 3 && id <= 7) target = Math.min(target, progress.required);
+            int count = variant == null ? progress.counts[id] : state.getInt(variant.getSerializedName());
             // Reserve the last step for a special. Extra normal kills keep the streak alive.
             if (id == 16 && !state.getBoolean("streakSpecial")) count = Math.min(count, target - 1);
             if (Trophies.challenge(id)) {
@@ -199,7 +205,7 @@ final class BestiaryGoals {
     }
 
     static void update(ServerPlayer player, CompoundTag state) {
-        int[] progress = progress(player, state);
+        var progress = progress(player, state);
         int latest = 0;
         for (int id = 1; id <= GoalSettings.COUNT; id++) {
             String key = Integer.toString(id);
@@ -212,7 +218,7 @@ final class BestiaryGoals {
             if (id == 7) {
                 award.putString("owner", player.getGameProfile().getName());
                 award.putString("profile", profiles.balance.id());
-                award.putInt("kills", progress[8]);
+                award.putInt("kills", progress.counts[8]);
                 int deaths = 0;
                 for (var v : Variant.values()) deaths += Bestiary.journal(player).getCompound(v.getSerializedName()).getInt("deaths");
                 award.putInt("deaths", deaths);
@@ -229,7 +235,7 @@ final class BestiaryGoals {
         var state = ledger(player);
         boolean allowed = eligible(player);
         if (allowed) update(player, state);
-        int[] progress = progress(player, state);
+        var progress = progress(player, state);
         var result = new CompoundTag();
         result.putBoolean("eligible", allowed);
         result.putBoolean("rewards", config.rewards.get());

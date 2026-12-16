@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 final class CombatSettings {
     private final ModConfigSpec.BooleanValue cancelable;
     final ModConfigSpec.BooleanValue variantAI;
+    private final ModConfigSpec.BooleanValue terrainDamage;
     final ModConfigSpec.IntValue shieldBlock;
     private final ModConfigSpec.DoubleValue knockback, penetration;
     private final List<Effect> effects = new ArrayList<>();
@@ -21,6 +22,9 @@ final class CombatSettings {
         builder.push("abilities");
         variantAI = builder.comment("Use this variant's tactics when enhancedAI is enabled.")
             .define("variantAI", true);
+        terrainDamage = id.equals("flashbang") ? null : builder
+            .comment("Allow this variant to break blocks within the existing mobGriefing and blast limits.")
+            .define("terrainDamage", true);
         cancelable = builder.define("cancelableFuse", switch (id) {
             case "normal", "acechador", "demoledor", "kamikaze", "corruptor", "singularidad" -> false;
             default -> true;
@@ -133,6 +137,7 @@ final class CombatSettings {
     }
 
     boolean cancelable() { return cancelable.get(); }
+    boolean terrainDamage() { return terrainDamage != null && terrainDamage.get(); }
     double knockback() { return knockback.get(); }
     float penetration() { return penetration.get().floatValue(); }
     int range() { return range.get(); }

@@ -8,8 +8,16 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class BlastPreferences {
     private static final EnumMap<Variant, BlastPreferences> PROFILES = new EnumMap<>(Variant.class);
     static final ModConfigSpec SPEC;
+    private static final ModConfigSpec.BooleanValue DARK_FLASH;
+    private static final ModConfigSpec.DoubleValue RINGING_VOLUME;
     static {
         var builder = new ModConfigSpec.Builder();
+        builder.push(Variant.FLASHBANG.getSerializedName());
+        DARK_FLASH = builder.comment("Use a dark screen and subdued particles for Flashbang. Duration is unchanged.")
+            .define("darkFlash", false);
+        RINGING_VOLUME = builder.comment("Flashbang ringing only. 0 mutes it, 1 keeps the original volume.")
+            .defineInRange("ringingVolume", 1.0, 0, 1);
+        builder.pop();
         for (Variant variant : Variant.values()) {
             builder.push(variant.getSerializedName());
             PROFILES.put(variant, new BlastPreferences(builder, variant));
@@ -37,6 +45,9 @@ public final class BlastPreferences {
     public static BlastPreferences of(Variant variant) {
         return PROFILES.get(variant);
     }
+
+    public static boolean darkFlash() { return DARK_FLASH.get(); }
+    public static float ringingVolume() { return RINGING_VOLUME.get().floatValue(); }
 
     public float amount() { return amount.get().floatValue(); }
     public float size() { return size.get().floatValue(); }

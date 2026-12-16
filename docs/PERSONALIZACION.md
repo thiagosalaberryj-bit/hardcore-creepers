@@ -161,6 +161,24 @@ effectSeconds = 9
 effectLevel = 0
 ```
 
+## Protección de bloques y maestría
+
+En la 2.0.1, abrí **Ajustes del mundo → Variante → Habilidades → Romper bloques**. Desactivá la opción para evitar que esa variante destruya bloques al explotar. El daño, el empuje y las habilidades siguen activos. Activarla respeta `mobGriefing` y el límite de 2,5 bloques del Acechador. El Flashbang siempre conserva el terreno y no tiene este interruptor.
+
+En **Ajustes del mundo → Logros**, activá **Adaptar la maestría a las variantes activas** si excluiste variantes del mundo. Los logros 3 a 7 y el museo pasan a contar solo las variantes habilitadas, incluidas las que se desbloquean más adelante. Se excluyen las variantes con `enabled = false`, peso base cero o los tres pesos de clima en cero. Las restricciones locales por bioma o dimensión no reducen el requisito. Si desactivás todas, vuelven los requisitos originales.
+
+El diario sigue mostrando las once fichas y conserva las bajas. Los desafíos individuales siguen disponibles y no se completan solos. Los logros obtenidos y sus premios se conservan aunque vuelvas a cambiar el ajuste. Con pocos tipos activos podés alcanzar varios objetivos al mismo tiempo.
+
+Ejemplo para proteger el terreno del Demoledor y adaptar los logros en `hardcore-creepers-server.toml`. Editá las secciones existentes.
+
+```toml
+[demoledor.abilities]
+terrainDamage = false
+
+[achievements]
+adaptiveMastery = true
+```
+
 ## Imagen y sonido locales
 
 En el TOML de cliente, cada variante tiene controles para la explosión. Los avisos de combate, el pitido, los rayos y la zona persistente siguen siendo independientes.
@@ -173,5 +191,9 @@ En el TOML de cliente, cada variante tiene controles para la explosión. Los avi
 | `particleColor` | `"default"` o RGB | Paleta original o seis dígitos hexadecimales sin numeral. Algunas texturas conservan parte de su tono. |
 | `cameraShake` | 0 a 1 | Solo en `[demoledor]`. Temblor local al explotar cerca, con valor inicial 0. |
 | `explosionVolume` | 0 a 1 | Multiplicador de volumen de la detonación. 0 la silencia. |
+| `darkFlash` | true o false | Solo en `[flashbang]`. Con `true`, la pantalla se oscurece y las partículas usan tonos oscuros en lugar del color personalizado. El valor inicial es `false`. |
+| `ringingVolume` | 0 a 1 | Solo en `[flashbang]`. 0 silencia el pitido posterior y 1 mantiene el volumen original. No cambia el aviso de persecución. |
+
+Para evitar el destello blanco, activá **Imagen y sonido locales → Flashbang → Destello oscuro del Flashbang** antes de entrar al mundo. La pantalla se cubre durante el mismo tiempo y se desvanece en el último segundo. El ajuste solo afecta al Flashbang en tu cliente. Los relámpagos y otras fuentes de luz siguen activos.
 
 Los multiplicadores predeterminados valen 1. Para probar una calavera verde, usá `particleColor = "49FF70"` en `[corruptor]` del archivo de cliente. Volvé a `"default"` para restaurar el violeta.

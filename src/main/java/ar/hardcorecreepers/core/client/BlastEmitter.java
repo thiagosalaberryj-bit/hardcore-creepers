@@ -68,7 +68,8 @@ public final class BlastEmitter extends NoRenderParticle {
         super(level, x, y, z);
         variant = blast.variant();
         preferences = BlastPreferences.of(variant);
-        color = preferences.color();
+        boolean darkFlash = variant == Variant.FLASHBANG && BlastPreferences.darkFlash();
+        color = darkFlash ? 0x394153 : preferences.color();
         cloudSprites = sprites;
         // Visual footprint only. Bound the cost even at maximum charged power.
         double power = Mth.clamp(blast.power(), 1, 16);
@@ -116,7 +117,7 @@ public final class BlastEmitter extends NoRenderParticle {
                 }
             }
         }
-        if (variant == Variant.FLASHBANG && !minimal) {
+        if (variant == Variant.FLASHBANG && !minimal && !darkFlash) {
             level.addParticle(ParticleTypes.FLASH, x, y + .9, z, 0, 0, 0);
         }
     }

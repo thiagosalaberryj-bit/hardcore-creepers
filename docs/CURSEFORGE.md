@@ -1,9 +1,11 @@
 # Hardcore Creepers
-**The Bestiary Update · Minecraft Java 1.21.1 · NeoForge · Java 21**
+**2.0.1 · Polish & Accessibility · Minecraft Java 1.21.1 · NeoForge · Java 21**
 
 [English wiki](https://hardcore-creepers-wiki.vercel.app/en/) · [Wiki en español](https://hardcore-creepers-wiki.vercel.app/) · [GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers)
 
 ## English
+
+**New in 2.0.1** · Darken the Flashbang effect, adjust its ringing volume, protect blocks from specific variants and adapt mastery to the variants you enable. [See all settings](https://hardcore-creepers-wiki.vercel.app/en/config/).
 
 A heartbeat quickens underground. Gold sparks drift between the spruce trees. A hiss is only one of the ways you’ll know a creeper is nearby.
 
@@ -72,6 +74,8 @@ Back up your world before updating. Your profile and elapsed time carry over, so
 ---
 
 ## Español
+
+**Novedades de la 2.0.1** · Podés oscurecer el destello del Flashbang, ajustar el volumen del pitido, proteger los bloques de variantes específicas y adaptar la maestría a las variantes habilitadas. [Ver todos los ajustes](https://hardcore-creepers-wiki.vercel.app/es/config/).
 
 Un latido se acelera bajo tierra. Entre los abetos aparecen chispas doradas. El siseo es solo una de las señales de que hay un creeper cerca.
 

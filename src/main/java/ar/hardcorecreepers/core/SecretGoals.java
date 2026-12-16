@@ -17,10 +17,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 final class SecretGoals {
     private static final Map<ServerPlayer, int[]> photos = new WeakHashMap<>();
     private static final Variant[] VARIANTS = Variant.values();
-    private static GoalSettings settings;
+    private static VariantProfiles profiles;
 
-    static void register(IEventBus bus, GoalSettings config) {
-        settings = config;
+    static void register(IEventBus bus, VariantProfiles config) {
+        profiles = config;
         bus.addListener(EventPriority.LOWEST, SecretGoals::arrow);
         bus.addListener(SecretGoals::photo);
     }
@@ -73,9 +73,10 @@ final class SecretGoals {
         if (!p.isAlive() || !BestiaryGoals.eligible(p)) return;
         var state = BestiaryGoals.ledger(p);
         if (state.contains("40")) return;
-        boolean physical = settings.items.get() && settings.trophies.get();
+        var required = profiles.masteryVariants();
+        boolean physical = profiles.goals.items.get() && profiles.goals.trophies.get();
         for (int id = 1; id <= GoalSettings.COUNT; id++) {
-            if (!Trophies.challenge(id)) continue;
+            if (!Trophies.challenge(id) || !required.contains(Trophies.variant(id))) continue;
             var award = state.getCompound(Integer.toString(id));
             if (!award.contains("day")) return;
             if (physical && !award.getBoolean("trophyClaimed")) return;
@@ -94,7 +95,7 @@ final class SecretGoals {
                     }
                 }
             }
-            if (seen.size() < VARIANTS.length) return;
+            if (!seen.containsAll(required)) return;
         }
         earn(p, 40);
     }

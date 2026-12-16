@@ -72,7 +72,7 @@ export function publishPages(data,template,out){
   }else if(page==='logros'){
    content=goals.toSorted((a,b)=>a.position-b.position).map(g=>g.hint?`<p>${escape(g.hint)}</p>`:`<h2>${escape(g.name)}</h2><p>${escape(g.task)}</p>`).join('')
   }else if(page==='libro')content=`<p>${t('Derrotá tres veces a una variante para estudiarla y abrir su desafío. Si perdés el libro, conservás el progreso.','Defeat a variant three times to study it and unlock its challenge. Losing the book does not erase your progress.')}</p>`
-  else if(page==='instalar')content=`<p>${t('Instalá el mismo JAR en cliente y servidor. El bestiario requiere la versión','Use the same JAR on client and server. The bestiary requires version')} ${data.version}.</p>`
+  else if(page==='instalar')content=`<p>Hardcore Creepers ${data.version} · ${t('Hacé una copia del mundo e instalá el mismo JAR en cliente y servidor. Conservá tus archivos TOML de la 2.0.0.','Back up your world and install the same JAR on client and server. Keep your TOML files from 2.0.0.')}</p>`
   else if(page==='config')content='<ul>'+data.functions.map(f=>`<li><code>/function hc5:${escape(f)}</code></li>`).join('')+'</ul>'
   else content=data.monsters.map(m=>`<h2>${link('mob/'+m.id)}</h2><p>${t('Día','Day')} ${m.day} · ${escape(entries[m.id][1])}</p>`).join('')
   const heading=page?`<h1>${escape(name)}</h1>`:''

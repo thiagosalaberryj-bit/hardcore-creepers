@@ -134,11 +134,14 @@ public final class Core {
         if (!(explosion.getDirectSourceEntity() instanceof Creeper creeper)
             || !creeper.getTags().contains("hc5_ready")) return;
 
-        if (creeper.getTags().contains("hc4_acechador")) {
-            event.getAffectedBlocks().removeIf(pos -> Vec3.atCenterOf(pos).distanceToSqr(explosion.center()) > 6.25);
-        } else if (creeper.getTags().contains("hc4_flashbang")) {
+        var settings = combat(creeper);
+        if (!settings.terrainDamage()) {
             event.getAffectedBlocks().clear();
-            Flashbang.detonate(event.getLevel(), explosion, combat(creeper), profiles.balance);
+        } else if (creeper.getTags().contains("hc4_acechador")) {
+            event.getAffectedBlocks().removeIf(pos -> Vec3.atCenterOf(pos).distanceToSqr(explosion.center()) > 6.25);
+        }
+        if (creeper.getTags().contains("hc4_flashbang")) {
+            Flashbang.detonate(event.getLevel(), explosion, settings, profiles.balance);
         }
     }
 

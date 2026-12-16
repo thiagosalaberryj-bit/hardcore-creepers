@@ -26,6 +26,7 @@ function tuningFields(id){
   notifications:[t('Avisos al desbloquear','Unlock notifications'),true]
  }
  if(id==='achievements')return {
+  adaptiveMastery:[t('Adaptar la maestría a las variantes activas','Adapt mastery to enabled variants'),false],
   rewards:[t('Recompensas','Rewards'),true],items:[t('Objetos','Items'),true],trophies:[t('Trofeos','Trophies'),true],
   autoClaim:[t('Cobro automático','Auto-claim'),false],allowCreative:[t('Progreso en Creativo','Creative progress'),false],allowLab:[t('Progreso en el laboratorio','Lab progress'),false]
  }
@@ -44,6 +45,7 @@ function tuningFields(id){
   'spawning.spawnWeight':[t('Peso de aparición','Spawn weight'),id==='singularidad'?.5:1,0,100],
   'spawning.preferredBiomeWeight':[t('Peso en biomas preferidos','Preferred biome weight'),biomeBonus(id),0,100],
   'abilities.shieldBlock':[t('Bloqueo del escudo (%)','Shield block (%)'),m.block,0,100,1],
+  ...(id==='flashbang'?{}:{'abilities.terrainDamage':[t('Romper bloques','Break blocks'),true]}),
   'abilities.variantAI':[t('Tácticas de la variante','Variant tactics'),true]
  }
 }
