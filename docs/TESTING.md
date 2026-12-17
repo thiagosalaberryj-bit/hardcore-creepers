@@ -1,8 +1,12 @@
 # Laboratorio y pruebas
 
-Para la versión 2.0.1, usá `build/libs/hardcore-creepers-2.0.1.jar`. El [laboratorio de IA](IA.md) incluye los escenarios y los controles para volver al comportamiento anterior.
+Para la versión 2.0.2, usá `build/libs/hardcore-creepers-2.0.2.jar`. El [laboratorio de IA](IA.md) incluye los escenarios y los controles para volver al comportamiento anterior.
 
-## Compatibilidad con la 2.0.0
+## Bestiario adaptable de la 2.0.2
+
+La tarea `checkCompatibility` recorre las 2048 combinaciones de variantes. El [informe de pruebas del modpack](pruebas/2.0.2-modpack.md) detalla la actualización desde la 2.0.1 y la recuperación de logros.
+
+## Compatibilidad de la 2.0.1 con la 2.0.0
 
 Pruebas locales del 16 de diciembre de 2026 con Minecraft 1.21.1, NeoForge 21.1.265 y Java 21. Se usaron un servidor dedicado local, un cliente con un auxiliar de pruebas y copias de un mundo de prueba sin Improved Mobs. El JAR final tiene SHA-256 `dd72be0ab4787bb645b4e397e931df001d63a877946e5aacdcf81498a3648058`. Después de las sesiones solo se agregaron dos textos de configuración por idioma. Se cotejaron las 108 clases del JAR con las probadas.
 

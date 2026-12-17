@@ -1,6 +1,6 @@
-# Bestiario de creepers · 2.0.1
+# Bestiario de creepers · 2.0.2
 
-Por defecto, la maestría y el museo requieren las once variantes. Si el servidor activa la [maestría adaptada](PERSONALIZACION.md#protección-de-bloques-y-maestría), consultá el objetivo de cada logro. El porcentaje del diario sigue midiendo el catálogo completo.
+El libro se adapta a las [variantes habilitadas](PERSONALIZACION.md#protección-de-bloques-y-maestría). Las que todavía no se desbloquearon conservan su lugar. Las desactivadas desaparecen del índice, el diario y los logros exclusivos, aunque ya las hayas estudiado. Al habilitarlas de nuevo recuperás el historial y los premios pendientes. Los premios cobrados no se repiten.
 
 Poné **un libro y una pólvora** en dos casillas cualesquiera del inventario o de la mesa de trabajo. Con el bestiario en la mano, hacé clic derecho. Podés usar las flechas del teclado para pasar de página, Inicio para volver al índice y Esc para cerrar. El mundo sigue corriendo mientras leés.
 
@@ -11,8 +11,8 @@ En esta prueba el día 15 ya se desbloquearon ocho variantes. El indicador de la
 ## Marcadores
 
 - **Verde · Bestiario.** Vuelve a la ficha que estabas leyendo. La tecla Inicio y el botón inferior Bestiario vuelven al índice.
-- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Hay 43 logros activos, con 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos y 3 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
-- **Rojo · Estadísticas.** Muestra tus bajas, muertes, encuentros, la variante que más derrotaste y el progreso del libro. Los totales incluyen todo el diario. El desglose de bajas y muertes de cada variante se revela al estudiarla. Pulsá una fila para abrir su ficha.
+- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Con todas las variantes hay 43 logros, con 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos y 3 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
+- **Rojo · Estadísticas.** Muestra tus bajas, muertes, encuentros, la variante que más derrotaste y el progreso del libro. Los totales muestran las variantes habilitadas. El desglose de bajas y muertes de cada variante se revela al estudiarla. Pulsá una fila para abrir su ficha.
 
 En pantallas estrechas los marcadores pasan arriba. Una misma variante suma otro encuentro tras 30 segundos de juego sin avistamientos ni bajas o muertes registradas de ese tipo. El contador se inicia con esta versión. Las bajas, muertes y fechas que ya estaban en el diario se conservan.
 
@@ -24,9 +24,11 @@ El progreso y el cobro se guardan en el servidor por jugador y mundo, incluso si
 
 Para «Desde la otra punta» cuenta la distancia desde donde lanzaste el proyectil hasta donde cayó el creeper. Para «David contra Goliat», el Demoledor recuerda si te vio equipado al perseguirte o si lo atacaste con armadura. El golpe final debe ser directo con una espada. «Intocable» pide diez bajas seguidas sin recibir daño de creepers. Al menos una debe ser de un especial. Si las diez son de normales, la barra reserva el último paso hasta que derrotes a un especial en esa racha. Otros mobs y el daño ambiental no cortan la racha. «Antes del trueno» exige matar al Tempestad con la mecha activa. Las cargas de velocidad cuentan para otro desafío. Si el creeper explota por sí solo, no suma una baja.
 
-Al estudiar las once variantes podés cobrar un diploma de maestría para colgar en una pared. Conserva los datos de quien lo ganó, incluso si otro jugador lo coloca. Si lo perdés, entrá a **Logros → Descubrimiento → Experto en explosivos → Reponer diploma** con un espacio libre y el bestiario en la mano. El botón aparece después de cobrar el logro, cuando no llevás ese diploma en el inventario y el servidor admite objetos y premios. Los niveles no se repiten. Si antes recibiste el libro firmado, también podés pedir tu diploma.
+Al estudiar todas las variantes habilitadas podés cobrar un diploma de maestría para colgar en una pared. Conserva los datos de quien lo ganó, incluso si otro jugador lo coloca. Si lo perdés, entrá a **Logros → Descubrimiento → Experto en explosivos → Reponer diploma** con un espacio libre y el bestiario en la mano. El botón aparece después de cobrar el logro, cuando no llevás ese diploma en el inventario y el servidor admite objetos y premios. Los niveles no se repiten. Si antes recibiste el libro firmado, también podés pedir tu diploma.
 
 ### Supervivencia y desafíos
+
+«Una noche movida» pide hasta tres variantes distintas y «Foto de familia» hasta tres especiales distintas. Cada meta baja si quedan menos disponibles. Cuando solo queda Normal, la racha admite bajas normales y se ocultan los objetivos que requieren un especial. Si desactivás todas las variantes, solo queda el logro de fabricar el libro.
 
 Estudiá cada variante antes de intentar su desafío. El candado muestra las bajas que te faltan para abrirlo. Por defecto, la tercera baja termina el estudio y recién después empieza el desafío. «Viejo conocido» pide 25 bajas adicionales. Los logros y trofeos obtenidos antes de esta revisión se conservan.
 

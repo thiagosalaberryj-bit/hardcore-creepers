@@ -9,6 +9,7 @@ function book(){
  <button type="button" id="find-bulwark" class="plain">${img('enchanted_book')}${t('Ver Baluarte en acción','See Bulwark in action')}${icon('arrow')}</button>
  ${link('instalar',t('Instalación y actualización','Installation and upgrades')+icon('arrow'),'plain')}
  </div></div>
+ <aside>${t('El índice y el diario muestran las variantes habilitadas. Las de días futuros siguen en el índice con un candado. Desactivar una variante oculta su ficha sin borrar tus datos.','The index and journal show enabled variants. A lock marks a variant that unlocks later. Disabling one hides its page and keeps your records.')}</aside>
  <h2>${t('Los tres marcadores','Three bookmarks')}</h2>
  <div class="panel bookmarks">
  <div class="choices">${[t('Fichas','Entries'),t('Logros','Goals'),t('Diario','Journal')].map((label,i)=>`<button data-mark="${i}" aria-controls="bookmark">${label}</button>`).join('')}</div>
@@ -25,7 +26,7 @@ function book(){
  <div id="book-screen"></div>
  ${bulwarkDemo()}
  <h2>${t('Trofeos y coleccionables','Trophies and collectibles')}</h2>
- <p>${t('Cada desafío de variante te da un trofeo. Hay once para coleccionar. Dejá dos bloques de altura para colocarlo y apuntá a la figura, la base o la placa desde ocho bloques o menos para ver el dueño y sus bajas.','Each variant challenge awards a trophy. There are eleven to collect. Leave two blocks of height to place one. Aim at the figure, base or plaque from up to eight blocks away to see the owner and their kill count.')}</p>
+ <p>${t('Cada desafío de variante te da un trofeo. Con todas las variantes hay once para coleccionar. Dejá dos bloques de altura para colocarlo y apuntá a la figura, la base o la placa desde ocho bloques o menos para ver el dueño y sus bajas.','Each variant challenge awards a trophy. With all variants enabled, there are eleven to collect. Leave two blocks of height to place one. Aim at the figure, base or plaque from up to eight blocks away to see the owner and their kill count.')}</p>
  <figure class="trophy-shelf">
  ${img('trofeos',t('Trofeos de Kamikaze, Tempestad y Normal con sus placas de bajas','Kamikaze, Tempest and Normal trophies with their kill counters'),'screen')}
  <figcaption>${['kamikaze','tempestad','normal'].map(id=>{

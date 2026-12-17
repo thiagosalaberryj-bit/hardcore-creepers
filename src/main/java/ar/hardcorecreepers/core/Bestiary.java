@@ -235,6 +235,7 @@ public final class Bestiary extends Item {
     }
 
     private static void record(ServerPlayer player, Variant variant, Creeper mob, boolean kill, boolean death) {
+        if (!profiles.enabled(variant.getSerializedName())) return;
         BestiaryGoals.encounter(player, variant, mob, kill, death);
         String id = variant.getSerializedName();
         var entry = child(journal(player), id);
@@ -256,7 +257,7 @@ public final class Bestiary extends Item {
         notice(player, "stage." + after, id);
         if (after == 3) {
             for (Variant other : Variant.values()) {
-                if (stage(journal(player).getCompound(other.getSerializedName())) != 3) return;
+                if (profiles.enabled(other.getSerializedName()) && stage(journal(player).getCompound(other.getSerializedName())) != 3) return;
             }
             notice(player, "complete", "");
         }

@@ -1,12 +1,10 @@
 function install(){
  return `<article class="wrap article reading">${title(t('Instalación','Installation'),'Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21')}
- <aside>${t('Buscá en CurseForge el archivo','Look for')} <code>hardcore-creepers-${guide.version}.jar</code> ${t('para NeoForge.','for NeoForge on CurseForge.')}</aside>
+ <aside>${t('Archivo de esta versión','File for this version')} <code>hardcore-creepers-${guide.version}.jar</code> ${t('para NeoForge.','for NeoForge.')}</aside>
  <details class="release-notes">
- <summary>${guide.version} · ${t('Pulido y accesibilidad','Polish & Accessibility')}</summary>
- <p>${t('El Flashbang permite cambiar el destello blanco por una pantalla oscura con partículas atenuadas. Podés bajar o silenciar el pitido por separado. El efecto dura lo mismo.','Flashbang can now darken the screen and dim particles in place of the white flash. Lower or mute the ringing separately. The effect lasts just as long.')}</p>
- <p>${t('Elegí qué variantes pueden romper bloques sin cambiar el daño que causan a los jugadores.','Choose which variants can break blocks without changing the damage they deal to players.')}</p>
- <p>${t('Con la maestría adaptada, los logros 3 a 7 y el museo solo piden variantes habilitadas. Las variantes de días futuros siguen contando.','With adaptive mastery, only enabled variants count toward the requirements for achievements 3–7 and the museum. This includes variants that unlock later.')}</p>
- <p>${t('Por defecto, todo funciona como en la 2.0.0. Conservá tus archivos TOML al actualizar.','The defaults preserve 2.0.0 behavior. Keep your TOML files when upgrading.')}</p>
+ <summary>${guide.version} · ${t('Bestiario adaptable','Adaptive Bestiary')}</summary>
+ <p>${t('Si desactivás una variante, desaparecen su ficha y sus logros exclusivos. El libro ajusta los objetivos compartidos y el museo. Volvé a activarla para recuperar su historial y sus premios pendientes.','Disable a variant to hide its page and exclusive achievements. The book adjusts shared goals and the museum. Enable it again to restore its history and pending rewards.')}</p>
+ <p>${t('Conservá tus archivos TOML y tu mundo de la 2.0.0 o 2.0.1. Ya no necesitás activar la maestría adaptada. Antes de actualizar, hacé una copia de seguridad.','Keep your 2.0.0 or 2.0.1 world and TOML files. Adaptive mastery is now automatic. Make a backup before upgrading.')}</p>
  <div class="actions">${link('config',t('Ver ajustes','View settings')+icon('arrow'),'plain')}
  ${link('libro',t('Fabricar el libro','Craft the book')+icon('arrow'),'plain')}
  ${link('dias',t('Ver el calendario','View the calendar')+icon('arrow'),'plain')}

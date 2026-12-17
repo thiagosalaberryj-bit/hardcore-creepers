@@ -44,6 +44,17 @@ public final class Core {
     private static final ResourceLocation IMPROVED_MOBS_MODIFIER =
         ResourceLocation.fromNamespaceAndPath("improvedmobs", "attribute_modifiers");
     private static final VariantProfiles profiles = new VariantProfiles();
+
+    public static boolean visibleAdvancement(ResourceLocation id) {
+        String prefix = "bestiary/goal_";
+        if (!id.getNamespace().equals("hc5core") || !id.getPath().startsWith(prefix) || !profiles.spec.isLoaded())
+            return true;
+        String number = id.getPath().substring(prefix.length());
+        if (!number.matches("[1-9][0-9]?")) return true;
+        int goal = Integer.parseInt(number);
+        return goal > GoalSettings.COUNT || profiles.roster().visible(goal);
+    }
+
     private final Progression progression = new Progression(profiles);
     private volatile boolean profilesChanged;
     private int profileRevision, publishedPoints = -1;

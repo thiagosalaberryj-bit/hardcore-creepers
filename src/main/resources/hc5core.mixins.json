@@ -16,6 +16,7 @@
     "LightningMixin"
   ],
   "client": [
+    "AdvancementTreeMixin",
     "BlastVolumeMixin",
     "FlashbangRenderMixin",
     "FamilyLabelsMixin"

@@ -1,5 +1,5 @@
 function tuningGuide(){
- return `<h2>${t('Personalizá tu mundo','Customize your world')}</h2>
+ return `<h2>${t('Avanzado · Editor de TOML','Advanced · TOML editor')}</h2>
  <p>${t('Elegí Personalizado para usar los valores del archivo sin los ajustes de los otros perfiles. Cerrá el mundo o detené el servidor y hacé una copia del archivo antes de editarlo.','Choose Custom to use the file values without other profile adjustments. Close the world or stop the server and back up the file before editing.')}</p>
  <section class="panel tuning">
  <div class="conditions">
@@ -26,7 +26,6 @@ function tuningFields(id){
   notifications:[t('Avisos al desbloquear','Unlock notifications'),true]
  }
  if(id==='achievements')return {
-  adaptiveMastery:[t('Adaptar la maestría a las variantes activas','Adapt mastery to enabled variants'),false],
   rewards:[t('Recompensas','Rewards'),true],items:[t('Objetos','Items'),true],trophies:[t('Trofeos','Trophies'),true],
   autoClaim:[t('Cobro automático','Auto-claim'),false],allowCreative:[t('Progreso en Creativo','Creative progress'),false],allowLab:[t('Progreso en el laboratorio','Lab progress'),false]
  }

@@ -163,23 +163,15 @@ effectLevel = 0
 
 ## Protección de bloques y maestría
 
-En la 2.0.1, abrí **Ajustes del mundo → Variante → Habilidades → Romper bloques**. Desactivá la opción para evitar que esa variante destruya bloques al explotar. El daño, el empuje y las habilidades siguen activos. Activarla respeta `mobGriefing` y el límite de 2,5 bloques del Acechador. El Flashbang siempre conserva el terreno y no tiene este interruptor.
+Abrí **Ajustes del mundo → Variante → Habilidades → Romper bloques**. Desactivá la opción para evitar que esa variante destruya bloques al explotar. El daño, el empuje y las habilidades siguen activos. Activarla respeta `mobGriefing` y el límite de 2,5 bloques del Acechador. El Flashbang siempre conserva el terreno y no tiene este interruptor.
 
-En **Ajustes del mundo → Logros**, activá **Adaptar la maestría a las variantes activas** si excluiste variantes del mundo. Los logros 3 a 7 y el museo pasan a contar solo las variantes habilitadas, incluidas las que se desbloquean más adelante. Se excluyen las variantes con `enabled = false`, peso base cero o los tres pesos de clima en cero. Las restricciones locales por bioma o dimensión no reducen el requisito. Si desactivás todas, vuelven los requisitos originales.
+En **Ajustes del mundo → Variante**, desactivá **Aparición natural**. La ficha y los logros exclusivos se ocultan. Por ejemplo, quitar Tempestad deja 10 fichas y 40 logros. También cuentan como desactivadas las variantes con peso base cero o con los tres pesos de clima en cero. La hora, el día, el bioma y la dimensión actuales no cambian la lista.
 
-El diario sigue mostrando las once fichas y conserva las bajas. Los desafíos individuales siguen disponibles y no se completan solos. Los logros obtenidos y sus premios se conservan aunque vuelvas a cambiar el ajuste. Con pocos tipos activos podés alcanzar varios objetivos al mismo tiempo.
-
-Ejemplo para proteger el terreno del Demoledor y adaptar los logros en `hardcore-creepers-server.toml`. Editá las secciones existentes.
-
-```toml
-[demoledor.abilities]
-terrainDamage = false
-
-[achievements]
-adaptiveMastery = true
-```
+El descubrimiento, los objetivos de grupo y el museo se adaptan automáticamente. Volvé a habilitar la variante para recuperar su ficha y sus logros. El servidor conserva las bajas, los premios pendientes y las marcas de cobro. Ya no se usa el interruptor de maestría de la 2.0.1. NeoForge puede retirar esa clave al actualizar la configuración.
 
 ## Imagen y sonido locales
+
+En **Esc → Mods → Hardcore Creepers → Configurar → Imagen y sonido locales → Flashbang**, activá **Destello oscuro del Flashbang** y ajustá **Volumen del pitido** entre 0 y 1. Podés hacerlo sin editar archivos.
 
 En el TOML de cliente, cada variante tiene controles para la explosión. Los avisos de combate, el pitido, los rayos y la zona persistente siguen siendo independientes.
 

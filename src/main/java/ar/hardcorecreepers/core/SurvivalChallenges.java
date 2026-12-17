@@ -69,7 +69,7 @@ final class SurvivalChallenges {
     static boolean allowed(ServerPlayer p, Creeper c) {
         return c != null && c.getTags().contains("hc4_managed") && c.getTags().contains("hc5_ready")
             && !c.getTags().contains("hc4_blast") && (!c.getTags().contains("hc4_test") || profiles.goals.laboratory.get())
-            && eligible(p);
+            && profiles.enabled(Variant.of(c.getTags()).getSerializedName()) && eligible(p);
     }
 
     private static void death(LivingDeathEvent event) {
@@ -103,7 +103,7 @@ final class SurvivalChallenges {
         };
     }
 
-    static void progress(ServerPlayer p, CompoundTag state, int[] result) {
+    static void progress(ServerPlayer p, CompoundTag state, int[] result, BestiaryRoster roster) {
         for (int i = 18; i <= GoalSettings.COUNT; i++) result[i] = state.getInt("goal" + i);
         var r = runs.get(p);
         if (r != null) {
@@ -111,7 +111,7 @@ final class SurvivalChallenges {
             for (int n : r.strikes.values()) result[23] = Math.max(result[23], n);
         }
         if (state.contains("night") && state.getLong("night") == night(p))
-            result[25] = Math.max(result[25], Integer.bitCount(state.getInt("nightMask")));
+            result[25] = Math.max(result[25], Integer.bitCount(state.getInt("nightMask") & roster.mask()));
         // Old goal26 included deaths and knockback through shields. Keep earned awards only.
         result[26] = state.getInt("unguardedBest");
         result[28] = state.getInt("normal");
@@ -119,7 +119,7 @@ final class SurvivalChallenges {
 
     private static void earn(ServerPlayer p, int id) {
         var state = ledger(p);
-        if (state.contains(Integer.toString(id))) return;
+        if (!profiles.roster().visible(id) || state.contains(Integer.toString(id))) return;
         state.putInt("goal" + id, profiles.goals.target(id));
         update(p, state);
     }
@@ -174,7 +174,9 @@ final class SurvivalChallenges {
             }
             int mask = state.getInt("nightMask") | (1 << b.variant.ordinal());
             state.putInt("nightMask", mask);
-            if (Integer.bitCount(mask) >= 3) state.putInt("goal25", 3);
+            var roster = profiles.roster();
+            if (roster.size() > 0 && Integer.bitCount(mask & roster.mask()) >= roster.nightTarget())
+                state.putInt("goal25", roster.nightTarget());
         }
         update(p, state);
     }

@@ -6,7 +6,7 @@
 
 Hardcore Creepers agrega diez variantes especiales al creeper normal. Cada una tiene su propia forma de perseguirte, atacar y explotar. El mundo empieza con creepers normales y desbloquea las variantes a medida que avanza la partida.
 
-**2.0.1 — Pulido y accesibilidad** · [Ajustá el Flashbang](docs/PERSONALIZACION.md#imagen-y-sonido-locales) · [Abrí el bestiario](docs/BESTIARIO.md) · [Elegí un perfil de balance](docs/PERSONALIZACION.md#perfiles-por-mundo) · [Probá los once escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md)
+**2.0.2 — Bestiario adaptable** · [Ajustá el Flashbang](docs/PERSONALIZACION.md#imagen-y-sonido-locales) · [Abrí el bestiario](docs/BESTIARIO.md) · [Elegí un perfil de balance](docs/PERSONALIZACION.md#perfiles-por-mundo) · [Probá los once escenarios de IA](docs/IA.md) · [Conocé las variantes](docs/VARIANTES.md)
 
 **Compatible con** · Minecraft Java **1.21.1** · NeoForge **21.1.265** · Java **21**
 
@@ -24,7 +24,7 @@ Desde la raíz del repositorio, ejecutá `node wiki/build.mjs` y abrí `build/wi
 
 El JAR incluye variantes, progresión y laboratorio. **Improved Mobs es opcional.** Para agregar dificultad al resto de los enemigos, instalá Improved Mobs **1.16.1** para NeoForge con TenshiLib **2.4.0**.
 
-Si venís de la 2.0.0, conservá tus archivos TOML. Los ajustes nuevos mantienen el comportamiento anterior por defecto. En **Imagen y sonido locales → Flashbang** podés elegir un destello oscuro y silenciar el pitido. En **Ajustes del mundo** podés [proteger bloques y adaptar la maestría](docs/PERSONALIZACION.md#protección-de-bloques-y-maestría).
+Si venís de la 2.0.0 o la 2.0.1, hacé una copia del mundo y conservá tus archivos TOML. Entrá en **Esc → Mods → Hardcore Creepers → Configurar**. En **Imagen y sonido locales → Flashbang** podés oscurecer el destello y silenciar el pitido. Si [desactivás una variante](docs/PERSONALIZACION.md#protección-de-bloques-y-maestría), el libro y los logros se ajustan solos sin borrar el progreso.
 
 Si actualizás una partida, hacé una copia y reemplazá el JAR anterior. Si usabas un ZIP separado de Hardcore Creepers, retirá también ese ZIP de la copia. El avance se conserva. [Detalles de migración](docs/DESIGN_SPEC.md#migración-desde-versiones-anteriores)
 
@@ -59,7 +59,7 @@ javac -version
 .\gradlew.bat build
 ```
 
-El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El JAR se genera en `build/libs/hardcore-creepers-2.0.1.jar`.
+El Wrapper usa Gradle 9.3.1 con SHA-256 fijado. La primera compilación necesita acceso a las dependencias y las descargas de Minecraft. El JAR se genera en `build/libs/hardcore-creepers-2.0.2.jar`.
 
 ## Documentación
 

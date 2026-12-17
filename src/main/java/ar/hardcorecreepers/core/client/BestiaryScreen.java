@@ -5,6 +5,8 @@ import ar.hardcorecreepers.core.Growth;
 import ar.hardcorecreepers.core.Bestiary;
 import ar.hardcorecreepers.core.BestiaryStats;
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
+import ar.hardcorecreepers.core.BestiaryRoster;
+import java.util.Arrays;
 import ar.hardcorecreepers.core.client.BookRibbon.Section;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.math.Axis;
@@ -63,14 +65,32 @@ public final class BestiaryScreen extends Screen {
         {28,29,30,31,32,33,34,35,36,37,41},
         {38,39,40}
     };
+    private BestiaryRoster roster;
+    private Variant[] order;
+    private int[][] categories;
+    private int[] categoryIds;
+
+    private void rebuildIndex(CompoundTag goals) {
+        // A missing mask denotes an older server with the full catalog.
+        roster = new BestiaryRoster(goals.contains("roster") ? goals.getInt("roster") : (1 << ORDER.length) - 1);
+        order = Arrays.stream(ORDER).filter(roster::includes).toArray(Variant[]::new);
+        var filtered = Arrays.stream(CATEGORIES)
+            .map(group -> Arrays.stream(group).filter(roster::visible).toArray()).toArray(int[][]::new);
+        categoryIds = java.util.stream.IntStream.range(0, filtered.length).filter(i -> filtered[i].length > 0).toArray();
+        categories = Arrays.stream(categoryIds).mapToObj(i -> filtered[i]).toArray(int[][]::new);
+        page = tab = sheet = goal = category = 0;
+        details = false;
+        previewProfile = null;
+    }
+
     private static boolean secret(int id) { return id >= 38 && id <= 40; }
     private int position() {
-        int[] ids = CATEGORIES[category];
+        int[] ids = categories[category];
         for (int i = 0; i < ids.length; i++) if (ids[i] == goal) return i;
         return -1;
     }
     private void adjacent(int step) {
-        int[] ids = CATEGORIES[category];
+        int[] ids = categories[category];
         int pos = position() + step;
         if (pos >= 0 && pos < ids.length) selectGoal(ids[pos]);
     }
@@ -86,6 +106,7 @@ public final class BestiaryScreen extends Screen {
     private BestiaryScreen(CompoundTag data) {
         super(Component.translatable("item.hc5core.bestiary"));
         this.data = data;
+        rebuildIndex(data.getCompound("goals"));
     }
 
     public static void receive(CompoundTag data) {
@@ -95,6 +116,11 @@ public final class BestiaryScreen extends Screen {
             if (screen.data.equals(data)) return;
             var old = screen.data;
             screen.data = data;
+            if (old.getCompound("goals").getInt("roster") != data.getCompound("goals").getInt("roster")) {
+                screen.rebuildIndex(data.getCompound("goals"));
+                screen.rebuildWidgets();
+                return;
+            }
             if (screen.section != Section.GUIDE) {
                 if (screen.section == Section.RECORD || !old.getCompound("goals").equals(data.getCompound("goals"))
                     || old.getInt("failed") != data.getInt("failed")) screen.rebuildWidgets();
@@ -106,7 +132,7 @@ public final class BestiaryScreen extends Screen {
                     || !old.getString("biome").equals(data.getString("biome"))
                     || old.getInt("study") != data.getInt("study")) screen.rebuildWidgets();
             } else {
-                for (var variant : ORDER) {
+                for (var variant : screen.order) {
                     String id = variant.getSerializedName();
                     if (old.getCompound(id).getInt("stage") != data.getCompound(id).getInt("stage")
                         || old.getCompound(id).getBoolean("open") != data.getCompound(id).getBoolean("open")) {
@@ -140,11 +166,11 @@ public final class BestiaryScreen extends Screen {
         return stage == 0 && !entry.getBoolean("open") ? tr("locked") : tr("stage." + stage);
     }
 
-    private String id() { return ORDER[page - 1].getSerializedName(); }
+    private String id() { return order[page - 1].getSerializedName(); }
     private CompoundTag entry() { return data.getCompound(id()); }
 
     private void turn(int target, int section, int subpage) {
-        if (target < 0 || target > ORDER.length) return;
+        if (target < 0 || target > order.length) return;
         this.section = Section.GUIDE;
         if (target != page || section != tab) details = false;
         previewProfile = null;
@@ -184,8 +210,8 @@ public final class BestiaryScreen extends Screen {
             return;
         }
         if (page == 0) {
-            for (int i = 0; i < ORDER.length; i++) {
-                String id = ORDER[i].getSerializedName();
+            for (int i = 0; i < order.length; i++) {
+                String id = order[i].getSerializedName();
                 int stage = data.getCompound(id).getInt("stage");
                 int target = i + 1;
                 addRenderableWidget(new Link(right, top + 32 + 15 * i, span, 14, name(id, stage),
@@ -196,7 +222,7 @@ public final class BestiaryScreen extends Screen {
             if (stage == 0) {
                 shadow = new CreeperModel<>(minecraft.getEntityModels().bakeLayer(ModelLayers.CREEPER));
             } else {
-                boolean charged = ORDER[page - 1] == Variant.TEMPESTAD;
+                boolean charged = order[page - 1] == Variant.TEMPESTAD;
                 model = new Creeper(EntityType.CREEPER, minecraft.level) {
                     @Override public boolean isPowered() { return charged; }
                 };
@@ -315,7 +341,7 @@ public final class BestiaryScreen extends Screen {
 
     private void navigation() {
         if (page > 0) link(left, 201, 24, Component.literal("<"), false, () -> turn(page - 1, 0, 0));
-        if (page < ORDER.length) link(right + span - 24, 201, 24, Component.literal(">"), false, () -> turn(page + 1, 0, 0));
+        if (page < order.length) link(right + span - 24, 201, 24, Component.literal(">"), false, () -> turn(page + 1, 0, 0));
         if (page > 0) link(left + 28, 201, span - 28, tr("index"), false, () -> turn(0, 0, 0));
         else link(left, 201, span, Component.translatable("gui.done"), false, this::onClose);
     }
@@ -354,15 +380,15 @@ public final class BestiaryScreen extends Screen {
 
     private void goalLinks() {
         var goals = data.getCompound("goals");
-        for (int i = 0; i < CATEGORIES.length; i++) {
+        for (int i = 0; i < categories.length; i++) {
             int index = i;
             int done = 0;
-            for (int j : CATEGORIES[i]) if (earned(award(j))) done++;
-            addRenderableWidget(new Link(left, top + 32 + i * 16, span, 15, tr("category." + i),
-                Component.literal(done + "/" + CATEGORIES[i].length), i == category ? GREEN : FADED,
+            for (int j : categories[i]) if (earned(award(j))) done++;
+            addRenderableWidget(new Link(left, top + 32 + i * 16, span, 15, tr("category." + categoryIds[i]),
+                Component.literal(done + "/" + categories[i].length), i == category ? GREEN : FADED,
                 i == category, () -> selectCategory(index)));
         }
-        int[] ids = CATEGORIES[category];
+        int[] ids = categories[category];
         if (goal == 0) {
             for (int row = 0; row < ids.length; row++) {
                 int i = ids[row];
@@ -398,7 +424,7 @@ public final class BestiaryScreen extends Screen {
     private void goals(GuiGraphics g) {
         var goals = data.getCompound("goals");
         var a = award(goal);
-        row(g, 134, "catalog", goals.getInt("completed") + "/" + java.util.Arrays.stream(CATEGORIES).mapToInt(ids -> ids.length).sum());
+        row(g, 134, "catalog", goals.getInt("completed") + "/" + java.util.Arrays.stream(categories).mapToInt(ids -> ids.length).sum());
         row(g, 146, "pending", goals.getInt("pending"));
         boolean active = !a.isEmpty();
         if (active) {
@@ -421,8 +447,8 @@ public final class BestiaryScreen extends Screen {
             Component.translatable("hc5core.variant." + a.getString("studyFirst"))), left, 175, RED);
         else if (!earned(a)) meter(g, left, top + 180, span, Math.min(9,
             BestiaryStats.segments(a.getInt("progress"), a.getInt("target"))), GREEN);
-        center(g, tr("category." + category).copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
-        center(g, tr("page", category + 1, CATEGORIES.length), right + span / 2, top + 205, FADED);
+        center(g, tr("category." + categoryIds[category]).copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
+        center(g, tr("page", category + 1, categories.length), right + span / 2, top + 205, FADED);
         if (goal == 0) return;
         g.renderFakeItem(GoalIcons.at(active && !a.contains("studyFirst") ? goal : 0), right, top + 35);
         int y = 36;
@@ -439,6 +465,8 @@ public final class BestiaryScreen extends Screen {
         }
         var task = a.getBoolean("noMuseum") ? tr("noMuseum") : a.contains("alternative")
             ? tr("alternative", Component.translatable("hc5core.variant." + a.getString("alternative")), a.getInt("target"))
+            : goal == 16 && roster.specials() == 0 ? tr("normalStreak", a.getInt("target"))
+            : goal == 39 ? tr("groupPhoto", roster.photoTarget())
             : tr("goal." + goal + ".task", a.getInt("target"));
         y = wrapped(g, task, right, y, INK) + 8;
         y = wrapped(g, tr(active ? "reward" : "prize").copy().withStyle(ChatFormatting.BOLD), right, y, RED) + 2;
@@ -446,9 +474,9 @@ public final class BestiaryScreen extends Screen {
     }
 
     private void recordLinks() {
-        for (int i = 0; i < ORDER.length; i++) {
+        for (int i = 0; i < order.length; i++) {
             int target = i + 1;
-            String id = ORDER[i].getSerializedName();
+            String id = order[i].getSerializedName();
             var p = data.getCompound(id);
             int stage = p.getInt("stage");
             var history = p.getCompound("history");
@@ -467,8 +495,8 @@ public final class BestiaryScreen extends Screen {
         row(g, 62, "kills", totals.getLong("kills"));
         row(g, 75, "deaths", totals.getLong("deaths"));
         row(g, 88, "encounters", totals.getLong("encounters"));
-        row(g, 101, "studied", data.getInt("studied") + "/" + ORDER.length);
-        row(g, 114, "trophies", data.getCompound("goals").getInt("trophies") + "/" + ORDER.length);
+        row(g, 101, "studied", data.getInt("studied") + "/" + order.length);
+        row(g, 114, "trophies", data.getCompound("goals").getInt("trophies") + "/" + order.length);
         g.fill(left, top + 126, left + span, top + 127, 0xffbc905e);
         int y = 131;
         for (String key : new String[]{"top", "first", "last"}) {
@@ -682,14 +710,14 @@ public final class BestiaryScreen extends Screen {
             : day == data.getLong("worldDay") ? "day" : "calendar", day);
         row(g, 58, "difficulty", data.getInt("difficulty") + "/" + data.getInt("cap"));
         bar(g, 69, data.getInt("difficulty"), data.getInt("cap"), RED);
-        row(g, 79, "unlocked", data.getInt("unlocked") + "/" + ORDER.length);
+        row(g, 79, "unlocked", data.getInt("unlocked") + "/" + order.length);
         row(g, 91, "next", next < 0 ? tr("none") : tr("level", next));
         row(g, 103, "remaining", next < 0 ? "—" : tr(next - day == 1 ? "oneDay" : "days", next - day));
         row(g, 115, "improved", yes(data.getBoolean("improved")));
         g.fill(left, top + 128, left + span, top + 129, 0xffbc905e);
-        row(g, 133, "seen", data.getInt("seen") + "/" + ORDER.length);
-        row(g, 145, "defeated", data.getInt("defeated") + "/" + ORDER.length);
-        row(g, 157, "studied", data.getInt("studied") + "/" + ORDER.length);
+        row(g, 133, "seen", data.getInt("seen") + "/" + order.length);
+        row(g, 145, "defeated", data.getInt("defeated") + "/" + order.length);
+        row(g, 157, "studied", data.getInt("studied") + "/" + order.length);
         boolean complete = data.getInt("percent") == 100;
         row(g, 171, complete ? "master" : "progress", data.getInt("percent") + "%");
         bar(g, 183, data.getInt("percent"), 100, complete ? 0xffbc8017 : GREEN);
@@ -866,8 +894,8 @@ public final class BestiaryScreen extends Screen {
         model.setYRot(180 + angle);
         float scale = (float)Math.clamp(40 * Math.sqrt(entry().getDouble("size")), 20, model.isPowered() ? 45 : 49);
         g.fill(x - 17, y + (int)(.81 * scale), x + 17, y + (int)(.81 * scale) + 3, 0x457e5431);
-        if (ORDER[page - 1] != Variant.NORMAL) {
-            int color = switch (ORDER[page - 1]) {
+        if (order[page - 1] != Variant.NORMAL) {
+            int color = switch (order[page - 1]) {
                 case ACECHADOR -> 0xffdb961b;
                 case EMBOSCADOR -> 0xff398148;
                 case DEMOLEDOR -> 0xffb97239;
@@ -917,7 +945,7 @@ public final class BestiaryScreen extends Screen {
         if (page == 0) overview(g);
         else variant(g);
         if (page > 0 && showAttributes() && entry().contains("preview")) return;
-        center(g, tr("page", page + 1, ORDER.length + 1), right + (span - 25) / 2, top + 205, FADED);
+        center(g, tr("page", page + 1, order.length + 1), right + (span - 25) / 2, top + 205, FADED);
     }
 
     @Override
@@ -942,7 +970,7 @@ public final class BestiaryScreen extends Screen {
             int target = data.getInt("next");
             var list = Component.empty();
             int count = 0;
-            for (var variant : ORDER) {
+            for (var variant : order) {
                 String id = variant.getSerializedName();
                 var p = data.getCompound(id);
                 if (!p.getBoolean("enabled") || (next ? p.getInt("unlock") != target : !p.getBoolean("open"))) continue;
@@ -963,7 +991,7 @@ public final class BestiaryScreen extends Screen {
             }
             if (section == Section.GOALS && (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT)) {
                 int step = key == GLFW.GLFW_KEY_LEFT ? -1 : 1;
-                if (goal == 0) selectCategory(Math.floorMod(category + step, CATEGORIES.length));
+                if (goal == 0) selectCategory(Math.floorMod(category + step, categories.length));
                 else adjacent(step);
                 return true;
             }

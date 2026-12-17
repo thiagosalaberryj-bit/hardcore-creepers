@@ -90,7 +90,9 @@ for(const [lang,file] of [['es','es_ar'],['en','en_us']]){
     if(group===4)return {id,group,position,hint:get('book.hint.'+id)}
     const [name,task,reward]=['name','task','reward'].map(k=>get('book.goal.'+id+'.'+k).replaceAll('%s',target))
     if(lang==='es')media(assets+'textures/item/goals/'+id+'.png','goal'+id+'.png')
-    return {id,group,position,name,task,reward}
+    const template=get('book.goal.'+id+'.task')
+    return {id,group,position,name,task,reward,target,template,
+      normalOnly:id===16?get('book.normalStreak'):undefined}
   })
   assert.deepEqual([0,1,2,3,4].map(n=>goals.filter(g=>g.group===n).length),[7,11,11,11,3])
   data[lang]={entries,goals}

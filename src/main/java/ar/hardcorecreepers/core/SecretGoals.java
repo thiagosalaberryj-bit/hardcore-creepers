@@ -47,13 +47,15 @@ final class SecretGoals {
             return;
         }
         // Keep separate streaks so replacing a variant cannot inherit its predecessor's time.
+        var roster = profiles.roster();
+        int needed = roster.photoTarget();
         int present = 0;
         for (var mob : p.serverLevel().getEntitiesOfClass(Creeper.class, p.getBoundingBox().inflate(12))) {
             if (!mob.isAlive() || p.distanceToSqr(mob) > 144 || !SurvivalChallenges.allowed(p, mob)) continue;
             var variant = Variant.of(mob.getTags());
-            if (variant != Variant.NORMAL) present |= 1 << variant.ordinal();
+            if (variant != Variant.NORMAL && roster.includes(variant)) present |= 1 << variant.ordinal();
         }
-        if (Integer.bitCount(present) < 3) {
+        if (needed == 0 || Integer.bitCount(present) < needed) {
             photos.remove(p);
             return;
         }
@@ -63,7 +65,7 @@ final class SecretGoals {
             if ((present & (1 << i)) == 0) streak[i] = 0;
             else if (++streak[i] >= 100) ready++;
         }
-        if (ready >= 3) {
+        if (ready >= needed) {
             photos.remove(p);
             earn(p, 39);
         }
@@ -73,10 +75,11 @@ final class SecretGoals {
         if (!p.isAlive() || !BestiaryGoals.eligible(p)) return;
         var state = BestiaryGoals.ledger(p);
         if (state.contains("40")) return;
-        var required = profiles.masteryVariants();
+        var roster = profiles.roster();
+        if (roster.size() == 0) return;
         boolean physical = profiles.goals.items.get() && profiles.goals.trophies.get();
         for (int id = 1; id <= GoalSettings.COUNT; id++) {
-            if (!Trophies.challenge(id) || !required.contains(Trophies.variant(id))) continue;
+            if (!Trophies.challenge(id) || !roster.includes(Trophies.variant(id))) continue;
             var award = state.getCompound(Integer.toString(id));
             if (!award.contains("day")) return;
             if (physical && !award.getBoolean("trophyClaimed")) return;
@@ -95,7 +98,7 @@ final class SecretGoals {
                     }
                 }
             }
-            if (!seen.containsAll(required)) return;
+            for (var v : VARIANTS) if (roster.includes(v) && !seen.contains(v)) return;
         }
         earn(p, 40);
     }

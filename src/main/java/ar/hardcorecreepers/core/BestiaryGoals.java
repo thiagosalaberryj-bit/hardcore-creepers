@@ -134,6 +134,7 @@ final class BestiaryGoals {
     static void kill(ServerPlayer player, Creeper mob, DamageSource source) {
         if (!eligible(player) || (mob.getTags().contains("hc4_test") && !config.laboratory.get())) return;
         var state = ledger(player);
+        if (!profiles.enabled(Variant.of(mob.getTags()).getSerializedName())) return;
         if (source.getDirectEntity() instanceof Projectile projectile) {
             var shot = projectile.getPersistentData().getCompound(SHOT);
             boolean own = shot.hasUUID("shooter") && player.getUUID().equals(shot.getUUID("shooter"));
@@ -157,36 +158,37 @@ final class BestiaryGoals {
         return state.getInt(variant.getSerializedName()) >= profiles.studyKills.get();
     }
 
-    private record Progress(int[] counts, int required) {}
+    private record Progress(int[] counts, BestiaryRoster roster) {}
 
     private static Progress progress(ServerPlayer player, CompoundTag state) {
-        var required = profiles.masteryVariants();
+        var roster = profiles.roster();
         int seen = 0, studied = 0, kills = 0, specials = 0;
         for (Variant v : Variant.values()) {
             String id = v.getSerializedName();
             if (!state.contains(id)) continue;
             int count = state.getInt(id);
             kills += count;
+            if (!roster.includes(v)) continue;
             if (v != Variant.NORMAL) specials++;
-            if (!required.contains(v)) continue;
             seen++;
             if (count >= profiles.studyKills.get()) studied++;
         }
         int[] result = java.util.Arrays.copyOf(new int[]{0, state.getBoolean("crafted") ? 1 : 0, specials,
             seen, studied, studied, seen, studied, kills, kills, kills, kills, kills, kills,
             state.getInt("range"), state.getBoolean("swordDuel") ? 1 : 0, state.getInt("streak"), state.getBoolean("stormFuse") ? 1 : 0}, GoalSettings.COUNT + 1);
-        SurvivalChallenges.progress(player, state, result);
-        return new Progress(result, required.size());
+        SurvivalChallenges.progress(player, state, result, roster);
+        return new Progress(result, roster);
     }
 
     private record Requirement(int target, int count, Variant alternative) {
         static Requirement forGoal(ServerPlayer player, CompoundTag state, int id, Progress progress) {
             var variant = SurvivalChallenges.alternative(player, id);
             int target = variant == null ? config.target(id) : 5;
-            if (id >= 3 && id <= 7) target = Math.min(target, progress.required);
+            if (id >= 3 && id <= 7) target = Math.min(target, progress.roster.size());
+            if (id == 25) target = progress.roster.nightTarget();
             int count = variant == null ? progress.counts[id] : state.getInt(variant.getSerializedName());
             // Reserve the last step for a special. Extra normal kills keep the streak alive.
-            if (id == 16 && !state.getBoolean("streakSpecial")) count = Math.min(count, target - 1);
+            if (id == 16 && progress.roster.specials() > 0 && !state.getBoolean("streakSpecial")) count = Math.min(count, target - 1);
             if (Trophies.challenge(id)) {
                 if (!studied(state, Trophies.variant(id))) count = 0;
                 else if (id == 28 || variant != null) count -= profiles.studyKills.get();
@@ -209,7 +211,7 @@ final class BestiaryGoals {
         int latest = 0;
         for (int id = 1; id <= GoalSettings.COUNT; id++) {
             String key = Integer.toString(id);
-            if (state.contains(key)) continue;
+            if (!progress.roster.visible(id) || state.contains(key)) continue;
             var rule = Requirement.forGoal(player, state, id, progress);
             if (rule.count < rule.target) continue;
             var award = new CompoundTag();
@@ -243,6 +245,7 @@ final class BestiaryGoals {
         int completed = 0, pending = 0, trophies = 0;
         for (int id = 1; id <= GoalSettings.COUNT; id++) {
             String key = Integer.toString(id);
+            if (!progress.roster.visible(id)) continue;
             var entry = state.getCompound(key).copy();
             if (id >= 38 && id <= 40 && !state.contains(key)) continue;
             if (state.contains(key)) {
@@ -269,6 +272,7 @@ final class BestiaryGoals {
                 entry.putString("trophy", Trophies.variant(id).getSerializedName());
             result.put(key, entry);
         }
+        result.putInt("roster", progress.roster.mask());
         result.putInt("completed", completed);
         result.putInt("pending", pending);
         result.putInt("trophies", trophies);
@@ -277,7 +281,7 @@ final class BestiaryGoals {
 
     private static boolean canReprint(ServerPlayer player, CompoundTag state) {
         var award = state.getCompound("7");
-        return award.contains("day") && award.getBoolean("paid") && award.getBoolean("items")
+        return profiles.roster().visible(7) && award.contains("day") && award.getBoolean("paid") && award.getBoolean("items")
             && config.items.get() && config.rewards.get() && eligible(player) && player.isAlive()
             && !player.getInventory().contains(Diploma.create(award));
     }
@@ -291,6 +295,7 @@ final class BestiaryGoals {
 
     static boolean claim(ServerPlayer player, int id, boolean automatic) {
         if (id < 1 || id > GoalSettings.COUNT || !player.isAlive() || !config.rewards.get() || !eligible(player)) return false;
+        if (!profiles.roster().visible(id)) return false;
         if (automatic ? !config.automatic.get() : !player.isHolding(Bestiary.BOOK.get())) return false;
         var award = ledger(player).getCompound(Integer.toString(id));
         if (!award.contains("day") || award.getBoolean("paid") && !award.getBoolean("trophyPending")) return false;

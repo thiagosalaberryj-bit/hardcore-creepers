@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 2.0.2 — Bestiario adaptable
+
+Cambios desde la 2.0.1 · 17 de diciembre de 2026 · Minecraft Java 1.21.1 · NeoForge 21.1.265
+
+- Las variantes desactivadas desaparecen del libro, las estadísticas visibles y los logros exclusivos. Las de días futuros conservan su lugar.
+- El servidor ajusta los objetivos de descubrimiento, las metas de grupo y el museo según las variantes habilitadas. Ya no se necesita el ajuste de maestría.
+- Reactivar una variante devuelve su historial y sus premios pendientes sin repetir cobros.
+- La wiki incluye instrucciones de accesibilidad desde el menú y una vista interactiva de los logros de cada mundo.
+
 ## 2.0.1 — Pulido y accesibilidad
 
 Cambios desde la 2.0.0 · 16 de diciembre de 2026 · Minecraft Java 1.21.1 · NeoForge 21.1.265

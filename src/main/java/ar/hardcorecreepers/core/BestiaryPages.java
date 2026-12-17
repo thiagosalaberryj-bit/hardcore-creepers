@@ -46,7 +46,9 @@ final class BestiaryPages {
         int best = 0;
         String mostDefeated = "";
         int unlocked = 0, next = Integer.MAX_VALUE, steps = 0, seen = 0, defeated = 0, studied = 0;
+        var roster = profiles.roster();
         for (Variant variant : Variant.values()) {
+            if (!roster.includes(variant)) continue;
             String id = variant.getSerializedName();
             var history = journal.getCompound(id);
             var page = new CompoundTag();
@@ -75,7 +77,7 @@ final class BestiaryPages {
 
             if (stage == 3) studied++;
             int threshold = profiles.unlock(id);
-            boolean eligible = enabled && profiles.enabled(id);
+            boolean eligible = enabled;
             boolean open = eligible && day >= threshold;
             if (open) unlocked++;
             else if (eligible) next = Math.min(next, threshold);
@@ -115,7 +117,7 @@ final class BestiaryPages {
         data.putInt("next", next == Integer.MAX_VALUE ? -1 : next);
         data.putInt("seen", seen);
         data.putInt("defeated", defeated);
-        data.putInt("percent", steps * 100 / (3 * Variant.values().length));
+        data.putInt("percent", roster.size() == 0 ? 0 : steps * 100 / (3 * roster.size()));
         var totals = new CompoundTag();
         totals.putLong("kills", kills);
         totals.putLong("deaths", deaths);

@@ -1,19 +1,27 @@
 function settings(){
  return `<article class="wrap article reading">${title(t('Ajustes','Settings'),t('Usá /hc5_profile en tu mundo o como operador. Los corazones indican la vida del jugador para la que se diseñó el perfil. Tu salud y armadura se mantienen.','Use /hc5_profile in your world or as an operator. Hearts describe the intended player health for each preset. You keep your own health and armor.'),'goal4')}
+ <section id="accessibility">
+ <h2>${t('Accesibilidad desde el juego','Accessibility in game')}</h2>
+ <p><strong>${t('Esc → Mods → Hardcore Creepers → Configurar','Esc → Mods → Hardcore Creepers → Config')}</strong></p>
+ <p>${t('Entrá en Imagen y sonido locales → Flashbang. Activá «Destello oscuro del Flashbang» para oscurecer la pantalla y atenuar las partículas. En «Volumen del pitido», elegí 0 para silenciarlo o 1 para mantener el volumen original. Podés cambiar cada opción por separado.','Open Local visuals and audio → Flashbang. Turn on “Dark Flashbang overlay” to darken the screen and dim particles. Set “Ringing volume” to 0 for silence or 1 for the original volume. Each setting works independently.')}</p>
+ <p>${t('Volvé con Aceptar para guardar. Estos cambios solo afectan a tu cliente. No hace falta editar archivos.','Confirm the changes as you return through the menus. These settings only affect your client. No file editing is needed.')}</p>
+ <h2>${t('Cómo ocultar una variante','How to hide a variant')}</h2>
+ <p>${t('En una partida individual sin abrir a LAN, entrá en Ajustes del mundo, elegí la variante y desactivá «Aparición natural». En multijugador, lo hace el administrador.','In a single-player world that is not open to LAN, open World settings, choose the variant and turn off “Natural appearances”. On a multiplayer server, the administrator controls this.')}</p>
+ <p>${t('El bestiario oculta la ficha, la silueta y los logros exclusivos. El diario, la maestría y el museo se ajustan solos. Al reactivar la variante recuperás su historial y premios pendientes. Los premios cobrados siguen marcados. Las variantes de días futuros siguen en el índice.','The book hides the entry, silhouette and exclusive achievements. The journal, mastery and museum adjust automatically. Restore the variant to see its history and pending rewards again. Claimed rewards stay claimed. Future unlocks stay in the index.')}</p>
+ <p>${t('Para proteger las construcciones sin quitar la variante, desactivá Habilidades → Romper bloques. El Flashbang siempre conserva el terreno.','To protect builds while keeping the variant, turn off Abilities → Break blocks. Flashbang always leaves terrain intact.')}</p>
+ ${link('logros',t('Probar cómo cambian los logros','Preview achievement changes')+icon('arrow'),'plain')}
+ </section>
  <section class="panel profiles">
  ${profileChoices()}
  <div id="profile" aria-live="polite"></div></section>
  ${commandGuide()}
  ${tuningGuide()}
- <details open><summary>${t('Archivos y permisos','Files and permissions')}</summary>
+ <details open><summary>${t('Archivos y permisos (opcional)','Files and permissions (optional)')}</summary>
  <p>${t('En Mods → Hardcore Creepers → Configurar podés cambiar imagen y sonido. En multijugador, el administrador controla los ajustes del mundo. Cerrá el mundo antes de editar los archivos.','Open Mods → Hardcore Creepers → Config to change visuals and sounds. Server admins manage world settings. Close the world before editing files.')}</p>
+ <p>${t('Si preferís editar el archivo de cliente, en','If you prefer editing the client file, under')} <code>[flashbang]</code> ${t('podés usar','you can set')} <code>darkFlash = true</code> ${t('y','and')} <code>ringingVolume = 0.0</code>.</p>
  <ul><li>${t('Efectos y sonido local','Local effects and sound')}<br><code>config/hardcore-creepers-client.toml</code></li>
  <li>${t('Valores predeterminados del servidor','Server defaults')}<br><code>config/hardcore-creepers-server.toml</code></li>
  <li>${t('Copia propia dentro de la carpeta del mundo','World-specific copy inside the world directory')}<br><code>serverconfig/hardcore-creepers-server.toml</code></li></ul>
- </details><details open><summary>${t('Accesibilidad y ajustes de la 2.0.1','Accessibility and settings in 2.0.1')}</summary>
- <p>${t('En el archivo de cliente, buscá','In the client file, find')} <code>[flashbang]</code>. ${t('Usá','Use')} <code>darkFlash = true</code> ${t('para oscurecer la pantalla y atenuar las partículas. Para silenciar solo el pitido, usá','to darken the screen and dim particles. To mute only the ringing, set')} <code>ringingVolume = 0.0</code>. ${t('La duración se conserva.','The effect lasts just as long.')}</p>
- <p>${t('En el servidor, usá','On the server, set')} <code>terrainDamage = false</code> ${t('en las habilidades de una variante para proteger los bloques. El Flashbang siempre conserva el terreno.','in a variant’s abilities section to protect blocks. Flashbang always leaves blocks intact.')}</p>
- <p>${t('En','Under')} <code>[achievements]</code>, <code>adaptiveMastery = true</code> ${t('limita los requisitos de los logros 3 a 7 y del museo a las variantes habilitadas, incluso las de días futuros. Si desactivás todas, vuelven los requisitos originales.','limits goals 3–7 and the museum to enabled variants, including future unlocks. Disabling every variant restores the original requirements.')}</p>
  </details><details><summary>${t('Aparición, IA y recompensas','Spawning, AI and rewards')}</summary>
  <p>${t('Las variantes aparecen por defecto en el mundo normal. El bioma aumenta su peso. Fuera de sus biomas preferidos también pueden aparecer. Usá','Variants spawn in the Overworld by default. A preferred biome increases their weight, but they can also appear elsewhere. Use')} <code>unlockDay</code> ${t('para la fecha y','for the first day and')} <code>preferredBiomeWeight = 1</code> ${t('para quitar la preferencia.','to remove the preference.')}</p>
  <p><code>[ai] enhancedAI = false</code> ${t('recupera la persecución clásica. Para desactivar solo la táctica de una variante, usá','restores classic pursuit. To disable just one tactic, use')} <code>variantAI = false</code> ${t('en su sección de habilidades.','in that variant’s abilities section.')}</p>

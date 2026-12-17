@@ -1,6 +1,5 @@
 package ar.hardcorecreepers.core;
 
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
@@ -89,15 +88,7 @@ final class VariantProfiles {
         return settings.spawning.enabled() && settings.enabled.get();
     }
 
-    EnumSet<CreeperBlast.Variant> masteryVariants() {
-        var required = EnumSet.allOf(CreeperBlast.Variant.class);
-        if (goals.adaptiveMastery.get()) {
-            required.removeIf(v -> !enabled(v.getSerializedName()));
-            // Disabling the entire roster must never award mastery for free.
-            if (required.isEmpty()) return EnumSet.allOf(CreeperBlast.Variant.class);
-        }
-        return required;
-    }
+    BestiaryRoster roster() { return BestiaryRoster.from(this); }
 
     int unlock(String id) {
         return profiles.get(id).unlockDay.get();

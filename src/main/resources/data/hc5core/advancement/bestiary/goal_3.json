@@ -1,5 +1,5 @@
 {
-  "parent": "hc5core:bestiary/goal_2",
+  "parent": "hc5core:bestiary/goal_1",
   "display": {
     "icon": {
       "id": "hc5core:bestiary",
