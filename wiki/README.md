@@ -12,6 +12,8 @@ Desde la raíz del repositorio, ejecutá `node wiki/build.mjs` con Node 22 o pos
 
 ## Buscadores
 
+El icono público usa `/media/logo.png` (512 × 512). En producción, la portada declara el nombre Hardcore Creepers con `WebSite`. Cada página incluye `WebPage`, y las secciones y fichas tienen una ruta visible y un `BreadcrumbList` equivalente. `src/seo.js` genera estos datos y los enlaces relacionados tanto en el HTML inicial como al navegar o cambiar de idioma. Las dos portadas pertenecen al mismo sitio.
+
 La portada en español se sirve en `/` y la inglesa en `/en/`. Las 36 páginas incluyen contenido HTML sin depender de JavaScript, títulos, descripciones y enlaces entre idiomas. Con el dominio de producción se generan las URL canónicas, los enlaces alternativos, `sitemap.xml` y su referencia en `robots.txt`. Las vistas previas de Vercel llevan `noindex`.
 
 Después de publicar, comprobá que el dominio público sirva `/robots.txt` y `/sitemap.xml`. En Google Search Console, verificá la propiedad del dominio, enviá el mapa e inspeccioná una ficha en cada idioma. Si cambiás de dominio, redirigí el anterior al elegido y revisá las URL canónicas.

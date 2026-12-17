@@ -18,7 +18,7 @@ bundle('style.css','styles',['base.css','pages.css','bestiary.css','controls.css
 bundle('cover.js','src/cover',['title.js'])
 bundle('valley.js','src/cover',['valley.js'])
 bundle('app.js','src',[
- 'header.js','shared.js','navigation.js','panoramas.js','stats.js','pages/bestiary.js','pages/progression.js',
+ 'header.js','shared.js','seo.js','navigation.js','panoramas.js','stats.js','pages/bestiary.js','pages/progression.js',
  'pages/achievements.js','pages/bulwark.js','pages/book.js','record.js','pages/commands.js','pages/tuning.js','pages/settings.js','pages/install.js','router.js'
 ])
 const media=(from,to)=>copy(from,'media/'+to)

@@ -12,7 +12,7 @@ function headerMarkup(t,href,languageHref,active){
   const external=`<a class="external" href="${site}">CurseForge ${icon('exit')}</a>`
   const langLink=`<a class="lang" href="${languageHref}" aria-label="${t('Read in English','Leer en español')}">${icon('globe')}${t('EN','ES')}</a>`
  return `<div class="shade" aria-hidden="true"></div><div class="wrap">
- <a class="brand" href="${href('')}"><img class="pixel" src="media/bestiary.png" alt="">HC Wiki</a>
+ <a class="brand" href="${href('')}" aria-label="${t('Hardcore Creepers · Inicio','Hardcore Creepers · Home')}"><img class="pixel" src="media/bestiary.png" alt="">HC Wiki</a>
  <div class="tools">${langLink}
  <button id="toggle" aria-controls="sections" aria-label="${t('Menú','Menu')}" aria-expanded="false"><span></span></button></div>
  <nav id="sections" aria-label="${t('Secciones','Sections')}">${links}${external}</nav></div>`

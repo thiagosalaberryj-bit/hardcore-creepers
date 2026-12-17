@@ -1,25 +1,33 @@
 import {mkdirSync,writeFileSync,rmSync,readFileSync} from 'node:fs'
 import headerMarkup from './src/header.js'
+import wikiSeo from './src/seo.js'
 import hero from './src/cover/title.js'
 
 const valley=readFileSync(new URL('./src/cover/valley.js',import.meta.url),'utf8')
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sections={
- '':[['Hardcore Creepers · Wiki en español','Guía de supervivencia para Minecraft 1.21.1 con NeoForge. Conocé las once variantes, fabricá el bestiario y preparate para cada explosión.'],
-     ['Hardcore Creepers · English Wiki','Survival guide for Minecraft 1.21.1 with NeoForge. Learn the eleven creeper variants, craft the bestiary and prepare for each explosion.']],
- bestiario:[['Bestiario','Compará a los once creepers por vida, velocidad, potencia y mecha. Cada ficha incluye un video, hábitats y consejos.'],
-            ['Bestiary','Compare all eleven creepers by health, speed, power and fuse. Each entry includes a video, habitats and survival tips.']],
+ '':[['Hardcore Creepers · Wiki del mod para Minecraft','Guía en español de Hardcore Creepers para Minecraft Java 1.21.1 con NeoForge. Instalá el mod, fabricá el bestiario y descubrí cómo sobrevivir a las 11 variantes.'],
+     ['Hardcore Creepers · Minecraft mod wiki','English guide to Hardcore Creepers for Minecraft Java 1.21.1 with NeoForge. Install the mod, craft your bestiary and learn how to survive all 11 variants.']],
+ bestiario:[['Bestiario','Compará las 11 variantes de creeper por vida, velocidad, potencia y tiempo de mecha. Mirá los videos y aprendé dónde encontrarlas y cómo esquivar sus ataques.'],
+            ['Bestiary','Compare all 11 creeper variants by health, speed, power and fuse time. Watch each attack and learn where to find each creeper and how to dodge it.']],
  libro:[['Cómo fabricar el bestiario','Combiná un libro y una pólvora en dos casillas cualesquiera. Abrilo con clic derecho para consultar las fichas, el diario y los premios.'],
         ['How to craft the bestiary','Combine a book and one gunpowder in any two crafting slots. Right-click to check entries, journal and rewards.']],
  dias:[['Progresión y apariciones','Consultá el día de desbloqueo de cada variante y cómo influyen el perfil, el bioma y el clima en la probabilidad de encontrarla.'],
        ['Progression and spawns','Find the unlock day for each variant and see how profile, biome and weather affect your chances of encountering it.']],
- logros:[['Logros y recompensas','Consultá los 43 logros y las pistas de los tres secretos. Abrí el marcador dorado del libro para cobrar tus premios.'],
-         ['Achievements and rewards','Browse 43 achievements and hints for three secrets. Open the gold bookmark in the book to claim rewards.']],
- config:[['Ajustes y comandos','Usá /hc5_profile para elegir Vanilla, Avanzado, Hardcore o Personalizado. Ajustá la dificultad, las apariciones y las recompensas de tu mundo.'],
-         ['Settings and commands','Use /hc5_profile to select Vanilla, Advanced, Hardcore or Custom. Set difficulty, spawns and rewards for your world.']],
+ logros:[['Logros y recompensas','Explorá los 43 logros, las pistas de los tres secretos y sus premios. Probá el simulador para ver qué objetivos cambian al desactivar variantes.'],
+         ['Achievements and rewards','Explore 43 achievements, rewards and clues for three secrets. Preview how disabling variants changes the goals in your world.']],
+ config:[['Ajustes y comandos','Ajustá el destello y el pitido del Flashbang desde el juego. Usá /hc5_profile para cambiar la dificultad y elegí qué variantes aparecen o rompen bloques.'],
+         ['Settings and commands','Adjust Flashbang brightness and ringing in game. Choose a difficulty with /hc5_profile and control which creeper variants spawn or break blocks.']],
  instalar:[['Instalación y actualización','Instalá Hardcore Creepers para Minecraft Java 1.21.1 con NeoForge 21.1.265 y Java 21. Al actualizar, guardá una copia del mundo.'],
            ['Installation and upgrades','Install Hardcore Creepers for Minecraft Java 1.21.1 with NeoForge 21.1.265 and Java 21. Back up your world before updating.']]
+}
+const pageTitles={
+ bestiario:['Bestiario de las 11 variantes','Bestiary of all 11 creeper variants'],
+ dias:['Progresión y días de aparición','Progression and spawn days'],
+ logros:['Logros, recompensas y simulador','Achievements, rewards and simulator'],
+ config:['Accesibilidad, ajustes y comandos','Accessibility, settings and commands'],
+ instalar:['Instalación en Minecraft 1.21.1 con NeoForge','Install on Minecraft 1.21.1 with NeoForge']
 }
 
 export function publishPages(data,template,out){
@@ -32,17 +40,21 @@ export function publishPages(data,template,out){
  for(const [index,language] of ['es','en'].entries()){
   const add=(page,name,description)=>{
    const path=page?`/${language}/${page}/`:language==='es'?'/':'/en/'
-   const heading=page.startsWith('mob/')?name+(language==='es'?' · Bestiario':' · Bestiary'):name
+   const heading=page.startsWith('mob/')?name+(language==='es'?' · Bestiario':' · Bestiary'):pageTitles[page]?.[index]||name
    routes[language+'/'+page]={path,name,title:page?heading+' · Hardcore Creepers':name,description}
   }
   for(const [key,text] of Object.entries(sections))add(key,...text[index])
-  for(const [id,[name,desc]] of Object.entries(data[language].entries))add('mob/'+id,name,desc)
+  for(const {id,day} of data.monsters){
+   const [name,desc]=data[language].entries[id]
+   add('mob/'+id,name,language==='es'?`${name} en Hardcore Creepers, desde el día ${day}. ${desc}`:`${name} in Hardcore Creepers, from day ${day}. ${desc}`)
+  }
  }
  for(const [key,{name,title,path,description}] of Object.entries(routes)){
   const [language,page,id]=key.split('/')
   const other=language==='es'?'en':'es'
   const t=(es,en)=>language==='es'?es:en
   const pathFor=lang=>routes[lang+'/'+key.slice(3)].path
+  const {crumbs,links,json}=wikiSeo(routes,key,origin)
   const meta=[
    `<title>${escape(title)}</title>`,
    `<meta name="description" content="${escape(description)}">`,
@@ -50,10 +62,12 @@ export function publishPages(data,template,out){
    `<meta property="og:description" content="${escape(description)}">`,
    '<meta property="og:type" content="website">',
    '<meta name="twitter:card" content="summary">',
-   `<meta property="og:image" content="${origin}/media/logo.png">`
+   `<meta property="og:image" content="${origin?origin+'/':''}media/logo.png">`,
+   `<meta property="og:locale" content="${t('es_AR','en_US')}">`
   ]
   if(preview)meta.push('<meta name="robots" content="noindex">')
   if(origin){
+   meta.push(`<script id="wiki-schema" type="application/ld+json">${json}</script>`)
    if(!preview&&path==='/'&&origin==='https://hardcore-creepers-wiki.vercel.app'){
     meta.push('<meta name="google-site-verification" content="PkrhRhX9NAgsD6W6H4VH_5OxLen8B3JisHAhm2ddKo4">')
    }
@@ -63,7 +77,6 @@ export function publishPages(data,template,out){
   }
   const {entries,goals}=data[language]
   const link=slug=>`<a href="${routes[language+'/'+slug].path}">${escape(routes[language+'/'+slug].name)}</a>`
-  const links=Object.keys(sections).map(link).join(' · ')
   let content=''
   if(id){
    const [, ,skill,tip]=entries[id]
@@ -73,10 +86,12 @@ export function publishPages(data,template,out){
    content=goals.toSorted((a,b)=>a.position-b.position).map(g=>g.hint?`<p>${escape(g.hint)}</p>`:`<h2>${escape(g.name)}</h2><p>${escape(g.task)}</p>`).join('')
   }else if(page==='libro')content=`<p>${t('Derrotá tres veces a una variante para estudiarla y abrir su desafío. Si perdés el libro, conservás el progreso.','Defeat a variant three times to study it and unlock its challenge. Losing the book does not erase your progress.')}</p>`
   else if(page==='instalar')content=`<p>Hardcore Creepers ${data.version} · ${t('Hacé una copia del mundo e instalá el mismo JAR en cliente y servidor. Conservá tus archivos TOML de la 2.0.0 o 2.0.1.','Back up your world and install the same JAR on client and server. Keep your TOML files from 2.0.0 or 2.0.1.')}</p>`
-  else if(page==='config')content='<ul>'+data.functions.map(f=>`<li><code>/function hc5:${escape(f)}</code></li>`).join('')+'</ul>'
+  else if(page==='config')content=`<h2>${t('Accesibilidad desde el juego','Accessibility in game')}</h2><p>${t('Esc → Mods → Hardcore Creepers → Configurar → Imagen y sonido locales → Flashbang. Activá el destello oscuro o ajustá el volumen del pitido.','Esc → Mods → Hardcore Creepers → Config → Local visuals and audio → Flashbang. Enable the dark overlay or adjust the ringing volume.')}</p><h2>${t('Comandos','Commands')}</h2><ul>`+data.functions.map(f=>`<li><code>/function hc5:${escape(f)}</code></li>`).join('')+'</ul>'
+  else if(page==='dias')content='<ol>'+data.monsters.toSorted((a,b)=>a.day-b.day).map(m=>`<li>${t('Día','Day')} ${m.day} · ${link('mob/'+m.id)}</li>`).join('')+'</ol>'
+  else if(!page)content=''
   else content=data.monsters.map(m=>`<h2>${link('mob/'+m.id)}</h2><p>${t('Día','Day')} ${m.day} · ${escape(entries[m.id][1])}</p>`).join('')
   const heading=page?`<h1>${escape(name)}</h1>`:''
-  const article=`<article class="wrap article"><a href="${pathFor(other)}" hreflang="${other}">${t('English','Español')}</a>${heading}<p>${escape(description)}</p><p>${links}</p>${content}</article>`
+  const article=`<article class="wrap article">${crumbs}${heading}<p>${escape(description)}</p>${content}</article>${links}`
   // Paint the valley before the deferred catalog scripts arrive. Keep the
   // static guide below the fold for readers without JavaScript.
   const intro=page?'':hero(t,routes[language+'/libro'].path,'enter')+

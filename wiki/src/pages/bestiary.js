@@ -126,7 +126,7 @@ function detail(m){
  const [name,desc,skill,tip]=entries[m.id]
  const index=monsters.indexOf(m)
  const neighbor=offset=>monsters[(index+offset+monsters.length)%monsters.length]
- return `<article class="wrap article">${link('bestiario',icon('back')+t('Bestiario','Bestiary'),'plain')}
+ return `<article class="wrap article">
  <div class="split"><div class="portrait ${m.id}">${img(m.id,name,'photo')}</div><div>
  <div class="kicker">${day(m.day)} &nbsp; / &nbsp; ${index+1} ${t('de','of')} 11</div>
  <h1>${name}</h1><p>${desc} ${skill}</p>

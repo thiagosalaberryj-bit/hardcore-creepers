@@ -5,11 +5,13 @@ function navigate(path){
  if(location.pathname!==path)history.pushState(null,'',path)
  render()
 }
-function updateMetadata(route,slug){
+function updateMetadata(route,slug,seo){
  document.title=route.title
  $('meta[name="description"]').content=route.description
  $('meta[property="og:title"]').content=route.title
  $('meta[property="og:description"]').content=route.description
+ $('meta[property="og:locale"]').content=t('es_AR','en_US')
+ if($('#wiki-schema'))$('#wiki-schema').textContent=seo.json
  const canonical=$('link[rel="canonical"]')
  if(!canonical)return
  const origin=new URL(canonical.href).origin
@@ -18,6 +20,18 @@ function updateMetadata(route,slug){
  for(const link of document.querySelectorAll('link[hreflang]')){
   link.href=origin+guide.routes[(link.hreflang==='en'?'en':'es')+'/'+slug].path
  }
+}
+function placeGuideLinks(seo){
+ const main=$('main')
+ main.querySelector('.crumbs')?.remove()
+ main.querySelector('.guide-links')?.remove()
+ if(seo.crumbs){
+  const target=main.querySelector('.catalog,article')
+  const banner=target.querySelector('.banner')
+  if(banner)banner.insertAdjacentHTML('afterend',seo.crumbs)
+  else target.insertAdjacentHTML('afterbegin',seo.crumbs)
+ }
+ main.insertAdjacentHTML('beforeend',seo.links)
 }
 function render(){
  const legacy=location.hash.slice(1)
@@ -33,12 +47,15 @@ function render(){
  ;({entries,goals}=guide[lang])
  const reuseCover=firstVisit&&!page&&!!$('#valley')&&document.documentElement.lang===lang
  document.documentElement.lang=lang
- updateMetadata(route,current.slice(3))
+ const canonical=$('link[rel="canonical"]')
+ const seo=wikiSeo(guide.routes,current,canonical?new URL(canonical.href).origin:'',!online)
+ updateMetadata(route,current.slice(3),seo)
  const fromHome=!!$('#valley')
  navigation(key,page,id)
- if(catalog&&fromHome&&$('main').lang===lang){showCatalog();return}
+ const reuseCatalog=catalog&&fromHome&&$('main').lang===lang
  $('main').lang=lang
  $('main').dataset.page=page||'home'
+ if(reuseCatalog){placeGuideLinks(seo);showCatalog();return}
  if(reuseCover){
   $('main article').outerHTML=catalogMarkup()
   $('.lead .button').href=href('libro')
@@ -48,6 +65,7 @@ function render(){
   $('main').innerHTML=!page||catalog?hero(t,href('libro'),firstVisit?'enter':'return')+catalogMarkup()
    :page==='mob'?detail(mob):({libro:book,logros:achievements,config:settings,dias:calendar,instalar:install})[page]()
  }
+ placeGuideLinks(seo)
  $('footer').innerHTML=`<div class="wrap">
  <div><a class="footer-brand" href="${href('')}">${img('bestiary')}Hardcore Creepers</a>
  <p>© 2026 · ${t('Creado por','Created by')} <a href="https://github.com/thiagosalaberryj-bit">@thiagosalaberryj-bit</a></p></div>
