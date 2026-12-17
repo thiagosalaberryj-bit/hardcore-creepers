@@ -27,4 +27,38 @@ El proyecto usa Minecraft Java 1.21.1, NeoForge 21.1.265 y JDK 21. [Compilación
 
 ## Versiones
 
-Cada JAR que se distribuye con cambios lleva una versión nueva en `build.gradle`. Para correcciones compatibles se incrementa el último número, como de 1.0.0 a 1.0.1. El [registro público](CHANGELOG.md) comienza en 1.0.0.
+Cada JAR que se distribuye con cambios lleva una versión nueva en `build.gradle`. Para correcciones compatibles se incrementa el último número. El [registro público](CHANGELOG.md) comienza en 1.0.0 y ordena las versiones estables desde la más reciente.
+
+### Formato del changelog y de GitHub Releases
+
+Usá la entrada del changelog como fuente para las notas de GitHub y CurseForge. Escribí entre dos y cuatro cambios concretos que el jugador pueda reconocer en el juego. Si cambian los requisitos, el progreso o la configuración, explicá qué hacer al actualizar. Conservá las tablas de balance y los detalles técnicos en un desplegable aparte.
+
+~~~markdown
+## X.Y.Z — Nombre de la versión
+
+AAAA-MM-DD · [GitHub Releases](URL_DE_LA_RELEASE) · [CurseForge](URL_DEL_ARCHIVO)
+
+- Cambio que afecta al jugador.
+- Segundo cambio y su efecto.
+
+**Actualización.** Qué conservar, reemplazar o configurar.
+
+<details>
+<summary>English · Release name</summary>
+
+- First player-facing change.
+- Second change and its effect.
+
+**Upgrade.** What to keep, replace or configure.
+
+</details>
+~~~
+
+En GitHub usá el título **Hardcore Creepers X.Y.Z — Nombre de la versión** y la etiqueta `vX.Y.Z`. Encabezá las notas con las versiones de Minecraft, NeoForge y Java, la fecha original y los enlaces a CurseForge y al changelog. Mostrá ambos idiomas sin desplegables, bajo **Español** y **English**. Cerrá con el nombre del JAR, el archivo de verificación y la indicación de instalar la misma versión en cliente y servidor.
+
+### Verificación de una publicación
+
+1. Comprobá que la versión en `build.gradle`, los metadatos del JAR y las dos portadas del repositorio coincidan. Probá el JAR final en una copia del mundo.
+2. Etiquetá el commit que contiene el código de esa versión y subí esa etiqueta explícitamente. Creá también la release en GitHub para que el JAR aparezca en **Releases**.
+3. Adjuntá `hardcore-creepers-X.Y.Z.jar` y `SHA256SUMS.txt`. Usá el mismo binario en CurseForge y GitHub. El archivo de verificación lleva el SHA-256 hexadecimal, dos espacios y el nombre del JAR.
+4. Comprobá las dos descargas, la suma de verificación y los enlaces de las notas. Solo la versión estable más reciente debe figurar como **Latest**.

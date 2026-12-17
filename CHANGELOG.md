@@ -1,32 +1,78 @@
 # Registro de cambios
 
+Versiones estables de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**. Las fechas corresponden al lanzamiento original en CurseForge.
+
+Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
+
 ## 2.0.2 — Bestiario adaptable
 
-Cambios desde la 2.0.1 · 17 de diciembre de 2026 · Minecraft Java 1.21.1 · NeoForge 21.1.265
+2026-12-17 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v2.0.2) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10380394)
 
-- Las variantes desactivadas desaparecen del libro, las estadísticas visibles y los logros exclusivos. Las de días futuros conservan su lugar.
-- El servidor ajusta los objetivos de descubrimiento, las metas de grupo y el museo según las variantes habilitadas. Ya no se necesita el ajuste de maestría.
-- Reactivar una variante devuelve su historial y sus premios pendientes sin repetir cobros.
-- La wiki incluye instrucciones de accesibilidad desde el menú y una vista interactiva de los logros de cada mundo.
+- Desactivar una variante oculta su ficha, su silueta y sus logros exclusivos. Las variantes de días futuros conservan su lugar.
+- El descubrimiento, la maestría, los desafíos de grupo y el museo se adaptan al mundo. Se elimina el ajuste manual de maestría.
+- Al reactivar una variante recuperás el historial y los premios pendientes. Los premios cobrados siguen registrados.
+- La wiki incorpora un simulador de logros y explica cómo ajustar la accesibilidad desde el juego.
+
+**Actualización.** Desde 2.0.0 o 2.0.1, conservá los archivos TOML. El progreso guardado se adapta al cargar el mundo.
+
+<details>
+<summary>English · Adaptive Bestiary</summary>
+
+- Disabling a variant hides its entry, silhouette and exclusive achievements. Variants scheduled for later days keep their place.
+- Discovery, mastery, group challenges and the museum adjust automatically. This replaces the manual mastery setting.
+- Re-enabling a variant restores its history and pending rewards. Claimed rewards stay claimed.
+- The wiki now previews achievement requirements for your world and explains the in-game accessibility controls.
+
+**Upgrade.** Keep your TOML files when upgrading from 2.0.0 or 2.0.1. Saved progress adjusts when the world loads.
+
+</details>
 
 ## 2.0.1 — Pulido y accesibilidad
 
-Cambios desde la 2.0.0 · 16 de diciembre de 2026 · Minecraft Java 1.21.1 · NeoForge 21.1.265
+2026-12-16 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v2.0.1) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10367712)
 
-- El Flashbang admite una pantalla oscura con partículas atenuadas y volumen independiente para el pitido. La duración del efecto se conserva.
-- Cada variante que rompe bloques permite desactivar esa destrucción sin cambiar el daño a jugadores ni las reglas de otros mobs.
-- La maestría adaptada permite excluir variantes deshabilitadas de los logros de descubrimiento 3 a 7 y del museo. Es opcional y conserva los premios obtenidos.
-- Los [ajustes nuevos](docs/PERSONALIZACION.md#protección-de-bloques-y-maestría) mantienen por defecto el comportamiento de la 2.0.0. Se conservan los identificadores del mundo, las once variantes, los 43 logros y los protocolos de red.
+- El Flashbang admite un destello oscuro con partículas atenuadas y un control de volumen independiente para el pitido. La duración del efecto se conserva.
+- Podés evitar que una variante destruya bloques sin alterar el daño a jugadores ni el comportamiento de otros enemigos.
+- La opción de maestría adaptada permite excluir variantes deshabilitadas de los logros de descubrimiento 3 a 7 y del museo.
 
-## 2.0.0 — The Bestiary Update
+**Actualización.** Los valores iniciales mantienen el comportamiento de 2.0.0. Se conservan los identificadores del mundo, las once variantes, los 43 logros y los protocolos de red.
 
-**Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**
+<details>
+<summary>English · Polish & Accessibility</summary>
 
-Cambios desde la 1.5.0 · 14 de diciembre de 2026
+- Flashbang has a dark overlay with reduced particles and an independent ringing volume control. Effect duration stays the same.
+- Turn off block destruction per variant while keeping player damage and other mobs unchanged.
+- Optional adaptive mastery excludes disabled variants from discovery goals 3–7 and the museum.
 
-Fabricá un bestiario con **un libro y una pólvora**. Estudiá las once variantes, completá 43 logros y exhibí tus trofeos. Encantá el escudo con Baluarte, esquivá el salto del Kamikaze y preparate para el agujero negro de Singularidad a partir del día 24.
+**Upgrade.** Defaults preserve 2.0.0 behavior. World identifiers, all eleven variants, 43 achievements and network protocols remain unchanged.
 
-### Escudos y Baluarte
+</details>
+
+## 2.0.0 — El bestiario
+
+2026-12-14 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v2.0.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10316111)
+
+- Fabricá el bestiario con un libro y una unidad de pólvora. Consultá encuentros, probabilidades locales y daño estimado con tu equipo.
+- Singularidad se desbloquea el día 24. Cortá la línea de visión para escapar del campo gravitatorio. El Kamikaze ahora salta hacia tu posición.
+- Baluarte I–V mejora la protección frontal del escudo. Completá 43 logros, reuní 11 trofeos y consultá la nueva wiki bilingüe.
+
+**Actualización.** Conservá tu perfil y retirá el antiguo datapack independiente si todavía lo usás. Un mundo avanzado puede desbloquear varias variantes al cargar.
+
+<details>
+<summary>English · The Bestiary Update</summary>
+
+- Craft the bestiary with one book and one gunpowder. Check encounter history, local spawn chances and estimated damage with your gear.
+- Singularity unlocks on day 24. Break line of sight to escape its pull. The Kamikaze now leaps toward your position.
+- Bulwark I–V improves frontal shield protection. Earn 43 achievements, collect 11 trophies and explore the bilingual wiki.
+
+**Upgrade.** Keep your profile and remove the old standalone datapack if present. Older worlds may unlock several variants at once.
+
+</details>
+
+<details>
+<summary>Notas detalladas de la versión 2.0.0</summary>
+
+#### Escudos y Baluarte
 
 - El escudo levantado de frente bloquea una parte del impacto antes de aplicar la armadura. Las habilidades especiales, como la nube del Corruptor, siguen activas.
 - **Baluarte I–V** suma 5 puntos porcentuales por nivel, hasta el 100 %. Podés encantar un escudo o un libro en la mesa, comerciar con bibliotecarios y encontrar libros en mazmorras y bibliotecas de fortalezas. Combiná dos IV en el yunque para llegar a V. Es compatible con Irrompibilidad y Reparación.
@@ -46,18 +92,18 @@ Fabricá un bestiario con **un libro y una pólvora**. Estudiá las once variant
 | Tempestad | 10 % | 35 % |
 | Singularidad | 15 % | 40 % |
 
-### Kamikaze
+#### Kamikaze
 
 - Durante la persecución deja una estela que dura 3 segundos e inflige un corazón por segundo antes de defensas. Las llamas no se acumulan, no se propagan y no encienden bloques.
 - Entre 7 y 10 bloques toma impulso durante 0,8 segundos. Salta hacia el lugar donde estabas al oír el aviso y explota al aterrizar. Puede elevarse hasta 5 bloques sobre el punto de partida. Si salta desde una altura, calcula una caída más larga.
 
-### Antes de actualizar
+#### Antes de actualizar
 
 - Hacé una copia del mundo e instalá la misma versión en el cliente y el servidor. Si conservás el antiguo datapack por separado, retiralo antes de abrir la copia. Improved Mobs sigue siendo opcional.
 - Se conservan el perfil y el tiempo acumulado. En mundos avanzados pueden desbloquearse varias variantes de inmediato. El diario registra los encuentros a partir de la actualización.
 - Los ajustes ya guardados en el servidor se respetan. Si tu mundo tenía un mínimo del 15 % de normales, conservá ese valor o ajustá `progression.minimumNormal` a 9 para usar el nuevo mínimo.
 
-### Un libro para cada jugador
+#### Un libro para cada jugador
 
 - Abrilo con clic derecho. La portada indica el día, la dificultad, el perfil y el próximo desbloqueo. El mundo sigue en marcha mientras leés.
 - Avistá una variante para identificarla, derrotala para revelar sus atributos y consejos, y conseguí tres bajas para estudiarla y abrir su desafío. El progreso se conserva aunque pierdas el libro.
@@ -65,14 +111,14 @@ Fabricá un bestiario con **un libro y una pólvora**. Estudiá las once variant
 - En **Atributos** podés comparar la vida, velocidad, potencia y mecha. Revisá el daño estimado a 3, 5 y 8 bloques con tu equipo o sin armadura ni escudo.
 - El diario guarda bajas, muertes y las fechas del primer y último encuentro. El libro y el laboratorio están disponibles en español e inglés.
 
-### Singularidad
+#### Singularidad
 
 - La décima variante especial empieza al 40 % del tamaño normal. De forma predeterminada, activa la mecha a 12 bloques y crece hasta el 210 % en cinco segundos si tiene espacio.
 - Durante la carga, atrae en espiral a los jugadores visibles en un radio de 16 bloques y aplica Lentitud III. Podés cortar la línea de visión o escapar con una perla de ender.
 - Al terminar la mecha, el creeper se encoge hasta desaparecer. El agujero negro se abre, se comprime y provoca un único impacto con empuje hacia afuera. La secuencia completa dura 1,9 segundos. La onda de polvo violeta que queda sobre el cráter es visual.
 - Tres logros ponen a prueba tu manejo de la espada, la perla y el arco.
 
-### Calendario y dificultad
+#### Calendario y dificultad
 
 Los dos primeros días solo aparecen creepers normales. Dormir adelanta el calendario. Cada fecha habilita una variante que gana peso durante sus dos primeros días. La aparición depende también del bioma, el clima y los ajustes del mundo.
 
@@ -94,14 +140,14 @@ Cada variante empieza a mejorar desde su desbloqueo. Con el ritmo predeterminado
 - Desactivá el aumento del daño con `/function hc5:config/escalado_dano_off` o restauralo con `/function hc5:config/escalado_dano_on`. El ajuste se guarda por mundo.
 - El Demoledor tiene un daño inicial menor en Vanilla. El aviso del Flashbang también se oye en creativo con visión directa a 12 bloques o menos si no tiene un objetivo de supervivencia.
 
-### 43 logros y 11 trofeos
+#### 43 logros y 11 trofeos
 
 - El marcador dorado reúne los objetivos por categoría. Los tres secretos empiezan con una pista. Cobrá los premios una vez por jugador con espacio en el inventario. La configuración predeterminada reparte 458 niveles en total, además de objetos.
 - Cada variante tiene un trofeo con icono propio, pedestal dorado y contador de bajas. Apuntá a la figura o a la placa para ver el dueño y la cantidad exacta sin agacharte.
 - «Experto en explosivos» entrega un diploma personal. Podés reponerlo desde el libro sin volver a cobrar los niveles. La pestaña de creativo reúne los 16 objetos del mod.
 - «David contra Goliat» requiere el golpe final con espada. «Intocable» exige diez bajas seguidas, incluida una de un especial, sin recibir daño de creepers. Para «¿Otra vez vos?» recibí daño de cinco explosiones de una misma variante sin bloquear. En cada ocasión tenés que quedar con dos corazones o menos y sobrevivir cinco segundos.
 
-### Wiki y recursos
+#### Wiki y recursos
 
 - El libro verde del bestiario es el nuevo logo del mod, el repositorio y la wiki. Cada sección tiene un paisaje animado y cada ficha tiene su propia dirección en español e inglés.
 - En la [wiki bilingüe](wiki/README.md) podés ver las once explosiones y comparar dos variantes según el día, el perfil, la distancia y el escudo.
@@ -110,38 +156,82 @@ Cada variante empieza a mejorar desde su desbloqueo. Con el ritmo predeterminado
 - El disco «Punto de fuga» es una de las tres recompensas secretas. En la wiki podés escucharlo mientras recorrés las secciones.
 - Las funciones del datapack vienen incluidas en el mod.
 
-## 1.5.0 — 12 de diciembre de 2026
+</details>
 
-Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+## 1.5.0 — Perfiles de dificultad e idiomas
 
-### Balance por mundo
+2026-12-12 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.5.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10256062)
+
+- Elegí Vanilla, Avanzado, Hardcore o Personalizado con `/hc5_profile`. Cada perfil ajusta el combate y el ritmo de progresión.
+- El Tempestad acorta la mecha tras cada reactivación consecutiva. La explosión del Demoledor levanta escombros y una columna de humo.
+- El laboratorio, los avisos y los nombres del mod siguen el idioma de cada jugador en español e inglés.
+
+**Actualización.** Se conserva la configuración existente. Para usar la nueva mecha de cuatro segundos, fijá `fuseTicks = 80` en `[tempestad]`.
+
+<details>
+<summary>English · Difficulty profiles and languages</summary>
+
+- Choose Vanilla, Advanced, Hardcore or Custom with `/hc5_profile`. Profiles tune combat and progression.
+- Tempest shortens its fuse on successive activations. Demolisher blasts throw debris into a column of smoke.
+- The lab, notifications and mod names follow each player’s language in English and Spanish.
+
+**Upgrade.** Existing settings carry over. To use the new four-second fuse, set `fuseTicks = 80` under `[tempestad]`.
+
+</details>
+
+<details>
+<summary>Notas detalladas de la versión 1.5.0</summary>
+
+#### Balance por mundo
 
 - Elegí Vanilla (10 corazones), Avanzado (20), Hardcore (30) o Personalizado al iniciar un mundo o con `/hc5_profile`. Los corazones indican para qué jugador está pensado el perfil. Tu vida y tu armadura se mantienen.
 - Los perfiles ajustan el daño, la vida de los creepers, la potencia de explosión, la cobertura, los efectos, las apariciones y la progresión. Las partidas existentes conservan su configuración y su progreso en Personalizado.
 - En los tres perfiles predefinidos, el Acechador tiene un alcance máximo de 48 bloques. El Emboscador deja de cegar y el Kamikaze y el Fantasma dejan de ralentizar con sus habilidades de proximidad.
 
-### Tempestad y Demoledor
+#### Tempestad y Demoledor
 
 - La mecha del Tempestad dura 4 segundos por defecto. Cada reactivación consecutiva resta medio segundo hasta un mínimo de 2. Recupera la duración inicial tras 5 segundos sin persecución cercana y con la mecha apagada.
 - Los rayos siguen el tiempo restante incluso si interrumpís la mecha. Un aro celeste y tres signos rojos junto al nombre avisan del último medio segundo.
 - Con la IA por variante, el Tempestad sigue intentando saltos laterales de 5 bloques después de alcanzar las cinco cargas. Las descargas posteriores no añaden velocidad ni daño eléctrico.
 - El Demoledor genera una onda rápida de humo, fragmentos del terreno y una nube en forma de hongo. El polvo queda sobre el suelo hasta que se disipa la nube. La explosión suena más grave y el temblor de cámara es opcional.
 
-### Idiomas y laboratorio
+#### Idiomas y laboratorio
 
 - Nombres, avisos, descripción de NeoForge y laboratorio en español e inglés según el idioma de cada jugador. Se conservan los comandos existentes.
 - El laboratorio incorpora el selector de balance, una cuenta regresiva para el Tempestad en combate y un kit de 10, 20 o 30 corazones con la misma armadura.
 
-### Al actualizar
+#### Al actualizar
 
 - Instalá la misma versión en cliente y servidor. Improved Mobs sigue siendo opcional.
 - Si tu configuración anterior conserva otra duración de mecha, usá `fuseTicks = 80` en `[tempestad]` para empezar con 4 segundos.
 
-## 1.4.0 — 12 de diciembre de 2026
+</details>
 
-Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+## 1.4.0 — Tácticas de persecución
 
-### Una táctica para cada creeper
+2026-12-12 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.4.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10250831)
+
+- Cada creeper tiene una táctica propia. El Emboscador espera entre hojas y el Cazador investiga dónde te vio por última vez.
+- El Tempestad puede cambiar de flanco al cargarse. El Corruptor intenta interceptarte si corrés de costado.
+- Usá `/hc5_ia` en un mundo de prueba para comparar las persecuciones con las de la 1.3.0.
+
+**Actualización.** Las tácticas vienen activadas. Podés recuperar la persecución anterior desde **Ajustes del mundo → Inteligencia artificial**.
+
+<details>
+<summary>English · Pursuit tactics</summary>
+
+- Each creeper has its own tactics. Ambushers wait in foliage and Hunters search your last known position.
+- Tempest can switch flanks when charging. Corruptor tries to intercept players running sideways.
+- Use `/hc5_ia` in a test world to compare pursuit behavior with 1.3.0.
+
+**Upgrade.** Tactics are enabled by default. Restore the previous pursuit behavior under **World settings → Artificial intelligence**.
+
+</details>
+
+<details>
+<summary>Notas detalladas de la versión 1.4.0</summary>
+
+#### Una táctica para cada creeper
 
 - **Normal y Acechador.** Reaccionan más rápido al verte. Los normales se separan cuando persiguen juntos al mismo jugador. El Acechador se abre en diagonal y va directo al acercarse.
 - **Emboscador.** Puede esperar hasta 3 segundos entre las hojas. Si te acercás o lo golpeás, sale de su escondite.
@@ -152,7 +242,7 @@ Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
 - **Tempestad.** Al cargarse puede desaparecer brevemente y reaparecer 5 bloques a un costado. Si no hay un destino seguro, conserva la carga y sigue a pie. Las cargas se repiten cada 4 segundos por defecto, hasta un máximo de cinco.
 - **Flashbang.** Puede detectarte detrás de obstáculos y rodearlos para seguirte. Al elegir entre jugadores cercanos, da prioridad a quien está en combate.
 
-### Configuración y laboratorio
+#### Configuración y laboratorio
 
 - Las tácticas vienen activadas. En **Ajustes del mundo → Inteligencia artificial** podés volver a la persecución de la 1.3.0. También podés desactivar cada táctica por separado en las habilidades de la variante.
 - Ajustá el tiempo de búsqueda del Cazador entre 1 y 30 segundos y el intervalo de carga del Tempestad entre 3 y 5 segundos.
@@ -162,34 +252,76 @@ Instalá la misma versión en cliente y servidor. Improved Mobs sigue siendo opc
 
 [Guía de IA](docs/IA.md) · [Guía de ajustes](docs/PERSONALIZACION.md)
 
-## 1.3.0 — 12 de diciembre de 2026
+</details>
 
-Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+## 1.3.0 — Personalización y hábitats
 
-### Personalización
+2026-12-12 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.3.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10238290)
+
+- Configurá progresión, atributos y habilidades por variante desde el menú del juego. Cada jugador controla sus partículas y volumen.
+- El clima, el bioma y la dimensión influyen en las apariciones. Las bajas pueden otorgar pólvora adicional.
+- El Tempestad acumula hasta cinco cargas y el polvo violeta del Corruptor marca el área de su nube.
+
+**Actualización.** Las variantes aparecen por defecto en el Overworld. El administrador controla las reglas compartidas en servidores.
+
+<details>
+<summary>English · Customization and habitats</summary>
+
+- Tune progression, stats and abilities in the game menu. Players control their own particle and volume settings.
+- Weather, biome and dimension influence spawns. Kills can grant extra gunpowder.
+- Tempest builds up to five charges. Purple dust marks the area covered by a Corruptor cloud.
+
+**Upgrade.** Variants default to the Overworld. Server administrators control shared settings.
+
+</details>
+
+<details>
+<summary>Notas detalladas de la versión 1.3.0</summary>
+
+#### Personalización
 
 - Abrí **Esc → Mods → Hardcore Creepers → Configurar** en una partida individual. Podés ajustar el avance de la dificultad, sus límites y el momento en que aparecen nuevas variantes.
 - Elegí qué variantes participan del sorteo y ajustá sus estadísticas, habilidades, mecha, empuje y daño a través de cobertura. En multijugador, el administrador controla los ajustes del mundo.
 - Cada jugador puede cambiar la cantidad, tamaño, duración y color de las partículas de cada explosión, además de su volumen.
 
-### Biomas y recompensas
+#### Biomas y recompensas
 
 - Las variantes desbloqueadas tienen biomas preferidos. Un Emboscador es más probable en un bosque y un Kamikaze en el desierto. Ambos pueden aparecer en otros biomas. Los pesos se pueden ajustar por clima, bioma y dimensión.
 - Por defecto se asignan variantes solo en el Overworld. Habilitar otra dimensión requiere que allí también haya creepers disponibles.
 - Al matar a un creeper, el jugador puede recibir de 0 a 4 unidades de pólvora adicionales según la variante. El botín conserva la tirada de Saqueo. Las detonaciones no otorgan la bonificación.
 
-### Combate
+#### Combate
 
 - El Tempestad acumula hasta cinco cargas de velocidad y pierde la bonificación tras cinco segundos sin perseguir a un jugador cercano. Cada carga nueva causa 1 punto de daño base a jugadores visibles a cinco bloques o menos. Los rayos de la mecha son visuales y las descargas no generan fuego.
 - El polvo violeta del Corruptor delimita la zona de efecto. Se ocultan los remolinos de poción de las nubes de los creepers administrados.
 
 Usá la misma versión en cliente y servidor. Improved Mobs sigue siendo opcional. Consultá la [guía de ajustes](docs/PERSONALIZACION.md) y la [guía visual de variantes](docs/VARIANTES.md).
 
-## 1.2.0 — 11 de diciembre de 2026
+</details>
 
-Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
+## 1.2.0 — Explosiones por variante
 
-### Explosiones por variante
+2026-12-11 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.2.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10234359)
+
+- Las diez variantes tienen efectos propios, desde la calavera de humo del Corruptor hasta el anillo de fuego del Kamikaze.
+- El cliente ajusta la cantidad de partículas a las preferencias gráficas y la escala visual a la potencia de la explosión.
+
+**Actualización.** Se conservan el daño, el empuje, la destrucción de bloques, los sonidos y las habilidades de la 1.1.0.
+
+<details>
+<summary>English · Distinct explosions</summary>
+
+- Each of the ten variants has distinct effects, from the Corruptor’s smoke skull to the Kamikaze’s ring of fire.
+- The client scales particle counts with graphics settings and visual size with explosion power.
+
+**Upgrade.** Damage, knockback, block destruction, sounds and abilities carry over from 1.1.0.
+
+</details>
+
+<details>
+<summary>Notas detalladas de la versión 1.2.0</summary>
+
+#### Explosiones por variante
 
 - **Normal.** El destello inicial aparece por encima del suelo y se expande en una nube gris. Se ve incluso con la destrucción de bloques desactivada o con las partículas al mínimo.
 - **Corruptor.** Una calavera de humo violeta se forma sobre el cráter, flota durante un segundo y se disipa. El polvo a ras del suelo sigue marcando la zona de efecto.
@@ -199,20 +331,44 @@ Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
 - **Demoledor y Tempestad.** El Demoledor levanta una columna central de humo. Tempestad deja una espiral de chispas que permanecen entre 1,2 y 1,7 segundos.
 - **Flashbang.** La detonación muestra un destello blanco y chispas breves.
 
-### Rendimiento y compatibilidad
+#### Rendimiento y compatibilidad
 
 - El cliente genera las animaciones con partículas de Minecraft. El tamaño visual crece con la potencia efectiva hasta 16. Con las partículas reducidas se emiten menos efectos. Con las mínimas se conservan el centro y tres bocanadas, sin calavera ni anillo de fuego.
 - Se mantienen el daño, el empuje, la destrucción de bloques, las habilidades y los sonidos de la versión 1.1.0. En multijugador usá la misma versión del mod en el cliente y en el servidor.
 
-## 1.1.0 — 11 de diciembre de 2026
+</details>
 
-### Nueva variante
+## 1.1.0 — Flashbang y ajustes de combate
+
+2026-12-11 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.1.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10223558)
+
+- El Flashbang avisa desde la dirección en que se acerca y provoca un destello y un pitido al detonar.
+- Cambian las mechas del Acechador y del Tempestad, los efectos del Emboscador y el Corruptor y el empuje de las explosiones.
+- Las apariciones comprueban el espacio disponible para evitar que los creepers grandes queden atrapados.
+
+**Actualización.** Las configuraciones anteriores conservan sus mechas. Los nuevos valores de `fuseTicks` son `40` para Acechador y `60` para Tempestad.
+
+<details>
+<summary>English · Flashbang and combat changes</summary>
+
+- Flashbang gives a directional warning as it approaches, then blinds nearby players and leaves a ringing sound.
+- Stalker and Tempest fuses, Ambusher and Corruptor effects, and explosion knockback have changed.
+- Spawn checks use the full collision box to keep larger creepers from getting stuck.
+
+**Upgrade.** Existing configurations keep their fuse times. New `fuseTicks` defaults are `40` for Stalker and `60` for Tempest.
+
+</details>
+
+<details>
+<summary>Notas detalladas de la versión 1.1.0</summary>
+
+#### Nueva variante
 
 - **Flashbang.** Tiene 1 punto de vida, corre al triple de la velocidad de un Creeper normal y detona tras una mecha de 0,25 segundos. Hace poco daño y conserva el terreno. Le corresponde el 20 % de los sorteos de variantes especiales.
 - Su aviso direccional empieza cuando detecta a un jugador, aunque siga buscando una ruta. Sube de volumen al acercarse y, a 20 bloques o menos, se repite cinco veces por segundo.
 - Al detonar, deslumbra a los jugadores expuestos en un radio de 5 bloques y les deja un pitido continuo durante 5 segundos. El destello cubre la mira y el chat desde el primer instante y se desvanece durante el último segundo.
 
-### Cambios de combate
+#### Cambios de combate
 
 - **Tempestad.** A 20 bloques o menos de su objetivo, el intervalo entre ráfagas baja de 2,4 a 0,65 segundos. Con los valores predeterminados, tras 10 segundos de persecución cercana su mecha cancelable baja de 3 a 1 segundo. Los rayos también se aceleran durante la mecha. Cancelar la detonación conserva el tiempo acumulado, que se reinicia tras 5 segundos fuera de persecución cercana.
 - El Tempestad desprende más chispas con cada carga de velocidad. Los rayos de los anillos son silenciosos.
@@ -220,23 +376,37 @@ Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21
 - **Emboscador y Corruptor.** El Emboscador ahora aplica Veneno II. La nube del Corruptor aplica Wither II y deja de infligir Veneno.
 - **Demoledor, Tempestad y Kamikaze.** Sus explosiones empujan con más fuerza, principalmente en horizontal. El desnivel entre el jugador y la explosión determina cuánto lo levanta o lo empuja hacia abajo. Las detonaciones del laboratorio aplican el mismo empuje.
 
-### Correcciones y laboratorio
+#### Correcciones y laboratorio
 
 - Los Creepers buscan jugadores con más frecuencia y usan el alcance de detección actualizado de cada variante.
 - Las apariciones naturales, las transformaciones y las invocaciones del laboratorio comprueban que entre la variante completa. Esto evita que el Demoledor quede encajado bajo techos o en pasillos estrechos. Los aumentos de tamaño por configuración también esperan a que haya espacio.
 - Las detonaciones dejan de mostrar los remolinos de poción de los Creepers administrados. La nube morada del Corruptor sigue visible.
 - El laboratorio incorpora al Flashbang en el menú de invocaciones, las pruebas de detonación y el recuento de probabilidades.
 
-### Compatibilidad
+#### Compatibilidad
 
 - Minecraft Java 1.21.1, NeoForge 21.1.265 y Java 21.
 - Las configuraciones existentes conservan sus valores de mecha. Para usar los nuevos valores predeterminados, ajustá `fuseTicks` a `40` en `[acechador]` y a `60` en `[tempestad]` en `config/hardcore-creepers-server.toml`.
 
-## 1.0.0 — 10 de diciembre de 2026
+</details>
 
-- Ocho variantes especiales de creeper con habilidades propias y efectos de estética vanilla.
-- Progresión por mundo desde cero. Los creepers normales elegibles pueden convertirse al avanzar. Tras el tope de estadísticas, el progreso modifica las probabilidades de aparición y conserva las ocho variantes.
-- Configuración por mundo para ajustar cada variante, con el balance original como valor predeterminado y escalado adicional de daño explosivo opcional.
-- Laboratorio y comandos de diagnóstico incluidos en el mismo JAR que las variantes.
-- Compatibilidad opcional con Improved Mobs 1.16.1 para NeoForge y TenshiLib 2.4.0. Hardcore Creepers mantiene su progresión propia y evita que Improved Mobs vuelva a multiplicar el daño de sus creepers.
-- Minecraft Java 1.21.1 con NeoForge 21.1.265.
+## 1.0.0 — Primer lanzamiento
+
+2026-12-10 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v1.0.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10181524)
+
+- Ocho variantes especiales con habilidades propias se suman a las apariciones naturales de creepers.
+- La dificultad progresa por mundo. Podés ajustar cada variante y probar sus habilidades en el laboratorio.
+- La integración opcional con Improved Mobs evita que el daño de los creepers se multiplique dos veces.
+
+**Instalación.** El laboratorio y los comandos de diagnóstico vienen en el JAR. La integración opcional usa Improved Mobs 1.16.1 y TenshiLib 2.4.0.
+
+<details>
+<summary>English · First release</summary>
+
+- Eight special variants with distinct abilities join natural creeper spawns.
+- Difficulty progresses per world. Tune each variant and test its abilities in the lab.
+- Optional Improved Mobs integration prevents creeper damage from scaling twice.
+
+**Installation.** The JAR includes the lab and diagnostics. Optional integration uses Improved Mobs 1.16.1 and TenshiLib 2.4.0.
+
+</details>
