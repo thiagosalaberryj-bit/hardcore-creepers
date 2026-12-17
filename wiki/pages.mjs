@@ -62,7 +62,7 @@ export function publishPages(data,template,out){
    `<meta property="og:description" content="${escape(description)}">`,
    '<meta property="og:type" content="website">',
    '<meta name="twitter:card" content="summary">',
-   `<meta property="og:image" content="${origin?origin+'/':''}media/logo.png">`,
+   `<meta property="og:image" content="${origin?origin+'/':''}media/bestiary-512.png">`,
    `<meta property="og:locale" content="${t('es_AR','en_US')}">`
   ]
   if(preview)meta.push('<meta name="robots" content="noindex">')

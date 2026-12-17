@@ -12,7 +12,9 @@ Desde la raíz del repositorio, ejecutá `node wiki/build.mjs` con Node 22 o pos
 
 ## Buscadores
 
-El icono público usa `/media/logo.png` (512 × 512). En producción, la portada declara el nombre Hardcore Creepers con `WebSite`. Cada página incluye `WebPage`, y las secciones y fichas tienen una ruta visible y un `BreadcrumbList` equivalente. `src/seo.js` genera estos datos y los enlaces relacionados tanto en el HTML inicial como al navegar o cambiar de idioma. Las dos portadas pertenecen al mismo sitio.
+El favicon, las vistas previas y ambos README usan el libro **sin fondo** de `assets/bestiary-512.png`. Es el sprite de 16 × 16 del bestiario ampliado a 512 × 512 sin suavizado. La wiki lo publica en `/media/bestiary-512.png` y conserva `/media/logo.png` para enlaces anteriores.
+
+En producción, la portada declara el nombre Hardcore Creepers con `WebSite`. Cada página incluye `WebPage`, y las secciones y fichas tienen una ruta visible y un `BreadcrumbList` equivalente. `src/seo.js` genera estos datos y los enlaces relacionados tanto en el HTML inicial como al navegar o cambiar de idioma. Las dos portadas pertenecen al mismo sitio.
 
 La portada en español se sirve en `/` y la inglesa en `/en/`. Las 36 páginas incluyen contenido HTML sin depender de JavaScript, títulos, descripciones y enlaces entre idiomas. Con el dominio de producción se generan las URL canónicas, los enlaces alternativos, `sitemap.xml` y su referencia en `robots.txt`. Las vistas previas de Vercel llevan `noindex`.
 

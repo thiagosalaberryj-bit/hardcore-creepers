@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hardcore-creepers-logo.png" alt="" width="112">
+  <img src="assets/bestiary-512.png" alt="" width="112">
 </p>
 
 <h1 align="center">Hardcore Creepers</h1>

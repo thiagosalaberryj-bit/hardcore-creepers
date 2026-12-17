@@ -6,7 +6,8 @@ const out='build/wiki/', assets='src/main/resources/assets/hc5core/', core='src/
 const read=f=>readFileSync(f,'utf8')
 mkdirSync(out+'media',{recursive:true})
 const copy=(from,to)=>copyFileSync(from,out+to)
-copy('assets/hardcore-creepers-logo.png','media/logo.png')
+copy('assets/bestiary-512.png','media/bestiary-512.png')
+copy('assets/bestiary-512.png','media/logo.png') // Keep previously shared URLs working.
 for(const file of ['Jersey10-Regular.ttf','OFL.txt'])copy('wiki/fonts/'+file,file)
 
 // Keep the standalone build usable from file:// without an HTTP server.

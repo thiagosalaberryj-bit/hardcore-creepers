@@ -22,12 +22,16 @@ async function test(){
  assert.ok(read(out+'robots.txt').includes(origin+'/sitemap.xml'))
  assert.equal(new Set(Object.values(routes).map(r=>r.title)).size,36)
  assert.equal(new Set(Object.values(routes).map(r=>r.description)).size,36)
- const logo=readFileSync('build/wiki/media/logo.png')
+ const logo=readFileSync('build/wiki/media/bestiary-512.png')
+ assert.deepEqual(logo,readFileSync('build/wiki/media/logo.png'))
+ for(const file of ['README.md','README.en.md'])assert.ok(read(file).includes('src="assets/bestiary-512.png"'))
  assert.deepEqual([logo.readUInt32BE(16),logo.readUInt32BE(20)],[512,512])
  const paths=new Set(Object.values(routes).map(r=>r.path))
  for(const [key,{path,title}] of Object.entries(routes)){
   const html=read(out+path.slice(1)+'index.html')
-  assert.ok(html.includes('rel="icon" href="media/logo.png" type="image/png" sizes="512x512"'))
+  assert.ok(html.includes('rel="icon" href="media/bestiary-512.png" type="image/png" sizes="512x512"'))
+  assert.ok(html.includes('rel="apple-touch-icon" href="media/bestiary-512.png"'))
+  assert.ok(html.includes('property="og:image" content="'+origin+'/media/bestiary-512.png"'))
   assert.ok(html.includes('property="og:site_name" content="Hardcore Creepers"'))
   const graph=JSON.parse(html.match(/<script id="wiki-schema" type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph']
   const site=graph.find(v=>v['@type']==='WebSite'),web=graph.find(v=>v['@type']==='WebPage')
@@ -84,6 +88,22 @@ async function test(){
    assert.ok((await page.locator('main article').boundingBox()).y>=page.viewportSize().height)
    resume()
    await loaded
+   // The favicon must reproduce the transparent item sprite, including its silhouette.
+   assert.equal(await page.evaluate(async()=>{
+    const icon=new Image(),sprite=document.querySelector('.brand img')
+    icon.src=document.querySelector('link[rel="icon"]').href
+    await Promise.all([icon.decode(),sprite.decode()])
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=512
+    const ctx=canvas.getContext('2d')
+    ctx.imageSmoothingEnabled=false
+    ctx.drawImage(sprite,0,0,512,512)
+    const expected=ctx.getImageData(0,0,512,512).data
+    ctx.clearRect(0,0,512,512)
+    ctx.drawImage(icon,0,0)
+    const actual=ctx.getImageData(0,0,512,512).data
+    return actual[3]===0 && actual.every((value,i)=>value===expected[i])
+   }),true,'Transparent bestiary icon')
    assert.ok(await hero.evaluate(el=>el.isConnected))
    assert.equal(await page.locator('.card').count(),11)
    await page.unroute('**/data.js')
