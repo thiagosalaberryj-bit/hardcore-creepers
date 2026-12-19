@@ -131,7 +131,7 @@ Las listas usan una regla por fila en el menú, con el formato `namespace:id=pes
 
 Con **IA por variante** activa, el Cazador necesita verte para detectarte. Si te ocultás, busca tu última posición visible durante 5 segundos. Podés ajustar **Cazador → Habilidades → Segundos de búsqueda** entre 1 y 30 segundos con `searchSeconds` en `[cazador.abilities]`. El Flashbang te detecta y te sigue por distancia aunque haya obstáculos. Ambos usan el alcance de seguimiento de su variante (`followRange`, de base 80 y 128 bloques respectivamente).
 
-El Tempestad inicia las cargas tras 8 ticks de persecución cercana con la IA activa. Ajustá **Segundos entre cargas** en sus habilidades, o `chargeIntervalSeconds` en `[tempestad.abilities]` del servidor. Admite 3, 4 o 5 segundos, con 4 como valor inicial. El Tempestad intenta un salto lateral de 5 bloques en cada descarga de persecución. Sigue saltando con cinco cargas, sin sumar más velocidad ni causar daño eléctrico adicional. El salto no aplica daño al llegar. El modo clásico conserva el ritmo progresivo anterior sin saltos.
+El Tempestad inicia las cargas tras 8 ticks de persecución cercana con la IA activa. Ajustá **Segundos entre cargas** en sus habilidades, o `chargeIntervalSeconds` en `[tempestad.abilities]` del servidor. Admite 3, 4 o 5 segundos, con 4 como valor inicial. El Tempestad intenta un salto lateral de 5 bloques en cada descarga de persecución. Sigue saltando con cinco cargas, sin sumar más velocidad. El salto no aplica daño al llegar. El modo clásico conserva el ritmo progresivo anterior sin saltos.
 
 **Mecha del Tempestad.** Con `fuseTicks = 80` en `[tempestad]`, los encendidos consecutivos del mismo ejemplar duran como máximo **4 → 3,5 → 3 → 2,5 → 2 segundos**. Las activaciones siguientes mantienen ese mínimo. Cinco segundos con la mecha apagada y sin perseguir a nadie a 20 bloques o menos restauran la duración inicial. El tiempo de persecución por sí solo no la acorta. Si usás un valor personalizado, se descuentan como máximo 40 ticks y se respetan las mechas inferiores a 40 ticks.
 
@@ -139,11 +139,32 @@ Al alejarte, el progreso retrocede. Una bocanada de humo indica que llegó a cer
 
 Cuando falte medio segundo, buscá el aro celeste que se cierra y los **!!!** rojos junto al nombre. En el laboratorio, usá **Combate** o `/hc5_ia tempestad actual` para ver también la cuenta regresiva. La explosión fija omite estas señales.
 
-El Tempestad puede acumular cinco cargas de velocidad de 0,02 cada una. Tras cinco segundos sin perseguir a un jugador a 20 bloques o menos las pierde. Cada carga nueva causa 1 punto de daño eléctrico base a jugadores visibles a cinco bloques o menos. Los rayos de la mecha y de los anillos siguen siendo visuales y ninguna de estas descargas genera fuego.
+El Tempestad puede acumular cinco cargas de velocidad de 0,02 cada una. Tras cinco segundos sin perseguir a un jugador a 20 bloques o menos las pierde. Cada descarga de persecución causa 6 PV de daño base a jugadores visibles a cinco bloques o menos, incluso con la velocidad al máximo. Los rayos de la mecha tienen el mismo daño a 1,5 bloques del impacto. Al explotar, el anillo suma una descarga a cinco bloques o menos. Los rayos no generan fuego.
 
 - **Todas las variantes** admiten mecha cancelable por la IA (`cancelableFuse`), multiplicador de empuje de la explosión sobre jugadores (`blastKnockback`, de 0 a 5) y exposición mínima para el daño a través de cobertura (`coverPenetration`, de 0 a 1). Encender una mecha a la fuerza sigue siendo irreversible.
 - **Emboscador, Cazador, Kamikaze y Fantasma** permiten ajustar el radio en bloques y la recarga de los efectos de proximidad, comprobada cada cinco ticks.
-- **Corruptor** permite ajustar el radio, la duración de la nube y los efectos que aplica. **Flashbang** permite ajustar el radio y la duración del cegamiento con pitido. Poner su duración en 0 desactiva ambos.
+- **Corruptor** permite ajustar las dos distancias de la nube en `hardcore-creepers-server.toml`. Ambas se miden en bloques desde el centro de la explosión.
+
+  ```toml
+  [corruptor.abilities]
+  terrainDamage = false
+  abilityRange = 32
+  tunnelRange = 64
+  cloudTicks = 600
+  ```
+
+  Por defecto, el Corruptor conserva los bloques. Si el archivo anterior ya tenía `terrainDamage = true`, cambialo a `false` para proteger el terreno. La explosión sigue haciendo daño y la nube ya no aplica Lentitud.
+
+  `cloudTicks` fija la duración base de la nube. Con 600 ticks dura 16,5 segundos en Vanilla, 23,4 en Avanzado y 30 en Hardcore y Personalizado. Cada aplicación de los efectos conserva su propia duración. Si tu archivo ya tenía un valor para `cloudTicks`, se conserva.
+
+  Al actualizar, Vanilla, Avanzado y Hardcore reconocen los antiguos pares de radio y Hambre (6 e III, 9 e IV o 16 e IV) y aplican 32 bloques y Hambre IV. Personalizado mantiene los valores del archivo. Para usar los nuevos valores en ese perfil, revisá también `effectLevel = 4` en `[corruptor.abilities.hunger]`.
+
+  `abilityRange` controla el radio en terreno abierto (1 a 64). `tunnelRange` controla el recorrido máximo entre paredes opuestas separadas por hasta cinco bloques libres (1 a 96). Si el segundo valor es menor, se usa el primero para ambos. Para desactivar la extensión en túneles, poné los dos valores iguales.
+
+  El humo se expande en 0,7 segundos. Cuenta las curvas y combina los dos alcances según el terreno. Con los valores predeterminados, recorrer 32 bloques por un túnel consume la mitad del alcance. Si desemboca en una sala abierta, quedan hasta 16 bloques más. El olor se lava con agua y permite que los enemigos te detecten hasta a 100 bloques.
+
+  Para usar exactamente los valores de un archivo anterior, elegí el perfil **Personalizado**. Los perfiles Vanilla, Avanzado y Hardcore actualizan las combinaciones antiguas de 6 bloques con Hambre III y 9 o 16 bloques con Hambre IV a 32 bloques con Hambre IV.
+- **Flashbang** permite ajustar el radio y la duración del cegamiento con pitido. Poner su duración en 0 desactiva ambos.
 - Cada efecto de proximidad o de la nube tiene su propio nivel y duración en segundos. Nivel 0 lo desactiva. Nivel 1 equivale al nivel I. Un segundo equivale a 20 ticks a velocidad normal.
 
 Ejemplo para aplicar Veneno III durante nueve segundos, sin ceguera.

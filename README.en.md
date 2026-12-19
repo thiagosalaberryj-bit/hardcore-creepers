@@ -16,7 +16,7 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 ## Installation
 
 1. Set up **Minecraft Java 1.21.1** with **NeoForge 21.1.265** and **Java 21**.
-2. Install the mod through [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) or download `hardcore-creepers-2.0.2.jar` from [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v2.0.2) and put it in `mods/`.
+2. Download the published JAR from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) or [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases) and put it in `mods/`.
 3. For multiplayer, install the same version on the server and every client. The JAR includes the datapack functions. Improved Mobs is optional.
 
 **When upgrading**, back up your world and replace the previous JAR. Keep your 2.0 series TOML files. If you still have the old standalone Hardcore Creepers datapack, remove it before opening the copy.
@@ -29,8 +29,9 @@ Only normal creepers spawn on the first two days. On the default schedule, the S
 | ---: | --- | --- |
 | 3 | Stalker | Golden sparks give away its diagonal approach. Turn to keep it in front of you. |
 | 10 | Kamikaze | Once it commits to a jump, sprint sideways to clear the landing spot. |
-| 12 | Hunter | Break line of sight, then move away from the last place it saw you. |
-| 21 | Tempest | It can switch sides when it gains a charge. Leave room on both flanks. |
+| 12 | Hunter | Round a corner and sneak away to stop leaving tracks. |
+| 15 | Corruptor | Leave the cloud and find water to wash off the scent. |
+| 21 | Tempest | Find cover. Within 5 blocks and in sight, the final strike adds 3 hearts of base damage to the blast. |
 | 24 | Singularity | Put a solid block between you and the creeper to break the pull. Get clear before the collapse. |
 
 ## A personal field journal
@@ -38,13 +39,15 @@ Only normal creepers spawn on the first two days. On the default schedule, the S
 Combine **one book and one gunpowder** in any two crafting slots. Right-click to open the bestiary. Look at a creeper to identify it, defeat it once to reveal its abilities and defeat it three times in total to complete your study.
 
 <p align="center">
-  <img src="assets/bestiario/indice.png" width="49%" alt="Bestiary index with discovery progress and the next unlock">
+  <img src="assets/bestiario/indice-en.png" width="49%" alt="Bestiary index with discovery progress and the next unlock">
   <img src="assets/bestiario/trofeos.png" width="49%" alt="Kamikaze, Tempest and Normal trophies with kill counters">
 </p>
 
 The bestiary estimates damage with your current gear. Your records survive even if you lose the book. With all eleven variants enabled, you can earn **43 achievements** and display **11 trophies**. Each plaque tracks your kills.
 
-**As of 2.0.2**, disabling a variant hides its entry and exclusive achievements. Shared goals adjust to the enabled roster. Re-enabling a variant restores its history and pending rewards. Claimed rewards stay claimed.
+**[2.1.0 · On Your Trail](CHANGELOG.md)** · The Hunter can follow your footsteps and the Corruptor’s gas attracts enemies from up to 100 blocks away. Wash off the scent in water. Lost a collectible? Open its achievement to replace it every seven in-game days.
+
+Disabling a variant hides its entry and exclusive achievements. Shared goals adjust to the enabled roster. Re-enabling a variant restores its history and pending rewards. Claimed rewards stay claimed.
 
 ## Settings and accessibility
 

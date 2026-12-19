@@ -1,13 +1,13 @@
 function tuningGuide(){
- return `<h2>${t('Avanzado · Editor de TOML','Advanced · TOML editor')}</h2>
- <p>${t('Elegí Personalizado para usar los valores del archivo sin los ajustes de los otros perfiles. Cerrá el mundo o detené el servidor y hacé una copia del archivo antes de editarlo.','Choose Custom to use the file values without other profile adjustments. Close the world or stop the server and back up the file before editing.')}</p>
+ return `<h2>${t('Generador de ajustes TOML','TOML settings generator')}</h2>
+ <p>${t('Elegí qué cambiar y copiá la línea que aparece abajo. El generador usa los valores predeterminados. El perfil Personalizado aplica los del archivo sin ajustes adicionales.','Choose a setting and copy the line below. The generator starts with default values. The Custom profile uses file values without further adjustments.')}</p>
  <section class="panel tuning">
  <div class="conditions">
  <label>${t('Variante o sistema','Variant or system')}<select id="subject">${monsters.map(m=>`<option value="${m.id}">${entries[m.id][0]}</option>`).join('')}<option value="progression">${t('Progresión','Progression')}</option><option value="achievements">${t('Logros','Achievements')}</option></select></label>
  <label>${t('Ajuste','Setting')}<select id="setting"></select></label>
  </div>
  <div id="setting-value"></div><div id="toml" aria-live="polite"></div>
- <p class="note">${t('En hardcore-creepers-server.toml, buscá la sección indicada y reemplazá la línea existente. Guardá y volvé a abrir el mundo. El generador parte de los valores originales.','Find the indicated section in hardcore-creepers-server.toml and replace the existing line. Save and reopen the world. The generator starts with default values.')}</p>
+ <p class="note">${t('Cerrá el mundo o detené el servidor. Hacé una copia de','Close the world or stop the server. Back up')} <code>hardcore-creepers-server.toml</code>${t(', reemplazá la línea en la sección indicada y guardá. Volvé a abrir el mundo.',', replace the line in the indicated section and save. Reopen the world.')}</p>
  </section>`
 }
 
@@ -44,7 +44,12 @@ function tuningFields(id){
   'spawning.spawnWeight':[t('Peso de aparición','Spawn weight'),id==='singularidad'?.5:1,0,100],
   'spawning.preferredBiomeWeight':[t('Peso en biomas preferidos','Preferred biome weight'),biomeBonus(id),0,100],
   'abilities.shieldBlock':[t('Bloqueo del escudo (%)','Shield block (%)'),m.block,0,100,1],
-  ...(id==='flashbang'?{}:{'abilities.terrainDamage':[t('Romper bloques','Break blocks'),true]}),
+  ...(id==='flashbang'?{}:{'abilities.terrainDamage':[t('Romper bloques','Break blocks'),id!=='corruptor']}),
+  ...(id==='corruptor'?{
+   'abilities.abilityRange':[t('Gas · Radio al aire libre (bloques)','Gas · Open radius (blocks)'),32,1,64,1],
+   'abilities.tunnelRange':[t('Gas · Recorrido en túneles (bloques)','Gas · Tunnel range (blocks)'),64,1,96,1],
+   'abilities.cloudTicks':[t('Gas · Duración base (ticks)','Gas · Base duration (ticks)'),600,20,2400,1]
+  }:{}),
   'abilities.variantAI':[t('Tácticas de la variante','Variant tactics'),true]
  }
 }

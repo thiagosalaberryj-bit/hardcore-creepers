@@ -16,7 +16,7 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 ## Instalación
 
 1. Prepará un perfil de **Minecraft Java 1.21.1** con **NeoForge 21.1.265** y **Java 21**.
-2. Instalá el mod desde [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) o descargá `hardcore-creepers-2.0.2.jar` de [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v2.0.2) y guardalo en `mods/`.
+2. Descargá el JAR publicado desde [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) o [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases) y guardalo en `mods/`.
 3. Si jugás en un servidor, instalá la misma versión en el servidor y en cada cliente. El JAR incluye las funciones del datapack. Improved Mobs es opcional.
 
 **Al actualizar**, hacé una copia del mundo y reemplazá el JAR anterior. Conservá los archivos TOML de la serie 2.0. Si todavía usás el antiguo datapack de Hardcore Creepers por separado, retiralo antes de abrir la copia.
@@ -29,8 +29,9 @@ Los dos primeros días solo aparecen creepers normales. Con el calendario predet
 | ---: | --- | --- |
 | 3 | Acechador | Las chispas doradas delatan su avance en diagonal. Girá para mantenerlo de frente. |
 | 10 | Kamikaze | Cuando fija el salto, corré de costado para salir del punto de impacto. |
-| 12 | Cazador | Después de romper la línea de visión, alejate del último lugar donde te vio. |
-| 21 | Tempestad | Al recibir una carga puede cambiar de flanco. Dejá espacio a ambos lados. |
+| 12 | Cazador | Doblá una esquina y alejate agachado para no dejar huellas. |
+| 15 | Corruptor | Salí de la nube y buscá agua para borrar el olor. |
+| 21 | Tempestad | Buscá cobertura. La última descarga suma 3 corazones de daño base a la explosión si estás a 5 bloques o menos y a la vista. |
 | 24 | Singularidad | Interponé un bloque sólido para cortar la atracción y alejate antes del colapso. |
 
 ## Un diario para cada jugador
@@ -44,7 +45,9 @@ Combiná **un libro y una unidad de pólvora** en dos casillas cualesquiera del 
 
 El bestiario calcula el daño que recibirías con tu equipo y guarda tus encuentros aunque pierdas el libro. Con las once variantes activas podés completar **43 logros** y exhibir **11 trofeos**. Cada placa se actualiza con tus bajas.
 
-**Desde la 2.0.2**, si desactivás una variante, su ficha y sus logros exclusivos desaparecen. Las metas compartidas se ajustan a las variantes habilitadas. Al reactivarla recuperás tu historial y los premios pendientes, sin duplicar los que ya cobraste.
+**[2.1.0 · Tras tu rastro](CHANGELOG.md)** · El Cazador puede seguir tus pisadas y el gas del Corruptor atrae enemigos hasta a 100 bloques. Metete en agua para quitarte el olor. Si perdés un coleccionable, abrí su logro para reponerlo cada siete días del mundo.
+
+Si desactivás una variante, su ficha y sus logros exclusivos desaparecen. Las metas compartidas se ajustan a las variantes habilitadas. Al reactivarla recuperás tu historial y los premios pendientes, sin duplicar los que ya cobraste.
 
 ## Configuración y accesibilidad
 

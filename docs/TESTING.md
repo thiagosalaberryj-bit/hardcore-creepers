@@ -1,6 +1,6 @@
 # Laboratorio y pruebas
 
-Para la versión 2.0.2, usá `build/libs/hardcore-creepers-2.0.2.jar`. El [laboratorio de IA](IA.md) incluye los escenarios y los controles para volver al comportamiento anterior.
+Para la versión 2.1.0, usá `build/libs/hardcore-creepers-2.1.0.jar`. El [laboratorio de IA](IA.md) incluye los escenarios y los controles para volver al comportamiento anterior.
 
 ## Bestiario adaptable de la 2.0.2
 
@@ -79,8 +79,23 @@ En un mundo de pruebas con comandos, usá `/function hc5:lab/preparar`, elegí l
 
 - Repetí la prueba del Normal con `mobGriefing` activado y desactivado. En ambos casos se debe ver un centro blanco sobre el suelo seguido por una expansión gris. Con partículas mínimas deben quedar el centro y tres bocanadas.
 - Probá `/particle hc5core:creeper_blast{variant:"demoledor",power:12.0f} ~ ~ ~8 0 0 0 0 1` para ver solo la animación a ocho bloques hacia el sur. Cambiá la variante y la potencia según la [tabla de potencias efectivas](DESIGN_SPEC.md#5-potencia-multiplicadores-y-fuse). Tempestad usa 10, con la carga ya incluida.
-- Compará Acechador y Emboscador a igual potencia. El primero deja trazos amarillos bajos y el segundo levanta polvo verde y hojas que caen girando. Las almas del Fantasma se dispersan hacia afuera y ascienden a distinta velocidad. Cazador muestra tres pares de barridos rojos y Kamikaze expande un anillo bajo de fuego y lanza brasas en arco con humo, sin prender fuego a bloques. Sobre el polvo violeta del Corruptor se forma una calavera de humo durante aproximadamente un segundo. Con partículas mínimas se omiten el anillo y la calavera. Demoledor eleva una columna de humo, Tempestad dibuja una espiral de chispas y Flashbang produce un destello corto.
+- Compará Acechador y Emboscador a igual potencia. El primero deja trazos amarillos bajos y el segundo levanta polvo verde y hojas que caen girando. Las almas del Fantasma se dispersan hacia afuera y ascienden a distinta velocidad. Cazador muestra tres pares de barridos rojos y Kamikaze expande un anillo bajo de fuego y lanza brasas en arco con humo, sin prender fuego a bloques. La calavera del Corruptor debe elevarse por encima de la nube, dejar ver las cuencas y los dientes y deshacerse en humo al cabo de unos tres segundos. Con partículas mínimas se omiten el anillo y la calavera. Demoledor eleva una columna de humo, Tempestad dibuja una espiral de chispas y Flashbang produce un destello corto.
 - Con partículas completas, compará las llamas de alma durante la detonación del Fantasma con las de su aura. Las de la detonación se amplían un 65 %. En Tempestad, cada chispa de la explosión dura de 24 a 34 ticks y se sigue viendo después de los rayos. Comprobá también el cegamiento de Flashbang. El comando de partículas no activa habilidades, daño ni sonido.
+
+## Gas y olor del Corruptor
+
+**Antídoto y Tierra contaminada.** En supervivencia y con el Corruptor estudiado, usá un túnel de tres bloques de ancho con una pared continua. A 58 bloques de la detonación, esperá a que llegue el frente. La leche dentro del gas no debe iniciar los cinco segundos fuera. Permanecer diez segundos seguidos dentro debe dar Tierra contaminada. Una posición al otro lado de la pared, sin acceso para el gas, debe quedar fuera incluso si está a menos de 32 bloques del centro.
+
+En otra explosión, salí y tomá leche antes de diez segundos desde el primer efecto. Volvé a entrar antes de cinco segundos y comprobá que Antídoto se cancele. Repetí sin volver a entrar. El logro se completa aunque todavía tengas Olor. Entrá en agua para quitarlo.
+
+Observá la expansión desde el centro durante 14 ticks. Con los valores predeterminados, poné vacas a 32 y 33 bloques en terreno plano y a 64 y 65 en un pasillo recto de tres bloques de ancho. Solo la primera de cada pareja debe recibir Hambre IV. Repetí con un giro de 90 grados, con una pared que separe al jugador del pasillo y con los límites reducidos a 12 y 24. Comprobá que las penalizaciones, el olor y la niebla respeten el recorrido.
+
+1. Detoná un Corruptor junto a una pendiente, un desnivel y una orilla. Mirá desde el suelo, en diagonal y en vertical sobre el centro. Durante la fase densa, las criaturas del centro tienen que quedar ocultas desde los tres ángulos. Comprobá que las estelas nazcan sobre las superficies sin formar un anillo y que el humo se disipe al final.
+2. Comprobá que se escuche la mecha antes de la explosión y el escape de gas después. En supervivencia, entrá en primera persona y salí del gas. En el centro, girá y mirá hacia arriba. Tiene que haber humo en todo el borde inferior y bocanadas que suban y se desvanezcan sin tapar la mira ni los objetos. Con ajustes nuevos y `mobGriefing` activo, verificá que no se rompan bloques. Con daño al terreno activo para el Corruptor, comprobá que el humo llegue al fondo del cráter dentro del radio del gas. La nube deja ver las siluetas cercanas y oculta el exterior y el cielo hasta que se disipa. La vista se despeja al salir. Olor conserva su ícono de calavera clara entre llamas violetas hasta entrar en el agua.
+3. Poné una vaca y un zombi momificado dentro de la nube después de la explosión. En Hardcore, la vaca y el jugador reciben Hambre IV, Debilidad III, Náusea I y Descomposición II. Comprobá que ninguno reciba Lentitud. El enemigo queda sin penalizaciones. El efecto de descomposición puede matar a la vaca.
+4. Mantené cargado el terreno hasta los 110 bloques. Usá dos zombis momificados sin otro objetivo, uno a 99 bloques del jugador con olor y otro a 101. Solo el primero debería rastrearlo. Fuera del gas, tomá leche y comprobá que persiste el olor. Entrá en agua y verificá que desaparezcan la marca y el alcance extra del enemigo.
+5. Repetí la explosión bajo techo. La calavera de humo debe distinguirse contra la piedra, con la mandíbula unida a los pómulos hasta que se disperse. Con enemigos fuera de su alcance habitual, comprobá que te elijan como objetivo al adquirir Olor y lo pierdan al meterte en agua. Si ya están cerca, pueden volver a detectarte por sus propios medios.
+6. Separá al jugador y a los enemigos con dos muros de tres bloques de altura. Dejá pasos en extremos opuestos. Confirmá que no haya línea de visión al adquirir Olor. Verificá por separado que los enemigos elijan al jugador como objetivo antes de verlo y que encuentren el paso para rodear cada muro.
 
 ## Mediciones de daño
 

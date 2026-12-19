@@ -1,4 +1,8 @@
 {
+  "corruptor.hiss": {
+    "subtitle": "subtitles.hc5core.corruptor.hiss",
+    "sounds": [{"name": "hc5core:corruptor/hiss", "attenuation_distance": 30}]
+  },
   "music.ultimo_siseo": {
     "sounds": [{"name": "hc5core:music/ultimo_siseo", "stream": true}]
   },

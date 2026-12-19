@@ -34,7 +34,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Creeper;
 import org.joml.Quaternionf;
@@ -47,9 +46,15 @@ public final class BestiaryScreen extends Screen {
         Variant.FANTASMA, Variant.TEMPESTAD, Variant.SINGULARIDAD };
     private static final int INK = 0xff392519, RED = 0xff842f21, GREEN = 0xff26533c, FADED = 0xff785237;
     private static final int[] STAGES = {FADED, 0xff27536b, RED, GREEN};
-    private static final int LINES = 11;
+    // A single sheet can also use the space normally reserved for page controls.
+    private static final int SINGLE_SHEET = 14, LINES = 12;
     private static final String[] TABS = {"stats", "skills", "habitat", "journal"};
-    private final List<FormattedCharSequence> lines = new ArrayList<>();
+    @FunctionalInterface
+    private interface NoteLine {
+        void draw(GuiGraphics g, int y);
+    }
+    private final List<NoteLine> lines = new ArrayList<>();
+    private int tipStart = -1;
     private CompoundTag data;
     private int page, tab, sheet, ticks, left, right, top, span;
     private boolean details, bare;
@@ -194,6 +199,7 @@ public final class BestiaryScreen extends Screen {
         right = middle + 12;
         model = null;
         lines.clear();
+        tipStart = -1;
         boolean compact = right + span + 33 > width;
         for (Section target : Section.values()) {
             int x = compact ? right + span - 72 + target.ordinal() * 25 : right + span + 10;
@@ -228,10 +234,14 @@ public final class BestiaryScreen extends Screen {
                 };
             }
             if (stage >= 2) {
+                int collapsedWidth = (span - font.width(tr(TABS[tab])) - 22) / (TABS.length - 1);
+                int x = right;
                 for (int i = 0; i < TABS.length; i++) {
-                    int section = i;
-                    link(right + (i % 2) * (span / 2 + 1), 16 + 18 * (i / 2), span / 2 - 1,
-                        tr(TABS[i]), i == tab, () -> turn(page, section, 0));
+                    int index = i;
+                    int w = i == tab ? span - collapsedWidth * (TABS.length - 1) : collapsedWidth;
+                    addRenderableWidget(new EntryTab(x, top + 15, w, tr(TABS[i]), i, i == tab,
+                        () -> turn(page, index, 0)));
+                    x += w;
                 }
                 if (tab == 0 && previewProfile != null) {
                     growthControls();
@@ -257,7 +267,7 @@ public final class BestiaryScreen extends Screen {
                     return;
                 }
                 contents(entry(), stage);
-                int sheets = Math.ceilDiv(lines.size(), LINES);
+                int sheets = sheets();
                 if (tab == 0 && details) link(right + 25, 180, span - 50, tr("summary"), false, () -> {
                     details = false;
                     turn(page, tab, 0);
@@ -270,7 +280,7 @@ public final class BestiaryScreen extends Screen {
                 if (stage == 0 && !entry().getBoolean("open")) {
                     paragraph(entry().getBoolean("enabled") ? tr("wait", entry().getInt("unlock")) : tr("disabled"));
                 } else paragraph(tr(stage == 0 ? "find" : "fight"));
-                lines.add(FormattedCharSequence.EMPTY);
+                blankLine();
                 paragraph(tr("study", data.getInt("study")));
             }
         }
@@ -401,16 +411,35 @@ public final class BestiaryScreen extends Screen {
                     status, earned(a) ? a.getBoolean("paid") ? GREEN : RED : FADED, i % 2 == 0, () -> selectGoal(index), i));
             }
         } else {
-            if (goal == 7 && goals.getBoolean("reprint")) {
-                link(left, 179, span, tr("reprint"), true, () -> Bestiary.claim(Bestiary.REPRINT));
+            if (award(goal).getBoolean("canReplace")) {
+                claimButton(tr(goal == 7 ? "reprint" : "replace"), -goal);
             } else if (earned(award(goal)) && !award(goal).getBoolean("paid") && goals.getBoolean("eligible")
                 && goals.getBoolean("rewards")) {
-                link(left, 179, span, tr("claim"), true, () -> Bestiary.claim(goal));
+                claimButton(tr("claimReward"), goal);
             }
-            if (position() > 0) link(right, 179, 22, Component.literal("<"), false, () -> adjacent(-1));
-            link(right + 23, 179, span - 46, tr("list"), false, () -> selectGoal(0));
-            if (position() + 1 < ids.length) link(right + span - 22, 179, 22, Component.literal(">"), false, () -> adjacent(1));
+            if (position() > 0) link(right, 201, 22, Component.literal("<"), false, () -> adjacent(-1));
+            link(right + 23, 201, span - 46, tr("list"), false, () -> selectGoal(0));
+            if (position() + 1 < ids.length) link(right + span - 22, 201, 22, Component.literal(">"), false, () -> adjacent(1));
         }
+    }
+
+    private void claimButton(Component label, int id) {
+        int width = Math.min(span, font.width(label) + 40);
+        addRenderableWidget(new Button(right + (span - width) / 2, top + 174, width, 20, label,
+            button -> Bestiary.claim(id), narration -> narration.get()) {
+            @Override
+            protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
+                boolean hover = isHoveredOrFocused();
+                int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+                g.fill(x, y, x + w, y + h, 0xff522e1c);
+                g.fill(x + 1, y + 1, x + w - 1, y + h - 1, hover ? 0xffffdf81 : 0xffc78b36);
+                g.fill(x + 2, y + 2, x + w - 2, y + h - 2, hover ? 0xff397148 : GREEN);
+                g.fill(x + 2, y + 2, x + w - 2, y + 3, 0x48ffffff);
+                g.fill(x + 2, y + h - 4, x + w - 2, y + h - 2, 0x39000000);
+                rewardBadge(g, x + 11, y + 5, false, hover);
+                center(g, label, x + w / 2 + 7, y + 6, 0xfffff1c7);
+            }
+        });
     }
 
     private int wrapped(GuiGraphics g, Component value, int x, int y, int color) {
@@ -429,15 +458,20 @@ public final class BestiaryScreen extends Screen {
         boolean active = !a.isEmpty();
         if (active) {
             if (data.getInt("failed") == goal && !a.getBoolean("paid")
-                || goal == 7 && data.getInt("failed") == Bestiary.REPRINT && goals.getBoolean("reprint"))
+                || data.getInt("failed") == -goal && a.getBoolean("canReplace"))
                 center(g, tr("full"), left + span / 2, top + 162, RED);
             else if (a.contains("studyFirst")) row(g, 160, "studyRemaining", a.getInt("studyRemaining"));
             else if (earned(a)) row(g, 160, "earned", tr("level", a.getLong("day")));
             else row(g, 160, "goalProgress", a.getInt("progress") + "/" + a.getInt("target"));
         }
         if (a.getBoolean("paid")) {
-            if (goal != 7 || !goals.getBoolean("reprint"))
-                center(g, tr("paid"), left + span / 2, top + 183, GREEN);
+            if (!a.getBoolean("canReplace")) {
+                int days = a.getInt("replacementDays");
+                if (days > 0) center(g, tr("replaceIn", tr(days == 1 ? "oneDay" : "days", days)), left + span / 2, top + 181, FADED);
+                var paid = tr("paid");
+                rewardBadge(g, right + (span - font.width(paid)) / 2 - 8, top + 179, true, false);
+                center(g, paid, right + span / 2 + 7, top + 180, GREEN);
+            }
         }
         else if (secret(goal) && !active) wrapped(g, tr("secretLocked"), left, 162, FADED);
         else if (!goals.getBoolean("eligible") || !goals.getBoolean("rewards"))
@@ -448,8 +482,10 @@ public final class BestiaryScreen extends Screen {
         else if (!earned(a)) meter(g, left, top + 180, span, Math.min(9,
             BestiaryStats.segments(a.getInt("progress"), a.getInt("target"))), GREEN);
         center(g, tr("category." + categoryIds[category]).copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
-        center(g, tr("page", category + 1, categories.length), right + span / 2, top + 205, FADED);
-        if (goal == 0) return;
+        if (goal == 0) {
+            center(g, tr("page", category + 1, categories.length), right + span / 2, top + 205, FADED);
+            return;
+        }
         g.renderFakeItem(GoalIcons.at(active && !a.contains("studyFirst") ? goal : 0), right, top + 35);
         int y = 36;
         for (var line : font.split(goalName(goal).copy().withStyle(ChatFormatting.BOLD), span - 20)) {
@@ -468,22 +504,65 @@ public final class BestiaryScreen extends Screen {
             : goal == 16 && roster.specials() == 0 ? tr("normalStreak", a.getInt("target"))
             : goal == 39 ? tr("groupPhoto", roster.photoTarget())
             : tr("goal." + goal + ".task", a.getInt("target"));
-        y = wrapped(g, task, right, y, INK) + 8;
-        y = wrapped(g, tr(active ? "reward" : "prize").copy().withStyle(ChatFormatting.BOLD), right, y, RED) + 2;
-        wrapped(g, active ? reward(a) : tr("goal." + goal + ".reward"), right, y, INK);
+        var prize = active ? reward(a) : tr("goal." + goal + ".reward");
+        int rows = font.split(task, span).size() + font.split(prize, span).size() + 1;
+        int step = Math.min(10, (171 - y - 5) / rows);
+        for (var line : font.split(task, span)) {
+            g.drawString(font, line, right, top + y, INK, false);
+            y += step;
+        }
+        y += step == 10 ? 7 : 4;
+        g.drawString(font, tr(active ? "reward" : "prize").copy().withStyle(ChatFormatting.BOLD), right, top + y, RED, false);
+        y += step + 1;
+        for (var line : font.split(prize, span)) {
+            g.drawString(font, line, right, top + y, INK, false);
+            y += step;
+        }
+    }
+
+    private int countWidth(String key) {
+        return Math.max(span >= 150 ? 40 : 26, font.width(tr(key)) + 4);
     }
 
     private void recordLinks() {
+        int killsWidth = countWidth("kills"), deathsWidth = countWidth("deaths");
+        int killsX = right + span - deathsWidth - killsWidth / 2;
+        int deathsX = right + span - deathsWidth / 2;
         for (int i = 0; i < order.length; i++) {
             int target = i + 1;
             String id = order[i].getSerializedName();
             var p = data.getCompound(id);
             int stage = p.getInt("stage");
             var history = p.getCompound("history");
-            String stats = stage == 3 ? history.getInt("kills") + " / " + history.getInt("deaths") : "—";
-            var link = new Link(right, top + 32 + 15 * i, span, 14, name(id, stage),
-                Component.literal(stats), STAGES[stage], i % 2 == 0, () -> turn(target, stage >= 2 ? 3 : 0, 0));
-            if (stage < 3) link.setTooltip(Tooltip.create(tr("study", data.getInt("study"))));
+            var label = name(id, stage);
+            String kills = stage == 3 ? Integer.toString(history.getInt("kills")) : "—";
+            String deaths = stage == 3 ? Integer.toString(history.getInt("deaths")) : "—";
+            var message = label.copy().append(" · ");
+            if (stage == 3) message.append(tr("kills")).append(" " + kills + " · ").append(tr("deaths")).append(" " + deaths);
+            else message.append(tr("study", data.getInt("study")));
+            var killsText = fit(Component.literal(kills), killsWidth - 2);
+            var deathsText = fit(Component.literal(deaths), deathsWidth - 2);
+            int nameWidth = killsX - right - font.width(killsText) / 2 - 9;
+            var visibleName = fit(label, nameWidth);
+            boolean shade = i % 2 == 0;
+            var link = new Button(right, top + 32 + 15 * i, span, 14, message,
+                button -> turn(target, stage >= 2 ? 3 : 0, 0), narration -> narration.get()) {
+                @Override
+                protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
+                    int x = getX(), y = getY();
+                    boolean hover = isHoveredOrFocused();
+                    if (hover || shade) g.fill(x, y, x + span, y + 14, hover ? 0xff77452d : 0x2062300c);
+                    g.fill(x, y + 3, x + 2, y + 11, STAGES[stage]);
+                    g.drawString(font, visibleName, x + 5, y + 4, hover ? 0xffffedc2 : INK, false);
+                    center(g, killsText, killsX, y + 4,
+                        hover ? 0xffffedc2 : stage == 3 ? GREEN : FADED);
+                    center(g, deathsText, deathsX, y + 4,
+                        hover ? 0xffffedc2 : stage == 3 ? RED : FADED);
+                }
+            };
+            if (stage < 3 || font.width(label) > nameWidth
+                || font.width(kills) > killsWidth - 2 || font.width(deaths) > deathsWidth - 2)
+                link.setTooltip(Tooltip.create(message));
             addRenderableWidget(link);
         }
     }
@@ -506,8 +585,16 @@ public final class BestiaryScreen extends Screen {
             g.drawString(font, value, left, top + y + 10, GREEN, false);
             y += 23;
         }
-        center(g, tr("byVariant").copy().withStyle(ChatFormatting.BOLD), right + span / 2, top + 17, RED);
-        center(g, tr("counts"), right + span / 2, top + 205, FADED);
+        int killsWidth = countWidth("kills"), deathsWidth = countWidth("deaths");
+        g.drawString(font, tr("byVariant").copy().withStyle(ChatFormatting.BOLD), right + 4, top + 17, RED, false);
+        center(g, tr("kills"), right + span - deathsWidth - killsWidth / 2, top + 17, GREEN);
+        center(g, tr("deaths"), right + span - deathsWidth / 2, top + 17, RED);
+        center(g, tr("openEntry"), right + span / 2, top + 205, FADED);
+    }
+
+    private Component fit(Component label, int width) {
+        return font.width(label) <= width ? label :
+            Component.literal(font.plainSubstrByWidth(label.getString(), Math.max(0, width - font.width("…"))) + "…");
     }
 
     private void link(int x, int y, int w, Component text, boolean selected, Runnable action) {
@@ -558,8 +645,7 @@ public final class BestiaryScreen extends Screen {
                 int inset = icon == 0 ? 5 : 21;
                 boolean badge = icon != 0 && earned(award(icon));
                 int space = w - (badge ? 9 : font.width(extra)) - inset - 7;
-                Component visible = font.width(label) <= space ? label :
-                    Component.literal(font.plainSubstrByWidth(label.getString(), Math.max(0, space - font.width("…"))) + "…");
+                Component visible = fit(label, space);
                 g.drawString(font, visible, x + inset, y + 4, hover ? 0xffffedc2 : INK, false);
                 if (badge) rewardBadge(g, x + w - 12, y + 3, award(icon).getBoolean("paid"), hover);
                 else g.drawString(font, extra, x + w - 3 - font.width(extra), y + 4, hover ? 0xffffedc2 : color, false);
@@ -587,12 +673,48 @@ public final class BestiaryScreen extends Screen {
         return BigDecimal.valueOf(value).setScale(4, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
+    private int sheets() {
+        return lines.size() <= (details ? LINES : SINGLE_SHEET) ? 1 : Math.ceilDiv(lines.size(), LINES);
+    }
+
+    private void blankLine() {
+        lines.add((g, y) -> {});
+    }
+
     private void paragraph(Component text) {
-        lines.addAll(font.split(text, span));
+        for (var line : font.split(text, span))
+            lines.add((g, y) -> g.drawString(font, line, right, y, INK, false));
+    }
+
+    private void heading(String key) {
+        var title = tr(key).copy().withStyle(ChatFormatting.BOLD);
+        int margin = (span - font.width(title)) / 2 - 5;
+        lines.add((g, y) -> {
+            if (margin > 0) {
+                g.fill(right, y + 4, right + margin, y + 5, 0xffbc905e);
+                g.fill(right + span - margin, y + 4, right + span, y + 5, 0xffbc905e);
+            }
+            center(g, title, right + span / 2, y, RED);
+        });
     }
 
     private void field(String key, Object value) {
-        paragraph(tr(key).copy().append(" · ").append(value instanceof Component c ? c : Component.literal(value.toString())));
+        field(tr(key), value instanceof Component c ? c : Component.literal(value.toString()), GREEN);
+    }
+
+    private void field(Component label, Component value, int color) {
+        boolean stacked = font.width(label) + font.width(value) + 10 > span;
+        if (stacked && lines.size() % LINES == LINES - 1) blankLine();
+        boolean shade = lines.size() % 2 == 0;
+        lines.add((g, y) -> {
+            if (shade) g.fill(right, y - 2, right + span, y + 9, 0x2062300c);
+            g.drawString(font, label, right + 2, y, INK, false);
+            if (!stacked) g.drawString(font, value, right + span - 2 - font.width(value), y, color, false);
+        });
+        if (stacked) {
+            for (var line : font.split(value, span - 6))
+                lines.add((g, y) -> g.drawString(font, line, right + 5, y, color, false));
+        }
     }
 
     private void contents(CompoundTag p, int stage) {
@@ -611,6 +733,10 @@ public final class BestiaryScreen extends Screen {
             case 1 -> {
                 paragraph(tr(p.getBoolean("tactics") ? "skill." + id() : "classic"));
                 if (p.getBoolean("tactics") && p.contains("search")) field("search", p.getInt("search") + " s");
+                if (p.getBoolean("tactics") && p.contains("scentRange")) {
+                    field("scentRange", tr("blocks", p.getInt("scentRange")));
+                    field("scentChance", p.getInt("scentChance") + "%");
+                }
                 if (p.getBoolean("tactics") && p.contains("interval")) field("interval", p.getInt("interval") + " s");
                 var effects = p.getCompound("effects");
                 boolean hasEffects = effects.getAllKeys().stream().anyMatch(k -> effects.contains(k, Tag.TAG_BYTE) && effects.getBoolean(k));
@@ -620,51 +746,58 @@ public final class BestiaryScreen extends Screen {
                         field("trigger", effects.getInt("trigger"));
                         field("range", effects.getInt("range"));
                         field("slow", effects.getInt("slow"));
-                        field("growth", number(p.getDouble("size")) + " → " + number(Math.max(p.getDouble("size"), effects.getDouble("finalScale"))));
+                        field("growth", decimal(number(p.getDouble("size")) + " → " + number(Math.max(p.getDouble("size"), effects.getDouble("finalScale")))));
                     }
                 } else if (hasEffects || flash) {
-                    field("range", effects.getInt("range"));
-                    if (effects.contains("duration")) field("duration", number(effects.getInt("duration") / 20.0) + " s");
-                    if (effects.contains("cooldown")) field("cooldown", number(effects.getInt("cooldown") / 20.0) + " s");
+                    field(p.contains("search") ? "effectRange" : "range", effects.getInt("range"));
+                    if (effects.contains("duration")) field("duration", decimal(number(effects.getInt("duration") / 20.0)) + " s");
+                    if (effects.contains("cooldown")) field("cooldown", decimal(number(effects.getInt("cooldown") / 20.0)) + " s");
                     if (flash) paragraph(Component.translatable("effect.hc5core.flashed"));
                 } else if (effects.contains("range")) paragraph(tr("noEffects"));
                 for (String key : effects.getAllKeys().stream().sorted().toList()) {
                     if (effects.contains(key, Tag.TAG_BYTE) && effects.getBoolean(key)) {
-                        paragraph(Component.translatable("effect.minecraft." + key).append(" " + (effects.getInt(key + "Amplifier") + 1)
-                            + " · " + effects.getInt(key + "Seconds") + " s"));
+                        field(Component.translatable("effect.minecraft." + key).append(" " + (effects.getInt(key + "Amplifier") + 1)),
+                            Component.literal(effects.getInt(key + "Seconds") + " s"), RED);
                     }
                 }
-                paragraph(tr("tip").copy().withStyle(ChatFormatting.BOLD));
-                paragraph(tr("tip." + id()));
+                var tip = font.split(tr("tip." + id()), span - 8);
+                // Move the entire tip to the next page if it would be split.
+                if (lines.size() + 1 + tip.size() > SINGLE_SHEET && lines.size() % LINES + 1 + tip.size() > LINES) {
+                    while (lines.size() % LINES != 0) blankLine();
+                }
+                heading("tip");
+                tipStart = lines.size();
+                for (var line : tip) {
+                    lines.add((g, y) -> g.drawString(font, line, right + 6, y, GREEN, false));
+                }
             }
             case 2 -> {
                 field("firstDay", p.getInt("unlock"));
                 double percent = p.getDouble("chance") * 100;
-                field("local", percent > 0 && percent < .0001 ? "<0.0001%" : number(percent) + "%");
+                field("local", decimal(percent > 0 && percent < .0001 ? "<0.0001%" : number(percent) + "%"));
                 if (data.contains("biome")) field("biome", biome(data.getString("biome")));
                 field("weather", tr("weather." + data.getString("weather")));
                 field("preferred", tr("weather." + p.getString("preferredWeather")));
-                paragraph(tr("biomes").copy().withStyle(ChatFormatting.BOLD));
                 var list = p.getList("biomes", Tag.TAG_STRING);
+                if (lines.size() % LINES == LINES - 1 && lines.size() + 1 + list.size() > SINGLE_SHEET) blankLine();
+                heading("biomes");
                 if (list.isEmpty()) paragraph(tr("none"));
                 for (var tag : list) {
-                    paragraph(Component.literal("• ").append(biome(tag.getAsString())));
+                    paragraph(Component.literal("• ").withStyle(style -> style.withColor(GREEN & 0xffffff))
+                        .append(biome(tag.getAsString()).copy().withStyle(style -> style.withColor(INK & 0xffffff))));
                 }
             }
             case 3 -> {
                 if (stage < 3) {
                     paragraph(tr("study", data.getInt("study")));
-                    field("kills", p.getInt("kills") + "/" + data.getInt("study"));
                 } else {
                     var history = p.getCompound("history");
                     field("kills", history.getInt("kills"));
-                    field("deaths", history.getInt("deaths"));
+                    field(tr("deaths"), Component.literal(Integer.toString(history.getInt("deaths"))), RED);
                     field("encounters", history.getLong("encounters"));
-                    paragraph(tr("first"));
-                    paragraph(time(history.getLong("first")));
-                    paragraph(tr("last"));
-                    paragraph(time(history.getLong("last")));
-                    paragraph(tr("clock"));
+                    heading("timeline");
+                    for (String key : new String[]{"first", "last"})
+                        field(key, history.contains(key) ? time(history.getLong(key)) : Component.literal("—"));
                 }
             }
         }
@@ -692,13 +825,8 @@ public final class BestiaryScreen extends Screen {
     }
 
     private void bar(GuiGraphics g, int y, int value, int cap, int color) {
-        int length = cap <= 0 ? 0 : Math.clamp(span * value / cap, 0, span);
-        g.fill(left, top + y, left + span, top + y + 5, 0xffbe9966);
-        g.fill(left, top + y, left + length, top + y + 5, color);
-        for (int i = 1; i < 20; i++) {
-            int x = left + i * span / 20;
-            g.fill(x, top + y, x + 1, top + y + 5, 0xffeed59c);
-        }
+        int filled = BestiaryStats.segments(value, cap);
+        meter(g, left, top + y, span, value < cap ? Math.min(9, filled) : filled, color);
     }
 
     private void overview(GuiGraphics g) {
@@ -746,17 +874,29 @@ public final class BestiaryScreen extends Screen {
             g.drawString(font, line, left, y, INK, false);
             y += 10;
         }
-        for (int i = 0; i < LINES && sheet * LINES + i < lines.size(); i++) {
-            g.drawString(font, lines.get(sheet * LINES + i), right, top + 58 + 11 * i, INK, false);
+        int limit = sheets() == 1 ? SINGLE_SHEET : LINES;
+        int spacing = lines.size() >= 12 ? 11 : lines.size() <= 9 ? 13 : 12;
+        int start = sheet * LINES, end = Math.min(start + limit, lines.size());
+        int y0 = top + (stage >= 2 ? 44 : 56);
+        if (tipStart >= 0 && tipStart < end) {
+            g.fill(right, y0 + Math.max(0, tipStart - start) * spacing - 1,
+                right + 2, y0 + (end - start - 1) * spacing + 9, GREEN);
+        }
+        for (int i = start; i < end; i++) {
+            lines.get(i).draw(g, y0 + spacing * (i - start));
         }
         if (stage >= 2 && previewProfile != null && tab == 0) growthTable(g);
         if (stage >= 2 && showAttributes()) attributes(g);
-        if (stage >= 2 && tab == 3 && sheet == 0) {
-            int filled = BestiaryStats.segments(entry().getInt("kills"), data.getInt("study"));
-            int yBar = top + Math.min(171, 61 + 11 * lines.size());
-            meter(g, right, yBar, span, stage == 3 ? 10 : Math.min(9, filled), stage == 3 ? 0xffc78b1d : GREEN);
+        if (stage >= 2 && tab == 3) {
+            int kills = entry().getInt("kills"), target = data.getInt("study");
+            int filled = BestiaryStats.segments(kills, target);
+            Component progress = Component.literal(kills + "/" + target);
+            g.fill(right, top + 160, right + span, top + 161, 0xffbc905e);
+            g.drawString(font, tr("studyProgress"), right, top + 166, INK, false);
+            g.drawString(font, progress, right + span - font.width(progress), top + 166, GREEN, false);
+            meter(g, right, top + 179, span, stage == 3 ? 10 : Math.min(9, filled), stage == 3 ? 0xffc78b1d : GREEN);
         }
-        if (lines.size() > LINES && !details) center(g, Component.literal((sheet + 1) + "/" + Math.ceilDiv(lines.size(), LINES)),
+        if (sheets() > 1 && !details) center(g, Component.literal((sheet + 1) + "/" + sheets()),
             right + span / 2, top + 184, FADED);
     }
 
@@ -786,7 +926,7 @@ public final class BestiaryScreen extends Screen {
         int barWidth = span - labelWidth - valueWidth - 8;
         for (int i = 0; i < values.length; i++) {
             String key = BestiaryStats.METRICS.get(i);
-            int y = top + 54 + 12 * i;
+            int y = top + 44 + 14 * i;
             String value = decimal(values[i]);
             g.drawString(font, tr(key), right, y, INK, false);
             g.drawString(font, value, right + span - font.width(value), y, INK, false);
@@ -954,10 +1094,13 @@ public final class BestiaryScreen extends Screen {
         if (section == Section.RECORD && mx >= left && mx < left + span && my >= top + 86 && my < top + 100)
             g.renderTooltip(font, font.split(tr("encounterHint"), Math.min(185, width / 2 - 18)), mx, my);
         if (section != Section.GUIDE) return;
+        if (page > 0 && tab == 3 && entry().getInt("stage") == 3 && mx >= right && mx < right + span
+            && my >= top + 68 && my < top + 160)
+            g.renderTooltip(font, font.split(tr(my < top + 81 ? "encounterHint" : "clock"), Math.min(185, width / 2 - 18)), mx, my);
         if (page > 0 && previewProfile != null && mx >= right && mx < right + span && my >= top + 54 && my < top + 70)
             g.renderTooltip(font, font.split(tr("growthHint"), Math.min(185, width / 2 - 18)), mx, my);
         if (page > 0 && showAttributes()
-            && mx >= right && mx < right + span && my >= top + 54 && my < top + 116) {
+            && mx >= right && mx < right + span && my >= top + 44 && my < top + 116) {
             var hint = tr(my < top + 102 ? "barsHint" : "estimateHint");
             g.renderTooltip(font, font.split(hint, Math.min(185, width / 2 - 18)), mx, my);
         }

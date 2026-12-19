@@ -1,8 +1,81 @@
 # Registro de cambios
 
-Versiones estables de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**. Las fechas corresponden al lanzamiento original en CurseForge.
+Versiones estables de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**. Las fechas corresponden al lanzamiento original en CurseForge, salvo que se indique otra plataforma.
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
+
+## 2.1.0 — Tras tu rastro
+
+2026-12-19 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v2.1.0) · [Wiki](https://hardcore-creepers-wiki.vercel.app/)
+
+El Corruptor explotó y ya saliste de la nube. ¿Por qué te siguen buscando los zombis del otro lado de la pared? Ahora pueden seguir tu olor. Buscá agua.
+
+### Combate
+
+- **Corruptor.** La explosión forma una calavera de humo y una nube violeta que se expande en 0,7 segundos. El gas sigue el relieve, baja al cráter y dobla en las esquinas. Alcanza hasta 32 bloques en terreno abierto y hasta 64 de recorrido en pasos de hasta cinco bloques de ancho.
+- **Dentro de la nube.** El gas ya no aplica Lentitud. El humo cruza la pantalla y el siseo se apaga al disiparse. El gas renueva Hambre IV y las demás penalizaciones en jugadores de supervivencia y criaturas pacíficas. Los enemigos son inmunes al gas.
+- **Terreno.** El Corruptor conserva los bloques por defecto. Si tu configuración anterior permitía romperlos, poné `terrainDamage = false` en `[corruptor.abilities]` para protegerlos.
+- **Olor.** Los enemigos pueden rastrearte hasta a 100 bloques, incluso sin verte. Metete en agua para borrar la marca. La leche no la quita. Si ya están cerca, todavía pueden detectarte por sus propios medios.
+- **Antídoto y Tierra contaminada** cuentan el tiempo según el recorrido real del gas. El humo puede alcanzarte al fondo de un túnel y una pared cerrada puede protegerte aunque estés cerca de la explosión.
+- **Cazador.** Si te pierde de vista, puede olfatear pisadas de los últimos tres segundos a 16 bloques o menos. Cada intento tiene un 35 % de probabilidad de seguir una pista. Alejate agachado para dejar de marcar el camino.
+- **Tempestad.** Cada descarga inflige 3 corazones de daño antes de la protección. A 5 bloques o menos y sin cobertura, la descarga final se suma a la explosión. Con la IA por variante, sigue intentando saltos laterales incluso al alcanzar las cinco cargas.
+
+### Bestiario y recompensas
+
+- Atributos, Habilidades, Hábitat y Diario comparten una fila de iconos. La pestaña activa se amplía. Los marcadores, las barras de progreso y el historial de encuentros se leen mejor.
+- Estadísticas separa bajas y muertes en dos columnas. Los nombres desconocidos siguen ocultos y las cifras por variante se revelan al estudiarla.
+- **Cobrar premio** aparece en la página del logro. Podés reponer el diploma, el cuadro, el disco y cada trofeo después de **7 días del mundo** desde el último cobro o reposición de esa pieza. Necesitás espacio libre y no llevarla encima. La experiencia y los materiales se entregan una sola vez.
+- Para conseguir el diploma, estudiá todas las variantes habilitadas y abrí **Logros → Descubrimiento → Experto en explosivos**.
+
+### Wiki
+
+- **Ajustes** se divide en cuatro pestañas. En **Perfiles** podés comparar la dificultad y copiar el comando. **En el juego** separa las opciones de imagen y sonido de las del mundo. **Comandos** permite buscar por acción o variante. **Archivos** reúne el generador TOML y la ubicación de cada archivo.
+- El generador permite ajustar el radio del gas del Corruptor, su alcance en túneles y su duración. Al cambiar de pestaña se conservan la selección y los valores que estás probando.
+- Las once variantes tienen videos en sus biomas preferidos. El Demoledor muestra el cráter en tierras baldías y Singularidad muestra su crecimiento, las ondas gravitacionales y el colapso en colinas de grava.
+- La guía del libro incluye capturas nuevas de Progresión en español e inglés. La prueba de Baluarte compara dos escudos contra el Acechador a tres bloques.
+
+### Actualización desde 2.0.x
+
+Hacé una copia del mundo, conservá tus archivos TOML y reemplazá el JAR en cliente y servidor. En `[corruptor.abilities]`, los valores predeterminados son `abilityRange = 32`, `tunnelRange = 64` y `cloudTicks = 600`. Si tu archivo ya tenía `cloudTicks = 300`, cambialo a `600` para usar la nueva duración base. Con 600 ticks la nube dura **16,5 s en Vanilla, 23,4 s en Avanzado y 30 s en Hardcore y Personalizado**.
+
+En Vanilla, Avanzado y Hardcore, las combinaciones anteriores de radio y Hambre (6 e III, 9 e IV o 16 e IV) pasan a 32 bloques y Hambre IV. Personalizado conserva los ajustes guardados.
+
+<details>
+<summary>English · On Your Trail</summary>
+
+The Corruptor exploded and you made it out of the cloud. Why are the zombies behind that wall still coming for you? They can follow your scent. Find water.
+
+### Combat
+
+- **Corruptor.** The explosion forms a skull of smoke and a purple cloud that spreads in 0.7 seconds. Gas follows the terrain, sinks into craters and turns corners. It reaches up to 32 blocks in the open and travels up to 64 blocks through passages five blocks wide or narrower.
+- **Inside the cloud.** The gas no longer applies Slowness. Smoke drifts across your screen and the hiss fades as the gas clears. The gas refreshes Hunger IV and other penalties on Survival players and passive mobs. Hostile mobs are immune to the gas.
+- **Terrain.** The Corruptor now leaves blocks intact by default. If your existing configuration allows block damage, set `terrainDamage = false` under `[corruptor.abilities]` to protect them.
+- **Corruptor’s Scent.** Enemies can track you from up to 100 blocks away, even without line of sight. Enter water to wash off the scent. Milk won’t remove it. Nearby enemies can still spot you normally.
+- **Antidote and Tainted Ground** now track actual gas exposure, including the far end of a tunnel and shelter behind a sealed wall.
+- **Hunter.** After losing sight of you, it can sniff out footprints left in the last three seconds within 16 blocks. Each attempt has a 35% chance of picking up a trail. Sneak away to stop leaving tracks.
+- **Tempest.** Each strike deals 3 hearts of damage before protection. Within 5 blocks and without cover, the final strike adds to the explosion damage. With variant AI enabled, the Tempest keeps attempting sideways jumps even after reaching five charges.
+
+### Bestiary and rewards
+
+- Stats, Abilities, Habitat and Journal share a row of icons. The active tab expands. Bookmarks, progress bars and encounter history are easier to read.
+- Statistics shows kills and deaths in separate columns. Undiscovered names stay hidden. Study a variant to reveal its counts.
+- **Claim reward** is on the achievement page. You can replace your diploma, painting, disc and each trophy **7 in-game days** after you last claimed or replaced that item. Leave a free slot and make sure you aren’t carrying it. Experience and materials are awarded only once.
+- To earn the diploma, study every enabled variant and open **Achievements → Discovery → Explosives Expert**.
+
+### Wiki
+
+- **Settings** now has four tabs. Use **Profiles** to compare difficulty and copy a command. **In game** separates local visuals and audio from world settings. **Commands** lets you search by action or variant. **Files** brings together the TOML generator and file locations.
+- The generator now covers the Corruptor’s gas radius, tunnel range and duration. Switching tabs preserves your selection and the values you’re testing.
+- All eleven variants have videos in their preferred biomes. See the Demolisher’s crater in the Badlands and watch the Singularity grow, emit gravity waves and collapse in the Windswept Gravelly Hills.
+- The book guide includes new Growth screenshots in Spanish and English. The Bulwark test compares two shields against a Stalker at three blocks.
+
+### Upgrading from 2.0.x
+
+Back up your world, keep your TOML files and replace the JAR on both client and server. The defaults under `[corruptor.abilities]` are `abilityRange = 32`, `tunnelRange = 64` and `cloudTicks = 600`. If your file already contains `cloudTicks = 300`, change it to `600` to use the new base duration. At 600 ticks the cloud lasts **16.5 s on Vanilla, 23.4 s on Advanced and 30 s on Hardcore and Custom**.
+
+On Vanilla, Advanced and Hardcore, previous radius and Hunger combinations (6 and III, 9 and IV or 16 and IV) become 32 blocks and Hunger IV. Custom keeps your saved settings.
+
+</details>
 
 ## 2.0.2 — Bestiario adaptable
 

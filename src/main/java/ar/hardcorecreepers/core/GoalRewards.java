@@ -28,13 +28,22 @@ final class GoalRewards {
         return trident;
     }
 
+    static ItemStack collectible(ServerPlayer player, int id, CompoundTag award) {
+        return switch (id) {
+            case 7 -> Diploma.create(award);
+            case 38 -> Collectibles.DISC.toStack();
+            case 39 -> Collectibles.painting();
+            default -> Trophies.prize(player, id);
+        };
+    }
+
     private static List<ItemStack> items(ServerPlayer player, int id, CompoundTag award) {
         if (award.getBoolean("trophyPending")) return List.of(Trophies.prize(player, id));
         if (!award.getBoolean("items")) return List.of();
         return switch (id) {
             case 5, 20 -> List.of(new ItemStack(Items.EMERALD, 8));
             case 6 -> List.of(new ItemStack(Items.CREEPER_HEAD));
-            case 7 -> List.of(Diploma.create(award));
+            case 7, 38, 39 -> List.of(collectible(player, id, award));
             case 9 -> List.of(new ItemStack(Items.GUNPOWDER, 16));
             case 10 -> List.of(new ItemStack(Items.GUNPOWDER, 32));
             case 11 -> List.of(new ItemStack(Items.EMERALD, 16));
@@ -50,8 +59,6 @@ final class GoalRewards {
             case 25 -> List.of(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(
                 player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FEATHER_FALLING), 4)));
             case 27 -> List.of(new ItemStack(Items.EMERALD, 24));
-            case 38 -> List.of(Collectibles.DISC.toStack());
-            case 39 -> List.of(Collectibles.painting());
             case 42 -> List.of(new ItemStack(Items.ENDER_PEARL, 16));
             case 43 -> List.of(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
             case 40 -> List.of(Trophies.prize(player, 40), new ItemStack(Items.NETHER_STAR));

@@ -84,7 +84,7 @@ El fallback del datapack consulta el objetivo de IA a menos de 3 bloques y escri
 
 ### Alcance y destrucción
 
-El Acechador conserva la explosión de potencia 4 para el daño a entidades. Solo puede romper bloques cuyo centro esté a 2,5 bloques o menos del punto de detonación. Flashbang conserva todos los bloques.
+El Acechador conserva la explosión de potencia 4 para el daño a entidades. Solo puede romper bloques cuyo centro esté a 2,5 bloques o menos del punto de detonación. Flashbang conserva todos los bloques. El Corruptor los conserva por defecto y permite activar la rotura de bloques en su configuración.
 
 Minecraft puede generar una nube de poción cuando detona un creeper con efectos activos. En los creepers administrados, esa nube deja de mostrar los remolinos vanilla. El polvo morado del Corruptor se genera por separado y sigue marcando su área.
 
@@ -155,7 +155,8 @@ El datapack refresca Lentitud con duración breve: al salir o alejarse puede tar
 ### Cazador
 
 - Nombre y contorno rojos, partículas de ira.
-- Con IA por variante necesita ver al jugador para detectarlo (80 bloques de alcance base). Si lo pierde de vista, busca la última posición observada durante 5 segundos de base. Al recuperar el contacto visual, vuelve a perseguirlo.
+- Con IA por variante y sin Olor, necesita ver al jugador para detectarlo (80 bloques de alcance base). Si lo pierde de vista, busca la última posición observada durante 5 segundos de base. Al recuperar el contacto visual, vuelve a perseguirlo.
+- Puede olfatear hasta dos veces. Cada intento tiene un 35 % de probabilidad de seguir una huella alcanzable de los últimos 3 segundos en un radio de 16 bloques. Una pista puede prolongar la búsqueda hasta 5 segundos, sin superar el doble del tiempo base. Moverse agachado evita dejar huellas.
 - El jugador detectado ve una distorsión breve en el nombre del Cazador y el aviso **TE VIO** durante 26 ticks. Hay una pausa mínima de 3 segundos entre avisos para evitar repeticiones al asomarse o al aparecer varios cazadores.
 - Velocidad base 0,4375.
 - Aceleración adicional del 30% respecto a su velocidad habitual durante 3 segundos; recarga de 12 segundos.
@@ -188,15 +189,16 @@ El datapack refresca Lentitud con duración breve: al salir o alejarse puede tar
 
 - Nombre violeta y partículas de poción/corrupción.
 - Resiste/elimina veneno periódicamente.
-- Al explotar produce una nube de radio 6 bloques durante 15 segundos.
+- Al explotar, el humo se expande desde el centro durante 14 ticks (0,7 segundos). Recorre hasta 32 bloques al aire libre y hasta 64 en pasos de hasta cinco bloques de ancho entre paredes opuestas. El recorrido sigue el terreno y cuenta las curvas. El olor y las penalizaciones avanzan con el humo. La duración base de 30 segundos se ajusta según el perfil.
 - No crear la nube si el jugador lo mata antes de la explosión.
-- La nube renueva sus efectos mientras el jugador permanezca dentro.
+- La nube renueva los efectos en jugadores de supervivencia y criaturas pacíficas. Los enemigos son inmunes al gas.
+- El humo sigue el relieve y se levanta en estelas violetas. La nube conserva un centro opaco que tapa la vista desde afuera, incluso desde arriba. Desde el centro se ven el suelo y las criaturas cercanas. Al final las bocanadas se levantan y se disipan desde los bordes hacia adentro. El Corruptor conserva el siseo de la mecha. El siseo de la nube baja durante el último tercio. En primera persona el humo cubre el borde inferior y pequeñas bocanadas cruzan el centro y se desvanecen detrás de la interfaz.
+- El olor marca al jugador hasta que entra en agua. La leche conserva la marca. Los enemigos con IA de objetivos pueden rastrearlo sin verlo hasta a 100 bloques. Al lavarse, el jugador deja de atraerlos por el olor, aunque pueden seguir atacando dentro de su alcance normal.
 
 | Efecto | Nivel | Duración por aplicación |
 |---|---:|---:|
-| Lentitud | IV | 8 s |
 | Debilidad | III | 15 s |
-| Hambre | III | 15 s |
+| Hambre | IV | 15 s |
 | Náuseas | I | 8 s |
 | Wither | II | 5 s |
 
@@ -208,7 +210,7 @@ El prototipo identifica la nube vanilla con un efecto marcador de suerte de ampl
 - 50% de resistencia al empuje.
 - Su explosión aplica Lentitud III 6 s y Oscuridad 8 s a quien reciba el impacto.
 - Los rayos usan las entidades visuales de Minecraft junto con las partículas del Tempestad.
-- Durante la persecución, con un jugador como objetivo a 20 bloques o menos, cae un rayo sobre el Tempestad y cinco en un círculo de radio 3,5. Los seis salen en el mismo tick. Con la IA por variante, la primera carga llega tras 8 ticks y las siguientes cada 80 ticks por defecto (configurable de 60 a 100 en pasos de 20). Cada ráfaga permite un salto lateral de 5 bloques con desaparición breve. Al completar cinco cargas continúan las ráfagas y los intentos de salto, alternando el lado preferido sin sumar velocidad ni daño eléctrico. En modo clásico el intervalo baja de 48 a 13 ticks en tramos de 7 ticks y no hay saltos.
+- Durante la persecución, con un jugador como objetivo a 20 bloques o menos, cae un rayo sobre el Tempestad y cinco en un círculo de radio 3,5. Los seis salen en el mismo tick. Con la IA por variante, la primera carga llega tras 8 ticks y las siguientes cada 80 ticks por defecto (configurable de 60 a 100 en pasos de 20). Cada ráfaga permite un salto lateral de 5 bloques con desaparición breve. Al completar cinco cargas continúan las ráfagas y los intentos de salto, alternando el lado preferido sin sumar más velocidad. En modo clásico el intervalo baja de 48 a 13 ticks en tramos de 7 ticks y no hay saltos.
 - El primer encendido usa la mecha configurada. Las cuatro reactivaciones siguientes del mismo Tempestad restan 10 ticks cada una hasta un mínimo de 40 ticks. Si el archivo define una mecha inferior, se respeta. Los 100 ticks sin perseguir a un jugador a 20 bloques o menos y con la mecha apagada reinician las activaciones.
 - Al reactivar una mecha parcialmente descargada, se conserva el menor tiempo entre el que quedaba y la nueva duración máxima, dejando al menos 10 ticks de aviso si la configuración lo permite. La bocanada de humo indica progreso cero y no borra la penalización. La mecha se guarda sin recortes en el NBT.
 - Un rayo anuncia cada activación. El tiempo que queda decide el intervalo hasta el siguiente rayo. Con más de 60 ticks son 10 ticks, por encima de 42 son 6, por encima de 22 son 4 y en el tramo final son 2. Con 40 ticks se oyen primero intervalos de 0,2 segundos y luego de 0,1.
@@ -218,7 +220,7 @@ El prototipo identifica la nube vanilla con un efecto marcador de suerte de ampl
 - Los rayos centrales y los de la mecha conservan los sonidos de tridente y trueno de Minecraft. Los rayos de los anillos son silenciosos y la detonación usa el sonido normal del creeper.
 - Las pruebas aisladas de daño pueden suprimir rayos y debuffs para medir únicamente la explosión.
 
-Cuando el rayo central de persecución agrega una carga de velocidad, se aplica una sola descarga de 1 punto de daño eléctrico base a cada jugador visible a 5 bloques o menos, salvo creativo y espectador. Los rayos siguen siendo visuales para evitar incendios, transformaciones de criaturas e interacciones con pararrayos o cobre. Los anillos, la mecha y los rayos posteriores al tope de velocidad no causan este daño.
+Cada descarga de persecución causa 6 PV (3 corazones antes de la protección) a jugadores visibles a 5 bloques o menos, incluso después de alcanzar la velocidad máxima. Solo las nuevas cargas cuentan para Pararrayos. Cada rayo de la mecha alcanza a jugadores visibles a 1,5 bloques o menos de su impacto. El anillo final suma una descarga de 6 PV al daño de la explosión dentro de los 5 bloques. Se comprueba la cobertura antes del impacto. Los rayos no provocan incendios ni transformaciones y no dañan a jugadores en creativo o espectador.
 
 El Core gestiona las descargas, la mecha real y la sobrecarga del Tempestad. El fallback del datapack usa partículas cuando el Core está ausente. Quedan por comprobar posibles reacciones a los rayos de otros mods del modpack.
 

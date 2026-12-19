@@ -82,7 +82,7 @@ function render(){
  if(page==='dias')setupSpawnPreview(updateDay)
  if(page==='mob'){setupSpawnPreview(()=>updateDetail(mob));setupAccordions()}
  if(page==='logros')setupGoals()
- if(page==='config')setupProfiles()
+ if(page==='config')setupSettings()
  if(page==='libro')setupBook()
  if(page==='instalar')setupInstall()
  if($('.panorama'))stopLandscape=animateBanner($('.panorama'),page)

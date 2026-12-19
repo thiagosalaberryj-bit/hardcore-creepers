@@ -3,12 +3,19 @@ package ar.hardcorecreepers.core;
 /** Day one begins at tick zero. Interpolate between design milestones, never real time. */
 final class WorldDays {
     static final int LENGTH = 24000;
+    static final long WEEK = 7L * LENGTH;
     private static final int[][] DIFFICULTY = {
         {1,0}, {5,10}, {10,25}, {15,40}, {20,55}, {30,75}, {50,100}, {75,150}, {100,200}, {150,250}
     };
     private static final int[][] SPECIALS = {
         {1,0}, {2,0}, {3,7}, {6,20}, {21,50}, {30,72}, {50,91}
     };
+
+    static int replacementDays(long now, long next, long earnedDay) {
+        // Older saves recorded the day of the achievement but not its payout time.
+        if (next == 0) next = (earnedDay - 1) * LENGTH + WEEK;
+        return (int) Math.ceilDiv(Math.max(0, next - now), LENGTH);
+    }
 
     static int unlock(String variant) {
         return switch (variant) {

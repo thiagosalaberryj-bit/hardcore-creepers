@@ -91,6 +91,14 @@ public enum Balance {
 
     void tune(String id, CompoundTag stats, CompoundTag abilities) {
         if (this == CUSTOM) return;
+        // Migrate previous defaults only in preset worlds.
+        if (id.equals("corruptor")) {
+            int range = abilities.getInt("range"), hunger = abilities.getInt("hungerAmplifier");
+            if ((range == 6 && hunger == 2) || ((range == 9 || range == 16) && hunger == 3)) {
+                abilities.putInt("range", CombatSettings.GAS_RADIUS);
+                abilities.putInt("hungerAmplifier", 3);
+            }
+        }
         stats.putDouble("maxHealth", Math.max(1, Math.round(stats.getDouble("maxHealth") * hp(id) * 100) / 100.0));
         stats.putInt("damagePercent", (int)Math.round(stats.getInt("damagePercent") * damage(id)));
         if (this != HARDCORE) {

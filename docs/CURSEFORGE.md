@@ -1,11 +1,11 @@
 # Hardcore Creepers
-**2.0.2 · Adaptive Bestiary · Minecraft Java 1.21.1 · NeoForge · Java 21**
+**2.1.0 · On Your Trail / Tras tu rastro · Minecraft Java 1.21.1 · NeoForge · Java 21**
 
 [English wiki](https://hardcore-creepers-wiki.vercel.app/en/) · [Wiki en español](https://hardcore-creepers-wiki.vercel.app/) · [GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers)
 
 ## English
 
-**New in 2.0.2** · The bestiary, shared goals and museum now adapt automatically to enabled variants. Re-enable a variant to bring back its history and pending rewards. [Preview achievements](https://hardcore-creepers-wiki.vercel.app/en/logros/).
+**2.1.0 · On Your Trail** · The Hunter follows footprints. The Corruptor leaves a scent that attracts enemies through walls. The Tempest’s final strike adds to its blast. [Explore the redesigned bestiary](https://hardcore-creepers-wiki.vercel.app/en/libro/).
 
 A heartbeat quickens underground. Gold sparks drift between the spruce trees. A hiss is only one of the ways you’ll know a creeper is nearby.
 
@@ -35,10 +35,10 @@ Sleeping advances the calendar. These are the earliest days each variant can app
 | ![Demolisher](https://hardcore-creepers-wiki.vercel.app/media/demoledor.png) | **Demolisher** · 6 | A heartbeat speeds up as it gets closer. Get clear before the explosion launches you. |
 | ![Flashbang](https://hardcore-creepers-wiki.vercel.app/media/flashbang.png) | **Flashbang** · 8 | Hear a beep in the snow? Find cover. The flash blinds you but leaves blocks intact. |
 | ![Kamikaze](https://hardcore-creepers-wiki.vercel.app/media/kamikaze.png) | **Kamikaze** · 10 | Dodge its burning trail. Sidestep at the warning sound or take it down before it lands. |
-| ![Hunter](https://hardcore-creepers-wiki.vercel.app/media/cazador.png) | **Hunter** · 12 | A growl signals its charge. When you hide, it searches your last known position. |
-| ![Corruptor](https://hardcore-creepers-wiki.vercel.app/media/corruptor.png) | **Corruptor** · 15 | The purple cloud lingers after the blast. Step outside before its effects refresh. |
+| ![Hunter](https://hardcore-creepers-wiki.vercel.app/media/cazador.png) | **Hunter** · 12 | A growl signals its charge. Sneak after breaking line of sight to avoid leaving tracks. |
+| ![Corruptor](https://hardcore-creepers-wiki.vercel.app/media/corruptor.png) | **Corruptor** · 15 | Gas reaches 32 blocks in the open and up to 64 in narrow tunnels. Wash off the scent in water or enemies can track you from 100 blocks away. |
 | ![Phantom Creeper](https://hardcore-creepers-wiki.vercel.app/media/fantasma.png) | **Phantom Creeper** · 18 | Follow the blue flames to track it even when it turns invisible. |
-| ![Tempest](https://hardcore-creepers-wiki.vercel.app/media/tempestad.png) | **Tempest** · 21 | Electrical charges increase its speed. Repeated activations shorten the four-second fuse down to two seconds. |
+| ![Tempest](https://hardcore-creepers-wiki.vercel.app/media/tempestad.png) | **Tempest** · 21 | Each strike deals 3 hearts before protection. Take cover or move more than 5 blocks away to avoid the final strike. |
 | ![Singularity](https://hardcore-creepers-wiki.vercel.app/media/singularidad.png) | **Singularity** · 24 | A tiny creeper grows as it pulls you into a spiral. Break line of sight or escape with an ender pearl before the core collapses. |
 
 [Compare variants and watch all 11 explosions](https://hardcore-creepers-wiki.vercel.app/en/bestiario/)
@@ -51,7 +51,7 @@ A raised shield facing the blast blocks all of a normal creeper’s impact and 3
 
 ### 43 achievements and 11 trophies
 
-Claim rewards from the gold bookmark. Each variant has a trophy you can display. Look at the statue or its plaque to see the owner and their kill count.
+Open an achievement under the gold bookmark to claim its reward. Each collectible can be replaced after 7 in-game days. Each variant has a trophy you can display. Look at the statue or its plaque to see the owner and their kill count.
 
 Three secret achievements start with a hint. One rewards you with the **Punto de fuga** music disc. The other two are yours to discover.
 
@@ -75,7 +75,7 @@ Back up your world before updating. Your profile and elapsed time carry over, so
 
 ## Español
 
-**Novedades de la 2.0.2** · El bestiario, los logros compartidos y el museo se adaptan automáticamente a las variantes habilitadas. Al reactivar una variante recuperás su historial y sus premios pendientes. [Probá el simulador de logros](https://hardcore-creepers-wiki.vercel.app/es/logros/).
+**2.1.0 · Tras tu rastro** · El Cazador sigue pisadas. El Corruptor deja un olor que atrae enemigos detrás de paredes. La descarga final del Tempestad se suma a la explosión. [Explorá el bestiario renovado](https://hardcore-creepers-wiki.vercel.app/es/libro/).
 
 Un latido se acelera bajo tierra. Entre los abetos aparecen chispas doradas. El siseo es solo una de las señales de que hay un creeper cerca.
 
@@ -105,10 +105,10 @@ Dormir adelanta el calendario. La tabla indica el primer día en que puede apare
 | ![Demoledor](https://hardcore-creepers-wiki.vercel.app/media/demoledor.png) | **Demoledor** · 6 | El latido se acelera con cada paso. Alejate antes de que su explosión te lance por el aire. |
 | ![Flashbang](https://hardcore-creepers-wiki.vercel.app/media/flashbang.png) | **Flashbang** · 8 | Si escuchás un pitido en la nieve, buscá cobertura. El destello te deja sin visión y el terreno queda intacto. |
 | ![Kamikaze](https://hardcore-creepers-wiki.vercel.app/media/kamikaze.png) | **Kamikaze** · 10 | Evitá la estela de fuego. Al oír el aviso, corré de costado o derrotalo en el aire. |
-| ![Cazador](https://hardcore-creepers-wiki.vercel.app/media/cazador.png) | **Cazador** · 12 | Un gruñido anuncia su carrera. Si te escondés, revisa el último lugar donde te vio. |
-| ![Corruptor](https://hardcore-creepers-wiki.vercel.app/media/corruptor.png) | **Corruptor** · 15 | La nube violeta permanece después de la explosión. Salí de ella para que sus efectos no se renueven. |
+| ![Cazador](https://hardcore-creepers-wiki.vercel.app/media/cazador.png) | **Cazador** · 12 | Un gruñido anuncia su carrera. Al perderte de vista puede seguir tus pisadas. Alejate agachado. |
+| ![Corruptor](https://hardcore-creepers-wiki.vercel.app/media/corruptor.png) | **Corruptor** · 15 | El gas llega a 32 bloques al aire libre y hasta 64 en túneles angostos. Lavá el olor en agua o los enemigos podrán rastrearte a 100 bloques. |
 | ![Fantasma](https://hardcore-creepers-wiki.vercel.app/media/fantasma.png) | **Fantasma** · 18 | Seguí las llamas azules. Marcan su posición incluso cuando se vuelve invisible. |
-| ![Tempestad](https://hardcore-creepers-wiki.vercel.app/media/tempestad.png) | **Tempestad** · 21 | Las cargas eléctricas lo aceleran. Cada reactivación seguida acorta su mecha de cuatro segundos hasta un mínimo de dos. |
+| ![Tempestad](https://hardcore-creepers-wiki.vercel.app/media/tempestad.png) | **Tempestad** · 21 | Cada descarga inflige 3 corazones antes de la protección. Buscá cobertura o alejate más de 5 bloques para evitar la última descarga. |
 | ![Singularidad](https://hardcore-creepers-wiki.vercel.app/media/singularidad.png) | **Singularidad** · 24 | Empieza diminuto y crece mientras te atrae en espiral. Cortá la línea de visión o escapá con una perla de ender antes del colapso. |
 
 [Compará las variantes y mirá las once explosiones](https://hardcore-creepers-wiki.vercel.app/es/bestiario/)
@@ -121,7 +121,7 @@ De frente, el escudo bloquea todo el impacto de un creeper normal y el 30 % del 
 
 ### 43 logros y 11 trofeos
 
-Cobrá tus recompensas desde el marcador dorado. Cada variante tiene un trofeo que podés exhibir. Apuntá a la estatua o a su placa para ver el nombre del dueño y su contador de bajas.
+Abrí el logro desde el marcador dorado para cobrar tu premio. Cada coleccionable se puede reponer pasados 7 días del mundo. Cada variante tiene un trofeo que podés exhibir. Apuntá a la estatua o a su placa para ver el nombre del dueño y su contador de bajas.
 
 Tres logros secretos empiezan con una pista. Uno te da el disco **«Punto de fuga»**. Los otros dos te toca descubrirlos jugando.
 

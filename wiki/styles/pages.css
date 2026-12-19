@@ -46,6 +46,8 @@ input::placeholder{color:#746954}
 :is(.choices,.ticks) button:hover{background:#fff2c9}
 :is(.choices,.ticks) button[aria-pressed=true]{color:white;background:var(--accent,#4d8229);text-shadow:2px 2px #251b16}
 .choices{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+#preview-choices,.bookmarks .choices{display:flex;flex-wrap:wrap}
+#preview-choices button,.bookmarks .choices button{flex:1 0 auto}
 .health{font:32px/1 var(--display);margin-top:22px}
 .health span,.caption small span{color:#c12c24}
 .command{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;background:#302820;padding:12px 16px}

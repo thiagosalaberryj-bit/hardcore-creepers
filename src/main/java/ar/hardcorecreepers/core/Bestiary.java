@@ -96,7 +96,7 @@ public final class Bestiary extends Item {
         @Override public Type<Refresh> type() { return TYPE; }
     }
 
-    public static final int REPRINT = -7;
+    // Negative goal ids request just the collectible, never the original payout.
     private record Claim(int id) implements CustomPacketPayload {
         static final Type<Claim> TYPE = new Type<>(ResourceLocation.parse("hc5core:claim_goal"));
         @Override public Type<Claim> type() { return TYPE; }
@@ -106,11 +106,11 @@ public final class Bestiary extends Item {
         var registrar = event.registrar("3");
         registrar.playToServer(Claim.TYPE, ByteBufCodecs.VAR_INT.map(Claim::new, Claim::id), (request, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer player) || !player.isHolding(BOOK.get())
-                || (request.id() != REPRINT && (request.id() < 1 || request.id() > GoalSettings.COUNT))) return;
+                || request.id() == 0 || request.id() < -GoalSettings.COUNT || request.id() > GoalSettings.COUNT) return;
             int tick = player.server.getTickCount();
             if (tick - lastClaim.getOrDefault(player, -10) < 3) return;
             lastClaim.put(player, tick);
-            boolean paid = request.id() == REPRINT ? BestiaryGoals.reprint(player)
+            boolean paid = request.id() < 0 ? BestiaryGoals.replace(player, -request.id())
                 : BestiaryGoals.claim(player, request.id(), false);
             var data = snapshot(player);
             if (!paid) data.putInt("failed", request.id());
@@ -183,13 +183,20 @@ public final class Bestiary extends Item {
         }
     }
 
-    // Keep lightning damage source-less for combat and Improved Mobs, but distinguish a pursuit charge.
+    // Distinguish Tempestad from natural lightning without making it a melee hit.
     private static final class StormHit extends DamageSource {
         StormHit(Creeper storm) { super(storm.damageSources().lightningBolt().typeHolder()); }
     }
 
-    public static void stormHit(ServerPlayer victim, Creeper storm) {
-        if (victim.hurt(new StormHit(storm), 1.0f)) SurvivalChallenges.struck(victim, storm);
+    public static void stormHit(ServerPlayer victim, Creeper storm, boolean newCharge) {
+        // A bolt must neither erase the blast's damage nor be absorbed by its hurt cooldown.
+        int cooldown = victim.invulnerableTime;
+        try {
+            victim.invulnerableTime = 0;
+            if (victim.hurt(new StormHit(storm), 6f) && newCharge) SurvivalChallenges.struck(victim, storm);
+        } finally {
+            victim.invulnerableTime = cooldown;
+        }
     }
 
     private static void effect(MobEffectEvent.Added event) {

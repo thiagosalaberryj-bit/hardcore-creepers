@@ -8,9 +8,9 @@ import net.minecraft.network.chat.Component;
 /** The same three bookmarks fit along the top edge on narrow screens. */
 final class BookRibbon extends Button {
     enum Section {
-        GUIDE("guide", 0xff346540, new int[]{0x00,0x77,0x77,0x77,0x77,0x77,0x08}),
+        GUIDE("guide", 0xff346540, new int[]{0xff,0x99,0x99,0xe7,0xc3,0xc3,0xdb,0xff}),
         GOALS("goals", 0xffae6c14, new int[]{0x3e,0x7f,0x55,0x3e,0x08,0x08,0x3e}),
-        RECORD("record", 0xff96372b, new int[]{0x03,0x03,0x1b,0x1b,0x7b,0x7b,0x7b});
+        RECORD("record", 0xff96372b, new int[]{0x01,0x01,0x05,0x15,0x15,0x55,0x55});
 
         final Component title;
         final int color;
@@ -43,11 +43,12 @@ final class BookRibbon extends Button {
         g.fill(x + 1, y + 1, x + w - 1, y + 3, 0x40ffffff);
         g.fill(x + 1, y + h - 3, x + w - 1, y + h - 1, 0x40000000);
         int scale = h > 16 ? 2 : 1;
-        for (int row = 0; row < 7; row++) {
-            for (int col = 0; col < 7; col++) {
-                if ((section.icon[row] & (64 >> col)) == 0) continue;
-                int u = x + (w - 7 * scale) / 2 + col * scale;
-                int v = y + (h - 7 * scale) / 2 + row * scale;
+        int size = section.icon.length;
+        for (int row = 0; row < size; row++) {
+            for (int col = 0; col < size; col++) {
+                if ((section.icon[row] & (1 << (size - col - 1))) == 0) continue;
+                int u = x + (w - size * scale) / 2 + col * scale;
+                int v = y + (h - size * scale) / 2 + row * scale;
                 g.fill(u, v, u + scale, v + scale, highlight ? 0xfffff5c9 : 0xffedcf91);
             }
         }

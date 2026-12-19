@@ -12,15 +12,18 @@ function book(){
  <aside>${t('El índice y el diario muestran las variantes habilitadas. Las de días futuros siguen en el índice con un candado. Desactivar una variante oculta su ficha sin borrar tus datos.','The index and journal show enabled variants. A lock marks a variant that unlocks later. Disabling one hides its page and keeps your records.')}</aside>
  <h2>${t('Los tres marcadores','Three bookmarks')}</h2>
  <div class="panel bookmarks">
- <div class="choices">${[t('Fichas','Entries'),t('Logros','Goals'),t('Diario','Journal')].map((label,i)=>`<button data-mark="${i}" aria-controls="bookmark">${label}</button>`).join('')}</div>
+ <div class="choices">${[t('Bestiario','Bestiary'),t('Logros','Achievements'),t('Estadísticas','Statistics')].map((label,i)=>`<button data-mark="${i}" aria-controls="bookmark">${label}</button>`).join('')}</div>
  <div id="bookmark" aria-live="polite"></div>
  </div>
  <p class="note">${t('En el juego, usá las flechas para pasar de página, Inicio para el índice y Esc para cerrar.','In game, use the arrow keys to turn pages, Home for the index and Esc to close.')}</p>
- ${img('indice',t('Índice del libro','In-game index in Spanish'),'screen')}
+ <div id="bookmark-screen"></div>
  <h2>${t('Cómo completar una ficha','Completing an entry')}</h2>
  <ol>${(lang==='es'?['Antes del día de desbloqueo vas a ver un candado. Después aparece la silueta.','Mirá al creeper visible a 32 bloques o menos, sin obstáculos, para identificarlo.','Con la primera baja se revelan atributos, habilidades, hábitat y consejos. En Atributos → Progresión, tocá el perfil y usá los botones de día para comparar sin modificar tu mundo. Compará el daño estimado a 3, 5 y 8 bloques según tu equipo. Si llevás un escudo en la mano, la ficha incluye el bloqueo frontal y el nivel de Baluarte.','Con tres bajas se completa el estudio y se abre el desafío. Si perdés el libro, fabricá otro. El servidor conserva tu diario.']:['A lock marks future unlocks. Once eligible, each unknown variant has a silhouette.','Look directly at a visible creeper within 32 blocks with a clear line of sight.','The first kill reveals attributes, abilities, habitat and tips. In Stats → Growth, click the profile and use the day buttons to preview changes without editing your world. Compare estimated damage at 3, 5 and 8 blocks with your equipment. Holding a shield includes frontal blocking and its Bulwark level.','Three kills complete the study and open the challenge. If you lose the book, craft another one. Your journal stays on the server.']).map(s=>`<li>${s}</li>`).join('')}</ol>
  <div class="choices" id="preview-choices">
  <button data-shot="atributos">${t('Atributos','Stats')}</button>
+ <button data-shot="habilidades">${t('Habilidades','Abilities')}</button>
+ <button data-shot="habitat">${t('Hábitat','Habitat')}</button>
+ <button data-shot="diario">${t('Diario','Journal')}</button>
  <button data-shot="progresion">${t('Progresión','Growth')}</button>
  </div>
  <div id="book-screen"></div>
@@ -35,7 +38,8 @@ function book(){
  }).join('')}</figcaption>
  </figure>
  <h3>${t('Diploma de maestría','Mastery diploma')}</h3>
- <p>${t('Al completar «Experto en explosivos» podés colgar tu diploma en la pared. Si lo perdés, abrí el libro y elegí Logros → Descubrimiento → Experto en explosivos → Reponer diploma. Dejá un espacio libre en el inventario. La reposición no vuelve a dar niveles.','Complete the Explosives Expert achievement to earn a diploma you can hang on the wall. If you lose it, open Goals → Discovery → goal 7 → Replace diploma. Leave a free inventory slot. Replacing it does not award more levels.')}</p>
+ <p>${t('Estudiá todas las variantes habilitadas y abrí Logros → Descubrimiento → Experto en explosivos. Ahí podés cobrar tu diploma para colgarlo en la pared. Si lo perdés, volvé al mismo logro y elegí Reponer diploma.','Study every enabled variant and open Achievements → Discovery → Explosives Expert. Claim your diploma and hang it on a wall. If you lose it, return to that achievement and select Replace diploma.')}</p>
+ <p>${t('Cada diploma, cuadro, disco o trofeo se puede reponer cada 7 días del mundo desde el último cobro o reposición. Dejá un espacio libre y asegurate de no tener la pieza encima. Los niveles y materiales se entregan una sola vez.','Each diploma, painting, disc or trophy can be replaced every 7 in-game days after claiming or replacing it. Leave a free slot and make sure you aren’t carrying the item. Levels and materials are only awarded once.')}</p>
  ${img('diploma-sala',t('Diploma de maestría en la biblioteca','Mastery diploma in the library'),'screen')}
  <h3>${t('Recompensas secretas','Secret rewards')}</h3>
  <p>${t('Una de las tres recompensas secretas es el disco <strong>«Punto de fuga»</strong>. Las otras dos te toca descubrirlas jugando.','One of the three secret rewards is the <strong>“Punto de fuga”</strong> music disc. You’ll have to discover the other two in game.')}</p>
@@ -46,31 +50,39 @@ function book(){
 function setupBook(){
  setupBulwark()
  const shots=document.querySelectorAll('[data-shot]')
+ const screenshot=id=>id+t('','-en')
  function preview(button){
   for(const b of shots)pressed(b,b===button)
-  $('#book-screen').innerHTML=img(button.dataset.shot+'-tempestad',button.textContent+' · '+entries.tempestad[0]+t(' en Hardcore, día 150',' on Hardcore, day 150 (Spanish)'),'screen')
+  const id=button.dataset.shot
+  $('#book-screen').innerHTML=id==='progresion'
+   ?img(screenshot('progresion-tempestad'),button.textContent+' · '+entries.tempestad[0]+t(' en Hardcore, día 150',' on Hardcore, day 150'),'screen')
+   :img(screenshot(id),button.textContent,'screen')
  }
  for(const b of shots)b.onclick=()=>preview(b)
- preview(shots[1])
+ preview(shots[0])
  const marks=document.querySelectorAll('[data-mark]')
  const content=[
   [t('El marcador verde abre las fichas y el resumen del mundo. Ahí ves el día, el perfil, la dificultad, Improved Mobs y el próximo desbloqueo.','Green opens entries and the world overview with day, profile, difficulty, Improved Mobs status and the next unlock.'),'bestiario',t('Explorar variantes','Browse variants')],
-  [t('El marcador dorado muestra los logros. Dejá espacio en el inventario y elegí Cobrar para recibir tu recompensa.','Gold shows achievements. Leave space in your inventory and select Claim to collect your reward.'),'logros',t('Ver los logros','See achievements')],
-  [t('El marcador rojo lleva tu cuenta personal de bajas, muertes y encuentros. El servidor conserva el registro aunque pierdas el libro.','Red tracks your personal kills, deaths and encounters. The server keeps your records even if you lose the book.')]
+  [t('El marcador dorado muestra los logros. Dejá espacio en el inventario y elegí Cobrar premio en la página del logro.','Gold shows achievements. Leave space in your inventory and select Claim reward on the achievement page.'),'logros',t('Ver los logros','See achievements')],
+  [t('El marcador rojo lleva tu cuenta personal de bajas, muertes y encuentros. Las bajas y muertes se muestran en columnas separadas al estudiar cada variante. Los nombres sin descubrir aparecen como ?????.','Red tracks your personal kills, deaths and encounters. Studying a variant reveals its kills and deaths in separate columns. Undiscovered names appear as ?????.')]
  ]
  function openMark(i){
   marks.forEach((mark,n)=>pressed(mark,i===n))
   const [copy,page,label]=content[i]
+  $('#bookmark-screen').innerHTML=img(screenshot(['indice','premio','estadisticas'][i]),marks[i].textContent,'screen')
   $('#bookmark').innerHTML=ribbon(i)+`<div><p>${copy}</p>${page?link(page,label+icon('arrow'),'plain'):''}</div>`
  }
  marks.forEach((button,i)=>button.onclick=()=>openMark(i))
  openMark(0)
 }
 function ribbon(i){
- const path=guide.ribbons[i].flatMap((bits,y)=>Array.from({length:7},(_,x)=>
-  bits & (64>>x)?`M${x+3} ${y+3}h1v1h-1z`:'')).join('')
- return `<svg aria-hidden="true" class="ribbon" viewBox="0 0 13 17" shape-rendering="crispEdges">
- <path fill="#422b19" d="M0 0h13v17h-2v-1H9v-1H7v-1H6v1H4v1H2v1H0z"/>
- <path fill="${['#346540','#ae6c14','#96372b'][i]}" d="M1 1h11v15h-1v-1H9v-1H7v-1H6v1H4v1H2v1H1z"/>
+ const size=guide.ribbons[i].length
+ // Use an even canvas for the eight-pixel face and an odd one for seven-pixel symbols.
+ const w=size===8?12:13,offset=(w-size)/2
+ const path=guide.ribbons[i].flatMap((bits,y)=>Array.from({length:size},(_,x)=>
+  bits & (1<<(size-1-x))?`M${x+offset} ${y+3}h1v1h-1z`:'')).join('')
+ return `<svg aria-hidden="true" class="ribbon" viewBox="0 0 ${w} 17" shape-rendering="crispEdges">
+ <path fill="#422b19" d="M0 0H${w}v17h-2v-1h-2v-1h-2v-1H6v1H4v1H2v1H0z"/>
+ <path fill="${['#346540','#ae6c14','#96372b'][i]}" d="M1 1H${w-1}v15h-1v-1h-2v-1h-2v-1H6v1H4v1H2v1H1z"/>
  <path fill="#fff5c9" d="${path}"/></svg>`
 }

@@ -67,8 +67,10 @@ public final class Core {
         Diploma.register(modBus);
         Collectibles.register(modBus);
         Flashbang.register(modBus);
+        CorruptorGas.registerContent(modBus);
         Singularity.SOUNDS.register(modBus);
         modBus.addListener(HunterAlert::register);
+        modBus.addListener(CorruptorGas::register);
         modBus.addListener(StormFuseSync::register);
         modBus.addListener(GravityWave::register);
         modBus.addListener(ProfileMenu::register);
@@ -88,6 +90,8 @@ public final class Core {
         bus.addListener(Bulwark::trades);
         bus.addListener(Bulwark::loot);
         bus.addListener(Kamikaze::trailTick);
+        bus.addListener(CorruptorGas::tick);
+        bus.addListener(ScentTargetGoal::join);
         bus.addListener(this::drops);
         bus.addListener(this::mount);
         bus.addListener(this::useItem);
@@ -117,6 +121,13 @@ public final class Core {
 
     public static int stormChargeTicks() {
         return profiles.combat(CreeperBlast.Variant.TEMPESTAD).chargeIntervalSeconds.get() * 20;
+    }
+
+    public static CloudSpread.Range corruptorRange() {
+        // Use the same radius as the lingering cloud, including migrated presets.
+        var effects = profiles.combat(CreeperBlast.Variant.CORRUPTOR).toTag();
+        profiles.balance.tune("corruptor", new net.minecraft.nbt.CompoundTag(), effects);
+        return new CloudSpread.Range(effects.getInt("range"), effects.getInt("tunnelRange"));
     }
 
     static int hunterMemoryTicks() {

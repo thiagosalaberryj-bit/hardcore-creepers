@@ -116,6 +116,7 @@ try{
     assert.match(await p.locator('#variant-odds').textContent(),/^\d+([,.]\d+)?%$/)
     assert.equal(await p.locator('#damage strong').count(),3)
     if(id==='corruptor'){
+     assert.match(await p.locator('#ability').textContent(),/32.*64/)
      const hit=async()=>parseFloat((await p.locator('#damage strong').first().textContent()).replace(',','.'))
      const raw=await hit()
      for(const level of [0,1,2,3,4,5]){
@@ -125,6 +126,7 @@ try{
      await p.locator('#shield').selectOption('-1')
     }
     assert.equal(await p.locator('video').getAttribute('src'),'media/'+id+'.mp4')
+    assert.match(await p.locator('video').locator('..').innerText(),lang==='es'?/Bioma de la grabación/:/Filming location/)
     if(width===1360&&lang==='es')await play('video')
    }
    await go('libro')
@@ -134,6 +136,12 @@ try{
    assert.match(await p.locator('#record-slot + a').textContent(),/43/)
    assert.match(await p.locator('main p strong').last().textContent(),/Punto de fuga/)
    assert.equal(await p.locator('.takes video').count(),2)
+   assert.match(await p.locator('.trial h3').innerText(),lang==='es'?/Acechador/:/Stalker/)
+   assert.match(await p.locator('.trial aside').innerText(),/6[,.]33/)
+   assert.ok(await p.locator('#bookmark .ribbon').evaluate(svg=>{
+    const face=svg.lastElementChild.getBBox(),box=svg.viewBox.baseVal
+    return face.x*2+face.width===box.width && svg.clientWidth%box.width===0
+   }))
    if(width===1360||width===320){
     await p.locator('#find-bulwark').click()
     await p.locator('#trial-play').click()
@@ -144,15 +152,36 @@ try{
     await p.locator('#trial-seek').evaluate(el=>{el.value=3.5;el.dispatchEvent(new Event('input'))})
     assert.ok(await p.locator('.takes video').evaluateAll(vs=>vs.every(v=>v.paused&&v.currentTime===3.5)))
    }
-   assert.ok(await p.locator('[data-shot="progresion"]').isDisabled())
-   await p.locator('[data-shot="atributos"]').click()
-   assert.equal(await p.locator('#book-screen img').getAttribute('src'),'media/atributos-tempestad.png')
+   const suffix=lang==='es'?'':'-en'
+   assert.ok(await p.locator('[data-shot="atributos"]').isDisabled())
+   for(const shot of ['habilidades','habitat','diario','progresion','atributos']){
+    await p.locator('[data-shot="'+shot+'"]').click()
+    await p.locator('#book-screen img').evaluate(image=>image.decode())
+    assert.equal(await p.locator('#book-screen img').getAttribute('src'),'media/'+shot+(shot==='progresion'?'-tempestad':'')+suffix+'.png')
+   }
+   await p.locator('[data-mark="2"]').click()
+   assert.equal(await p.locator('#bookmark-screen img').getAttribute('src'),'media/estadisticas'+suffix+'.png')
    await p.locator('[data-mark="1"]').click()
+   assert.equal(await p.locator('#bookmark-screen img').getAttribute('src'),'media/premio'+suffix+'.png')
+   await p.locator('#bookmark-screen img').evaluate(image=>image.decode())
    assert.ok(await p.locator('[data-mark="1"]').isDisabled())
    assert.equal(await p.locator('#bookmark a').getAttribute('href'),'#'+lang+'/logros')
    await go('config')
+   const settingsPanel=async id=>{
+    assert.equal(await p.locator('.settings [role=tabpanel]:visible').count(),1)
+    assert.ok(await p.locator('#'+id).isVisible())
+    assert.equal(await p.locator('.settings [aria-selected=true]').getAttribute('aria-controls'),id)
+    assert.ok(await p.locator('#'+id).evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   }
+   await settingsPanel('profiles')
+   assert.match(await p.locator('main').textContent(),/tunnelRange = 64[\s\S]*cloudTicks = 600/)
    if(await p.locator('[data-profile="2"]').isEnabled())await p.locator('[data-profile="2"]').click()
    assert.equal(await p.locator('#profile .command code').textContent(),'/hc5_profile hardcore')
+   await p.locator('#tab-profiles').press('ArrowRight')
+   await settingsPanel('accessibility')
+   assert.match(await p.locator('#accessibility').innerText(),/Esc → Mods → Hardcore Creepers/)
+   await p.locator('#tab-commands').click()
+   await settingsPanel('commands')
    assert.equal(await p.locator('#action option').count(),99)
    await p.locator('.manual input').fill('lab/dificultad/250')
    assert.equal(await p.locator('#instruction code').textContent(),'/function hc5:lab/dificultad/250')
@@ -161,6 +190,8 @@ try{
    assert.equal(await p.locator('.manual input').inputValue(),'')
    assert.ok(await p.locator('.manual input').evaluate(el=>el===document.activeElement))
    assert.equal(await p.locator('#action option').count(),99)
+   await p.locator('#tab-files').click()
+   await settingsPanel('files')
    await p.locator('#subject').selectOption('tempestad')
    await p.locator('#setting').selectOption('fuseTicks')
    assert.equal(await p.locator('#toml code').textContent(),'fuseTicks = 80')
@@ -169,16 +200,33 @@ try{
    await p.locator('#amount').fill('60')
    assert.equal(await p.locator('#toml code').textContent(),'fuseTicks = 60')
    await p.locator('#setting').selectOption('abilities.terrainDamage')
+   assert.equal(await p.locator('#toml code').textContent(),'terrainDamage = true')
    await p.locator('#amount').selectOption('false')
    assert.equal(await p.locator('#toml code').textContent(),'terrainDamage = false')
+   await p.locator('#subject').selectOption('corruptor')
+   assert.equal(await p.locator('#toml code').textContent(),'terrainDamage = false')
+   await p.locator('#amount').selectOption('true')
+   assert.equal(await p.locator('#toml code').textContent(),'terrainDamage = true')
+   for(const [key,value] of [['abilityRange',32],['tunnelRange',64],['cloudTicks',600]]){
+    await p.locator('#setting').selectOption('abilities.'+key)
+    assert.equal(await p.locator('#setting-value code').textContent(),'[corruptor.abilities]')
+    assert.equal(await p.locator('#toml code').textContent(),key+' = '+value)
+   }
+   await p.locator('#amount').fill('2401')
+   assert.equal(await p.locator('#toml code').count(),0)
    await p.locator('#subject').selectOption('flashbang')
+   assert.equal(await p.locator('#setting option[value="abilities.cloudTicks"]').count(),0)
    assert.equal(await p.locator('#setting option[value="abilities.terrainDamage"]').count(),0)
    await p.locator('#subject').selectOption('achievements')
    assert.equal(await p.locator('#setting option[value="adaptiveMastery"]').count(),0)
-   assert.match(await p.locator('#accessibility').innerText(),/Esc → Mods → Hardcore Creepers/)
    await p.locator('#subject').selectOption('tempestad')
    await p.locator('#setting').selectOption('enabled')
    await p.locator('#amount').selectOption('false')
+   assert.equal(await p.locator('#toml code').textContent(),'enabled = false')
+   await p.locator('#tab-files').press('Home')
+   await settingsPanel('profiles')
+   assert.equal(await p.locator('#profile .command code').textContent(),'/hc5_profile hardcore')
+   await p.locator('#tab-profiles').press('End')
    assert.equal(await p.locator('#toml code').textContent(),'enabled = false')
    await go('instalar')
    const notes=p.locator('.release-notes')

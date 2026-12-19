@@ -24,6 +24,7 @@ abstract class BlastVolumeMixin {
         if (((Explosion) (Object) this).getSmallExplosionParticles() instanceof CreeperBlast blast) {
             if (blast.variant() == CreeperBlast.Variant.SINGULARIDAD) return 1f;
             if (blast.variant() == CreeperBlast.Variant.DEMOLEDOR) return original * .72f;
+            if (blast.variant() == CreeperBlast.Variant.CORRUPTOR) return original * .64f;
         }
         return original;
     }

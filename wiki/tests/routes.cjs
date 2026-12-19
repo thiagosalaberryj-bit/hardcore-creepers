@@ -17,6 +17,8 @@ async function test(){
  assert.ok(!existsSync(out+'sitemap.xml'))
  process.env.VERCEL_ENV='production'
  const routes=publishPages(guide,template,out)
+ const {redirects}=JSON.parse(read('vercel.json'))
+ assert.equal(redirects.find(rule=>rule.source==='/es/')?.destination,routes['es/'].path)
  assert.equal(Object.keys(routes).length,36)
  const sitemap=read(out+'sitemap.xml')
  assert.ok(read(out+'robots.txt').includes(origin+'/sitemap.xml'))

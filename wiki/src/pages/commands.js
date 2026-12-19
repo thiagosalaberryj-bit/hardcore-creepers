@@ -68,12 +68,13 @@ function copyLine(value){
 }
 function commandGuide(){
  const topics=[t('Mundo y perfiles','World and profiles'),t('Progresión','Progression'),t('Laboratorio','Laboratory'),t('Aparición y explosiones','Spawns and explosions'),t('Pruebas de IA','AI tests'),t('Sonidos','Sounds')]
- return `<h2>${t('Guía de comandos','Command guide')} · ${guide.version}</h2>
- <p>${t('Copiá el comando y pegalo en el chat de Minecraft. El dueño de una partida individual puede elegir el perfil. Para las funciones y las pruebas de IA necesitás trucos habilitados o permisos de operador de nivel 2.','Copy a command and paste it into Minecraft chat. Single-player owners can choose their profile. Functions and AI tests require cheats or operator level 2.')}</p>
+ return `<h2>${t('Buscar un comando','Find a command')}</h2>
+ <p>${t('Filtrá por tema o escribí una acción. Pegá el comando en el chat de Minecraft.','Filter by topic or type an action. Paste the command into Minecraft chat.')}</p>
  <section class="panel manual">
- <div class="filters"><select id="topic" aria-label="${t('Tema','Topic')}"><option value="">${t('Todos los comandos','All commands')}</option>${topics.map((topic,i)=>`<option value="${i}">${topic}</option>`).join('')}</select>${search(t('Buscar por acción, variante o comando','Search actions, variants or commands'))}</div>
+ <div class="filters"><select id="topic" aria-label="${t('Tema','Topic')}"><option value="">${t('Todos los comandos','All commands')}</option>${topics.map((topic,i)=>`<option value="${i}">${topic}</option>`).join('')}</select>${search(t('Buscar comando','Find command'))}</div>
  <label class="pick"><span id="match-count"></span><select id="action"></select></label>
  <div id="instruction" aria-live="polite"></div>
+ <p class="note">${t('En tu partida individual podés elegir el perfil. Para las funciones y las pruebas de IA necesitás trucos habilitados o permisos de operador de nivel 2.','Single-player owners can choose their profile. Functions and AI tests require cheats or operator level 2.')}</p>
  </section>
  <details><summary>${t('Ejemplo de prueba con Tempestad','Example test with '+entries.tempestad[0])}</summary>
  <ol><li>${t('Creá una partida de prueba con comandos y buscá una zona despejada. Ejecutá','Create a test world with cheats enabled and find an open area. Run')} <code>/function hc5:lab/preparar</code>.</li>

@@ -1,4 +1,4 @@
-# Pruebas de IA · 2.0.0
+# Pruebas de IA · 2.1.0
 
 ## Cómo comparar
 
@@ -31,7 +31,7 @@ Los botones **Actual** y **1.3** también se pueden usar por comando, por ejempl
 
 Elegí **Escenarios con bloques → Colocar muro** en un lugar despejado. Se coloca una pared de piedra de 7 bloques de ancho y 4 de alto, a 6 bloques hacia +X. Dejá espacio para rodearla. Quedate en el mismo punto e invocá una variante por vez. Compará **1.3** con **Actual** y usá **Limpiar** entre pruebas.
 
-El Cazador necesita verte para iniciar la persecución. Al detectarte se distorsionan las letras de su nombre y aparece **TE VIO** en rojo durante 1,3 segundos. Solo el jugador perseguido ve el efecto. Si te ocultás, la marca roja permanece en la última posición que vio aunque vos sigas caminando. Usá el pasillo si querés observar la búsqueda completa sin que pueda rodear el muro.
+Sin la marca de Olor, el Cazador necesita verte para iniciar la persecución. Al detectarte se distorsionan las letras de su nombre y aparece **TE VIO** en rojo durante 1,3 segundos. Solo el jugador perseguido ve el efecto. Rompé la línea de visión y seguí caminando. Puede olfatear una huella reciente y prolongar la búsqueda. Repetí la prueba varias veces porque cada intento tiene un 35 % de probabilidad de éxito. Volvé a probar agachado para evitar dejar huellas.
 
 El Flashbang puede detectarte desde el principio y actualizar su ruta mientras te movés detrás del muro. La barra rápida indica a qué distancia te rastrea. Ninguno atraviesa el muro ni enciende la mecha por detectarte detrás de él.
 

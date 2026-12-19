@@ -1,0 +1,81 @@
+package ar.hardcorecreepers.core;
+
+import java.util.EnumSet;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.monster.Enemy;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+
+/** Only extend navigation range while actually following a marked player. */
+final class ScentTargetGoal extends Goal {
+    private static final ResourceLocation BONUS = ResourceLocation.parse("hc5core:scent_tracking");
+    private static final double RANGE = 100;
+    private final Mob mob;
+    private ServerPlayer tracked;
+    private int nextSearch, nextPath;
+
+    private ScentTargetGoal(Mob mob) {
+        this.mob = mob;
+        setFlags(EnumSet.of(Flag.TARGET));
+    }
+
+    static void join(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel && event.getEntity() instanceof Mob m && m instanceof Enemy
+            && m.targetSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof ScentTargetGoal))
+            m.targetSelector.addGoal(1, new ScentTargetGoal(m));
+    }
+
+    private boolean scented(ServerPlayer p) {
+        return p.level() == mob.level() && p.isAlive() && !p.isSpectator() && !p.isCreative()
+            && p.hasEffect(CorruptorGas.SCENT) && !p.isInWater() && mob.distanceToSqr(p) <= RANGE * RANGE
+            && mob.canAttack(p);
+    }
+
+    @Override public boolean canUse() {
+        if (mob.tickCount < nextSearch) return false;
+        nextSearch = mob.tickCount + 20;
+        tracked = null;
+        for (var player : ((ServerLevel) mob.level()).players()) {
+            if (scented(player) && (tracked == null || mob.distanceToSqr(player) < mob.distanceToSqr(tracked)))
+                tracked = player;
+        }
+        return tracked != null;
+    }
+
+    @Override public boolean canContinueToUse() {
+        return tracked != null && scented(tracked) && mob.getTarget() == tracked;
+    }
+
+    @Override public void start() {
+        var range = mob.getAttribute(Attributes.FOLLOW_RANGE);
+        if (range != null && range.getValue() < RANGE)
+            range.addOrUpdateTransientModifier(new AttributeModifier(BONUS, RANGE - range.getValue(),
+                AttributeModifier.Operation.ADD_VALUE));
+        mob.setTarget(tracked);
+        nextPath = mob.tickCount;
+    }
+
+    @Override public void tick() {
+        // Some attack goals wait for visual contact. Guide idle mobs around cover until then.
+        if (tracked != null && mob.tickCount >= nextPath && mob.getNavigation().isDone()
+            && mob.distanceToSqr(tracked) > 16) {
+            nextPath = mob.tickCount + 30;
+            mob.getNavigation().moveTo(tracked, 1);
+        }
+    }
+
+    @Override public void stop() {
+        var range = mob.getAttribute(Attributes.FOLLOW_RANGE);
+        if (range != null) range.removeModifier(BONUS);
+        if (mob.getTarget() == tracked) {
+            mob.setTarget(null);
+            mob.getNavigation().stop();
+        }
+        tracked = null;
+    }
+}

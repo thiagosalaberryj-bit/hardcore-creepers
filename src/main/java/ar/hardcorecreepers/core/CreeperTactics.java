@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 /** Short server-side maneuvers. Swelling and swimming always take priority. */
 public final class CreeperTactics extends Goal {
     private final Creeper mob;
+    private final HunterTrail trail;
     private Variant variant;
     private UUID opponent;
     private Vec3 lastSeen, anchor;
@@ -32,8 +33,9 @@ public final class CreeperTactics extends Goal {
     private double pace;
     private String action;
 
-    public CreeperTactics(Creeper mob) {
+    public CreeperTactics(Creeper mob, HunterTrail trail) {
         this.mob = mob;
+        this.trail = trail;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -73,8 +75,7 @@ public final class CreeperTactics extends Goal {
         if (variant == Variant.TEMPESTAD) return false; // Its movement is tied to actual charges.
         double d = mob.distanceTo(p);
         if (!mob.getSensing().hasLineOfSight(p)) {
-            if (variant == Variant.FLASHBANG || (variant == Variant.CAZADOR && lastSeen != null
-                && now - sightTick < Core.hunterMemoryTicks())) {
+            if (variant == Variant.FLASHBANG || (variant == Variant.CAZADOR && trail.searching(p, now))) {
                 tracking = true;
                 return true;
             }
@@ -192,6 +193,7 @@ public final class CreeperTactics extends Goal {
             nextRoute = retryRoute = mob.tickCount;
             routedPosition = null;
             if (variant == Variant.CAZADOR) {
+                mob.getNavigation().stop();
                 mob.level().playSound(null, mob.blockPosition(), SoundEvents.WOLF_GROWL, SoundSource.HOSTILE, .9f, .75f);
                 announce("lost");
             }
@@ -216,7 +218,7 @@ public final class CreeperTactics extends Goal {
             || !available(p) || Variant.of(mob.getTags()) != variant) return false;
         boolean visible = mob.getSensing().hasLineOfSight(p);
         if (tracking) return !visible && (variant != Variant.CAZADOR
-            || mob.tickCount - sightTick < Core.hunterMemoryTicks());
+            || trail.searching(p, mob.tickCount));
         if (mob.tickCount >= expires || (path != null && mob.getNavigation().isDone())) return false;
         if (!visible || mob.distanceToSqr(p) < 9) return false;
         if (variant == Variant.ACECHADOR && mob.distanceToSqr(p) < 25) return false;
@@ -231,7 +233,7 @@ public final class CreeperTactics extends Goal {
     public void tick() {
         if (!(mob.getTarget() instanceof Player p)) return;
         if (tracking && variant == Variant.CAZADOR) {
-            searchLastSeen();
+            searchLastSeen(p);
             return;
         }
         mob.getLookControl().setLookAt(p, 30, 30);
@@ -251,22 +253,26 @@ public final class CreeperTactics extends Goal {
         }
     }
 
-    private void searchLastSeen() {
-        mob.getLookControl().setLookAt(lastSeen.x, lastSeen.y + 1, lastSeen.z);
+    private void searchLastSeen(Player player) {
+        Vec3 clue = trail.clue();
+        if (clue == null) return;
+        mob.getLookControl().setLookAt(clue.x, clue.y + 1, clue.z);
+        if (mob.position().distanceToSqr(clue) < 2.25) {
+            mob.getNavigation().stop();
+            trail.sniff(mob, player);
+        }
         if (mob.tickCount < nextRoute) return;
         nextRoute = mob.tickCount + 10;
         var nav = mob.getNavigation();
-        if (mob.position().distanceToSqr(lastSeen) < 2.25) {
-            nav.stop();
-        } else if (nav.isDone() && mob.tickCount >= retryRoute && mob.isWithinRestriction(BlockPos.containing(lastSeen))) {
-            nav.moveTo(lastSeen.x, lastSeen.y, lastSeen.z, 1);
+        if (mob.position().distanceToSqr(clue) >= 2.25 && nav.isDone() && mob.tickCount >= retryRoute
+            && mob.isWithinRestriction(BlockPos.containing(clue))) {
+            nav.moveTo(clue.x, clue.y, clue.z, 1);
             retryRoute = mob.tickCount + 20;
         }
         if (mob.getTags().contains("hc5_ai_demo")) {
             ((ServerLevel)mob.level()).sendParticles(ParticleTypes.ANGRY_VILLAGER,
-                lastSeen.x, lastSeen.y + .4, lastSeen.z, 2, .15, .1, .15, 0);
-            int remaining = Core.hunterMemoryTicks() - (mob.tickCount - sightTick);
-            announce("marker", Math.ceilDiv(remaining, 20));
+                clue.x, clue.y + .4, clue.z, 2, .15, .1, .15, 0);
+            announce("marker", Math.ceilDiv(trail.remaining(mob.tickCount), 20));
         }
     }
 

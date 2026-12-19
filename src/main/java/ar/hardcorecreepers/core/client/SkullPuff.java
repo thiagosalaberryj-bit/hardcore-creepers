@@ -2,163 +2,95 @@ package ar.hardcorecreepers.core.client;
 
 import ar.hardcorecreepers.core.BlastPreferences;
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
-/** A cloud of vanilla smoke sprites, separate from the Corruptor's persistent area effect. */
+/** A short-lived skull formed from the same smoke as the gas cloud. */
 final class SkullPuff extends TextureSheetParticle {
-    private final Vec3 target;
-    private final Vec3 lift;
-    private final float radius;
-    private final float opacity;
-    private final float spin;
-    private final int riseTicks;
-    private final float duration;
+    private record Puff(float x, float y, float radius) {}
 
-    static void release(ClientLevel level, SpriteSet sprites, double x, double y, double z, float size) {
-        Vec3 center = new Vec3(x, y + 2.9 * size, z);
-        // Orient the plume once. It stays in world space even if the viewer turns.
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        Vec3 forward = center.subtract(camera).normalize();
-        Vec3 side = forward.cross(new Vec3(0, 1, 0)).normalize();
-        if (side.lengthSqr() < .01) side = new Vec3(1, 0, 0);
-        Cloud cloud = new Cloud(level, sprites, center, side, side.cross(forward), forward, size);
+    // Mirror the plume about the bridge. The gaps form the eye sockets and nose.
+    private static final Puff[] SHAPE = {
+        new Puff(0, .66f, .48f), new Puff(.38f, .64f, .44f), new Puff(.68f, .44f, .37f),
+        new Puff(.34f, .49f, .29f), new Puff(.77f, .12f, .28f), new Puff(.73f, -.14f, .26f),
+        new Puff(0, .36f, .33f), new Puff(0, .10f, .20f), new Puff(0, -.045f, .17f),
+        new Puff(.16f, -.12f, .15f),
+        new Puff(.54f, -.28f, .30f), new Puff(.29f, -.21f, .21f),
+        new Puff(.28f, -.38f, .18f), new Puff(.40f, -.49f, .23f), new Puff(.21f, -.54f, .21f), new Puff(0, -.55f, .21f),
+        new Puff(.33f, -.76f, .20f), new Puff(0, -.78f, .21f)
+    };
+    private final TextureAtlasSprite[] smoke = GasCloud.smokeSprites();
+    private final float radius, phase;
 
-        // A loose cap of smoke curls around the hollow sockets.
-        for (int i = 0; i <= 14; i++) {
-            double angle = Math.PI * i / 14;
-            double u = 1.45 * Math.cos(angle), v = .12 + 1.25 * Math.sin(angle);
-            cloud.puff(u, v, .88f, Layer.MIST);
-            cloud.puff(u * .94, v, .66f, Layer.RIM);
-        }
-        for (int i = -3; i <= 3; i++) {
-            cloud.puff(i * .35, .91 - i * i * .02, .85f, Layer.RIM);
-        }
-        cloud.puff(0, .32, .66f, Layer.RIM);
-        cloud.puff(0, -.02, .49f, Layer.RIM);
-        for (int sign : new int[]{-1, 1}) {
-            cloud.puff(sign * .44, .44, .49f, Layer.RIM);
-            cloud.puff(sign * .89, .55, .56f, Layer.RIM);
-            cloud.puff(sign * 1.36, -.27, .61f, Layer.RIM);
-            cloud.puff(sign * 1.1, -.52, .7f, Layer.MIST);
-            cloud.puff(sign * 1.07, -.49, .64f, Layer.RIM);
-            cloud.puff(sign * .69, -.53, .59f, Layer.RIM);
-            cloud.puff(sign * .4, -.37, .51f, Layer.RIM);
-            cloud.puff(sign * .76, -.91, .55f, Layer.RIM);
-            cloud.puff(sign * .49, -.78, .53f, Layer.RIM);
-        }
-        cloud.puff(0, -1, .65f, Layer.RIM);
-        for (int i = -2; i <= 2; i++) {
-            cloud.puff(i * .34, -1.09, .52f, Layer.RIM);
-            cloud.puff(i * .36, -1.46 + .055 * i * i, .36f, Layer.RIM);
-        }
-        // Darker curls linger in the hollows while the brighter rim disperses.
-        for (int sign : new int[]{-1, 1}) {
-            cloud.puff(sign * .74, .04, .71f, Layer.SHADOW);
-            cloud.puff(sign * .56, -.06, .52f, Layer.SHADOW);
-            cloud.puff(sign * .92, .12, .53f, Layer.SHADOW);
-            cloud.puff(sign * .09, -.63, .34f, Layer.SHADOW);
-        }
+    static void release(ClientLevel level, double x, double y, double z, float size) {
+        var mc = Minecraft.getInstance();
+        Vec3 front = mc.gameRenderer.getMainCamera().getPosition().subtract(x, y, z).multiply(1, 0, 1);
+        Vec3 base = new Vec3(x, y, z).add(front.scale(Math.min(.45, 6.2 / Math.max(1, front.length()))));
+        var ceiling = BlockPos.containing(base).above();
+        while (ceiling.getY() < y + 13 && !level.getBlockState(ceiling).isSolidRender(level, ceiling))
+            ceiling = ceiling.above();
+        float room = (float) (ceiling.getY() - y);
+        var prefs = BlastPreferences.of(Variant.CORRUPTOR);
+        float radius = Math.min(2.72f * size * prefs.size(), room * .22f);
+        Vec3 center = base.add(0, Math.min(9.4, room - .86 * radius), 0);
+        mc.particleEngine.add(new SkullPuff(level, center, radius, prefs));
     }
 
-    private record Cloud(ClientLevel level, SpriteSet sprites, Vec3 center, Vec3 side, Vec3 up,
-                         Vec3 forward, float size) {
-        void puff(double u, double v, float radius, Layer layer) {
-            Vec3 offset = side.scale(u).add(up.scale(v));
-            Minecraft.getInstance().particleEngine.add(new SkullPuff(this, offset, radius, layer));
-        }
-    }
-
-    private enum Layer {
-        MIST(.22), RIM(-.12), SHADOW(-.38);
-
-        final double depth;
-
-        Layer(double depth) {
-            this.depth = depth;
-        }
-    }
-
-    private SkullPuff(Cloud cloud, Vec3 offset, float width, Layer layer) {
-        super(cloud.level, cloud.center.x, cloud.center.y, cloud.center.z);
+    private SkullPuff(ClientLevel level, Vec3 center, float radius, BlastPreferences prefs) {
+        super(level, center.x, center.y, center.z);
+        this.radius = radius;
+        phase = random.nextFloat() * Mth.TWO_PI;
+        lifetime = Math.round(74 * prefs.duration());
         hasPhysics = false;
-        float size = cloud.size;
-        var preferences = BlastPreferences.of(Variant.CORRUPTOR);
-        duration = preferences.duration();
-        boolean shadow = layer == Layer.SHADOW;
-        double depth = layer.depth + random.nextDouble() * .25;
-        target = cloud.center.add(offset.add(cloud.forward.scale(depth))
-            .offsetRandom(random, shadow ? .11f : .19f).scale(size));
-        lift = offset.scale(.48).add(0, 1.45, 0).offsetRandom(random, .9f).scale(size);
-        riseTicks = 6 + random.nextInt(5);
-        lifetime = Math.round(duration * (shadow ? 27 + random.nextInt(4) : 26 + random.nextInt(9)));
-        radius = width * size * preferences.size() * (.84f + random.nextFloat() * .32f);
-        opacity = .64f + random.nextFloat() * .22f;
-        spin = (random.nextFloat() - .5f) * .17f;
-        roll = oRoll = random.nextFloat() * Mth.TWO_PI;
-        float light = .75f + random.nextFloat() * .25f;
-        switch (layer) {
-            case SHADOW -> setColor(.38f, .08f, .55f);
-            case MIST -> setColor(.83f, .42f, 1);
-            case RIM -> setColor(.85f * light, .6f * light, light);
-        }
-        int rgb = preferences.color();
-        if (rgb >= 0) {
-            float shade = (shadow ? .45f : light) / 255;
-            setColor((rgb >> 16) * shade, (rgb >> 8 & 255) * shade, (rgb & 255) * shade);
-        }
-        int sprite = switch (layer) {
-            case SHADOW -> 1;
-            case MIST -> 1 + random.nextInt(2);
-            case RIM -> 0;
-        };
-        setSprite(cloud.sprites.get(sprite, 2));
-        setAlpha(0);
-        setPos(target.x - lift.x, target.y - lift.y, target.z - lift.z);
-        xo = x;
-        yo = y;
-        zo = z;
-        setParticleSpeed((random.nextDouble() - .5) * .13 * size, (.06 + random.nextDouble() * .1) * size,
-            (random.nextDouble() - .5) * .13 * size);
+        setBoundingBox(getBoundingBox().inflate(radius * 2));
+        int rgb = prefs.color() < 0 ? 0xc582ff : prefs.color();
+        setColor((rgb >> 16) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
     }
 
-    @Override
-    public void tick() {
-        if (age++ >= lifetime) {
-            remove();
-            return;
+    @Override public void tick() {
+        if (++age >= lifetime) remove();
+    }
+
+    @Override public void render(VertexConsumer buffer, Camera camera, float partial) {
+        float t = (age + partial) / lifetime;
+        float rise = Mth.clamp(t * 3.8f, 0, 1);
+        float fade = Mth.clamp((t - .64f) / .36f, 0, 1);
+        float drift = fade * fade;
+        float scale = radius * (.64f + .4f * rise);
+        var eye = camera.getPosition();
+        var origin = new Vector3f((float)(x - eye.x), (float)(y - eye.y), (float)(z - eye.z));
+        origin.y += radius * (.23f * t - 1.55f * (1 - rise) * (1 - rise));
+        var rotation = new Quaternionf();
+        var offset = new Vector3f();
+
+        int index = 0;
+        for (Puff puff : SHAPE) {
+            for (int side = puff.x == 0 ? 1 : -1; side <= 1; side += 2) {
+                float a = phase + index * 2.4f;
+                float wave = Mth.sin(a + t * 6);
+                float u = puff.x * side + (.012f + .65f * drift) * wave;
+                float v = puff.y + .014f * Mth.cos(a + t * 7) + drift * (.8f + .5f * Mth.cos(a));
+                offset.set(u, v, index * .002f).mul(scale).rotate(camera.rotation()).add(origin);
+                setSprite(smoke[index++ % smoke.length]);
+                quadSize = scale * puff.radius * (1 + .035f * wave + .55f * fade);
+                setAlpha(rise * (.9f + .08f * wave) * (1 - fade));
+                renderRotatedQuad(buffer, rotation.set(camera.rotation()).rotateZ((.19f + .46f * fade) * wave),
+                    offset.x, offset.y, offset.z, partial);
+            }
         }
-        xo = x;
-        yo = y;
-        zo = z;
-        oRoll = roll;
-        roll += spin / duration;
-        // The initial updraft slows, then the edges break away at different times.
-        float t = age / duration;
-        float rise = Math.min(1, t / riseTicks);
-        float remaining = (1 - rise) * (1 - rise);
-        float fade = Math.max(0, 1 - (lifetime - age) / (10 * duration));
-        float drift = t * .065f + fade * fade * 11;
-        setPos(target.x - lift.x * remaining + xd * drift,
-            target.y - lift.y * remaining + t * .026 + yd * drift,
-            target.z - lift.z * remaining + zd * drift);
-        quadSize = radius * (.75f + t * .018f + fade * .5f);
-        setAlpha(opacity * Math.min(1, rise * 1.6f) * (1 - fade));
     }
 
-    @Override
-    protected int getLightColor(float partialTick) {
-        return LightTexture.FULL_BRIGHT;
-    }
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
-    }
+    @Override protected int getLightColor(float partial) { return LightTexture.FULL_BRIGHT; }
+    @Override public ParticleRenderType getRenderType() { return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT; }
 }

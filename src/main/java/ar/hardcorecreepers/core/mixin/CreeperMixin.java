@@ -3,8 +3,10 @@ package ar.hardcorecreepers.core.mixin;
 import ar.hardcorecreepers.core.Bestiary;
 import ar.hardcorecreepers.core.CreeperBlast;
 import ar.hardcorecreepers.core.Core;
+import ar.hardcorecreepers.core.CorruptorGas;
 import ar.hardcorecreepers.core.CreeperPlayerTargetGoal;
 import ar.hardcorecreepers.core.CreeperTactics;
+import ar.hardcorecreepers.core.HunterTrail;
 import ar.hardcorecreepers.core.Flashbang;
 import ar.hardcorecreepers.core.Kamikaze;
 import net.minecraft.world.entity.monster.Monster;
@@ -56,6 +58,7 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
 
     @Shadow private void explodeCreeper() { throw new AssertionError(); }
     @Unique private Kamikaze hc5$jump;
+    @Unique private HunterTrail hc5$trail;
 
     @Override
     public boolean hc5$airborne() {
@@ -106,7 +109,7 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
     @Inject(method="registerGoals", at=@At("TAIL"))
     private void hc5$addTactics(CallbackInfo ci) {
         Creeper creeper = (Creeper)(Object)this;
-        creeper.goalSelector.addGoal(3, new CreeperTactics(creeper));
+        creeper.goalSelector.addGoal(3, new CreeperTactics(creeper, hc5$trail));
     }
 
     @Inject(method="tick", at=@At("HEAD"))
@@ -136,6 +139,8 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         // Lock only after vanilla AI has actually started the fuse.
         if (c.getSwellDir() > 0 && !c.isIgnited() && !Core.cancelable(c)) c.ignite();
         if (c.getTags().contains("hc4_flashbang")) hc5$warnFlashbangTarget(level, c);
+        if (c.getTags().contains("hc4_corruptor") && (c.isIgnited() || c.getSwellDir() > 0))
+            CorruptorGas.fuse(level, c, swell);
         if (!c.getTags().contains("hc4_tempestad")) return;
         hc52$tickTempestad(level, c);
     }
@@ -221,7 +226,10 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
                 double radius = .65 + 2.4 * (1 - (double)left / Math.max(1, maxSwell));
                 Vec3 hit = c.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
                 // Use the pursuit sound once, without stacking the bolt entity's own thunder.
-                hc52$visualBolt(level, hit, false);
+                if (hc52$visualBolt(level, hit, false)) {
+                    for (ServerPlayer nearby : hc52$targets(level, c, hit, 1.5))
+                        Bestiary.stormHit(nearby, c, false);
+                }
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hit.x, hit.y + .6, hit.z, 16, .25, .55, .25, .07);
                 hc51$sound(level, hit);
             }
@@ -238,16 +246,12 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         if (c.tickCount - hc52$lastPursuitBolt >= interval) {
             Vec3 center = c.position();
             boolean struck = hc52$visualBolt(level, center, true);
-            if (struck && hc52$charge(c)) {
-                // Apply damage once per new charge. The actual bolt stays visual-only.
-                for (ServerPlayer nearby : level.players()) {
-                    if (nearby.isAlive() && !nearby.isSpectator() && !nearby.isCreative()
-                        && c.distanceToSqr(nearby) <= 25 && c.hasLineOfSight(nearby)) {
-                        Bestiary.stormHit(nearby, c);
-                    }
-                }
+            if (struck) {
+                boolean newCharge = hc52$charge(c);
+                for (ServerPlayer nearby : hc52$targets(level, c, center, 5))
+                    Bestiary.stormHit(nearby, c, newCharge);
             }
-            // Alternate flanks on every pursuit strike, even after speed and damage have capped.
+            // Alternate flanks on every pursuit strike, even after speed has capped.
             if (enhanced && struck) {
                 StormBlink.tryShift(level, c, ++hc5$shiftAttempt, hc52$chargeCount(c));
             }
@@ -325,7 +329,8 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         at = @At(value = "INVOKE", ordinal = 0,
             target = "Lnet/minecraft/world/entity/ai/goal/GoalSelector;addGoal(ILnet/minecraft/world/entity/ai/goal/Goal;)V"))
     private Goal hc5$playerTarget(Goal original) {
-        return new CreeperPlayerTargetGoal((Creeper) (Object) this);
+        hc5$trail = new HunterTrail();
+        return new CreeperPlayerTargetGoal((Creeper) (Object) this, hc5$trail);
     }
 
     @Inject(method = "explodeCreeper", at = @At("HEAD"), cancellable = true)
@@ -344,14 +349,25 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         }
         CreeperBlast blast = CreeperBlast.fromTags(source.getTags(), power);
         boolean lab = source.getTags().contains("hc4_blast");
+        java.util.List<ServerPlayer> struck = java.util.List.of();
         if (!lab && blast.variant() == CreeperBlast.Variant.TEMPESTAD) {
+            // Sample cover before the blast destroys blocks. The ring represents one discharge.
+            struck = hc52$targets(server, (Creeper) source, source.position(), 5);
             hc52$boltRing(server, source.position(), 12, 4);
         }
         var sound = blast.variant() == CreeperBlast.Variant.SINGULARIDAD ? Singularity.IMPACT
             : blast.variant() == CreeperBlast.Variant.FLASHBANG
             ? Flashbang.EXPLOSION : SoundEvents.GENERIC_EXPLODE;
-        return level.explode(source, Explosion.getDefaultDamageSource(level, source), null, x, y, z,
+        var explosion = level.explode(source, Explosion.getDefaultDamageSource(level, source), null, x, y, z,
             power, false, interaction, blast, blast, sound);
+        for (var player : struck) if (player.isAlive()) Bestiary.stormHit(player, (Creeper) source, false);
+        return explosion;
+    }
+
+    @Unique
+    private static java.util.List<ServerPlayer> hc52$targets(ServerLevel level, Creeper storm, Vec3 hit, double radius) {
+        return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && !p.isCreative()
+            && p.distanceToSqr(hit) <= radius * radius && storm.hasLineOfSight(p)).toList();
     }
 
     // Never transfer the runner's permanent fire resistance or variant marker to survivors.

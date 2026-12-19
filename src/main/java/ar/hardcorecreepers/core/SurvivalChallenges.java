@@ -59,7 +59,7 @@ final class SurvivalChallenges {
         bus.addListener(EventPriority.LOWEST, SurvivalChallenges::effect);
         bus.addListener(EventPriority.LOWEST, SurvivalChallenges::removed);
         bus.addListener(EventPriority.LOWEST, SurvivalChallenges::expired);
-        bus.addListener(SurvivalChallenges::cloudTick);
+        bus.addListener(EventPriority.LOWEST, SurvivalChallenges::cloudTick);
         bus.addListener(SurvivalChallenges::tick);
         bus.addListener(EventPriority.LOWEST, SurvivalChallenges::death);
     }
@@ -97,7 +97,7 @@ final class SurvivalChallenges {
             case 20 -> abilities.getCompound("fantasma").getBoolean("darkness") ? null : FANTASMA;
             // Allow a tick for conversion and a tick to enter the cloud.
             case 21 -> cloud.getInt("duration") < 202 ? CORRUPTOR : null;
-            case 35 -> cloud.getBoolean("slowness") || cloud.getBoolean("weakness") || cloud.getBoolean("hunger")
+            case 35 -> cloud.getBoolean("weakness") || cloud.getBoolean("hunger")
                 || cloud.getBoolean("nausea") || cloud.getBoolean("wither") ? null : CORRUPTOR;
             default -> null;
         };
@@ -205,21 +205,11 @@ final class SurvivalChallenges {
         }
     }
 
-    private static boolean inside(ServerPlayer p, AreaEffectCloud cloud) {
-        return cloud.isAlive() && cloud.getTags().contains("hc4_cloud")
-            && p.distanceToSqr(cloud) <= cloud.getRadius() * cloud.getRadius();
-    }
-
-    private static boolean inCloud(ServerPlayer p) {
-        return !p.level().getEntitiesOfClass(AreaEffectCloud.class, p.getBoundingBox().inflate(32),
-            c -> inside(p, c)).isEmpty();
-    }
-
     private static void cloudTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof AreaEffectCloud c) || !(c.level() instanceof ServerLevel level)
             || !c.getTags().contains("hc4_cloud")) return;
         for (var p : level.players()) {
-            if (!inside(p, c) || !p.isAlive() || !eligible(p)) continue;
+            if (!CorruptorGas.contains(c, p) || !p.isAlive() || !eligible(p)) continue;
             var r = run(p);
             r.outsideUntil = 0;
             if (ledger(p).contains("21")) continue;
@@ -233,11 +223,12 @@ final class SurvivalChallenges {
 
     private static void effect(MobEffectEvent.Added event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        if (event.getEffectInstance().is(CorruptorGas.SCENT)) return; // Water-only effects cannot start Antidote.
         var old = event.getOldEffectInstance();
         var next = event.getEffectInstance();
         if (old != null && (old.getAmplifier() > next.getAmplifier()
             || old.getAmplifier() == next.getAmplifier() && old.getDuration() >= next.getDuration())) return;
-        if (!(event.getEffectSource() instanceof AreaEffectCloud cloud) || !inside(p, cloud) || !eligible(p)
+        if (!(event.getEffectSource() instanceof AreaEffectCloud cloud) || !CorruptorGas.contains(cloud, p) || !eligible(p)
             || !studied(ledger(p), CORRUPTOR)) {
             var r = runs.get(p);
             if (r != null) r.effects.remove(next.getEffect());
@@ -256,7 +247,7 @@ final class SurvivalChallenges {
         if (event.getEffect().equals(Flashbang.FLASHED)) r.flashed = false;
         Long limit = r.effects.remove(event.getEffect());
         if (limit != null && event.getCure() == EffectCures.MILK
-            && now(p) <= limit && eligible(p) && !inCloud(p)) {
+            && now(p) <= limit && eligible(p) && !CorruptorGas.contains(p)) {
             r.outsideUntil = now(p) + 100;
             r.milkDeadline = 0;
         }
@@ -339,7 +330,7 @@ final class SurvivalChallenges {
         r.clouds.values().removeIf(exposure -> exposure.last < t - 1);
         if (r.outsideUntil > 0 && t >= r.outsideUntil) {
             r.outsideUntil = 0;
-            if (!inCloud(p)) earn(p, 35);
+            if (!CorruptorGas.contains(p)) earn(p, 35);
         }
         if (p.tickCount % 20 == 0) {
             r.strikes.keySet().removeIf(id -> !(p.serverLevel().getEntity(id) instanceof Creeper c) || !c.isAlive());

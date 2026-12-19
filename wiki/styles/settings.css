@@ -1,0 +1,41 @@
+/* Settings sections share one set of controls and keep their values when hidden. */
+.settings-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.settings-tabs button{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ padding:13px 6px 15px;font:27px/1 var(--display);
+ background:#e4d1aa;color:#503d2b;border:2px solid #634c34;
+ box-shadow:inset 0 3px #fff1cc,inset 0 -4px #b29a70
+}
+.settings-tabs svg{width:22px;height:22px;shape-rendering:crispEdges}
+.settings-tabs button:hover{background:#fff2c9}
+.settings-tabs button[aria-selected=true]{background:#4d792a;color:white;text-shadow:2px 2px #2c381b;box-shadow:inset 0 3px #9ec968,inset 0 -4px #355722}
+.settings [role=tabpanel]>h2{font-size:36px;margin:24px 0 14px}
+.settings .panel{margin:14px 0 22px}
+.profile-overview{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.profile-overview .health{margin:0;font-size:28px}
+.profile-overview .command{flex:auto;max-width:100%}
+.profiles .limits{margin-bottom:0}
+.settings .note{line-height:1.5;margin:12px 0 0}
+.game-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.game-options .panel{margin:0}
+.game-options h3{display:flex;align-items:center;gap:12px;margin:0}
+.game-options img{width:32px;height:32px}
+.game-options h4{margin:18px 0 0;padding-top:12px;border-top:2px solid var(--line);color:var(--lime);font:25px/1.1 var(--display)}
+.game-options p{margin:8px 0 0}
+.settings details code{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .settings-tabs button{flex-direction:column;gap:6px;font-size:22px}
+ .game-options{grid-template-columns:minmax(0,1fr)}
+ .profile-overview .command{width:100%}
+}
+@media(max-width:540px){
+ .settings-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .settings-tabs button{flex-direction:row;padding:12px 2px;font-size:20px}
+ .settings-tabs svg{width:17px;height:17px}
+ .settings [role=tabpanel]>h2{font-size:30px}
+ .profiles dl{display:grid;gap:10px}
+ .profiles dl div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .profiles dd{font-size:23px;text-align:right}
+ .profile-overview .health{font-size:23px}
+ .settings .command code{flex-basis:auto;font-size:14px}
+}

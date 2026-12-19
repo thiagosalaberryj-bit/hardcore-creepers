@@ -8,12 +8,14 @@ import net.minecraft.world.entity.player.Player;
 
 public final class CreeperPlayerTargetGoal extends NearestAttackableTargetGoal<Player> {
     private final Creeper creeper;
+    private final HunterTrail trail;
     private final TargetingConditions byRange;
     private int nextSearch, lastSight, nextAlert;
 
-    public CreeperPlayerTargetGoal(Creeper creeper) {
+    public CreeperPlayerTargetGoal(Creeper creeper, HunterTrail trail) {
         super(creeper, Player.class, 4, true, false, null);
         this.creeper = creeper;
+        this.trail = trail;
         // Use the live radius without vanilla's visibility scaling or two-block minimum.
         byRange = TargetingConditions.forCombat().ignoreLineOfSight().selector(candidate -> {
             double radius = getFollowDistance();
@@ -47,6 +49,7 @@ public final class CreeperPlayerTargetGoal extends NearestAttackableTargetGoal<P
 
     private void sighted(ServerPlayer player) {
         lastSight = creeper.tickCount;
+        trail.seen(player, lastSight);
         if (lastSight < nextAlert) return;
         HunterAlert.send(player, creeper.getId());
         nextAlert = lastSight + 60;
@@ -59,10 +62,19 @@ public final class CreeperPlayerTargetGoal extends NearestAttackableTargetGoal<P
         if (player.level() != creeper.level() || !byRange.test(creeper, player)) return false;
         if (creeper.getTags().contains("hc4_flashbang")) return true;
         int unseen = creeper.tickCount - lastSight;
-        if (!creeper.hasLineOfSight(player)) return unseen < Core.hunterMemoryTicks();
+        if (!creeper.hasLineOfSight(player)) return trail.follow(player, creeper.tickCount);
         if (unseen >= 20) sighted(player);
-        else lastSight = creeper.tickCount;
+        else {
+            lastSight = creeper.tickCount;
+            trail.seen(player, lastSight);
+        }
         return true;
+    }
+
+    @Override
+    public void stop() {
+        trail.clear();
+        super.stop();
     }
 
     @Override

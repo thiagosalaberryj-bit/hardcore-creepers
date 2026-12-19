@@ -1,50 +1,128 @@
 function settings(){
- return `<article class="wrap article reading">${title(t('Ajustes','Settings'),t('Usá /hc5_profile en tu mundo o como operador. Los corazones indican la vida del jugador para la que se diseñó el perfil. Tu salud y armadura se mantienen.','Use /hc5_profile in your world or as an operator. Hearts describe the intended player health for each preset. You keep your own health and armor.'),'goal4')}
- <section id="accessibility">
- <h2>${t('Accesibilidad desde el juego','Accessibility in game')}</h2>
- <p><strong>${t('Esc → Mods → Hardcore Creepers → Configurar','Esc → Mods → Hardcore Creepers → Config')}</strong></p>
- <p>${t('Entrá en Imagen y sonido locales → Flashbang. Activá «Destello oscuro del Flashbang» para oscurecer la pantalla y atenuar las partículas. En «Volumen del pitido», elegí 0 para silenciarlo o 1 para mantener el volumen original. Podés cambiar cada opción por separado.','Open Local visuals and audio → Flashbang. Turn on “Dark Flashbang overlay” to darken the screen and dim particles. Set “Ringing volume” to 0 for silence or 1 for the original volume. Each setting works independently.')}</p>
- <p>${t('Volvé con Aceptar para guardar. Estos cambios solo afectan a tu cliente. No hace falta editar archivos.','Confirm the changes as you return through the menus. These settings only affect your client. No file editing is needed.')}</p>
- <h2>${t('Cómo ocultar una variante','How to hide a variant')}</h2>
- <p>${t('En una partida individual sin abrir a LAN, entrá en Ajustes del mundo, elegí la variante y desactivá «Aparición natural». En multijugador, lo hace el administrador.','In a single-player world that is not open to LAN, open World settings, choose the variant and turn off “Natural appearances”. On a multiplayer server, the administrator controls this.')}</p>
- <p>${t('El bestiario oculta la ficha, la silueta y los logros exclusivos. El diario, la maestría y el museo se ajustan solos. Al reactivar la variante recuperás su historial y premios pendientes. Los premios cobrados siguen marcados. Las variantes de días futuros siguen en el índice.','The book hides the entry, silhouette and exclusive achievements. The journal, mastery and museum adjust automatically. Restore the variant to see its history and pending rewards again. Claimed rewards stay claimed. Future unlocks stay in the index.')}</p>
- <p>${t('Para proteger las construcciones sin quitar la variante, desactivá Habilidades → Romper bloques. El Flashbang siempre conserva el terreno.','To protect builds while keeping the variant, turn off Abilities → Break blocks. Flashbang always leaves terrain intact.')}</p>
- ${link('logros',t('Probar cómo cambian los logros','Preview achievement changes')+icon('arrow'),'plain')}
- </section>
- <section class="panel profiles">
- ${profileChoices()}
- <div id="profile" aria-live="polite"></div></section>
- ${commandGuide()}
- ${tuningGuide()}
- <details open><summary>${t('Archivos y permisos (opcional)','Files and permissions (optional)')}</summary>
- <p>${t('En Mods → Hardcore Creepers → Configurar podés cambiar imagen y sonido. En multijugador, el administrador controla los ajustes del mundo. Cerrá el mundo antes de editar los archivos.','Open Mods → Hardcore Creepers → Config to change visuals and sounds. Server admins manage world settings. Close the world before editing files.')}</p>
- <p>${t('Si preferís editar el archivo de cliente, en','If you prefer editing the client file, under')} <code>[flashbang]</code> ${t('podés usar','you can set')} <code>darkFlash = true</code> ${t('y','and')} <code>ringingVolume = 0.0</code>.</p>
- <ul><li>${t('Efectos y sonido local','Local effects and sound')}<br><code>config/hardcore-creepers-client.toml</code></li>
- <li>${t('Valores predeterminados del servidor','Server defaults')}<br><code>config/hardcore-creepers-server.toml</code></li>
- <li>${t('Copia propia dentro de la carpeta del mundo','World-specific copy inside the world directory')}<br><code>serverconfig/hardcore-creepers-server.toml</code></li></ul>
- </details><details><summary>${t('Aparición, IA y recompensas','Spawning, AI and rewards')}</summary>
- <p>${t('Las variantes aparecen por defecto en el mundo normal. El bioma aumenta su peso. Fuera de sus biomas preferidos también pueden aparecer. Usá','Variants spawn in the Overworld by default. A preferred biome increases their weight, but they can also appear elsewhere. Use')} <code>unlockDay</code> ${t('para la fecha y','for the first day and')} <code>preferredBiomeWeight = 1</code> ${t('para quitar la preferencia.','to remove the preference.')}</p>
- <p><code>[ai] enhancedAI = false</code> ${t('recupera la persecución clásica. Para desactivar solo la táctica de una variante, usá','restores classic pursuit. To disable just one tactic, use')} <code>variantAI = false</code> ${t('en su sección de habilidades.','in that variant’s abilities section.')}</p>
- <p>${t('En','In')} <code>[achievements]</code>, <code>rewards</code>, <code>items</code> ${t('y','and')} <code>trophies</code> ${t('vienen activos. El cobro automático, creativo y laboratorio vienen desactivados.','are enabled by default. Automatic claiming, Creative and lab progress are off by default.')} <code>autoClaim</code> · <code>allowCreative</code> · <code>allowLab</code></p>
- <p>${t("El servidor fija la recompensa al completar cada logro. Podés editar los niveles en","The server saves the reward when a goal is completed. Edit levels in")} <code>[achievements.levels]</code> ${t("y las cantidades en","and targets in")} <code>[achievements.targets]</code>.</p>
- </details></article>`
+ const sections=[
+  ['profiles',t('Perfiles','Profiles'),'M1 9h3v5H1zM6 6h3v8H6zM11 2h3v12h-3z',profilesGuide()],
+  ['accessibility',t('En el juego','In game'),'M1 3h3V1h3v2h8v2H7v2H4V5H1zM1 10h8V8h3v2h3v2h-3v2H9v-2H1z',gameSettings()],
+  ['commands',t('Comandos','Commands'),'M1 2h2v2h2v2h2v3H5v2H3v2H1v-3h2V8h2V7H3V5H1zM8 11h7v2H8z',commandGuide()],
+  ['files',t('Archivos','Files'),'M1 2h6v2h8v10H1zM3 6v6h10V6z',fileSettings()]
+ ]
+ return `<article class="wrap article reading settings">
+ ${title(t('Ajustes','Settings'),t('Probá los ajustes acá y aplicalos en Minecraft con el menú, un comando o el archivo TOML.','Preview settings here, then apply them in Minecraft through the menu, a command or a TOML file.'),'goal4')}
+ <div class="settings-tabs" role="tablist" aria-label="${t('Ajustes','Settings')}">
+ ${sections.map(([id,label,path],i)=>`<button role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">
+ <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="${path}"/></svg>${label}</button>`).join('')}
+ </div>
+ ${sections.map(([id,,,body],i)=>`<section role="tabpanel" tabindex="0" id="${id}" aria-labelledby="tab-${id}" ${i?'hidden':''}>${body}</section>`).join('')}
+ </article>`
 }
-function setupProfiles(){
+function setupSettings(){
+ const tabs=[...document.querySelectorAll('.settings-tabs button')]
+ function selectTab(current){
+  for(const tab of tabs){
+   const active=tab===current
+   tab.tabIndex=active?0:-1
+   tab.setAttribute('aria-selected',String(active))
+   document.getElementById(tab.getAttribute('aria-controls')).hidden=!active
+  }
+ }
+ tabs.forEach((tab,i)=>{
+  tab.onclick=()=>selectTab(tab)
+  tab.onkeydown=e=>{
+   const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:tabs.length-1}[e.key]
+   if(next===undefined)return
+   e.preventDefault()
+   const target=tabs[(next+tabs.length)%tabs.length]
+   selectTab(target)
+   target.focus()
+  }
+ })
  setupAccordions()
  setupCommands()
  setupTuning()
+ setupProfiles()
+}
+
+function profilesGuide(){
+ return `<h2>${t('Perfil de dificultad','Difficulty profile')}</h2>
+ <section class="panel profiles">
+ ${profileChoices()}
+ <div id="profile" aria-live="polite"></div>
+ </section>
+ <details><summary>${t('Cómo leer los valores','Understanding the numbers')}</summary>
+ <p>${t('Los corazones indican la vida para la que se diseñó el perfil. Cambiarlo conserva tu vida y tu armadura.','Hearts indicate the health each profile is designed for. Switching profiles keeps your health and armor unchanged.')}</p>
+ <p>${t('El tope se mide en puntos de dificultad. El día estimado usa el ritmo predeterminado. Todas las variantes mantienen sus días de desbloqueo.','The cap is measured in difficulty points. The estimated day uses the default rate. Variant unlock days stay the same across profiles.')}</p>
+ </details>`
+}
+
+function gameSettings(){
+ return `<h2>${t('Menú del mod','Mod menu')}</h2>
+ <aside><strong>${t('Esc → Mods → Hardcore Creepers → Configurar','Esc → Mods → Hardcore Creepers → Config')}</strong></aside>
+ <div class="game-options">
+ <section class="panel">
+ <h3>${img('goal2')}${t('Imagen y sonido locales','Local visuals and audio')}</h3>
+ <p>${t('Abrí Flashbang. Estos cambios solo te afectan a vos.','Open Flashbang. These changes apply only to your client.')}</p>
+ <h4>${t('Destello oscuro del Flashbang','Dark Flashbang overlay')}</h4>
+ <p>${t('Activalo para oscurecer la pantalla y atenuar las partículas.','Turn it on to darken the screen and dim particles.')}</p>
+ <h4>${t('Volumen del pitido','Ringing volume')}</h4>
+ <p>${t('Elegí 0 para silenciarlo o 1 para mantener el volumen original. El destello se ajusta por separado.','Choose 0 for silence or 1 for the original volume. The overlay works independently.')}</p>
+ <p class="note">${t('Volvé con Aceptar para guardar.','Confirm as you leave each menu to save.')}</p>
+ </section>
+ <section class="panel">
+ <h3>${img('goal3')}${t('Ajustes del mundo','World settings')}</h3>
+ <p>${t('Elegí una variante en tu partida individual sin abrir a LAN. En servidores lo hace el administrador.','Choose a variant in a single-player world closed to LAN. On a server, the administrator does this.')}</p>
+ <h4>${t('Aparición natural','Natural appearances')}</h4>
+ <p>${t('Desactivala para retirar la variante de las apariciones naturales y ocultar su ficha en el libro.','Turn it off to stop natural spawns and hide the entry in the book.')}</p>
+ <h4>${t('Habilidades → Romper bloques','Abilities → Break blocks')}</h4>
+ <p>${t('Desactivalo para proteger las construcciones. El Flashbang siempre conserva los bloques. El Corruptor los conserva por defecto, salvo que tu archivo ya permita romperlos.','Turn it off to protect builds. Flashbang always leaves blocks intact. The Corruptor does too by default, unless your file already enables block damage.')}</p>
+ </section></div>
+ <details><summary>${t('¿Qué pasa con el progreso al ocultar una variante?','What happens to progress when I hide a variant?')}</summary>
+ <p>${t('Se ocultan la silueta y los logros exclusivos. El diario, la maestría y el museo se ajustan solos. Las variantes de días futuros siguen en el índice. Al reactivar la variante recuperás su historial y premios pendientes. Los premios cobrados siguen marcados.','Its silhouette and exclusive achievements disappear. The journal, mastery and museum adjust automatically. Future unlocks remain in the index. Re-enable the variant to restore its history and pending rewards. Claimed rewards stay claimed.')}</p>
+ ${link('logros',t('Probar cómo cambian los logros','Preview achievement changes')+icon('arrow'),'plain')}
+ </details>`
+}
+
+function fileSettings(){
+ return `${tuningGuide()}
+ <details><summary>${t('Dónde está cada archivo','Where to find each file')}</summary>
+ <ul><li>${t('Efectos y sonido local','Local effects and sound')}<br><code>config/hardcore-creepers-client.toml</code>
+ <p>${t('En','Under')} <code>[flashbang]</code> ${t('podés usar','you can set')} <code>darkFlash = true</code> ${t('y','and')} <code>ringingVolume = 0.0</code>.</p></li>
+ <li>${t('Valores predeterminados del servidor','Server defaults')}<br><code>config/hardcore-creepers-server.toml</code></li>
+ <li>${t('Copia propia dentro de la carpeta del mundo','World-specific copy inside the world directory')}<br><code>serverconfig/hardcore-creepers-server.toml</code></li></ul>
+ </details>
+ <details><summary>${t('Gas del Corruptor','Corruptor gas')}</summary>
+ <p>${t('Elegí Corruptor en el generador. Los ajustes del gas se guardan en','Select the Corruptor in the generator. Gas settings are stored under')} <code>[corruptor.abilities]</code>.</p>
+ <ul>
+ <li><code>abilityRange = 32</code> · ${t('Radio en terreno abierto, de 1 a 64 bloques.','Open ground radius, from 1 to 64 blocks.')}</li>
+ <li><code>tunnelRange = 64</code> · ${t('Recorrido en pasos de hasta cinco bloques de ancho, de 1 a 96 bloques. Cuenta las curvas. Si el valor es igual o menor al radio abierto, el gas conserva ese radio en túneles.','Path length through passages up to five blocks wide, from 1 to 96 blocks. Turns count. Set it at or below the open radius to use that radius everywhere.')}</li>
+ <li><code>cloudTicks = 600</code> · ${t('Duración base de 20 a 2400 ticks. Con 600 dura 16,5 s en Vanilla, 23,4 s en Avanzado y 30 s en Hardcore y Personalizado. Se conserva el valor de mundos anteriores.','Base duration from 20 to 2400 ticks. At 600 the cloud lasts 16.5 s on Vanilla, 23.4 s on Advanced and 30 s on Hardcore and Custom. Existing worlds keep their saved duration.')}</li>
+ </ul>
+ </details>
+ <details><summary>${t('Aparición e inteligencia artificial','Spawning and AI')}</summary>
+ <p>${t('Las variantes aparecen por defecto en el mundo normal. El bioma aumenta su peso. Fuera de sus biomas preferidos también pueden aparecer. Usá','Variants spawn in the Overworld by default. A preferred biome increases their weight, but they can also appear elsewhere. Use')} <code>unlockDay</code> ${t('para la fecha y','for the first day and')} <code>preferredBiomeWeight = 1</code> ${t('para quitar la preferencia.','to remove the preference.')}</p>
+ <p><code>[ai] enhancedAI = false</code> ${t('recupera la persecución clásica. Para desactivar solo la táctica de una variante, usá','restores classic pursuit. To disable just one tactic, use')} <code>variantAI = false</code> ${t('en su sección de habilidades.','in that variant’s abilities section.')}</p>
+ </details>
+ <details><summary>${t('Logros y recompensas','Achievements and rewards')}</summary>
+ <p>${t('Valores predeterminados de','Defaults for')} <code>[achievements]</code></p>
+ <ul>
+ <li>${t('Activos','On')} · <code>rewards</code>, <code>items</code>, <code>trophies</code></li>
+ <li>${t('Desactivados','Off')} · <code>autoClaim</code> (${t('cobro automático','auto-claim')}), <code>allowCreative</code> (${t('progreso en Creativo','Creative progress')}), <code>allowLab</code> (${t('progreso en el laboratorio','lab progress')})</li>
+ </ul>
+ <p>${t("El servidor fija la recompensa al completar cada logro. Podés editar los niveles en","The server saves the reward when a goal is completed. Edit levels in")} <code>[achievements.levels]</code> ${t("y las cantidades en","and targets in")} <code>[achievements.targets]</code>.</p>
+ </details>`
+}
+function setupProfiles(){
  setupChoices(i=>{
   const preset=guide.presets[i]
   let capDay=1
   while(capDay<150&&difficultyAt(capDay,preset)<preset.cap)capDay++
   const command='/hc5_profile '+preset.id
-  $('#profile').innerHTML=`<div class="health">${i===3?t('Valores de tu mundo','Your world settings'):`<span>♥</span> ${(i+1)*10} ${t('corazones','hearts')}`}</div>
+  $('#profile').innerHTML=`<div class="profile-overview"><div class="health">${i===3?t('Valores de tu mundo','Your world settings'):`<span>♥</span> ${t('Pensado para','Designed for')} ${(i+1)*10} ${t('corazones','hearts')}`}</div>
+   ${copyLine(command)}</div>
+   <p class="note">${t('Pegá el comando en el chat de tu mundo o usalo como operador del servidor.','Paste the command in your own world’s chat or run it as a server operator.')}</p>
    <dl>${[[t('Ritmo de dificultad','Difficulty rate'),Math.round(preset.rate*100)+'%'],[t('Tope de dificultad','Difficulty cap'),preset.cap+' · '+day(capDay)],[t('Duración de efectos','Effect duration'),Math.round(preset.duration*100)+'%']].map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-   <p class="note">${t('El tope se mide en puntos de dificultad. El día indicado corresponde al ritmo predeterminado. Los desbloqueos siguen el mismo calendario en todos los perfiles.','The cap is measured in difficulty points. The day shown assumes the default rate. All profiles share the same unlock calendar.')}</p>
    <h3>${t('Cambios máximos por progreso','Maximum changes over time')}</h3>
    ${growthSummary(i,true)}
    ${i===3?`<p class="note">${t('Valores de la simulación. Configurá cada porcentaje en [progression].','Simulation values. Set each percentage in [progression].')}</p>`:''}
-   ${copyLine(command)}`
+`
  })
 }
 

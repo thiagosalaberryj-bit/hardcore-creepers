@@ -2,5 +2,6 @@
   "buildCommand": "node wiki/build.mjs",
   "outputDirectory": "build/wiki",
   "framework": null,
+  "redirects": [{ "source": "/es/", "destination": "/", "permanent": true }],
   "trailingSlash": true
 }

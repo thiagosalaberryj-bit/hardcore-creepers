@@ -15,7 +15,7 @@ function bundle(target,folder,files){
  const parts=files.map(file=>read('wiki/'+folder+'/'+file).trimEnd())
  writeFileSync(out+target,parts.join(target.endsWith('.js')?'\n;\n':'\n\n')+'\n')
 }
-bundle('style.css','styles',['base.css','pages.css','bestiary.css','controls.css','navigation.css','cover.css'])
+bundle('style.css','styles',['base.css','pages.css','bestiary.css','controls.css','settings.css','navigation.css','cover.css'])
 bundle('cover.js','src/cover',['title.js'])
 bundle('valley.js','src/cover',['valley.js'])
 bundle('app.js','src',[
@@ -24,7 +24,10 @@ bundle('app.js','src',[
 ])
 const media=(from,to)=>copy(from,'media/'+to)
 
-for(const f of ['indice.png','trofeos.png','diploma-sala.png','atributos-tempestad.png','progresion-tempestad.png'])media('assets/bestiario/'+f,f)
+for(const shot of ['indice','atributos','habilidades','habitat','diario','estadisticas','premio']){
+  for(const suffix of ['','-en'])media('assets/bestiario/'+shot+suffix+'.png',shot+suffix+'.png')
+}
+for(const f of ['trofeos.png','diploma-sala.png','atributos-tempestad.png','progresion-tempestad.png','progresion-tempestad-en.png'])media('assets/bestiario/'+f,f)
 media('assets/musica/Punto-de-fuga-final.mp3','punto-de-fuga.mp3')
 for(const f of ['bestiary','ultimo_siseo','diploma'])media(assets+'textures/item/'+f+'.png',f+'.png')
 for(const id of ['book','gunpowder','enchanted_book'])media('wiki/media/'+id+'.png',id+'.png')

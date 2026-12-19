@@ -11,6 +11,19 @@ const biomes={
  tempestad:['Picos escarpados, helados o rocosos y colinas ventosas','Jagged, frozen or stony peaks and windswept hills'],
  singularidad:['Cuevas de espeleotemas, picos rocosos y colinas de grava azotadas por el viento','Dripstone caves, stony peaks and windswept gravelly hills']
 }
+const filmingBiomes={
+ normal:['Llanura de girasoles','Sunflower Plains'],
+ acechador:['Taiga de pinos ancestrales','Old Growth Pine Taiga'],
+ emboscador:['Bosque florido','Flower Forest'],
+ demoledor:['Tierras baldías','Badlands'],
+ flashbang:['Picos de hielo','Ice Spikes'],
+ kamikaze:['Desierto','Desert'],
+ cazador:['Selva','Jungle'],
+ corruptor:['Pantano','Swamp'],
+ fantasma:['Arboleda nevada','Grove'],
+ tempestad:['Picos helados','Frozen Peaks'],
+ singularidad:['Colinas de grava azotadas por el viento','Windswept Gravelly Hills']
+}
 const habitat=id=>t(...biomes[id])
 function card(m,chance){
  const name=entries[m.id][0]
@@ -152,8 +165,13 @@ function detail(m){
  <aside>${tip}</aside></div>
  <section class="demo">
  <h2>${t('Explosión de ','Explosion · ')}${name}</h2>
+ <p class="note">${t('Bioma de la grabación','Filming location')} · ${t(...filmingBiomes[m.id])} · Hardcore</p>
+ ${m.id==='corruptor'?`<p>${t('La nube dura 30 segundos en este perfil. Por defecto, el Corruptor deja los bloques intactos. El video salta al final para mostrar cómo se disipa el gas.','The cloud lasts 30 seconds on this profile. By default, the Corruptor leaves blocks intact. The video skips ahead to show the gas clearing.')}</p>`:''}
  <p>${m.id==='singularidad'?t('Al terminar de crecer, se encoge hasta desaparecer. Entonces se abre el agujero negro y, al cerrarse, llega el impacto. ','After growing, it shrinks out of sight. The black hole opens and deals damage as it closes. '):''}${t('El video contiene destellos y sonido.','The video contains flashes and sound.')}</p>
  <video controls playsinline poster="media/${m.id}.webp" preload="none" aria-label="${name}" src="media/${m.id}.mp4"></video></section></div>
+ ${m.id==='corruptor'?`<h2>${t('Efectos del gas','Gas effects')}</h2>
+ <p>${t('En Hardcore, cada aplicación causa Náusea I durante 8 s, Debilidad III y Hambre IV durante 15 s y Descomposición II durante 5 s. El gas renueva estos efectos mientras sigas adentro.','On Hardcore, each application inflicts Nausea I for 8 s, Weakness III and Hunger IV for 15 s, and Wither II for 5 s. Staying in the cloud refreshes these effects.')}</p>
+ <aside>${t('Para Antídoto, rozá el borde de la nube, salí y tomá leche dentro de los 10 segundos del primer efecto. Quedate afuera 5 segundos. Olor se quita con agua y no impide completar el desafío.','For Antidote, step just inside the cloud, leave and drink milk within 10 seconds of the first effect. Stay out for 5 seconds. Scent washes off in water and does not prevent you from completing the challenge.')}</aside>`:''}
  <h2>${t('Desafío de variante','Variant challenge')}</h2><p>${t('Primero completá el estudio con tres bajas. Después podés intentar el desafío.','Study this variant with three kills first. Then attempt the challenge.')}</p>${achievement(goals[m.goal-1])}
  <div class="row neighbors">${link('mob/'+neighbor(-1).id,icon('back')+entries[neighbor(-1).id][0],'plain')}${link('mob/'+neighbor(1).id,entries[neighbor(1).id][0]+icon('arrow'),'plain')}</div></article>`
 }

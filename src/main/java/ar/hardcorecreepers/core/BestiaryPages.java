@@ -140,7 +140,11 @@ final class BestiaryPages {
         page.putBoolean("cancel", combat.cancelable());
         page.putDouble("penetration", combat.penetration() * profiles.balance.penetration);
         if (combat.chargeIntervalSeconds != null) page.putInt("interval", combat.chargeIntervalSeconds.get());
-        if (combat.searchSeconds != null) page.putInt("search", combat.searchSeconds.get());
+        if (combat.searchSeconds != null) {
+            page.putInt("search", combat.searchSeconds.get());
+            page.putInt("scentRange", HunterTrail.RANGE);
+            page.putInt("scentChance", HunterTrail.CHANCE_PERCENT);
+        }
         page.putDouble("damage", stats.getInt("damagePercent") / 100.0);
     }
 

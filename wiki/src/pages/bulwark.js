@@ -9,11 +9,11 @@ function bulwarkDemo(){
  <h2 id="bulwark-title" tabindex="-1">${img('enchanted_book')}${t('Baluarte en acción','Bulwark in action')}</h2>
  <p>${t('Baluarte es un encantamiento para el escudo. Cada nivel suma 5 puntos porcentuales de bloqueo frontal contra explosiones de creepers, hasta un máximo del 100 %.','Bulwark is a shield enchantment. Each level adds 5 percentage points of frontal protection against creeper blasts, up to 100%.')}</p>
  <div class="panel trial">
- <h3>${t('Corruptor a 3 bloques','Corruptor at 3 blocks')}</h3>
- <p class="note">${t('Perfil Vanilla · Día 15 · Dificultad Normal · Sin armadura','Vanilla profile · Day 15 · Normal difficulty · No armor')}</p>
+ <h3>${t('Acechador a 3 bloques','Stalker at 3 blocks')}</h3>
+ <p class="note">${t('Taiga · Perfil Vanilla · Día 3 · Dificultad Normal · Sin armadura','Taiga · Vanilla profile · Day 3 · Normal difficulty · No armor')}</p>
  <div class="takes">
- ${shot('shield',t('Escudo normal','Plain shield'),30,4.75)}
- ${shot('bulwark',name+' V',55,10.20)}
+ ${shot('shield',t('Escudo normal','Plain shield'),65,11.14)}
+ ${shot('bulwark',name+' V',90,17.47)}
  </div>
  <div class="trial-controls">
  <button class="button" type="button" id="trial-play">${t('Reproducir','Play')}</button>
@@ -21,12 +21,12 @@ function bulwarkDemo(){
  <output for="trial-seek">0:00 / 0:05</output>
  </div>
  <p class="note" id="trial-status">${t('Los dos videos se reproducen juntos, sin sonido y con destellos.','Both clips play together, with flashes and no sound.')}</p>
- <aside>${t('Con Baluarte V te quedan 5,45 PV más. La nube tóxica puede seguir dañándote después del impacto.','Bulwark V leaves you with 5.45 more HP. The toxic cloud can still hurt you after the blast.')}</aside>
+ <aside>${t('El escudo normal deja pasar 8,86 PV de daño. Con Baluarte V recibís 2,53 PV y conservás 6,33 PV más.','With a plain shield you take 8.86 HP of damage. Bulwark V reduces that to 2.53 HP, saving 6.33 HP.')}</aside>
  </div>
  <h3>${t('¿Dónde consigo el libro encantado?','Where can I find the enchanted book?')}</h3>
  <p>${t('Encantá un libro en la mesa de encantamientos o buscá la oferta de un bibliotecario de nivel 3. También puede aparecer en cofres de mazmorras y bibliotecas de fortalezas. Si tenés el escudo a mano, podés encantarlo directamente en la mesa.','Enchant a book at an enchanting table or check a journeyman librarian’s offers. Books may also appear in dungeon and stronghold library chests. You can enchant your shield directly at the table too.')}</p>
  <p>${t('Para llegar a Baluarte V, combiná dos libros de Baluarte IV en el yunque. Después colocá el escudo a la izquierda y el libro a la derecha.','Combine two Bulwark IV books at an anvil to get Bulwark V. Then put the shield on the left and the book on the right.')}</p>
- ${link('mob/corruptor',t('Probar otros niveles de Baluarte','Try other Bulwark levels')+icon('arrow'),'plain')}
+ ${link('mob/acechador',t('Probar otros niveles de Baluarte','Try other Bulwark levels')+icon('arrow'),'plain')}
  </section>`
 }
 

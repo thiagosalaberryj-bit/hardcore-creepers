@@ -2,9 +2,11 @@ function install(){
  return `<article class="wrap article reading">${title(t('Instalación','Installation'),'Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21')}
  <aside>${t('Archivo de esta versión','File for this version')} <code>hardcore-creepers-${guide.version}.jar</code> ${t('para NeoForge.','for NeoForge.')}</aside>
  <details class="release-notes">
- <summary>${guide.version} · ${t('Bestiario adaptable','Adaptive Bestiary')}</summary>
- <p>${t('Si desactivás una variante, desaparecen su ficha y sus logros exclusivos. El libro ajusta los objetivos compartidos y el museo. Volvé a activarla para recuperar su historial y sus premios pendientes.','Disable a variant to hide its page and exclusive achievements. The book adjusts shared goals and the museum. Enable it again to restore its history and pending rewards.')}</p>
- <p>${t('Conservá tus archivos TOML y tu mundo de la 2.0.0 o 2.0.1. Ya no necesitás activar la maestría adaptada. Antes de actualizar, hacé una copia de seguridad.','Keep your 2.0.0 or 2.0.1 world and TOML files. Adaptive mastery is now automatic. Make a backup before upgrading.')}</p>
+ <summary>${guide.version} · ${t('Tras tu rastro','On Your Trail')}</summary>
+ <p>${t('El Corruptor deja un olor que atrae enemigos. Metete en agua para borrarlo. El Cazador sigue pisadas y la descarga final del Tempestad se suma a la explosión.','The Corruptor leaves a scent that attracts enemies. Wash it off in water. The Hunter follows footprints and the Tempest’s final strike adds to the blast.')}</p>
+ <p>${t('El bestiario reúne las cuatro pestañas en una fila. Desde la página de cada logro podés cobrar el premio y reponer coleccionables cada siete días del mundo.','The bestiary puts all four tabs in one row. Open an achievement to claim its reward or replace a collectible after seven in-game days.')}</p>
+ <p>${t('Al actualizar desde 2.0.x, conservá los archivos TOML. Si ya tenías una duración de nube guardada, ajustá','When upgrading from 2.0.x, keep your TOML files. If you already had a cloud duration set, use')} <code>cloudTicks = 600</code> ${t('para usar la nueva duración base de 30 segundos.','for the new 30-second base duration.')}</p>
+ <p>${t('El Corruptor ya no aplica Lentitud y conserva el terreno por defecto. Si antes rompía bloques, consultá Ajustes → En el juego para desactivar esa opción. En Archivos podés generar los valores del gas.','The Corruptor no longer applies Slowness and leaves terrain intact by default. If block damage was enabled, see Settings → In game to turn it off. Use Files to generate gas settings.')}</p>
  <div class="actions">${link('config',t('Ver ajustes','View settings')+icon('arrow'),'plain')}
  ${link('libro',t('Fabricar el libro','Craft the book')+icon('arrow'),'plain')}
  ${link('dias',t('Ver el calendario','View the calendar')+icon('arrow'),'plain')}

@@ -7,13 +7,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Server abilities. Only bounded numbers and fixed tokens enter the datapack macros. */
 final class CombatSettings {
+    static final int GAS_RADIUS = 32;
     private final ModConfigSpec.BooleanValue cancelable;
     final ModConfigSpec.BooleanValue variantAI;
     private final ModConfigSpec.BooleanValue terrainDamage;
     final ModConfigSpec.IntValue shieldBlock;
     private final ModConfigSpec.DoubleValue knockback, penetration;
     private final List<Effect> effects = new ArrayList<>();
-    private ModConfigSpec.IntValue range, cooldown, duration;
+    private ModConfigSpec.IntValue range, tunnelRange, cooldown, duration;
     ModConfigSpec.IntValue triggerDistance, slowLevel;
     ModConfigSpec.DoubleValue gravity, finalScale;
     ModConfigSpec.IntValue chargeIntervalSeconds, searchSeconds;
@@ -24,7 +25,7 @@ final class CombatSettings {
             .define("variantAI", true);
         terrainDamage = id.equals("flashbang") ? null : builder
             .comment("Allow this variant to break blocks within the existing mobGriefing and blast limits.")
-            .define("terrainDamage", true);
+            .define("terrainDamage", !id.equals("corruptor"));
         cancelable = builder.define("cancelableFuse", switch (id) {
             case "normal", "acechador", "demoledor", "kamikaze", "corruptor", "singularidad" -> false;
             default -> true;
@@ -86,11 +87,14 @@ final class CombatSettings {
                 effect(builder, "slowness", 5, 2);
             }
             case "corruptor" -> {
-                range = builder.defineInRange("abilityRange", 6, 1, 32);
-                duration = builder.defineInRange("cloudTicks", 300, 20, 2400);
-                effect(builder, "slowness", 8, 4);
+                range = builder.comment("Gas radius in blocks from the explosion in open terrain.")
+                    .defineInRange("abilityRange", GAS_RADIUS, 1, 64);
+                tunnelRange = builder.comment("Maximum path length in narrow passages. At least the open radius.")
+                    .defineInRange("tunnelRange", 64, 1, 96);
+                duration = builder.comment("Base gas lifetime in ticks before profile scaling (600 = 30 seconds).")
+                    .defineInRange("cloudTicks", 600, 20, 2400);
                 effect(builder, "weakness", 15, 3);
-                effect(builder, "hunger", 15, 3);
+                effect(builder, "hunger", 15, 4);
                 effect(builder, "nausea", 8, 1);
                 effect(builder, "wither", 5, 2);
             }
@@ -119,6 +123,7 @@ final class CombatSettings {
     CompoundTag toTag() {
         CompoundTag tag = new CompoundTag();
         if (range != null) tag.putInt("range", range.get());
+        if (tunnelRange != null) tag.putInt("tunnelRange", tunnelRange.get());
         if (triggerDistance != null) {
             tag.putInt("trigger", triggerDistance.get());
             tag.putInt("slow", slowLevel.get());

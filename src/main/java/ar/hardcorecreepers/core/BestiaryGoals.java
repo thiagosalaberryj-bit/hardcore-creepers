@@ -12,6 +12,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -241,7 +242,6 @@ final class BestiaryGoals {
         var result = new CompoundTag();
         result.putBoolean("eligible", allowed);
         result.putBoolean("rewards", config.rewards.get());
-        result.putBoolean("reprint", canReprint(player, state));
         int completed = 0, pending = 0, trophies = 0;
         for (int id = 1; id <= GoalSettings.COUNT; id++) {
             String key = Integer.toString(id);
@@ -257,6 +257,11 @@ final class BestiaryGoals {
                     entry.putBoolean("trophyOnly", true);
                 }
                 if (!entry.getBoolean("paid")) pending++;
+                else if (allowed && config.rewards.get() && replaceable(id, entry)) {
+                    int days = replacementDays(player, entry);
+                    entry.putInt("replacementDays", days);
+                    if (days == 0) entry.putBoolean("canReplace", !carrying(player, GoalRewards.collectible(player, id, entry)));
+                }
                 entry.putInt("progress", entry.getInt("target"));
             } else {
                 var rule = Requirement.forGoal(player, state, id, progress);
@@ -279,18 +284,33 @@ final class BestiaryGoals {
         return result;
     }
 
-    private static boolean canReprint(ServerPlayer player, CompoundTag state) {
-        var award = state.getCompound("7");
-        return profiles.roster().visible(7) && award.contains("day") && award.getBoolean("paid") && award.getBoolean("items")
-            && config.items.get() && config.rewards.get() && eligible(player) && player.isAlive()
-            && !player.getInventory().contains(Diploma.create(award));
+    private static boolean replaceable(int id, CompoundTag award) {
+        if (!config.items.get() || !award.contains("day") || !award.getBoolean("paid")) return false;
+        if (Trophies.challenge(id)) return config.trophies.get() && award.getBoolean("trophyClaimed");
+        return award.getBoolean("items") && (id == 7 || id == 38 || id == 39 || id == 40 && config.trophies.get());
     }
 
-    static boolean reprint(ServerPlayer player) {
-        var state = ledger(player);
-        if (!player.isHolding(Bestiary.BOOK.get()) || !canReprint(player, state)
-            || player.getInventory().getFreeSlot() < 0) return false;
-        return player.getInventory().add(Diploma.create(state.getCompound("7")));
+    private static boolean carrying(ServerPlayer player, ItemStack gift) {
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++)
+            if (inventory.getItem(i).is(gift.getItem())) return true;
+        return player.containerMenu.getCarried().is(gift.getItem());
+    }
+
+    private static int replacementDays(ServerPlayer player, CompoundTag award) {
+        return WorldDays.replacementDays(player.server.overworld().getDayTime(),
+            award.getLong("replaceAfter"), award.getLong("day"));
+    }
+
+    static boolean replace(ServerPlayer player, int id) {
+        if (id < 1 || id > GoalSettings.COUNT || !player.isAlive() || !config.rewards.get() || !eligible(player)
+            || !player.isHolding(Bestiary.BOOK.get()) || !profiles.roster().visible(id)) return false;
+        var award = ledger(player).getCompound(Integer.toString(id));
+        if (!replaceable(id, award) || replacementDays(player, award) != 0) return false;
+        var gift = GoalRewards.collectible(player, id, award);
+        if (carrying(player, gift) || player.getInventory().getFreeSlot() < 0 || !player.getInventory().add(gift)) return false;
+        award.putLong("replaceAfter", player.server.overworld().getDayTime() + WorldDays.WEEK);
+        return true;
     }
 
     static boolean claim(ServerPlayer player, int id, boolean automatic) {
@@ -300,6 +320,8 @@ final class BestiaryGoals {
         var award = ledger(player).getCompound(Integer.toString(id));
         if (!award.contains("day") || award.getBoolean("paid") && !award.getBoolean("trophyPending")) return false;
         boolean success = GoalRewards.give(player, id, award);
+        if (success && replaceable(id, award))
+            award.putLong("replaceAfter", player.server.overworld().getDayTime() + WorldDays.WEEK);
         if (success) player.displayClientMessage(Component.translatable("hc5core.book.received",
             Component.translatable("hc5core.book.goal." + id + ".name")), true);
         return success;

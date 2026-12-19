@@ -172,7 +172,9 @@ function updateDetail(m){
   acechador:t('Alcance de seguimiento','Follow range')+' · '+(custom?96:48)+t(' bloques',' blocks'),
   emboscador:t('Ceguera','Blindness')+' · '+(custom?t('Sí','On'):t('No','Off')),
   fantasma:t('Lentitud por proximidad','Proximity slowness')+' · '+(custom?t('Sí','On'):t('No','Off')),
-  tempestad:t('La potencia incluye la carga eléctrica.','Power includes the electric charge.')
+  cazador:t('Al perderte de vista puede olfatear huellas recientes hasta a 16 bloques. Cada intento tiene un 35 % de probabilidad de éxito.','After losing sight of you it can sniff out recent tracks within 16 blocks. Each attempt has a 35% chance of success.'),
+  corruptor:t('El gas causa Hambre IV y alcanza 32 bloques al aire libre o hasta 64 en túneles angostos. Los enemigos son inmunes al gas.','Gas inflicts Hunger IV and reaches 32 blocks in the open or up to 64 in narrow tunnels. Hostile mobs are immune to the gas.')+' · '+t('Duración','Duration')+' '+(30*guide.presets[selectedProfile].duration).toLocaleString(lang)+' s',
+  tempestad:t('El cálculo incluye la potencia del creeper cargado. La descarga final suma 3 corazones de daño base si estás a la vista y a 5 bloques o menos.','Estimates include charged blast power. The final strike adds 3 hearts of base damage if you are in sight within 5 blocks.')
  }
  effects.kamikaze=effects.fantasma
  $('#ability').textContent=effects[m.id]||''

@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'ar.hardcorecreepers'
-version = '2.0.2'
+version = '2.1.0'
 def modVersion = version.toString()
 base { archivesName = 'hardcore-creepers' }
 tasks.named('processResources') {

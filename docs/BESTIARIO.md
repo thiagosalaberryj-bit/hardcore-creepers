@@ -1,4 +1,4 @@
-# Bestiario de creepers · 2.0.2
+# Bestiario de creepers · 2.1.0
 
 El libro se adapta a las [variantes habilitadas](PERSONALIZACION.md#protección-de-bloques-y-maestría). Las que todavía no se desbloquearon conservan su lugar. Las desactivadas desaparecen del índice, el diario y los logros exclusivos, aunque ya las hayas estudiado. Al habilitarlas de nuevo recuperás el historial y los premios pendientes. Los premios cobrados no se repiten.
 
@@ -14,17 +14,21 @@ En esta prueba el día 15 ya se desbloquearon ocho variantes. El indicador de la
 - **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Con todas las variantes hay 43 logros, con 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos y 3 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
 - **Rojo · Estadísticas.** Muestra tus bajas, muertes, encuentros, la variante que más derrotaste y el progreso del libro. Los totales muestran las variantes habilitadas. El desglose de bajas y muertes de cada variante se revela al estudiarla. Pulsá una fila para abrir su ficha.
 
-En pantallas estrechas los marcadores pasan arriba. Una misma variante suma otro encuentro tras 30 segundos de juego sin avistamientos ni bajas o muertes registradas de ese tipo. El contador se inicia con esta versión. Las bajas, muertes y fechas que ya estaban en el diario se conservan.
+Cada ficha muestra cuatro iconos en una sola fila. Al elegir Atributos, Habilidades, Hábitat o Diario se despliega su nombre y los otros tres quedan compactos. Las barras de dificultad y progreso usan los mismos segmentos que las de atributos.
+
+En pantallas estrechas los marcadores pasan arriba. Una misma variante suma otro encuentro tras 30 segundos de juego sin avistamientos ni bajas o muertes registradas de ese tipo. Las bajas, muertes y fechas que ya estaban en el diario se conservan.
 
 ### Cómo cobrar
 
-Cada logro público tiene un icono propio. Un regalo a la derecha significa que tenés un premio pendiente. Abrí la ficha y pulsá **Cobrar**. La marca verde confirma que ya lo recibiste. Si te falta espacio para los objetos, liberá lugar y repetí el intento. Los niveles completos conservan la fracción de tu barra.
+Cada logro público tiene un icono propio. Un regalo a la derecha significa que tenés un premio pendiente. Abrí la ficha y pulsá **Cobrar premio** en la página derecha. La marca verde confirma que ya lo recibiste. Si te falta espacio para los objetos, liberá lugar y repetí el intento. Los niveles completos conservan la fracción de tu barra.
 
 El progreso y el cobro se guardan en el servidor por jugador y mundo, incluso si perdés el libro. Se recuperan los descubrimientos y bajas del diario previo y la fabricación registrada por Minecraft. Ese historial antiguo no distinguía el modo de juego ni el laboratorio. El día que figura en un logro recuperado es el del reconocimiento. Las condiciones de combate especiales empiezan a medirse con esta versión.
 
 Para «Desde la otra punta» cuenta la distancia desde donde lanzaste el proyectil hasta donde cayó el creeper. Para «David contra Goliat», el Demoledor recuerda si te vio equipado al perseguirte o si lo atacaste con armadura. El golpe final debe ser directo con una espada. «Intocable» pide diez bajas seguidas sin recibir daño de creepers. Al menos una debe ser de un especial. Si las diez son de normales, la barra reserva el último paso hasta que derrotes a un especial en esa racha. Otros mobs y el daño ambiental no cortan la racha. «Antes del trueno» exige matar al Tempestad con la mecha activa. Las cargas de velocidad cuentan para otro desafío. Si el creeper explota por sí solo, no suma una baja.
 
-Al estudiar todas las variantes habilitadas podés cobrar un diploma de maestría para colgar en una pared. Conserva los datos de quien lo ganó, incluso si otro jugador lo coloca. Si lo perdés, entrá a **Logros → Descubrimiento → Experto en explosivos → Reponer diploma** con un espacio libre y el bestiario en la mano. El botón aparece después de cobrar el logro, cuando no llevás ese diploma en el inventario y el servidor admite objetos y premios. Los niveles no se repiten. Si antes recibiste el libro firmado, también podés pedir tu diploma.
+Al estudiar todas las variantes habilitadas podés cobrar un diploma de maestría para colgar en una pared. Conserva los datos de quien lo ganó, incluso si otro jugador lo coloca. Si lo perdés, entrá a **Logros → Descubrimiento → Experto en explosivos → Reponer diploma** con un espacio libre y el bestiario en la mano. El botón aparece a los 7 días del mundo desde el cobro o la última reposición, cuando no llevás un diploma en el inventario y el servidor admite objetos y premios. Los niveles no se repiten. Si antes recibiste el libro firmado, también podés pedir tu diploma.
+
+El cuadro, el disco y cada trofeo tienen su propio plazo de 7 días. El libro muestra los días restantes en la página del logro. **Reponer objeto** entrega solamente la pieza, incluso si el premio original incluía otros materiales.
 
 ### Supervivencia y desafíos
 
@@ -38,7 +42,9 @@ Para sobrevivir a una explosión tenés que recibir daño o empuje y seguir vivo
 
 El contador sobre la barra rápida te indica cuánto tiempo queda. El Emboscador te da diez segundos desde que sale de su escondite y también vale el golpe que lo saca si es letal. El Cazador te da diez segundos desde que empieza a buscarte. Si vuelve a verte, el reloj sigue corriendo. El Acechador da tres segundos después de flanquear. Para conseguir **¡Al vuelo!**, derrotá al Kamikaze durante el salto. El aviso previo y las caídas normales no cuentan.
 
-Para «Antídoto» salí de la nube y tomá leche dentro de los diez segundos desde el primer efecto. La leche tiene que quitarte al menos un efecto de esa nube. Después, aguantá cinco segundos fuera. Si morís o te desconectás, se corta el intento.
+Para «Antídoto» acercate al borde del gas y llevá leche. Salí y tomala dentro de los diez segundos desde el primer efecto curable. Tenés que eliminar al menos uno de los efectos de esa nube. Olor se quita con agua y podés completar el desafío aunque sigas marcado. Aguantá cinco segundos seguidos fuera. Si volvés a entrar, morís o te desconectás, se corta el intento.
+
+«Antídoto» y «Tierra contaminada» siguen la expansión real del gas. Un muro cerrado te protege, pero la nube puede alcanzarte tras una curva. Para «Tierra contaminada» sobreviví diez segundos seguidos dentro de la misma nube.
 
 Cuando la configuración desactiva una táctica necesaria, el destello, la oscuridad o todos los efectos de la nube, el libro muestra una alternativa de cinco bajas de la variante correspondiente. También se aplica a «Tierra contaminada» si la nube dura menos de 202 ticks, como ocurre con los ajustes iniciales del perfil Vanilla.
 
@@ -101,7 +107,7 @@ Buscá la pestaña **Hardcore Creepers** por el icono del bestiario. Contiene el
 
 ## Trofeos
 
-Cada desafío de variante da un trofeo colocable. Abrí **Logros → Desafíos**, elegí la ficha y pulsá **Cobrar** con un espacio libre. Si ya habías cobrado los niveles, ahí mismo podés retirar únicamente el trofeo reservado. En **Estadísticas** vas a ver cuántos cobraste de los once.
+Cada desafío de variante da un trofeo colocable. Abrí **Logros → Desafíos**, elegí la ficha y pulsá **Cobrar premio** con un espacio libre. Si ya habías cobrado los niveles, ahí mismo podés retirar únicamente el trofeo reservado. En **Estadísticas** vas a ver cuántos cobraste de los once.
 
 Apuntá a la figura, la base o la placa desde un máximo de ocho bloques para ver el nombre, el dueño y las bajas exactas. Las once miniaturas conservan la cara y la piel del creeper normal. Se distinguen por el tamaño y por las partículas que se repiten a ambos lados. El Tempestad y su edición dorada tienen el aura animada del creeper cargado de Minecraft, visible incluso con las partículas al mínimo.
 
@@ -193,7 +199,7 @@ Después de derrotar a una variante, sus barras comparan vida, velocidad, potenc
 
 Todas las fichas usan las columnas **Distancia**, **Daño** y **Te quedan**. En pantallas estrechas el primer encabezado indica la unidad en bloques. El daño se expresa en corazones, redondeado a una décima. **Te quedan** indica la vida roja restante tras consumir primero la absorción. **Letal** se calcula antes del redondeo. Si tenés un escudo en la mano, la ficha muestra el porcentaje de bloqueo frontal con Baluarte incluido. La estimación aplica el bloqueo antes de la armadura. Tocá la línea del equipo para comparar sin armadura ni escudo. El cálculo excluye tótems, rayos, nubes, caídas y cambios externos al cálculo del mod.
 
-![Ficha del Tempestad con daño estimado y vida restante](../assets/bestiario/atributos-tempestad.png)
+![Ficha del Emboscador con daño estimado y vida restante](../assets/bestiario/atributos.png)
 
 ## Revisión de las variantes
 

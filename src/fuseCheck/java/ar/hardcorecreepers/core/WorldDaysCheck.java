@@ -2,6 +2,13 @@ package ar.hardcorecreepers.core;
 
 public final class WorldDaysCheck {
     public static void main(String[] args) {
+        long claimed = 5L * WorldDays.LENGTH + 6000, next = claimed + WorldDays.WEEK;
+        check(WorldDays.replacementDays(claimed, next, 1) == 7, "late claim starts a full week");
+        check(WorldDays.replacementDays(claimed + 167999, next, 1) == 1, "last tick of cooldown");
+        check(WorldDays.replacementDays(claimed + 168000, next, 1) == 0, "replacement available");
+        check(WorldDays.replacementDays(next, next + WorldDays.WEEK, 1) == 7, "replacement restarts cooldown");
+        check(WorldDays.replacementDays(8L * WorldDays.LENGTH, 0, 3) == 1, "legacy award on day three");
+        check(WorldDays.replacementDays(9L * WorldDays.LENGTH, 0, 3) == 0, "legacy replacement on day ten");
         String[] ids = {"normal", "acechador", "emboscador", "demoledor", "flashbang", "kamikaze",
             "cazador", "corruptor", "fantasma", "tempestad", "singularidad"};
         int[] days = {1, 3, 4, 6, 8, 10, 12, 15, 18, 21, 24};

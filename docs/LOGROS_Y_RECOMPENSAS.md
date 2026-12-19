@@ -1,6 +1,8 @@
 # Hardcore Creepers · 43 logros y recompensas
 
-El [bestiario](BESTIARIO.md) usa los valores predeterminados de `GoalSettings` y `GoalRewards`. Hay 40 logros públicos y 3 secretos. Cada jugador cobra una vez por mundo y recibe niveles completos. El servidor puede personalizar los premios.
+El [bestiario](BESTIARIO.md) usa los valores predeterminados de `GoalSettings` y `GoalRewards`. Hay 40 logros públicos y 3 secretos. Cada jugador cobra los niveles y materiales una vez por mundo. El servidor puede personalizar los premios.
+
+Desde la página del logro podés reponer el diploma, el cuadro, el disco o cada trofeo, incluido el dorado. Cada pieza tiene su propia espera de **7 días del mundo** desde el cobro o la última reposición. Dormir adelanta la cuenta. En partidas antiguas se toma el día del logro si falta la fecha de cobro. Necesitás espacio y no llevar la pieza encima. Guardarla en un cofre o colocarla en el mundo no detiene la cuenta. La reposición es manual y nunca vuelve a dar experiencia ni materiales.
 
 Los 43 logros suman **458 niveles completos**. Descubrimiento aporta 68, combate 127, supervivencia 91, desafíos 127 y secretos 45. Los premios se cobran en el libro y conservan la fracción de la barra de experiencia.
 
@@ -67,7 +69,7 @@ Estudiá primero la variante correspondiente. La baja que completa el estudio to
 | 32 | Cazador | El cazador cazado | Dejá que te detecte, cortá su línea de visión y derrotalo en los 10 segundos desde que inicia la búsqueda. | +10 |
 | 33 | Kamikaze | ¡Al vuelo! | Derrotalo en pleno salto antes de que aterrice. | +10 |
 | 34 | Fantasma | Cazafantasmas | Derrotalo mientras está invisible. | +12 |
-| 35 | Corruptor | Antídoto | Recibí un efecto de su nube, salí y eliminá los efectos de esa nube tomando leche antes de 10 segundos. Sobreviví otros 5 segundos fuera. | +10 |
+| 35 | Corruptor | Antídoto | Salí del gas y tomá leche antes de 10 segundos desde el primer efecto curable. Sobreviví 5 segundos seguidos afuera. Olor se quita con agua y no cuenta para este desafío. | +10 |
 | 36 | Tempestad | Dios del trueno | Derrotalo con sus cinco cargas acumuladas. | +15 |
 | 37 | Flashbang | A ciegas | Derrotá a otro creeper mientras seguís deslumbrado. | +12 |
 | 41 | Singularidad | Horizonte de sucesos | Derrotalo con espada bajo la atracción en el último 20 % de la mecha. | +25 |

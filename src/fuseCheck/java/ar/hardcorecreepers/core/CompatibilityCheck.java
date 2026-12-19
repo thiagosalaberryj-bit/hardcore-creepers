@@ -2,11 +2,46 @@ package ar.hardcorecreepers.core;
 
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
 import com.electronwill.nightconfig.core.CommentedConfig;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
 /** Exercise NeoForge's real config correction without reading or writing player files. */
 public final class CompatibilityCheck {
-    public static void main(String[] args) {
+    private static void checkGasRange(int open, int tunnel) {
+        var range = new CloudSpread.Range(open, tunnel);
+        var field = new CloudSpread(BlockPos.ZERO, range, (x, y, z) -> y < 0);
+        var hall = new CloudSpread(BlockPos.ZERO, range, (x, y, z) -> y < 0 || Math.abs(x) == 2);
+        check(field.depth(new Vec3(0, 0, open), 1) > 0 && field.depth(new Vec3(0, 0, open + 1), 1) == 0, "open gas");
+        check(hall.depth(new Vec3(0, 0, tunnel), 1) > 0 && hall.depth(new Vec3(0, 0, tunnel + 1), 1) == 0, "tunnel gas");
+        check(hall.depth(new Vec3(0, 0, tunnel), .75f) == 0, "front has not arrived");
+        check(hall.depth(new Vec3(3, 0, 0), 1) == 0, "sealed wall");
+        var exit = new CloudSpread(BlockPos.ZERO, range, (x, y, z) -> y < 0
+            || (Math.abs(x) == 2 && z < tunnel / 2));
+        int reach = tunnel / 2 + open / 2;
+        check(exit.depth(new Vec3(0, 0, reach), 1) > 0 && exit.depth(new Vec3(0, 0, reach + 1), 1) == 0,
+            "tunnel opens into a room");
+    }
+
+    public static void main(String[] args) throws IOException {
+        checkGasRange(32, 64);
+        checkGasRange(32, 96);
+        checkGasRange(12, 24);
+        checkGasRange(16, 16);
+        // Gradle's JsonSlurper accepts some malformed objects that the game rejects.
+        for (String locale : new String[]{"es_ar", "en_us"}) {
+            String path = "/assets/hc5core/lang/" + locale + ".json";
+            try (var stream = CompatibilityCheck.class.getResourceAsStream(path)) {
+                check(stream != null, path);
+                var reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
+                check(JsonParser.parseReader(reader).getAsJsonObject().has("hc5core.book.replaceIn"), path);
+            }
+        }
+
         // These ordinals travel over the wire and index the saved night challenge mask.
         var order = Arrays.stream(Variant.values()).map(Variant::getSerializedName).toList();
         check(String.join(",", order).equals("normal,acechador,emboscador,demoledor,cazador,kamikaze,"
@@ -29,14 +64,54 @@ public final class CompatibilityCheck {
         server.set("tempestad.enabled", false);
         server.set("fantasma.spawning.spawnWeight", 0.0);
         profiles.spec.correct(server);
+        check(server.<Integer>get("corruptor.abilities.abilityRange") == 32
+            && server.<Integer>get("corruptor.abilities.tunnelRange") == 64
+            && server.<Integer>get("corruptor.abilities.cloudTicks") == 600
+            && !server.contains("corruptor.abilities.slowness")
+            && server.<Integer>get("corruptor.abilities.hunger.effectLevel") == 4, "corruptor defaults");
+        server.set("corruptor.abilities.abilityRange", 12);
+        server.set("corruptor.abilities.tunnelRange", 24);
+        profiles.spec.correct(server);
+        check(server.<Integer>get("corruptor.abilities.abilityRange") == 12
+            && server.<Integer>get("corruptor.abilities.tunnelRange") == 24, "independent gas distances");
+        for (var preset : Balance.values()) {
+            var gas = new net.minecraft.nbt.CompoundTag();
+            gas.putInt("duration", server.<Integer>get("corruptor.abilities.cloudTicks"));
+            preset.tune("corruptor", new net.minecraft.nbt.CompoundTag(), gas);
+            int expectedTicks = switch (preset) {
+                case VANILLA -> 330;
+                case ADVANCED -> 468;
+                case HARDCORE, CUSTOM -> 600;
+            };
+            check(gas.getInt("duration") == expectedTicks, "gas duration " + preset);
+            gas.remove("duration");
+            gas.putInt("range", 6);
+            gas.putInt("hungerAmplifier", 2);
+            preset.tune("corruptor", new net.minecraft.nbt.CompoundTag(), gas);
+            boolean custom = preset == Balance.CUSTOM;
+            check(gas.getInt("range") == (custom ? 6 : 32)
+                && gas.getInt("hungerAmplifier") == (custom ? 2 : 3), "legacy gas profile " + preset);
+            gas.putInt("range", 9);
+            gas.putInt("hungerAmplifier", 3);
+            preset.tune("corruptor", new net.minecraft.nbt.CompoundTag(), gas);
+            check(gas.getInt("range") == (custom ? 9 : 32), "previous gas profile " + preset);
+            gas.putInt("range", 12);
+            preset.tune("corruptor", new net.minecraft.nbt.CompoundTag(), gas);
+            check(gas.getInt("range") == 12, "configured gas range " + preset);
+        }
         check(!server.contains("achievements.adaptiveMastery"), "no manual switch");
         for (String id : order) {
             String key = id + ".abilities.terrainDamage";
-            check(id.equals("flashbang") ? !server.contains(key) : server.<Boolean>get(key), id);
+            check(id.equals("flashbang") ? !server.contains(key)
+                : server.<Boolean>get(key) == !id.equals("corruptor"), id);
         }
         server.set("achievements.adaptiveMastery", true);
         server.set("demoledor.abilities.terrainDamage", false);
+        server.set("corruptor.abilities.terrainDamage", true);
+        server.set("corruptor.abilities.slowness.effectLevel", 4);
         profiles.spec.correct(server);
+        check(server.<Boolean>get("corruptor.abilities.terrainDamage")
+            && !server.contains("corruptor.abilities.slowness"), "retain terrain override and retire gas slowness");
         check(!server.contains("achievements.adaptiveMastery") && !server.<Boolean>get("tempestad.enabled")
             && server.<Double>get("fantasma.spawning.spawnWeight") == 0, "preserve disabled variants");
         check(!server.<Boolean>get("demoledor.abilities.terrainDamage") && server.<Boolean>get("normal.abilities.terrainDamage"),

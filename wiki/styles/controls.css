@@ -44,7 +44,8 @@ details summary{list-style:none;display:flex;align-items:center;gap:12px}
 summary::-webkit-details-marker{display:none}
 summary:before{content:"";width:14px;height:14px;flex:none;background:currentColor;clip-path:polygon(0 0,36% 0,36% 15%,58% 15%,58% 30%,80% 30%,80% 42%,100% 42%,100% 60%,80% 60%,80% 73%,58% 73%,58% 87%,36% 87%,36% 100%,0 100%)}
 details[open] summary:before{transform:rotate(90deg)}
-.ribbon{width:52px;height:68px;align-self:flex-start;margin-top:16px}
+.ribbon{flex:none;width:52px;height:68px;align-self:flex-start;margin-top:16px}
+.ribbon[viewBox="0 0 12 17"]{width:48px}
 #bookmark p{margin-bottom:10px}
 .record{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:20px;border:4px solid #281d16;background:#413025;box-shadow:inset 0 5px #614834,inset 0 -5px #2d211a,0 4px #422d2033;color:#fff5cc;padding:20px;margin:24px 0}
 .record[hidden],body>audio[hidden]{display:none}
@@ -110,7 +111,8 @@ footer a:hover{color:#ffe283}
  .transport{clear:both;gap:8px;display:grid;grid-template-columns:42px 1fr 42px}
  #seek{grid-row:1;grid-column:1/-1;width:100%}
  #clock{text-align:center}
- .ribbon{width:36px;height:48px}
+ .ribbon{width:39px;height:51px}
+ .ribbon[viewBox="0 0 12 17"]{width:36px}
  footer .actions{gap:15px;font-size:21px}
  footer .footer-brand{font-size:27px}
  #damage div{font-size:12px}

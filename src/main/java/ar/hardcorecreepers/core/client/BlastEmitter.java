@@ -1,6 +1,7 @@
 package ar.hardcorecreepers.core.client;
 
 import ar.hardcorecreepers.core.BlastPreferences;
+import ar.hardcorecreepers.core.Core;
 import ar.hardcorecreepers.core.CreeperBlast;
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
 import javax.annotation.Nullable;
@@ -104,7 +105,11 @@ public final class BlastEmitter extends NoRenderParticle {
             Minecraft.getInstance().particleEngine.createParticle(CreeperBlast.HORIZON.get(), x, y + 1.65, z, power, 0, 0);
             return;
         }
-        // Don't wait for the first particle tick or bury the initial frame at foot level.
+        if (variant == Variant.CORRUPTOR) {
+            // Cover the interval before the server identifies the lingering cloud.
+            GasMist.burst(level, x, y, z, Core.corruptorRange(), preferences, setting);
+            return;
+        }
         puff(0, 1.15 * size, 0, size * 1.15f, 0xFFFFFF);
         if (variant == Variant.DEMOLEDOR && !minimal) {
             puff(0, .55, 0, size * 1.7f, 0xFFF4D7);
@@ -132,8 +137,12 @@ public final class BlastEmitter extends NoRenderParticle {
             return;
         }
         double front = radius * (1 - (1 - t) * (1 - t));
-        if (!minimal && variant == Variant.CORRUPTOR && age == lifetime - 1) {
-            SkullPuff.release(level, cloudSprites, x, y, z, size);
+        if (variant == Variant.CORRUPTOR) {
+            if (++age >= lifetime) {
+                if (!minimal) SkullPuff.release(level, x, y, z, size);
+                remove();
+            }
+            return;
         }
         if (!minimal && variant == Variant.KAMIKAZE) {
             if (age == 0 || age == 2) fireRing();
@@ -227,10 +236,6 @@ public final class BlastEmitter extends NoRenderParticle {
                 scale *= .75f;
                 tint = 0xB8F9FF;
             }
-            case CORRUPTOR -> {
-                height *= .6;
-                tint = 0xE3C6FA;
-            }
             case TEMPESTAD -> {
                 height += t * reach * .6;
                 tint = t < .5 ? 0xF1FBFF : 0xBBDFFF;
@@ -289,7 +294,6 @@ public final class BlastEmitter extends NoRenderParticle {
             }
             case FANTASMA -> trail(ParticleTypes.SOUL_FIRE_FLAME, dx, dz, reach * (.55 + lift * .45),
                 .5 + lift * 1.3, .04 + random.nextDouble() * .09, .045 + (1 - lift) * .14);
-            case CORRUPTOR -> trail(PURPLE, dx, dz, reach, .2 + lift * .55, .07, .025);
             case TEMPESTAD -> trail(ParticleTypes.ELECTRIC_SPARK, dx, dz, reach, .35 + lift * reach * .7, .07, .08 + lift * .07);
             case FLASHBANG -> trail(ParticleTypes.END_ROD, dx, dz, reach, .6 + lift, .12, (lift - .4) * .25);
         }
