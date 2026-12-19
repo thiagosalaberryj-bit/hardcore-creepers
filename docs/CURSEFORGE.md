@@ -1,7 +1,7 @@
 # Hardcore Creepers
 **2.1.0 · On Your Trail / Tras tu rastro · Minecraft Java 1.21.1 · NeoForge · Java 21**
 
-[English wiki](https://hardcore-creepers-wiki.vercel.app/en/) · [Wiki en español](https://hardcore-creepers-wiki.vercel.app/) · [GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers)
+[Official Hardcore Creepers Wiki (EN)](https://hardcore-creepers-wiki.vercel.app/en/) · [Wiki oficial de Hardcore Creepers (ES)](https://hardcore-creepers-wiki.vercel.app/) · [GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers)
 
 ## English
 
