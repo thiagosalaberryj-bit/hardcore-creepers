@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>Minecraft Java 1.21.1 · NeoForge · Individual y multijugador</strong><br>
-  <strong>Español</strong> · <a href="README.en.md">English</a>
+  <strong>Español</strong> · <a href="README.en.md">English</a><br>
+  <a href="https://hardcore-creepers-wiki.vercel.app/"><strong>Wiki oficial de Hardcore Creepers</strong></a> · <a href="https://hardcore-creepers-wiki.vercel.app/es/bestiario/">Bestiario</a> · <a href="https://hardcore-creepers-wiki.vercel.app/es/instalar/">Instalación</a>
 </p>
 
 El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de aterrizaje antes de saltar. Cuando Singularidad empieza a crecer, una pared puede salvarte la vida.

@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>Minecraft Java 1.21.1 · NeoForge · Singleplayer and multiplayer</strong><br>
-  <a href="README.md">Español</a> · <strong>English</strong>
+  <a href="README.md">Español</a> · <strong>English</strong><br>
+  <a href="https://hardcore-creepers-wiki.vercel.app/en/"><strong>Official Hardcore Creepers Wiki</strong></a> · <a href="https://hardcore-creepers-wiki.vercel.app/en/bestiario/">Bestiary</a> · <a href="https://hardcore-creepers-wiki.vercel.app/en/instalar/">Installation</a>
 </p>
 
 A Hunter searches the last place it saw you. A Kamikaze locks in its landing spot before it jumps. When a Singularity starts to grow, a wall can save your life.

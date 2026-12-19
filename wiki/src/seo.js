@@ -18,7 +18,7 @@ function wikiSeo(routes,key,origin,offline=false){
   instalar:['libro','config'],libro:['bestiario','logros'],bestiario:['libro','dias','logros'],
   mob:['dias','config','logros'],dias:['bestiario','config'],config:['dias','instalar'],logros:['libro','config']
  }[page]
- const label=page?(es?'Seguí explorando':'Explore further'):(es?'Guías de Hardcore Creepers':'Hardcore Creepers guides')
+ const label=page?(es?'Seguí explorando':'Explore further'):(es?'Wiki oficial de Hardcore Creepers':'Official Hardcore Creepers Wiki')
  const links=`<section class="wrap guide-links"><h2>${label}</h2><ul>${related.map(slug=>`<li>${anchor(slug)}</li>`).join('')}</ul></section>`
  if(!origin)return {crumbs,links}
  const home=origin+'/',website=home+'#website',url=origin+current.path

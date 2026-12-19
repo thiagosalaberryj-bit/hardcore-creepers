@@ -7,10 +7,10 @@ const valley=readFileSync(new URL('./src/cover/valley.js',import.meta.url),'utf8
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sections={
- '':[['Hardcore Creepers · Wiki del mod para Minecraft','Guía en español de Hardcore Creepers para Minecraft Java 1.21.1 con NeoForge. Instalá el mod, fabricá el bestiario y descubrí cómo sobrevivir a las 11 variantes.'],
-     ['Hardcore Creepers · Minecraft mod wiki','English guide to Hardcore Creepers for Minecraft Java 1.21.1 with NeoForge. Install the mod, craft your bestiary and learn how to survive all 11 variants.']],
- bestiario:[['Bestiario','Compará las 11 variantes de creeper por vida, velocidad, potencia y tiempo de mecha. Mirá los videos y aprendé dónde encontrarlas y cómo esquivar sus ataques.'],
-            ['Bestiary','Compare all 11 creeper variants by health, speed, power and fuse time. Watch each attack and learn where to find each creeper and how to dodge it.']],
+ '':[['Hardcore Creepers · Wiki oficial del mod para Minecraft','Instalá Hardcore Creepers en Minecraft Java 1.21.1 con NeoForge. Compará las 11 variantes, mirá sus explosiones y descubrí cómo sobrevivir a cada una.'],
+     ['Hardcore Creepers · Official Minecraft Mod Wiki','Install Hardcore Creepers for Minecraft Java 1.21.1 with NeoForge. Compare all 11 creeper variants, watch their explosions and learn how to survive each one.']],
+ bestiario:[['Bestiario','Compará las 11 variantes de Hardcore Creepers por vida, velocidad, potencia y tiempo de mecha. Mirá dónde aparecen y cómo esquivar sus ataques.'],
+            ['Bestiary','Compare all 11 Hardcore Creepers variants by health, speed, power and fuse time. Watch each attack and learn where to find each creeper and how to dodge it.']],
  libro:[['Cómo fabricar el bestiario','Combiná un libro y una pólvora en dos casillas cualesquiera. Abrilo con clic derecho para consultar las fichas, el diario y los premios.'],
         ['How to craft the bestiary','Combine a book and one gunpowder in any two crafting slots. Right-click to check entries, journal and rewards.']],
  dias:[['Progresión y apariciones','Consultá el día de desbloqueo de cada variante y cómo influyen el perfil, el bioma y el clima en la probabilidad de encontrarla.'],
