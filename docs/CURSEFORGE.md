@@ -1,7 +1,8 @@
-# Hardcore Creepers
-**2.1.0 · On Your Trail / Tras tu rastro · Minecraft Java 1.21.1 · NeoForge · Java 21**
+[![Hardcore Creepers](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/main/assets/curseforge/banner.png)](https://hardcore-creepers-wiki.vercel.app/)
 
-[Official Hardcore Creepers Wiki (EN)](https://hardcore-creepers-wiki.vercel.app/en/) · [Wiki oficial de Hardcore Creepers (ES)](https://hardcore-creepers-wiki.vercel.app/) · [GitHub](https://github.com/thiagosalaberryj-bit/hardcore-creepers)
+[![Official Hardcore Creepers Wiki (EN)](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/main/assets/curseforge/wiki-en.png)](https://hardcore-creepers-wiki.vercel.app/en/) [![Wiki oficial de Hardcore Creepers (ES)](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/main/assets/curseforge/wiki-es.png)](https://hardcore-creepers-wiki.vercel.app/) [![GitHub](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/main/assets/curseforge/github.png)](https://github.com/thiagosalaberryj-bit/hardcore-creepers) [![Changelog](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/main/assets/curseforge/changelog.png)](https://github.com/thiagosalaberryj-bit/hardcore-creepers/blob/main/CHANGELOG.md)
+
+**Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**
 
 ## English
 
@@ -21,7 +22,7 @@ Combine **one book and one gunpowder** in any order. Right-click to check the da
 
 Your journal tracks encounters and local spawn chances. The book estimates how much damage you’d take with your gear at three, five and eight blocks. If you lose the book, you keep your progress.
 
-![Bestiary index and world progress](https://hardcore-creepers-wiki.vercel.app/media/indice.png)
+![Bestiary index and world progress](https://hardcore-creepers-wiki.vercel.app/media/indice-en.png)
 
 ### Learn the warning signs
 
@@ -140,3 +141,9 @@ Usá **Minecraft Java 1.21.1, NeoForge 21.1.265 y Java 21**. Instalá el mismo J
 Hacé una copia del mundo antes de actualizar. Conservás el perfil y el tiempo acumulado, así que en mundos avanzados pueden desbloquearse varias variantes de inmediato.
 
 [Guía de instalación y actualización](https://hardcore-creepers-wiki.vercel.app/es/instalar/)
+
+[![Hardcore Creepers](https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/main/assets/curseforge/night.png)](https://hardcore-creepers-wiki.vercel.app/)
+
+© 2026 Hardcore Creepers · Created by **thiti_facts** · [MIT License](https://github.com/thiagosalaberryj-bit/hardcore-creepers/blob/main/LICENSE)
+
+[Official wiki](https://hardcore-creepers-wiki.vercel.app/en/) · [Wiki oficial](https://hardcore-creepers-wiki.vercel.app/) · [Report a bug / Informar un error](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues)
