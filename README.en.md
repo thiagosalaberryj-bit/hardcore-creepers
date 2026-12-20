@@ -1,13 +1,22 @@
+<h1 align="center">
+  <a href="https://hardcore-creepers-wiki.vercel.app/en/"><img src="assets/curseforge/banner.png" width="100%" alt="Hardcore Creepers"></a>
+</h1>
+
 <p align="center">
-  <img src="assets/bestiary-512.png" alt="" width="112">
+  <a href="https://hardcore-creepers-wiki.vercel.app/en/"><img src="assets/curseforge/wiki-en.png" alt="Official wiki in English"></a>
+  <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/wiki-es.png" alt="Official wiki in Spanish"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers"><img src="assets/curseforge/github.png" alt="GitHub repository"></a>
+  <a href="CHANGELOG.md"><img src="assets/curseforge/changelog.png" alt="Changelog"></a>
 </p>
 
-<h1 align="center">Hardcore Creepers</h1>
+<p align="center">
+  <strong>Minecraft Java 1.21.1 · NeoForge · Java 21</strong><br>
+  Singleplayer and multiplayer<br>
+  <a href="README.md">Español</a> · <strong>English</strong>
+</p>
 
 <p align="center">
-  <strong>Minecraft Java 1.21.1 · NeoForge · Singleplayer and multiplayer</strong><br>
-  <a href="README.md">Español</a> · <strong>English</strong><br>
-  <a href="https://hardcore-creepers-wiki.vercel.app/en/"><strong>Official Hardcore Creepers Wiki</strong></a> · <a href="https://hardcore-creepers-wiki.vercel.app/en/bestiario/">Bestiary</a> · <a href="https://hardcore-creepers-wiki.vercel.app/en/instalar/">Installation</a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers"><strong>CurseForge</strong></a> · <a href="https://hardcore-creepers-wiki.vercel.app/en/bestiario/">Bestiary</a> · <a href="https://hardcore-creepers-wiki.vercel.app/en/instalar/">Installation</a>
 </p>
 
 A Hunter searches the last place it saw you. A Kamikaze locks in its landing spot before it jumps. When a Singularity starts to grow, a wall can save your life.
@@ -35,7 +44,7 @@ Only normal creepers spawn on the first two days. On the default schedule, the S
 | 21 | Tempest | Find cover. Within 5 blocks and in sight, the final strike adds 3 hearts of base damage to the blast. |
 | 24 | Singularity | Put a solid block between you and the creeper to break the pull. Get clear before the collapse. |
 
-## A personal field journal
+## <img src="assets/bestiary-512.png" width="32" align="absmiddle" alt=""> A personal field journal
 
 Combine **one book and one gunpowder** in any two crafting slots. Right-click to open the bestiary. Look at a creeper to identify it, defeat it once to reveal its abilities and defeat it three times in total to complete your study.
 
@@ -72,3 +81,12 @@ With JDK 21, run the following commands from the repository root.
 The first command builds the JAR in `build/libs/`. The second starts a development client. Test pursuit tactics with `/hc5_ia` in a disposable world with commands enabled. The [lab](docs/IA.md) can change game rules and place permanent structures.
 
 Read the [contribution guide](CONTRIBUTING.md) before submitting changes. The project's original code and assets are available under the [MIT license](LICENSE).
+
+<p align="center">
+  <a href="https://hardcore-creepers-wiki.vercel.app/en/"><img src="assets/curseforge/night.png" width="100%" alt="Hardcore Creepers"></a>
+</p>
+
+<p align="center">
+  © 2026 Hardcore Creepers · Created by <strong>thiti_facts</strong> · <a href="LICENSE">MIT License</a><br>
+  <a href="https://hardcore-creepers-wiki.vercel.app/en/">Official wiki</a> · <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues">Report a bug</a>
+</p>

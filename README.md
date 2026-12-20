@@ -1,13 +1,22 @@
+<h1 align="center">
+  <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/banner.png" width="100%" alt="Hardcore Creepers"></a>
+</h1>
+
 <p align="center">
-  <img src="assets/bestiary-512.png" alt="" width="112">
+  <a href="https://hardcore-creepers-wiki.vercel.app/en/"><img src="assets/curseforge/wiki-en.png" alt="Wiki oficial en inglés"></a>
+  <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/wiki-es.png" alt="Wiki oficial en español"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers"><img src="assets/curseforge/github.png" alt="Repositorio en GitHub"></a>
+  <a href="CHANGELOG.md"><img src="assets/curseforge/changelog.png" alt="Registro de cambios"></a>
 </p>
 
-<h1 align="center">Hardcore Creepers</h1>
+<p align="center">
+  <strong>Minecraft Java 1.21.1 · NeoForge · Java 21</strong><br>
+  Individual y multijugador<br>
+  <strong>Español</strong> · <a href="README.en.md">English</a>
+</p>
 
 <p align="center">
-  <strong>Minecraft Java 1.21.1 · NeoForge · Individual y multijugador</strong><br>
-  <strong>Español</strong> · <a href="README.en.md">English</a><br>
-  <a href="https://hardcore-creepers-wiki.vercel.app/"><strong>Wiki oficial de Hardcore Creepers</strong></a> · <a href="https://hardcore-creepers-wiki.vercel.app/es/bestiario/">Bestiario</a> · <a href="https://hardcore-creepers-wiki.vercel.app/es/instalar/">Instalación</a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers"><strong>CurseForge</strong></a> · <a href="https://hardcore-creepers-wiki.vercel.app/es/bestiario/">Bestiario</a> · <a href="https://hardcore-creepers-wiki.vercel.app/es/instalar/">Instalación</a>
 </p>
 
 El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de aterrizaje antes de saltar. Cuando Singularidad empieza a crecer, una pared puede salvarte la vida.
@@ -35,7 +44,7 @@ Los dos primeros días solo aparecen creepers normales. Con el calendario predet
 | 21 | Tempestad | Buscá cobertura. La última descarga suma 3 corazones de daño base a la explosión si estás a 5 bloques o menos y a la vista. |
 | 24 | Singularidad | Interponé un bloque sólido para cortar la atracción y alejate antes del colapso. |
 
-## Un diario para cada jugador
+## <img src="assets/bestiary-512.png" width="32" align="absmiddle" alt=""> Un diario para cada jugador
 
 Combiná **un libro y una unidad de pólvora** en dos casillas cualesquiera del inventario. Abrí el bestiario con clic derecho. Mirá a un creeper para identificarlo, derrotalo una vez para revelar sus habilidades y tres veces en total para completar su estudio.
 
@@ -72,3 +81,12 @@ Con JDK 21, ejecutá estos comandos desde la raíz del repositorio.
 El primer comando genera el JAR en `build/libs/`. El segundo inicia un cliente de desarrollo. Para probar persecuciones usá `/hc5_ia` en un mundo descartable con comandos habilitados. El [laboratorio](docs/IA.md) puede modificar reglas y colocar estructuras permanentes.
 
 Antes de enviar cambios, consultá la [guía de contribución](CONTRIBUTING.md). El código y los recursos propios del proyecto se distribuyen bajo la [licencia MIT](LICENSE).
+
+<p align="center">
+  <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/night.png" width="100%" alt="Hardcore Creepers"></a>
+</p>
+
+<p align="center">
+  © 2026 Hardcore Creepers · Creado por <strong>thiti_facts</strong> · <a href="LICENSE">Licencia MIT</a><br>
+  <a href="https://hardcore-creepers-wiki.vercel.app/">Wiki oficial</a> · <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues">Informar un error</a>
+</p>
