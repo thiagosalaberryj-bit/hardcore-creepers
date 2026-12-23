@@ -1,5 +1,7 @@
 package ar.hardcorecreepers.core;
 
+import net.minecraft.server.level.ServerLevel;
+
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.ResourceLocation;
@@ -64,6 +66,7 @@ public final class Core {
     public Core(ModContainer container, IEventBus modBus) {
         Bestiary.register(modBus, profiles);
         Trophies.register(modBus);
+        StormCore.register(modBus);
         Diploma.register(modBus);
         Collectibles.register(modBus);
         Flashbang.register(modBus);
@@ -79,6 +82,10 @@ public final class Core {
         container.registerConfig(ModConfig.Type.CLIENT, BlastPreferences.SPEC, "hardcore-creepers-client.toml");
         modBus.addListener(this::reload);
         var bus = NeoForge.EVENT_BUS;
+        WorldEvents.register(bus, profiles);
+        Wind.register(modBus, bus);
+        SpectralVeil.register(bus);
+        ToxicTrail.register(bus);
         bus.addListener(this::registerCommands);
         bus.addListener(this::start);
         bus.addListener(this::login);
@@ -91,6 +98,8 @@ public final class Core {
         bus.addListener(Bulwark::loot);
         bus.addListener(Kamikaze::trailTick);
         bus.addListener(CorruptorGas::tick);
+        bus.addListener(CorruptorGas::effect);
+        bus.addListener(CorruptorGas::damaged);
         bus.addListener(ScentTargetGoal::join);
         bus.addListener(this::drops);
         bus.addListener(this::mount);
@@ -157,11 +166,13 @@ public final class Core {
             || !creeper.getTags().contains("hc5_ready")) return;
 
         var settings = combat(creeper);
-        if (!settings.terrainDamage()) {
+        if (!settings.terrainDamage() || Visitors.protectedGhost(creeper)) {
             event.getAffectedBlocks().clear();
         } else if (creeper.getTags().contains("hc4_acechador")) {
             event.getAffectedBlocks().removeIf(pos -> Vec3.atCenterOf(pos).distanceToSqr(explosion.center()) > 6.25);
         }
+        if (creeper.getTags().contains("hc4_demoledor") && event.getLevel() instanceof ServerLevel level)
+            Sandstorm.cloud(level, creeper);
         if (creeper.getTags().contains("hc4_flashbang")) {
             Flashbang.detonate(event.getLevel(), explosion, settings, profiles.balance);
         }
@@ -247,7 +258,7 @@ public final class Core {
                 }))));
     }
 
-    private static boolean fits(Creeper creeper, double baseScale) {
+    static boolean fits(Creeper creeper, double baseScale) {
         // Preview the attribute changes in profile/apply without resizing the live creeper.
         var scale = new AttributeInstance(Attributes.SCALE, attribute -> {});
         scale.replaceFrom(creeper.getAttribute(Attributes.SCALE));
@@ -267,6 +278,7 @@ public final class Core {
         profiles.balance = Balance.load(event.getServer());
         syncProfiles(event.getServer(), true);
         progression.start(event.getServer());
+        WorldEvents.resume(event.getServer());
     }
 
     private void translateLegacyName(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
@@ -295,8 +307,10 @@ public final class Core {
         if (server.getScoreboard().getObjective(SYSTEM) == null) return;
         write(server.getScoreboard(), "#core", 1);
         progression.update(server);
+        WorldEvents.tick(server, profiles);
         boolean force = profilesChanged;
         profilesChanged = false;
+        if (force) EventBook.invalidateQuotes();
         syncProfiles(server, force);
     }
 
@@ -333,6 +347,13 @@ public final class Core {
         int fallback = creeper.getTags().contains("hc4_normal") ? 150 : 100;
         int base = read(board, creeper, "hc5.base", fallback);
         double multiplier = base / 100.0;
+        if (creeper.level() instanceof net.minecraft.server.level.ServerLevel level
+            && !creeper.getTags().contains("hc4_test") && !creeper.getTags().contains("hc5_ai_demo")) {
+            var encounter = GlobalCombat.event(level);
+            if (encounter == null) encounter = WorldEvents.localAt(level, creeper.blockPosition());
+            if (encounter != null && encounter.variants().contains(CreeperBlast.Variant.of(creeper.getTags()).getSerializedName()))
+                multiplier *= profiles.events.forEvent(encounter).blastDamage.get();
+        }
         event.setNewDamage((float) (event.getNewDamage() * multiplier));
     }
 

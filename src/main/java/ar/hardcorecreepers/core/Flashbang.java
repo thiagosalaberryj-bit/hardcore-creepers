@@ -32,9 +32,12 @@ public final class Flashbang {
 
     static void detonate(Level level, Explosion explosion, CombatSettings settings, Balance balance) {
         if (!(level instanceof ServerLevel server) || settings.duration() == 0 || settings.range() == 0) return;
-        for (var player : server.getPlayers(player -> player.isAlive() && !player.isSpectator() && !player.isCreative()
+        var affected = server.getPlayers(player -> player.isAlive() && !player.isSpectator() && !player.isCreative()
             && player.distanceToSqr(explosion.center()) <= settings.range() * settings.range()
-            && Explosion.getSeenPercent(explosion.center(), player) > 0)) {
+            && Explosion.getSeenPercent(explosion.center(), player) > 0);
+        var blackout = Depths.burst(server, explosion.center(), affected);
+        for (var player : affected) {
+            if (blackout && player.hasEffect(FLASHED)) continue;
             if (player.addEffect(new MobEffectInstance(FLASHED, balance.time(settings.duration()), 0, false, false, false))
                 && explosion.getDirectSourceEntity() instanceof Creeper source)
                 SurvivalChallenges.flashed(player, source);

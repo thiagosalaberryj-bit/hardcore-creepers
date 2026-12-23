@@ -50,7 +50,9 @@ for i,(bar,source,dest,length,gain) in enumerate(phrases,1):
 master=np.tanh(mix*(1.1/.42))
 master*=.806/np.max(np.abs(master))
 master[-rate*3:]*=np.linspace(1,0,rate*3)[:,None]**2
-render('assets/musica/Punto-de-fuga-respuestas.mp3',master,['-c:a','libmp3lame','-b:a','256k'])
+preview = Path('build/muestras')
+preview.mkdir(parents=True, exist_ok=True)
+render(preview/'Punto-de-fuga-respuestas.mp3',master,['-c:a','libmp3lame','-b:a','256k'])
 
 # The jukebox cues the local Minecraft sound event over this quiet tail.
 # No game audio is embedded in either file.

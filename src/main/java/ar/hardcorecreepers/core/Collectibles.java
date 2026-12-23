@@ -50,6 +50,23 @@ public final class Collectibles {
 
     public static ItemStack painting() { return ART.toStack(); }
 
+    static ItemStack landscape(WorldEvent event) {
+        var stack = new ItemStack(net.minecraft.world.item.Items.PAINTING);
+        var data = new net.minecraft.nbt.CompoundTag();
+        data.putString("id", "minecraft:painting");
+        data.putString("variant", "hc5core:" + event.id());
+        stack.set(net.minecraft.core.component.DataComponents.ENTITY_DATA,
+            net.minecraft.world.item.component.CustomData.of(data));
+        return stack;
+    }
+
+    public static ItemStack artwork(Painting painting) {
+        if (painting.getVariant().is(FAMILY)) return painting();
+        return painting.getVariant().unwrapKey().map(ResourceKey::location)
+            .filter(id -> id.getNamespace().equals("hc5core")).map(id -> WorldEvent.find(id.getPath()))
+            .map(Collectibles::landscape).orElse(ItemStack.EMPTY);
+    }
+
     static void register(IEventBus bus) {
         SOUNDS.register("music.ultimo_siseo", SoundEvent::createVariableRangeEvent);
         SOUNDS.register(bus);

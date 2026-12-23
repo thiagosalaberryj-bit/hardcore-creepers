@@ -20,8 +20,9 @@ final class VariantProfiles {
     final ModConfigSpec.DoubleValue progressionRate, minimumNormal, newVariantWeight;
     final ModConfigSpec.DoubleValue healthGain, damageGain, speedGain, fuseReduction;
     final ModConfigSpec.IntValue bonusDays, studyKills;
-    final ModConfigSpec.BooleanValue notifications;
+    final ModConfigSpec.BooleanValue notifications, debutDay;
     final GoalSettings goals;
+    final EventSettings events;
     private final Map<String, Settings> profiles = new LinkedHashMap<>();
 
     VariantProfiles() {
@@ -49,13 +50,16 @@ final class VariantProfiles {
             .defineInRange("fuseReduction", 0.0, 0, 50);
         minimumNormal = builder.comment("Minimum percent of Normal rolls where Normal is eligible.")
             .defineInRange("minimumNormal", 9.0, 0, 100);
-        newVariantWeight = builder.comment("Relative weight among special variants after unlocking.")
+        debutDay = builder.comment("Use first-day shares instead of the timed relative weight bonus.")
+            .define("debutDay", true);
+        newVariantWeight = builder.comment("Relative weight in legacy mode. 1 disables both modes.")
             .defineInRange("newVariantWeight", 2.0, 1, 100);
         bonusDays = builder.defineInRange("bonusDays", 2, 0, 1000);
         studyKills = builder.defineInRange("studyKills", 3, 2, 1000);
         notifications = builder.define("notifications", true);
         builder.pop();
         goals = new GoalSettings(builder);
+        events = new EventSettings(builder);
         // HP, speed, follow range, scale, knockback resistance, damage, base power, fuse ticks.
         profiles.put("normal", new Settings(builder, "normal", 20, 0.25, 16, 1, 0, 1.5, 3, 30));
         profiles.put("acechador", new Settings(builder, "acechador", 30, 0.5, 96, 0.65, 0.6, 1.8, 4, 40));
@@ -92,13 +96,6 @@ final class VariantProfiles {
 
     int unlock(String id) {
         return profiles.get(id).unlockDay.get();
-    }
-
-    boolean newUnlock(int previous, int day) {
-        for (String id : profiles.keySet()) {
-            if (enabled(id) && unlock(id) > previous && unlock(id) <= day) return true;
-        }
-        return false;
     }
 
     String weather(String id) {
@@ -169,9 +166,15 @@ final class VariantProfiles {
         return root.getInt("revision");
     }
 
+    boolean debutEnabled() {
+        return debutDay.get() && bonusDays.get() > 0 && newVariantWeight.get() > 1;
+    }
+
     // Both the book and natural selection use this exact, side-effect-free distribution.
     double[] chances(int day, SpawnWeights.Context context, boolean manual) {
         double[] weights = new double[profiles.size()];
+        double[] targets = null;
+        boolean debut = debutEnabled();
         int frequencyDay = manual ? day : Math.min(day, WorldDays.dayAt(appearanceCap.get()));
         // A custom day-one or day-two special uses the first non-zero share.
         // With default unlocks the pool remains empty until day three.
@@ -191,7 +194,11 @@ final class VariantProfiles {
                 weights[0] = (1 - special) * local;
                 continue;
             }
-            double base = age < bonusDays.get() ? newVariantWeight.get() : 1;
+            if (debut && age == 0 && local > 0) {
+                if (targets == null) targets = new double[weights.length];
+                targets[i] = WorldDays.debutShare(id);
+            }
+            double base = !debut && age < bonusDays.get() ? newVariantWeight.get() : 1;
             boolean heavy = id.equals("singularidad") || id.equals("demoledor") || id.equals("tempestad");
             double reference = Balance.ADVANCED.specials;
             referenceTotal += base * (id.equals("singularidad") ? .5 : 1) * reference * (heavy ? reference : 1);
@@ -203,12 +210,34 @@ final class VariantProfiles {
             for (int i = 1; i < weights.length; i++) weights[i] *= special * 1.25 / referenceTotal;
         }
         WorldDays.normalize(weights, minimumNormal.get() / 100);
+        if (targets != null) WorldDays.debut(weights, targets, minimumNormal.get() / 100);
         return weights;
+    }
+
+    double[] localChances(CommandSourceStack source, int day, SpawnWeights.Context context, boolean manual) {
+        var chances = chances(day, context, manual);
+        if (!manual) GlobalCombat.distribution(GlobalCombat.event(source.getLevel()), chances);
+        if (!manual) {
+            // Index order is the one used by hc4:roll.
+            var local = WorldEvents.localAt(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()));
+            if (local == WorldEvent.SAND) {
+                if (source.getEntity() instanceof net.minecraft.world.entity.monster.Creeper c) {
+                    if (!Core.fits(c,scale(CreeperBlast.Variant.KAMIKAZE))) chances[5]=0;
+                    if (!Core.fits(c,scale(CreeperBlast.Variant.DEMOLEDOR))) chances[3]=0;
+                }
+                WorldDays.sand(chances);
+            }
+            if (local == WorldEvent.MIST) WorldDays.pair(chances, 7, 4, minimumNormal.get() / 100);
+            if (local == WorldEvent.DEPTHS) WorldDays.pair(chances, 9, 6, minimumNormal.get() / 100, .40);
+            if (local == WorldEvent.VISITORS) WorldDays.visitors(chances, minimumNormal.get() / 100);
+            if (local == WorldEvent.FOREST) WorldDays.pair(chances, 1, 2, minimumNormal.get() / 100);
+        }
+        return chances;
     }
 
     int choose(CommandSourceStack source) {
         var board = source.getServer().getScoreboard();
-        double[] chances = chances(Progression.day(board), SpawnWeights.Context.at(source), Core.read(board, "#override", -1) >= 0);
+        double[] chances = localChances(source, Progression.day(board), SpawnWeights.Context.at(source), Core.read(board, "#override", -1) >= 0);
         Core.write(board, "#normal_enabled", chances[0] > 0 ? 1 : 0);
         double roll = source.getLevel().random.nextDouble();
         int last = -1;

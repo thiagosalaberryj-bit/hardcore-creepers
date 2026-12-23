@@ -8,10 +8,19 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class BlastPreferences {
     private static final EnumMap<Variant, BlastPreferences> PROFILES = new EnumMap<>(Variant.class);
     static final ModConfigSpec SPEC;
+    public static final EventPreferences EVENTS;
     private static final ModConfigSpec.BooleanValue DARK_FLASH;
     private static final ModConfigSpec.DoubleValue RINGING_VOLUME;
+    public enum Outline { NEARBY, VISIBLE, ALWAYS }
+    public static final ModConfigSpec.EnumValue<Outline> OUTLINE;
+    public static final ModConfigSpec.BooleanValue THREAD_LIGHT;
     static {
         var builder = new ModConfigSpec.Builder();
+        EVENTS = new EventPreferences(builder);
+        THREAD_LIGHT = builder.comment("Show a soft glow on the floor below Soul Thread flames.")
+            .define("threadLight", true);
+        OUTLINE = builder.comment("Hunter and Kamikaze outlines: nearby threats, visible only, or always.")
+            .defineEnum("threatOutline", Outline.NEARBY);
         builder.push(Variant.FLASHBANG.getSerializedName());
         DARK_FLASH = builder.comment("Use a dark screen and subdued particles for Flashbang. Duration is unchanged.")
             .define("darkFlash", false);

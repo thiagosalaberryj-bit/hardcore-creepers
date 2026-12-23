@@ -1,0 +1,22 @@
+// Run twice with the same new world name in an existing loopback-only development server.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def world = project.findProperty("phaseCheckWorld") ?: ""
+        if (!(world ==~ /phase-two-[0-9]+/)) throw new GradleException("Specify -PphaseCheckWorld=phase-two-<number>")
+        def folder = project.layout.projectDirectory.dir("build/book-server")
+        def settings = new Properties()
+        folder.file("server.properties").asFile.withInputStream { settings.load(it) }
+        if (settings.getProperty("server-ip") != "127.0.0.1" || settings.getProperty("server-port") != "0")
+            throw new GradleException("Use a private loopback-only test server")
+        project.neoForge.runs.configureEach {
+            if (name == "server") {
+                gameDirectory.set(folder)
+                programArguments.addAll("--world", world, "--nogui")
+            }
+        }
+    }
+}
+gradle.projectsEvaluated {
+    rootProject.sourceSets.main.java.srcDir("src/phaseTwoTest/java")
+    rootProject.tasks.named("jar").configure { enabled = false }
+}

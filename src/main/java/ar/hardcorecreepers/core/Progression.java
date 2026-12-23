@@ -1,6 +1,10 @@
 package ar.hardcorecreepers.core;
 
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import java.util.Arrays;
+import java.util.Comparator;
 import net.minecraft.world.scores.Scoreboard;
 
 final class Progression {
@@ -57,9 +61,38 @@ final class Progression {
         Core.write(board, "#auto_stats", Growth.points(day, profiles.balance.rate, profiles.balance.cap));
         Core.write(board, "#stat_cap", Math.min(profiles.balance.cap, profiles.difficultyCap.get()));
         if (!first && automatic && day > previous && Core.read(board, "#enabled", 1) == 1
-            && profiles.notifications.get() && profiles.newUnlock(previous, day)) {
-            for (var player : server.getPlayerList().getPlayers()) Bestiary.notice(player, "unlock", "");
+            && profiles.notifications.get()) {
+            announce(server, previous, day);
         }
+    }
+
+    // A world unlock must not reveal an undiscovered entry. Use the same colors as the mob labels.
+    static ChatFormatting color(CreeperBlast.Variant variant) {
+        return switch (variant) {
+            case NORMAL -> ChatFormatting.GREEN;
+            case ACECHADOR -> ChatFormatting.YELLOW;
+            case EMBOSCADOR -> ChatFormatting.DARK_GREEN;
+            case DEMOLEDOR -> ChatFormatting.GOLD;
+            case CAZADOR -> ChatFormatting.RED;
+            case KAMIKAZE -> ChatFormatting.DARK_RED;
+            case FANTASMA -> ChatFormatting.AQUA;
+            case CORRUPTOR -> ChatFormatting.DARK_PURPLE;
+            case TEMPESTAD -> ChatFormatting.BLUE;
+            case FLASHBANG -> ChatFormatting.WHITE;
+            case SINGULARIDAD -> ChatFormatting.LIGHT_PURPLE;
+        };
+    }
+
+    private void announce(MinecraftServer server, int previous, int day) {
+        Arrays.stream(CreeperBlast.Variant.values())
+            .filter(v -> v != CreeperBlast.Variant.NORMAL && profiles.enabled(v.getSerializedName()))
+            .sorted(Comparator.comparingInt(v -> profiles.unlock(v.getSerializedName())))
+            .forEach(v -> {
+                int unlock = profiles.unlock(v.getSerializedName());
+                if (unlock <= previous || unlock > day) return;
+                var message = Component.translatable("hc5core.book.unlock.text").withStyle(color(v));
+                for (var player : server.getPlayerList().getPlayers()) player.sendSystemMessage(message);
+            });
     }
 
     static int day(Scoreboard board) {

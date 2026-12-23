@@ -7,6 +7,7 @@ function chunk(name,data){
 }
 const colors={k:0x100b21,b:0x34235e,p:0x7244bb,v:0xb684fc,l:0xeadcff,w:0xffffff,g:0xf4ac38,d:0x13605e,t:0x2bbd9c,m:0x85ffe2}
 function icon(id,rows){
+  if (require.main!==module) return
   const pixels=Buffer.alloc(65*16)
   if(rows.length!==16||rows.some(s=>s.length!==16))throw Error(id)
   rows.forEach((s,y)=>[...s].forEach((c,x)=>{
@@ -55,7 +56,7 @@ icon(43,[
 // Generate the B2 sprite frames with transparent, square padding for Minecraft particles.
 // Keep B2 and the flash at their original resolution. Only the grains move independently.
 const root='src/main/resources/assets/hc5core/'
-fs.mkdirSync(root+'textures/particle',{recursive:true})
+if (require.main===module) fs.mkdirSync(root+'textures/particle',{recursive:true})
 const textures=[]
 const {PI,cos,sin,sqrt,floor,abs,min,max,round,exp,pow,hypot,atan2}=Math, tau=PI*2;
 const clamp=t=>max(0,min(1,t))
@@ -202,6 +203,8 @@ function sprite(name,c){
       chunk('IDAT',z.deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]))
 }
 // Keep order in sync with EventHorizon.
+module.exports={Canvas,n,chunk}
+if (require.main===module) {
 for(let frame=0;frame<40;frame++){
   const c=new Canvas(72,72)
   blockDisk(c,frame/40,36,36)
@@ -231,3 +234,4 @@ const grain=new Canvas(2,2)
 grain.buf.fill(255)
 sprite('singularity_grain',grain)
 fs.writeFileSync(root+'particles/event_horizon.json',JSON.stringify({textures},null,2)+'\n')
+}

@@ -1,0 +1,18 @@
+// Isolated examples. Neither the test inventory nor the helper is distributed.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.neoForge.runs.configureEach {
+            if (name == "client") {
+                def folder = project.hasProperty("bookPreview") ? "phase-three-gallery" : "phase-three-client"
+                gameDirectory.set(project.layout.projectDirectory.dir("build/" + folder))
+                programArguments.addAll("--width", "1280", "--height", "720")
+                systemProperty("hc5core.gallery", project.hasProperty("bookPreview").toString())
+                systemProperty("hc5core.bookSmoke", project.hasProperty("bookSmoke").toString())
+            }
+        }
+    }
+}
+gradle.projectsEvaluated {
+    rootProject.sourceSets.main.java.srcDir("src/phaseThreeTest/java")
+    rootProject.tasks.named('jar').configure { enabled = false }
+}

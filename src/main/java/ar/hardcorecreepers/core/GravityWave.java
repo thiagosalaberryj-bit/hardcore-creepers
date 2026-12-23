@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.joml.Vector3f;
 
 /** A single compact packet paints a whole contracting ring on each tracking client. */
-record GravityWave(int entity, int radius, int tick, float progress) implements CustomPacketPayload {
+record GravityWave(int entity, int radius, int tick, float progress, boolean expanding) implements CustomPacketPayload {
     private static final Type<GravityWave> TYPE = new Type<>(ResourceLocation.parse("hc5core:gravity_wave"));
     private static final DustParticleOptions VIOLET = new DustParticleOptions(new Vector3f(.47f,.16f,1), 1.35f);
     private static final DustParticleOptions LIGHT = new DustParticleOptions(new Vector3f(.89f,.78f,1), 1.1f);
@@ -18,7 +18,8 @@ record GravityWave(int entity, int radius, int tick, float progress) implements 
     static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(TYPE, StreamCodec.composite(
             ByteBufCodecs.VAR_INT, GravityWave::entity, ByteBufCodecs.VAR_INT, GravityWave::radius,
-            ByteBufCodecs.VAR_INT, GravityWave::tick, ByteBufCodecs.FLOAT, GravityWave::progress, GravityWave::new),
+            ByteBufCodecs.VAR_INT, GravityWave::tick, ByteBufCodecs.FLOAT, GravityWave::progress,
+            ByteBufCodecs.BOOL, GravityWave::expanding, GravityWave::new),
             (wave, ctx) -> {
                 if (ctx.player().level().getEntity(wave.entity) instanceof Creeper c) wave.paint(c);
             });
@@ -27,7 +28,7 @@ record GravityWave(int entity, int radius, int tick, float progress) implements 
     private void paint(Creeper c) {
         float amount = BlastPreferences.of(CreeperBlast.Variant.SINGULARIDAD).amount();
         if (amount <= 0) return;
-        double r = radius * (1 - tick % 24 / 24.0);
+        double r = expanding ? radius : radius * (1 - tick % 24 / 24.0);
         int points = Math.max(8, Math.round((float)(12 + r * 2.4) * amount));
         for (int i = 0; i < points; i++) {
             double a = i * Math.TAU / points + tick * .12;

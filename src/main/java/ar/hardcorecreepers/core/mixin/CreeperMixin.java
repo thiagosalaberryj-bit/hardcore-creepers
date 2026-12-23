@@ -11,10 +11,18 @@ import ar.hardcorecreepers.core.Flashbang;
 import ar.hardcorecreepers.core.Kamikaze;
 import net.minecraft.world.entity.monster.Monster;
 import ar.hardcorecreepers.core.Singularity;
+import ar.hardcorecreepers.core.GlobalCombat;
+import ar.hardcorecreepers.core.EternalStorm;
 import ar.hardcorecreepers.core.StormBlink;
 import ar.hardcorecreepers.core.StormFuse;
 import ar.hardcorecreepers.core.StormFuseSync;
+import ar.hardcorecreepers.core.ThreatOutline;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,12 +31,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -53,12 +61,38 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Creeper.class)
-abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamikaze.View {
+abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamikaze.View, ThreatOutline {
     private CreeperMixin(EntityType<? extends Monster> type, Level level) { super(type, level); }
 
     @Shadow private void explodeCreeper() { throw new AssertionError(); }
     @Unique private Kamikaze hc5$jump;
     @Unique private HunterTrail hc5$trail;
+    @Unique private static final EntityDataAccessor<Integer> hc5$outline =
+        SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.INT);
+
+    @Inject(method="defineSynchedData", at=@At("TAIL"))
+    private void hc5$defineOutline(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(hc5$outline, -1);
+    }
+
+    @Override public int hc5$outlineTarget() { return entityData.get(hc5$outline); }
+
+    @Unique private boolean hc5$outlinedVariant() {
+        return getTags().contains("hc4_cazador") || getTags().contains("hc4_kamikaze");
+    }
+
+    @Inject(method="readAdditionalSaveData", at=@At("TAIL"))
+    private void hc5$migrateOutline(CompoundTag tag, CallbackInfo ci) {
+        // Remove the 2.1 permanent flag once. Leave potion effects and later manual flags alone.
+        if (!tag.getBoolean("hc5LocalOutline") && hasGlowingTag() && hc5$outlinedVariant()) {
+            setGlowingTag(false);
+        }
+    }
+
+    @Inject(method="addAdditionalSaveData", at=@At("TAIL"))
+    private void hc5$saveOutline(CompoundTag tag, CallbackInfo ci) {
+        if (hc5$outlinedVariant()) tag.putBoolean("hc5LocalOutline", true);
+    }
 
     @Override
     public boolean hc5$airborne() {
@@ -73,6 +107,16 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
 
     @Inject(method="tick", at=@At("RETURN"))
     private void hc5$land(CallbackInfo ci) {
+        if (!level().isClientSide) {
+            // Scoreboard tags are server-only. The client needs the ghost marker even outside events.
+            int target = getTags().contains("hc4_fantasma") ? ThreatOutline.GHOST : -1;
+            if (hc5$outlinedVariant()) {
+                boolean dangerous = getTags().contains("hc4_cazador") || hc5$airborne()
+                    || swell > 0 || ((Creeper)(Object)this).isIgnited();
+                target = dangerous && getTarget() instanceof Player p && p.isAlive() ? p.getId() : 0;
+            }
+            if (target != hc5$outlineTarget()) entityData.set(hc5$outline, target);
+        }
         if (hc5$jump != null && isAlive() && hc5$jump.landed((Creeper)(Object)this)) {
             hc5$jump = null;
             explodeCreeper();
@@ -82,6 +126,7 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
     @Unique private static final ResourceLocation hc52$SPEED_CHARGE =
         ResourceLocation.fromNamespaceAndPath("hc5core", "tempestad_charge");
     @Unique private static final double hc52$SPEED_PER_CHARGE = 0.02;
+    @Unique private static final ResourceLocation hc5$OVERLOAD = ResourceLocation.parse("hc5core:overload");
     @Unique private static final double hc52$MAX_SPEED_BONUS = 5 * hc52$SPEED_PER_CHARGE;
     @Unique private static final int hc52$PRESSURE_STAGE_TICKS = 40;
     @Unique private static final int hc52$MAX_PRESSURE_STAGE = 5;
@@ -101,14 +146,24 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
     @Unique private int hc52$pressureTicks;
     @Unique private int hc52$lastPressureTick;
     @Unique private int hc52$lastPursuitBolt = -100;
+    @Unique private int hc52$lastThunder = -100;
     @Unique private int hc5$shiftAttempt;
     @Unique private ServerPlayer hc5$flashbangListener;
     @Unique private int hc5$flashbangLastSeen;
     @Unique private int hc5$lastFlashbangWarning;
 
+    // Keep PRIME_FUSE and the fuse timer intact. The directional cue replaces only the hiss.
+    @WrapWithCondition(method="tick", at=@At(value="INVOKE",
+        target="Lnet/minecraft/world/entity/monster/Creeper;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"))
+    private boolean hc5$playFuse(Creeper creeper, SoundEvent sound, float volume, float pitch) {
+        return sound != SoundEvents.CREEPER_PRIMED || !creeper.getTags().contains("hc4_flashbang");
+    }
+
     @Inject(method="registerGoals", at=@At("TAIL"))
     private void hc5$addTactics(CallbackInfo ci) {
         Creeper creeper = (Creeper)(Object)this;
+        creeper.goalSelector.addGoal(1, new ar.hardcorecreepers.core.Visitors(creeper));
+        creeper.goalSelector.addGoal(2, new ar.hardcorecreepers.core.ForestTactics(creeper));
         creeper.goalSelector.addGoal(3, new CreeperTactics(creeper, hc5$trail));
     }
 
@@ -126,6 +181,10 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
             hc5$warningRing(c, maxSwell - swell);
         }
         if (!(c.level() instanceof ServerLevel level) || !c.isAlive() || !c.getTags().contains("hc5_ready") || c.getTags().contains("hc4_blast")) return;
+        if (c.getTags().contains("hc4_fantasma")) {
+            ar.hardcorecreepers.core.Visitors.mark(c,level);
+            ar.hardcorecreepers.core.Depths.tick(c, level);
+        }
         if (c.getTags().contains("hc4_kamikaze") && Core.tacticsEnabled(c)) {
             if (hc5$jump == null) hc5$jump = new Kamikaze();
             if (hc5$jump.tick(c, level)) {
@@ -189,6 +248,10 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
 
     @Unique
     private void hc52$tickTempestad(ServerLevel level, Creeper c) {
+        boolean collapse = GlobalCombat.collapse(c);
+        boolean eternal = EternalStorm.active(c);
+        EternalStorm.track(c, eternal);
+        double reach = collapse ? 1.35 : eternal ? 1.20 : 1;
         var speed = c.getAttribute(Attributes.MOVEMENT_SPEED);
         var charge = speed == null ? null : speed.getModifier(hc52$SPEED_CHARGE);
         // Older worlds can contain a permanent +0.25 modifier.
@@ -197,7 +260,7 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
                 hc52$MAX_SPEED_BONUS, AttributeModifier.Operation.ADD_VALUE));
         }
         boolean pursuing = c.getTarget() instanceof Player player && player.isAlive() && c.canAttack(player)
-            && c.distanceToSqr(player) <= 400;
+            && c.distanceToSqr(player) <= 400 * reach * reach;
         if (pursuing) {
             hc52$lastPressureTick = c.tickCount;
             hc52$pressureTicks = Math.min(hc52$pressureTicks + 1, hc52$PRESSURE_STAGE_TICKS * hc52$MAX_PRESSURE_STAGE);
@@ -207,6 +270,15 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
             if (charge != null) speed.removeModifier(hc52$SPEED_CHARGE);
         }
 
+        if (speed != null) {
+            var stored = speed.getModifier(hc52$SPEED_CHARGE);
+            double extra = hc52$MAX_SPEED_BONUS - (stored == null ? 0 : stored.amount());
+            if (extra > 0 && EternalStorm.overloaded(c)) {
+                var old = speed.getModifier(hc5$OVERLOAD);
+                if (old == null || old.amount() != extra)
+                    speed.addOrUpdateTransientModifier(new AttributeModifier(hc5$OVERLOAD, extra, AttributeModifier.Operation.ADD_VALUE));
+            } else speed.removeModifier(hc5$OVERLOAD);
+        }
         if (c.tickCount % 5 == 0 && !c.isInvisible()) hc52$showCharges(level, c);
         if (hc5$cooling && swell == 0) {
             // A single puff marks a complete reset, distinct from the pursuit charge sparks.
@@ -223,15 +295,15 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
             int left = hc5$fuse.limit() - swell;
             if (hc5$fuse.strike(swell)) {
                 double angle = c.getRandom().nextDouble() * Math.TAU;
-                double radius = .65 + 2.4 * (1 - (double)left / Math.max(1, maxSwell));
+                double radius = reach * (.65 + 2.4 * (1 - (double)left / Math.max(1, maxSwell)));
                 Vec3 hit = c.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-                // Use the pursuit sound once, without stacking the bolt entity's own thunder.
                 if (hc52$visualBolt(level, hit, false)) {
-                    for (ServerPlayer nearby : hc52$targets(level, c, hit, 1.5))
+                    hc51$sound(level, hit, c, eternal);
+                    if (collapse) Singularity.absorb(level, hit);
+                    for (ServerPlayer nearby : hc52$targets(level, c, hit, 1.5 * reach))
                         Bestiary.stormHit(nearby, c, false);
                 }
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hit.x, hit.y + .6, hit.z, 16, .25, .55, .25, .07);
-                hc51$sound(level, hit);
             }
             return;
         }
@@ -243,20 +315,23 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         // Let a newly spawned creeper land and show its approach before its first shift.
         if (enhanced && hc52$pressureTicks < 8) return;
         int interval = enhanced ? Core.stormChargeTicks() : hc52$FIRST_PURSUIT_INTERVAL - 7 * hc52$pressureStage();
+        if (collapse) interval = GlobalCombat.chargeInterval(interval);
+        if (eternal) interval = Math.max(1, Math.round(interval/1.2f));
         if (c.tickCount - hc52$lastPursuitBolt >= interval) {
             Vec3 center = c.position();
             boolean struck = hc52$visualBolt(level, center, true);
             if (struck) {
-                boolean newCharge = hc52$charge(c);
-                for (ServerPlayer nearby : hc52$targets(level, c, center, 5))
+                if (collapse) Singularity.absorb(level, center);
+                boolean newCharge = !EternalStorm.overloaded(c) && hc52$charge(c);
+                for (ServerPlayer nearby : hc52$targets(level, c, center, 5 * reach))
                     Bestiary.stormHit(nearby, c, newCharge);
             }
             // Alternate flanks on every pursuit strike, even after speed has capped.
             if (enhanced && struck) {
                 StormBlink.tryShift(level, c, ++hc5$shiftAttempt, hc52$chargeCount(c));
             }
-            hc52$boltRing(level, center, 5, 3.5);
-            hc51$sound(level, center);
+            hc52$boltRing(level, center, 5, 3.5 * reach);
+            if (struck) hc51$sound(level, center, c, eternal);
             hc52$lastPursuitBolt = c.tickCount;
         }
     }
@@ -308,19 +383,21 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         Vec3 soundOrigin = soundDistance <= 8 ? creeper.getEyePosition()
             : player.getEyePosition().add(fromPlayer.scale(8.0 / soundDistance));
         float proximity = (float) (1.0 - Mth.clamp(distance / 60.0, 0.0, 1.0));
-        float volume = Mth.lerp(proximity, 0.25F, 1.4F);
+        float volume = Mth.lerp(proximity, .32F, .88F);
         player.connection.send(new ClientboundSoundPacket(Flashbang.WARNING,
-            SoundSource.HOSTILE, soundOrigin.x, soundOrigin.y, soundOrigin.z, volume, 1.0F,
+            SoundSource.HOSTILE, soundOrigin.x, soundOrigin.y, soundOrigin.z, volume,
+            Mth.lerp(proximity,.85f,1.02f) + (creeper.getRandom().nextFloat()-.5f)*.10f,
             creeper.getRandom().nextLong()));
         hc5$lastFlashbangWarning = tick;
     }
 
     @Unique
     private static int hc5$flashbangWarningInterval(double distance) {
-        if (distance <= 20) return 4;
-        if (distance <= 40) return 10;
-        if (distance <= 60) return 20;
-        return 40;
+        if (distance <= 6) return 6;
+        if (distance <= 14) return 10;
+        if (distance <= 26) return 15;
+        if (distance <= 40) return 22;
+        return distance <= 60 ? 30 : 42;
     }
 
     @ModifyArg(method = "registerGoals", index = 1,
@@ -344,23 +421,34 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFLnet/minecraft/world/level/Level$ExplosionInteraction;)Lnet/minecraft/world/level/Explosion;"))
     private Explosion hc5$explodeVariant(Level level, Entity source, double x, double y, double z,
                                         float power, Level.ExplosionInteraction interaction) {
+        if (source instanceof Creeper ghost && ar.hardcorecreepers.core.Visitors.protectedGhost(ghost))
+            interaction = Level.ExplosionInteraction.NONE;
         if (!(level instanceof ServerLevel server) || !source.getTags().contains("hc5_ready")) {
             return level.explode(source, x, y, z, power, interaction);
         }
+        Creeper c = (Creeper) source;
+        boolean collapse = GlobalCombat.collapse(c);
+        boolean charged = collapse && Singularity.charged(c);
+        var calculator = charged ? GlobalCombat.chargedBlast(c, power) : null;
+        if (collapse) power = GlobalCombat.power(power, charged);
+        boolean eternal = EternalStorm.active(c);
+        if (eternal) power *= 1.10f;
         CreeperBlast blast = CreeperBlast.fromTags(source.getTags(), power);
         boolean lab = source.getTags().contains("hc4_blast");
         java.util.List<ServerPlayer> struck = java.util.List.of();
         if (!lab && blast.variant() == CreeperBlast.Variant.TEMPESTAD) {
             // Sample cover before the blast destroys blocks. The ring represents one discharge.
-            struck = hc52$targets(server, (Creeper) source, source.position(), 5);
-            hc52$boltRing(server, source.position(), 12, 4);
+            struck = hc52$targets(server, c, source.position(), collapse ? 6.75 : eternal ? 6 : 5);
+            if (collapse) Singularity.absorb(server, source.position());
+            hc52$boltRing(server, source.position(), 12, collapse ? 5.4 : eternal ? 4.8 : 4);
         }
         var sound = blast.variant() == CreeperBlast.Variant.SINGULARIDAD ? Singularity.IMPACT
             : blast.variant() == CreeperBlast.Variant.FLASHBANG
             ? Flashbang.EXPLOSION : SoundEvents.GENERIC_EXPLODE;
-        var explosion = level.explode(source, Explosion.getDefaultDamageSource(level, source), null, x, y, z,
+        var explosion = level.explode(source, Explosion.getDefaultDamageSource(level, source), calculator, x, y, z,
             power, false, interaction, blast, blast, sound);
         for (var player : struck) if (player.isAlive()) Bestiary.stormHit(player, (Creeper) source, false);
+        if (eternal && hc52$chargeCount(c)>=5) EternalStorm.residual(server,c.position(),power);
         return explosion;
     }
 
@@ -402,6 +490,7 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
 
     @Unique
     private int hc52$chargeCount(Creeper creeper) {
+        if (EternalStorm.overloaded(creeper)) return 5;
         var speed = creeper.getAttribute(Attributes.MOVEMENT_SPEED);
         var charge = speed == null ? null : speed.getModifier(hc52$SPEED_CHARGE);
         return charge == null ? 0 : (int) Math.round(charge.amount() / hc52$SPEED_PER_CHARGE);
@@ -409,28 +498,27 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
 
     @Unique
     private void hc52$showCharges(ServerLevel level, Creeper creeper) {
-        int sparks = 5 + 4 * hc52$chargeCount(creeper);
+        int charges = hc52$chargeCount(creeper);
+        int sparks = 5 + 4 * charges;
+        if (charges>0 && EternalStorm.active(creeper)) EternalStorm.aura(level,creeper,charges);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, creeper.getX(), creeper.getY(0.55), creeper.getZ(),
             sparks, 0.45, 0.65, 0.45, 0.04);
     }
 
     @Unique
     private void hc52$boltRing(ServerLevel level, Vec3 center, int count, double radius) {
+        boolean eternal=EternalStorm.active((Creeper)(Object)this);
         for (int i = 0; i < count; i++) {
             double angle = i * Math.TAU / count;
-            hc52$visualBolt(level, center.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius), false);
+            var pos=center.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+            if(eternal) EternalStorm.secondary(level,pos,i+1);
+            else EternalStorm.visualBolt(level,pos,true);
         }
     }
 
     @Unique
     private boolean hc52$visualBolt(ServerLevel level, Vec3 pos, boolean showImpact) {
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
-        if (bolt == null) return false;
-        bolt.moveTo(pos.x, pos.y, pos.z);
-        bolt.setVisualOnly(true);
-        bolt.setSilent(!showImpact);
-        bolt.addTag("hc5_cosmetic_bolt");
-        if (!level.addFreshEntity(bolt)) return false;
+        if (!EternalStorm.visualBolt(level,pos,!showImpact || EternalStorm.active((Creeper)(Object)this))) return false;
         if (showImpact) {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK,pos.x,pos.y+1.5,pos.z,24,.4,1.3,.4,.04);
             level.sendParticles(ParticleTypes.FLASH,pos.x,pos.y+1.5,pos.z,1,0,0,0,0);
@@ -439,7 +527,13 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
     }
 
     @Unique
-    private void hc51$sound(ServerLevel level, Vec3 pos) {
+    private void hc51$sound(ServerLevel level, Vec3 pos, Creeper c, boolean eternal) {
+        if (eternal) {
+            float gain=c.tickCount-hc52$lastThunder<6?.46f:1.35f;
+            hc52$lastThunder = c.tickCount;
+            level.playSound(null, pos.x, pos.y, pos.z, EternalStorm.TEMPEST, SoundSource.HOSTILE, gain, 1.18f);
+            return;
+        }
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.TRIDENT_THUNDER, SoundSource.HOSTILE, 2f, 1.3f);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 2f, .8f);
     }

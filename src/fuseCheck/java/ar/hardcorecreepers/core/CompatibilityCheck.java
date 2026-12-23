@@ -27,7 +27,42 @@ public final class CompatibilityCheck {
             "tunnel opens into a room");
     }
 
+    private static void checkTreeVisibility() throws IOException {
+        // Vanilla only looks two ancestors up for a completed advancement.
+        int normal = 0, secrets = 0;
+        int[] parents = new int[GoalSettings.COUNT + 1];
+        for (int id = 1; id <= GoalSettings.COUNT; id++) {
+            String path = "/data/hc5core/advancement/bestiary/goal_" + id + ".json";
+            try (var stream = CompatibilityCheck.class.getResourceAsStream(path)) {
+                check(stream != null, path);
+                var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+                var display = json.getAsJsonObject("display");
+                boolean hidden = display.has("hidden") && display.get("hidden").getAsBoolean();
+                check(hidden == (id >= 38 && id <= 40), "unexpected secret " + id);
+                if (hidden) secrets++;
+                else normal++;
+                if (id == 1) check(!json.has("parent"), "root");
+                else {
+                    int parent = Integer.parseInt(json.get("parent").getAsString().replace("hc5core:bestiary/goal_", ""));
+                    check(parent > 0 && parent < id, "missing or circular parent " + id);
+                    parents[id] = parent;
+                    check(parent == 1 || parents[parent] == 1, "goal outside visibility depth " + id);
+                }
+            }
+        }
+        check(normal == 40 && secrets == 3, "visible goals and secrets");
+    }
+
     public static void main(String[] args) throws IOException {
+        checkTreeVisibility();
+        EventCalendarCheck.run();
+        var placed = new java.util.HashSet<Integer>();
+        placed.add(1);
+        for (int[] row : GoalTree.ROWS) {
+            check(row.length <= 7, "compact advancement row");
+            for (int id : row) check(id <= GoalSettings.COUNT && id > 1 && placed.add(id), "goal " + id);
+        }
+        check(placed.size() == GoalSettings.COUNT, "all goals placed");
         checkGasRange(32, 64);
         checkGasRange(32, 96);
         checkGasRange(12, 24);
@@ -56,6 +91,28 @@ public final class CompatibilityCheck {
         BlastPreferences.SPEC.correct(client);
         check(client.<Boolean>get("flashbang.darkFlash") && client.<Double>get("flashbang.ringingVolume") == 0, "local accessibility");
         check(client.<Double>get("flashbang.explosionVolume") == .25, "preserve blast volume");
+
+        String menu = "eventPresentation.";
+        client.set(menu + "eventVolume", 50);
+        client.set(menu + "storm.eventWarnings", 40);
+        client.set(menu + "storm.stormRain", 0);
+        client.set(menu + "forest.eventAtmosphere", 25);
+        client.set(menu + "depths.eventAmbience", 0);
+        client.set(menu + "visitors.eventParticles", 0);
+        client.set(menu + "softEventFlashes", true);
+        var saved = new com.electronwill.nightconfig.toml.TomlWriter().writeToString(client);
+        var restored = new com.electronwill.nightconfig.toml.TomlParser().parse(saved);
+        net.neoforged.fml.config.InMemoryConfig.load(BlastPreferences.SPEC, restored);
+        var prefs = BlastPreferences.EVENTS;
+        check(prefs.timers.get() && prefs.softerFlashes.get() && prefs.rain() == 0, "local event preferences");
+        check(prefs.forest.atmosphere() == .25f && prefs.storm.atmosphere() == 1
+            && prefs.visitors.particles() == 0, "visual settings isolated by event");
+        check(prefs.soundGain("storm.static") == .2f && prefs.soundGain("storm.roll") == .5f
+            && prefs.soundGain("depths.hollow") == 0 && prefs.soundGain("event.sand.wind") == .5f,
+            "ambient and warning channels");
+        check(prefs.soundGain("storm.strike") == 1 && prefs.soundGain("flashbang.warning") == 1
+            && BlastPreferences.darkFlash() && BlastPreferences.ringingVolume() == 0, "preserve unrelated audio");
+        System.out.println("Client event preferences: TOML reload, graphics and audio isolation OK");
 
         var profiles = new VariantProfiles();
         var server = CommentedConfig.inMemory();

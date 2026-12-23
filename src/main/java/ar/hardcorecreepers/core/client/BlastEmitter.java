@@ -60,9 +60,11 @@ public final class BlastEmitter extends NoRenderParticle {
     @SubscribeEvent
     public static void register(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(CreeperBlast.HORIZON.get(), sprites -> (type, level, x, y, z, power, duration, unused) ->
-            EventHorizon.create(level, x, y, z, sprites, power, (int)duration));
-        event.registerSpriteSet(CreeperBlast.TYPE.get(), sprites -> (blast, level, x, y, z, dx, dy, dz) ->
-            new BlastEmitter(blast, level, x, y, z, sprites));
+            EventHorizon.create(level, x, y, z, sprites, power, (int)duration, unused));
+        event.registerSpriteSet(CreeperBlast.TYPE.get(), sprites -> {
+            WindVisuals.cloudSprites = sprites;
+            return (blast, level, x, y, z, dx, dy, dz) -> new BlastEmitter(blast, level, x, y, z, sprites);
+        });
     }
 
     private BlastEmitter(CreeperBlast blast, ClientLevel level, double x, double y, double z, SpriteSet sprites) {
@@ -139,7 +141,7 @@ public final class BlastEmitter extends NoRenderParticle {
         double front = radius * (1 - (1 - t) * (1 - t));
         if (variant == Variant.CORRUPTOR) {
             if (++age >= lifetime) {
-                if (!minimal) SkullPuff.release(level, x, y, z, size);
+                if (!minimal && !MistVisuals.active()) SkullPuff.release(level, x, y, z, size);
                 remove();
             }
             return;

@@ -181,12 +181,47 @@ final class BestiaryGoals {
         return new Progress(result, roster);
     }
 
+    private static int targetFor(int id, BestiaryRoster roster, Variant alternative) {
+        if (id == 25) return roster.nightTarget();
+        int target = alternative == null ? config.target(id) : 5;
+        return id >= 3 && id <= 7 ? Math.min(target, roster.size()) : target;
+    }
+
+    static Component objective(ServerPlayer player, int id) {
+        var roster = profiles.roster();
+        var task = taskText(player, roster, id);
+        if (id == 1) {
+            int regular = 0, secrets = 0;
+            for (int i = 1; i <= GoalSettings.COUNT; i++) if (roster.visible(i)) {
+                if (i >= 38 && i <= 40) secrets++;
+                else regular++;
+            }
+            return task.copy().append("\n").append(Component.translatable("hc5core.book.treeSummary", regular, secrets));
+        }
+        if (BestiaryRoster.challenge(id) && id != 28)
+            return Component.translatable("hc5core.book.studyFirst",
+                Component.translatable("hc5core.variant." + BestiaryRoster.variant(id).getSerializedName()))
+                .append(" ").append(task);
+        return task;
+    }
+
+    private static Component taskText(ServerPlayer player, BestiaryRoster roster, int id) {
+        var variant = SurvivalChallenges.alternative(player, id);
+        int target = targetFor(id, roster, variant);
+        String key = "hc5core.book.";
+        if (id == 40 && (!config.trophies.get() || !config.items.get()))
+            return Component.translatable(key + "noMuseum");
+        if (variant != null) return Component.translatable(key + "alternative",
+            Component.translatable("hc5core.variant." + variant.getSerializedName()), target);
+        if (id == 16 && roster.specials() == 0) return Component.translatable(key + "normalStreak", target);
+        if (id == 39) return Component.translatable(key + "groupPhoto", roster.photoTarget());
+        return Component.translatable(key + "goal." + id + ".task", target);
+    }
+
     private record Requirement(int target, int count, Variant alternative) {
         static Requirement forGoal(ServerPlayer player, CompoundTag state, int id, Progress progress) {
             var variant = SurvivalChallenges.alternative(player, id);
-            int target = variant == null ? config.target(id) : 5;
-            if (id >= 3 && id <= 7) target = Math.min(target, progress.roster.size());
-            if (id == 25) target = progress.roster.nightTarget();
+            int target = targetFor(id, progress.roster, variant);
             int count = variant == null ? progress.counts[id] : state.getInt(variant.getSerializedName());
             // Reserve the last step for a special. Extra normal kills keep the streak alive.
             if (id == 16 && progress.roster.specials() > 0 && !state.getBoolean("streakSpecial")) count = Math.min(count, target - 1);

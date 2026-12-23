@@ -104,7 +104,7 @@ Dormir adelanta el calendario. La tabla indica el primer día en que puede apare
 | ![Acechador](https://hardcore-creepers-wiki.vercel.app/media/acechador.png) | **Acechador** · 3 | Las chispas doradas lo delatan en la taiga. Es chico, rápido y te sigue desde lejos. |
 | ![Emboscador](https://hardcore-creepers-wiki.vercel.app/media/emboscador.png) | **Emboscador** · 4 | Se oculta entre las hojas del bosque. De cerca puede envenenarte y ralentizarte. |
 | ![Demoledor](https://hardcore-creepers-wiki.vercel.app/media/demoledor.png) | **Demoledor** · 6 | El latido se acelera con cada paso. Alejate antes de que su explosión te lance por el aire. |
-| ![Flashbang](https://hardcore-creepers-wiki.vercel.app/media/flashbang.png) | **Flashbang** · 8 | Si escuchás un pitido en la nieve, buscá cobertura. El destello te deja sin visión y el terreno queda intacto. |
+| ![Flashbang](https://hardcore-creepers-wiki.vercel.app/media/flashbang.png) | **Flashbang** · 8 | Si escuchás un latido doble en la nieve, buscá cobertura. El destello te deja sin visión y el terreno queda intacto. |
 | ![Kamikaze](https://hardcore-creepers-wiki.vercel.app/media/kamikaze.png) | **Kamikaze** · 10 | Evitá la estela de fuego. Al oír el aviso, corré de costado o derrotalo en el aire. |
 | ![Cazador](https://hardcore-creepers-wiki.vercel.app/media/cazador.png) | **Cazador** · 12 | Un gruñido anuncia su carrera. Al perderte de vista puede seguir tus pisadas. Alejate agachado. |
 | ![Corruptor](https://hardcore-creepers-wiki.vercel.app/media/corruptor.png) | **Corruptor** · 15 | El gas llega a 32 bloques al aire libre y hasta 64 en túneles angostos. Lavá el olor en agua o los enemigos podrán rastrearte a 100 bloques. |

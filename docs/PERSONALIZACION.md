@@ -1,5 +1,69 @@
 # Personalización de Hardcore Creepers
 
+## Configuración de fenómenos
+
+En **Mods → Hardcore Creepers → Configuración**, abrí la configuración del servidor y elegí **Fenómenos**. En un servidor dedicado editá `hardcore-creepers-server.toml` con el servidor apagado. Si ya existe una sección, cambiá sus valores sin repetir el encabezado.
+
+En la 2.2.0 de desarrollo el calendario natural viene apagado. Se conservan los interruptores anteriores de `[events]`. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
+
+```toml
+[events]
+worldEvents = true
+forest = true
+
+[events.eventCalendar]
+minDays = 6
+maxDays = 9
+legendaryRestDays = 10
+emptySeconds = 15
+
+[events.eventRules.forest]
+eventWeight = 2
+restDays = 4
+warningSeconds = 20
+durationSeconds = 180
+eventRadius = 96
+participationPercent = 60
+blockSleep = false
+eventBlastDamage = 1.0
+
+[events.eventRules.forest.reinforcementRules]
+extraSpawns = true
+intervalSeconds = 12
+creeperLimit = 4
+
+[events.eventRules.forest.eventRewards]
+victoryLevels = 3
+victoryLapis = 8
+rank1Levels = 5
+rank1Lapis = 16
+rank2Levels = 8
+rank2Lapis = 32
+rank3Levels = 12
+rank3Lapis = 48
+```
+
+### Calendario y actividad
+
+- **Frecuencia y descansos** usa días de Minecraft. Cada nueva fecha se sortea entre `minDays` y `maxDays`, ambos incluidos. Si el máximo es menor, se usa el mínimo. El intervalo inicial es de 5 a 10 días. Una oportunidad puede quedar pendiente hasta que haya candidatos válidos. Se conserva la fecha ya sorteada y el descanso legendario en curso.
+- **Casa, viaje y cuevas** corresponde a `[events.eventActivity]`. Los valores iniciales son 128 bloques desde la cama (`homeRadius`), 600 segundos en casa (`homeSeconds`) y 300 en cuevas (`caveSeconds`). Para viajar se requieren 1800 segundos (`travelSeconds`) o 1000 bloques a pie (`travelBlocks`), además de 120 segundos en el bioma (`biomeSeconds`) y dos sectores distintos.
+- **Reglas por fenómeno** se aplica a `sand`, `forest`, `mist`, `visitors`, `depths`, `storm`, `horizon`, `moon` y `collapse`. Las opciones de combate y de premios solo tienen efecto al implementarse la mecánica correspondiente. Consultá el [estado de los encuentros](CONTINUIDAD_2.2.0.md).
+
+### Reglas por fenómeno
+
+| Ajuste | Efecto |
+| --- | --- |
+| `eventWeight` y `eventRadius` | Solo regionales. Peso relativo en el sorteo y radio horizontal en bloques. El historial también influye. |
+| `chancePercent` | Solo globales. Probabilidad en una ventana válida. De fábrica, 5 % por legendario, 8 % para La luna rota y 1 % para El colapso. |
+| `warningSeconds` y `durationSeconds` | Duración del presagio y del combate en segundos. En globales, 0 para el combate usa el resto de la franja solar. Un valor positivo la acorta como máximo a ese tiempo. Visitantes termina a más tardar al amanecer. |
+| `restDays` | Descanso individual desde el inicio del combate. Los legendarios respetan además el descanso compartido. |
+| `participationPercent` y `blockSleep` | Presencia mínima para ganar y bloqueo del sueño en la zona durante el presagio y el combate. Para ganar hay que seguir vivo y presente al cierre. |
+| `eventBlastDamage` | Multiplica el daño de las explosiones de las variantes protagonistas dentro del encuentro. 1 conserva el perfil. Los rayos, el gas y el terreno mantienen sus propias reglas. |
+| `reinforcementRules` | `extraSpawns` permite refuerzos. El intervalo entre intentos y el cupo se ajustan por separado. 0 conserva el cálculo original de cada uno. El cupo manual de Tormenta Eterna es por participante de superficie. |
+| `eventRewards` | Premio único de victoria y costos por nivel en niveles de experiencia y lapislázuli. Los créditos gratuitos se usan antes de pagar I. Los excepcionales tienen dos niveles. |
+
+Al empezar el presagio quedan fijados el radio, la duración, la participación mínima y la regla de sueño. Al recargar una partida se conservan esos datos. Desactivar un encuentro cancela el episodio sin perder el historial. Los precios se consultan al servidor. La simulación `/hc5_events test` conserva sus tiempos breves y no da premios.
+
 ## Bloqueo frontal
 
 En `hardcore-creepers-server.toml`, cada variante admite `shieldBlock` entre 0 y 100 en su sección de habilidades. Se aplica en todos los perfiles. Por ejemplo, con el siguiente ajuste el Corruptor conserva un 70 % de daño antes de la armadura frente a un escudo normal y un 45 % frente a Baluarte V.
@@ -164,7 +228,7 @@ El Tempestad puede acumular cinco cargas de velocidad de 0,02 cada una. Tras cin
   El humo se expande en 0,7 segundos. Cuenta las curvas y combina los dos alcances según el terreno. Con los valores predeterminados, recorrer 32 bloques por un túnel consume la mitad del alcance. Si desemboca en una sala abierta, quedan hasta 16 bloques más. El olor se lava con agua y permite que los enemigos te detecten hasta a 100 bloques.
 
   Para usar exactamente los valores de un archivo anterior, elegí el perfil **Personalizado**. Los perfiles Vanilla, Avanzado y Hardcore actualizan las combinaciones antiguas de 6 bloques con Hambre III y 9 o 16 bloques con Hambre IV a 32 bloques con Hambre IV.
-- **Flashbang** permite ajustar el radio y la duración del cegamiento con pitido. Poner su duración en 0 desactiva ambos.
+- **Flashbang** permite ajustar el radio y la duración del cegamiento con zumbido. Poner su duración en 0 desactiva ambos.
 - Cada efecto de proximidad o de la nube tiene su propio nivel y duración en segundos. Nivel 0 lo desactiva. Nivel 1 equivale al nivel I. Un segundo equivale a 20 ticks a velocidad normal.
 
 Ejemplo para aplicar Veneno III durante nueve segundos, sin ceguera.
@@ -192,9 +256,9 @@ El descubrimiento, los objetivos de grupo y el museo se adaptan automáticamente
 
 ## Imagen y sonido locales
 
-En **Esc → Mods → Hardcore Creepers → Configurar → Imagen y sonido locales → Flashbang**, activá **Destello oscuro del Flashbang** y ajustá **Volumen del pitido** entre 0 y 1. Podés hacerlo sin editar archivos.
+En **Esc → Mods → Hardcore Creepers → Configurar → Imagen y sonido locales → Flashbang**, activá **Destello oscuro del Flashbang** y ajustá **Volumen del zumbido** entre 0 y 1. Podés hacerlo sin editar archivos.
 
-En el TOML de cliente, cada variante tiene controles para la explosión. Los avisos de combate, el pitido, los rayos y la zona persistente siguen siendo independientes.
+En el TOML de cliente, cada variante tiene controles para la explosión. Los avisos de combate, el zumbido, los rayos y la zona persistente siguen siendo independientes.
 
 | Campo | Rango | Uso |
 |---|---|---|
@@ -205,8 +269,16 @@ En el TOML de cliente, cada variante tiene controles para la explosión. Los avi
 | `cameraShake` | 0 a 1 | Solo en `[demoledor]`. Temblor local al explotar cerca, con valor inicial 0. |
 | `explosionVolume` | 0 a 1 | Multiplicador de volumen de la detonación. 0 la silencia. |
 | `darkFlash` | true o false | Solo en `[flashbang]`. Con `true`, la pantalla se oscurece y las partículas usan tonos oscuros en lugar del color personalizado. El valor inicial es `false`. |
-| `ringingVolume` | 0 a 1 | Solo en `[flashbang]`. 0 silencia el pitido posterior y 1 mantiene el volumen original. No cambia el aviso de persecución. |
+| `ringingVolume` | 0 a 1 | Solo en `[flashbang]`. 0 silencia el zumbido posterior y 1 mantiene el volumen original. El latido doble del Flashbang se regula con el volumen de criaturas hostiles. |
 
 Para evitar el destello blanco, activá **Imagen y sonido locales → Flashbang → Destello oscuro del Flashbang** antes de entrar al mundo. La pantalla se cubre durante el mismo tiempo y se desvanece en el último segundo. El ajuste solo afecta al Flashbang en tu cliente. Los relámpagos y otras fuentes de luz siguen activos.
 
 Los multiplicadores predeterminados valen 1. Para probar una calavera verde, usá `particleColor = "49FF70"` en `[corruptor]` del archivo de cliente. Volvé a `"default"` para restaurar el violeta.
+
+### Imagen y sonido de los fenómenos
+
+Entrá en **Imagen y sonido locales → Fenómenos · Imagen y sonido**. Los cambios se guardan en `[eventPresentation]` de `config/hardcore-creepers-client.toml` y solo afectan a tu cliente. Podés ocultar los temporizadores, reducir el movimiento del cielo y suavizar los destellos de los eventos. Este último ajuste deja activos otros destellos del juego. El Flashbang tiene su propio control.
+
+Cada uno de los seis eventos jugables muestra los controles que usa. Las intensidades y los volúmenes van de 0 a 100, con 100 como valor original. En **La tormenta eterna**, por ejemplo, podés ocultar las nubes, reducir la lluvia y bajar el ambiente sin perder los avisos sonoros. El volumen general de los fenómenos afecta tanto al ambiente como a los avisos. En 0 silencia ambos. Los cambios visuales mantienen las señales de peligro y las reglas del servidor siguen vigentes.
+
+Para probarlo en el laboratorio, ejecutá `.\probar-eventos.ps1 -PstormFirst -PeventOptions`. Cerrá el menú con **Listo**. Usá **K** para iniciar o repetir el evento, **J** para elegir otro y **O** para volver a los ajustes.

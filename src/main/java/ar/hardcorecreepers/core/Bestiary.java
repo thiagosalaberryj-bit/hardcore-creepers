@@ -68,6 +68,7 @@ public final class Bestiary extends Item {
         modBus.addListener(Bestiary::network);
         var bus = NeoForge.EVENT_BUS;
         BestiaryGoals.register(bus, settings);
+        bus.addListener(EventBook::anvil);
         bus.addListener(Bestiary::watch);
         bus.addListener(EventPriority.LOWEST, Bestiary::death);
         bus.addListener(Bestiary::effect);
@@ -102,8 +103,30 @@ public final class Bestiary extends Item {
         @Override public Type<Claim> type() { return TYPE; }
     }
 
+    private record EventAction(int event, int slot, int revision, int rank) implements CustomPacketPayload {
+        static final Type<EventAction> TYPE = new Type<>(ResourceLocation.parse("hc5core:event_action"));
+        @Override public Type<EventAction> type() { return TYPE; }
+    }
+
+    public static void eventAction(WorldEvent event, int slot, int revision, int rank) {
+        PacketDistributor.sendToServer(new EventAction(event.ordinal(), slot, revision, rank));
+    }
+
     private static void network(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("3");
+        var registrar = event.registrar("4");
+        registrar.playToServer(EventAction.TYPE, StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, EventAction::event, ByteBufCodecs.VAR_INT, EventAction::slot,
+            ByteBufCodecs.VAR_INT, EventAction::revision, ByteBufCodecs.VAR_INT, EventAction::rank, EventAction::new),
+            (request, ctx) -> {
+                if (!(ctx.player() instanceof ServerPlayer player) || !player.isHolding(BOOK.get())) return;
+                int tick = player.server.getTickCount();
+                if (tick - lastClaim.getOrDefault(player, -10) < 3) return;
+                lastClaim.put(player, tick);
+                boolean ok = EventBook.submit(player, profiles, request.event(), request.slot(), request.revision(), request.rank());
+                var data = snapshot(player);
+                data.putBoolean("eventFailed", !ok);
+                PacketDistributor.sendToPlayer(player, new Pages(data));
+            });
         registrar.playToServer(Claim.TYPE, ByteBufCodecs.VAR_INT.map(Claim::new, Claim::id), (request, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer player) || !player.isHolding(BOOK.get())
                 || request.id() == 0 || request.id() < -GoalSettings.COUNT || request.id() > GoalSettings.COUNT) return;
@@ -151,6 +174,7 @@ public final class Bestiary extends Item {
     static CompoundTag snapshot(ServerPlayer player) {
         var data = BestiaryPages.create(player, profiles, journal(player));
         data.put("goals", BestiaryGoals.snapshot(player));
+        data.put("events", EventBook.snapshot(player, profiles, Core.read(player.server.getScoreboard(), "#calendar_day", 1)));
         return data;
     }
 
@@ -193,7 +217,10 @@ public final class Bestiary extends Item {
         int cooldown = victim.invulnerableTime;
         try {
             victim.invulnerableTime = 0;
-            if (victim.hurt(new StormHit(storm), 6f) && newCharge) SurvivalChallenges.struck(victim, storm);
+            // Reserve the stronger hit for a real pursuit charge, never the repeated fuse pulses.
+            float damage = GlobalCombat.collapse(storm) ? 8.4f : EternalStorm.active(storm) ? (newCharge ? 10f : 6.9f) : 6f;
+            if (victim.hurt(new StormHit(storm), damage) && newCharge)
+                SurvivalChallenges.struck(victim, storm);
         } finally {
             victim.invulnerableTime = cooldown;
         }

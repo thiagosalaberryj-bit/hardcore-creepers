@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'ar.hardcorecreepers'
-version = '2.1.0'
+version = '2.2.0-dev'
 def modVersion = version.toString()
 base { archivesName = 'hardcore-creepers' }
 tasks.named('processResources') {
@@ -149,6 +149,9 @@ def checkTrophies = tasks.register('checkTrophies') {
 def checkCollectibles = tasks.register('checkCollectibles') {
     def assets = file('src/main/resources/assets/hc5core')
     def data = file('src/main/resources/data/hc5core')
+    def paintings = file('src/main/resources/data/minecraft/tags/painting_variant/placeable.json')
+    def atlas = file('src/main/resources/assets/minecraft/atlases/paintings.json')
+    inputs.files(paintings, atlas)
     inputs.dir(assets)
     inputs.dir(data)
     doLast {
@@ -172,6 +175,23 @@ def checkCollectibles = tasks.register('checkCollectibles') {
             animation.width != 2 * animation.height || canvas.width != animation.width ||
             animation.frametime < 1 || canvas.height < animation.height * 2 || canvas.height % animation.height != 0)
             throw new GradleException('Invalid collectible assets')
+        def landscapes = json.parse(paintings)
+        def scenes = fileTree(new File(assets, 'textures/gui/events')).matching { include '*.png' }
+        def source = json.parse(atlas).sources.find { it.source == 'gui/events' }
+        if (landscapes.replace || !landscapes.values.isEmpty() || scenes.files.size() != 9 ||
+            source?.type != 'directory' || source.prefix != 'events/')
+            throw new GradleException('Invalid landscape painting atlas or placement tag')
+        def languages = ['es_ar', 'en_us'].collect { json.parse(new File(assets, "lang/${it}.json")) }
+        scenes.each { scene ->
+            def id = scene.name - '.png'
+            def variant = json.parse(new File(data, "painting_variant/${id}.json"))
+            def art = javax.imageio.ImageIO.read(scene)
+            if (variant.asset_id != "hc5core:events/${id}" ||
+                variant.width != 4 || variant.height != 2 || art.width != 160 || art.height != 88 ||
+                languages.any { !it["painting.hc5core.${id}.author"] ||
+                    it["painting.hc5core.${id}.title"] != it["hc5core.events.${id}"] })
+                throw new GradleException("Invalid event painting: ${id}")
+        }
     }
 }
 tasks.named('check') { dependsOn checkLanguage, checkStormFuse, checkWorldDays, checkBestiaryStats, checkGoalIcons, checkTrophies, checkCollectibles, checkCompatibility }

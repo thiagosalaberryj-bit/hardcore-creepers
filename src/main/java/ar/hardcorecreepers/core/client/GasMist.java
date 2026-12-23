@@ -74,6 +74,7 @@ public final class GasMist {
                 return;
             }
             volume = .85f * strength * BlastPreferences.of(Variant.CORRUPTOR).volume();
+            if (MistVisuals.active()) volume *= BlastPreferences.EVENTS.mist.warning();
         }
     }
 

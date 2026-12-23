@@ -33,8 +33,13 @@ for(const f of ['bestiary','ultimo_siseo','diploma'])media(assets+'textures/item
 for(const id of ['book','gunpowder','enchanted_book'])media('wiki/media/'+id+'.png',id+'.png')
 for(const id of ['shield','bulwark'])for(const ext of ['mp4','webp'])media('wiki/media/'+id+'.'+ext,id+'.'+ext)
 media(assets+'textures/item/goals/38.png','locked.png')
-const ribbons=[...read(core+'client/BookRibbon.java').matchAll(/new int\[\]\{([^}]+)\}/g)].map(m=>m[1].split(',').map(Number))
-assert.equal(ribbons.length,3)
+// The published book page only shows these three sections, in this order.
+const ribbonIcons=new Map([...read(core+'client/BookRibbon.java').matchAll(/\("(\w+)",\s*0x\w+,\s*new int\[\]\{([^}]+)\}/g)]
+  .map(([,key,bits])=>[key,bits.split(',').map(Number)]))
+const ribbons=['guide','goals','record'].map(key=>{
+  assert.ok(ribbonIcons.has(key),key)
+  return ribbonIcons.get(key)
+})
 const days=read(core+'WorldDays.java')
 const unlock=Object.fromEntries([...days.matchAll(/case "(\w+)" -> (\d+);/g)].map(([,k,n])=>[k,+n]))
 const curve=[...days.split('SPECIALS =')[1].split('};')[0].matchAll(/\{(\d+),\s*(\d+)\}/g)].map(([,x,y])=>[+x,+y])

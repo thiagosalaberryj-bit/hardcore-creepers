@@ -1,0 +1,41 @@
+// Only loaded by probar-fase-4.ps1, never included in the mod jar.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.neoForge.runs.configureEach {
+            if (name == "client") {
+                gameDirectory.set(project.layout.projectDirectory.dir("build/phase-four-client"))
+                programArguments.addAll("--width", "1280", "--height", "720")
+                systemProperty("hc5core.sandSmoke", project.hasProperty("sandSmoke").toString())
+                systemProperty("hc5core.globalSmoke", project.hasProperty("globalSmoke").toString())
+                systemProperty("hc5core.eventLab", project.hasProperty("eventLab").toString())
+                systemProperty("hc5core.eventOptions", project.hasProperty("eventOptions").toString())
+                if (project.hasProperty("filmEncoder"))
+                    systemProperty("hc5core.filmEncoder",project.file(project.property("filmEncoder")).absolutePath)
+                systemProperty("hc5core.sandFirst", project.hasProperty("sandFirst").toString())
+                systemProperty("hc5core.gearSmoke",project.hasProperty("gearSmoke").toString())
+                systemProperty("hc5core.visitorsSmoke",project.hasProperty("visitorsSmoke").toString())
+                systemProperty("hc5core.depthsSmoke",project.hasProperty("depthsSmoke").toString())
+                systemProperty("hc5core.depthsFirst",project.hasProperty("depthsFirst").toString())
+                systemProperty("hc5core.stormFirst",project.hasProperty("stormFirst").toString())
+                systemProperty("hc5core.stormSurvival",project.hasProperty("stormSurvival").toString())
+                systemProperty("hc5core.stormPhases",project.hasProperty("stormPhases").toString())
+                if (project.hasProperty("resumeStorm")) {
+                    def stamp = project.property("resumeStorm").toString()
+                    if (!(stamp ==~ /[0-9]{13}/) || !project.hasProperty("stormSurvival") ||
+                        project.hasProperty("stormCheck") || project.hasProperty("stormPhases"))
+                        throw new GradleException("Use -PstormSurvival -PresumeStorm=<timestamp> without automated tests")
+                    systemProperty("hc5core.resumeStorm","Tormenta eterna - " + stamp)
+                }
+                systemProperty("hc5core.stormCheck",project.hasProperty("stormCheck").toString())
+                systemProperty("hc5core.visitorsFirst", project.hasProperty("visitorsFirst").toString())
+                systemProperty("hc5core.mistFirst", project.hasProperty("mistFirst").toString())
+                systemProperty("hc5core.mistSmoke", project.hasProperty("mistSmoke").toString())
+                systemProperty("hc5core.forestSmoke", project.hasProperty("forestSmoke").toString())
+            }
+        }
+    }
+}
+gradle.projectsEvaluated {
+    rootProject.sourceSets.main.java.srcDir("src/phaseFourTest/java")
+    rootProject.tasks.named('jar').configure { enabled = false }
+}

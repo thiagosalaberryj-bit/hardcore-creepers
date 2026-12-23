@@ -22,10 +22,10 @@ final class EventHorizon extends TextureSheetParticle {
     private final int points;
     private final BlastPreferences prefs;
 
-    static EventHorizon create(ClientLevel level, double x, double y, double z, SpriteSet frames, double power, int ticks) {
+    static EventHorizon create(ClientLevel level, double x, double y, double z, SpriteSet frames, double power, int ticks, double scale) {
         var prefs = BlastPreferences.of(CreeperBlast.Variant.SINGULARIDAD);
         if (prefs.amount() == 0) return null;
-        return new EventHorizon(level, x, y, z, frames, Mth.clamp(power, 1, 16), ticks, prefs);
+        return new EventHorizon(level, x, y, z, frames, Mth.clamp(power, 1, 16), ticks, prefs, scale == 1.75 ? 1.75f : 1);
     }
 
     // SpriteSet order matches design/singularidad.cjs. Zero ticks selects the local impact flash.
@@ -36,7 +36,7 @@ final class EventHorizon extends TextureSheetParticle {
     private final int tint;
 
     private EventHorizon(ClientLevel level, double x, double y, double z, SpriteSet frames,
-                         double power, int ticks, BlastPreferences prefs) {
+                         double power, int ticks, BlastPreferences prefs, float scale) {
         super(level, x, y + .75, z);
         this.frames = frames;
         this.prefs = prefs;
@@ -52,7 +52,7 @@ final class EventHorizon extends TextureSheetParticle {
         side = Math.abs(face.y) > .999 ? new Vec3(1, 0, 0) : new Vec3(face.z, 0, -face.x).normalize();
         up = face.cross(side).normalize();
         float size = (float)(.68 + .13 * Math.sqrt(power));
-        radius = Mth.clamp((minimal ? 2.4f : 5.35f) * size * prefs.size(), .5f, 12f);
+        radius = Mth.clamp((minimal ? 2.4f : 5.35f) * size * prefs.size() * scale, .5f, 12f);
         lifetime = burst ? Math.round((FLASH_PEAK + AFTERGLOW) * prefs.duration()) : Math.clamp(ticks, 2, 120);
         hasPhysics = false;
         quadSize = burst ? radius * 1.45f : radius;

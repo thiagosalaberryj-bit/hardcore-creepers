@@ -25,7 +25,7 @@ final class BestiaryPages {
         int day = Progression.day(board);
         boolean manual = Core.read(board, "#override", -1) >= 0;
         boolean enabled = Core.read(board, "#enabled", 1) == 1;
-        var chances = profiles.chances(day, context, manual);
+        var chances = profiles.localChances(player.createCommandSourceStack(), day, context, manual);
         int study = profiles.studyKills.get();
         data.putInt("study", study);
         data.putInt("day", day);
@@ -84,6 +84,11 @@ final class BestiaryPages {
             page.putBoolean("open", open);
             page.putBoolean("enabled", eligible);
             page.putInt("unlock", threshold);
+            if (open && variant != Variant.NORMAL && threshold == day && profiles.debutEnabled()
+                && chances[variant.ordinal()] > 0) {
+                page.putBoolean("debut", true);
+                data.putBoolean("debut", true);
+            }
             if (stage >= 1) {
                 page.putDouble("size", stats.getDouble("scale"));
                 if (stage >= 2) {

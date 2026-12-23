@@ -1,0 +1,15 @@
+// Isolated single-player sandbox. Never packaged in the distribution.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.neoForge.runs.configureEach {
+            if (name == "client") {
+                gameDirectory.set(project.layout.projectDirectory.dir("build/phase-one-client"))
+                programArguments.addAll("--width", "1280", "--height", "720")
+            }
+        }
+    }
+}
+gradle.projectsEvaluated {
+    rootProject.sourceSets.main.java.srcDir("src/phaseOneTest/java")
+    rootProject.tasks.named('jar').configure { enabled = false }
+}

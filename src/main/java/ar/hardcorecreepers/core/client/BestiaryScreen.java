@@ -44,7 +44,7 @@ public final class BestiaryScreen extends Screen {
     private static final Variant[] ORDER = { Variant.NORMAL, Variant.ACECHADOR, Variant.EMBOSCADOR,
         Variant.DEMOLEDOR, Variant.FLASHBANG, Variant.KAMIKAZE, Variant.CAZADOR, Variant.CORRUPTOR,
         Variant.FANTASMA, Variant.TEMPESTAD, Variant.SINGULARIDAD };
-    private static final int INK = 0xff392519, RED = 0xff842f21, GREEN = 0xff26533c, FADED = 0xff785237;
+    static final int INK = 0xff392519, RED = 0xff842f21, GREEN = 0xff26533c, FADED = 0xff785237;
     private static final int[] STAGES = {FADED, 0xff27536b, RED, GREEN};
     // A single sheet can also use the space normally reserved for page controls.
     private static final int SINGLE_SHEET = 14, LINES = 12;
@@ -57,6 +57,7 @@ public final class BestiaryScreen extends Screen {
     private int tipStart = -1;
     private CompoundTag data;
     private int page, tab, sheet, ticks, left, right, top, span;
+    private final EventPages phenomena = new EventPages(this);
     private boolean details, bare;
     private Balance previewProfile;
     private int previewDay;
@@ -126,6 +127,12 @@ public final class BestiaryScreen extends Screen {
                 screen.rebuildWidgets();
                 return;
             }
+            if (screen.section == Section.EVENTS) {
+                if (!old.getCompound("events").equals(data.getCompound("events"))
+                    || old.getBoolean("eventFailed") != data.getBoolean("eventFailed")) screen.rebuildWidgets();
+                else screen.phenomena.updateBook(data);
+                return;
+            }
             if (screen.section != Section.GUIDE) {
                 if (screen.section == Section.RECORD || !old.getCompound("goals").equals(data.getCompound("goals"))
                     || old.getInt("failed") != data.getInt("failed")) screen.rebuildWidgets();
@@ -158,7 +165,7 @@ public final class BestiaryScreen extends Screen {
         } else if (++ticks % 40 == 0) Bestiary.refresh();
     }
 
-    private static Component tr(String key, Object... args) {
+    static Component tr(String key, Object... args) {
         return Component.translatable("hc5core.book." + key, args);
     }
 
@@ -202,12 +209,18 @@ public final class BestiaryScreen extends Screen {
         tipStart = -1;
         boolean compact = right + span + 33 > width;
         for (Section target : Section.values()) {
-            int x = compact ? right + span - 72 + target.ordinal() * 25 : right + span + 10;
+            int x = compact ? right + span - 97 + target.ordinal() * 25 : right + span + 10;
             int y = compact ? Math.max(0, top - 8) : top + 29 + target.ordinal() * 30;
             addRenderableWidget(new BookRibbon(x, y, compact, target, target == section, () -> {
+                if (target == Section.EVENTS) phenomena.open(null);
                 section = target;
                 flip();
             }));
+        }
+        if (section == Section.EVENTS) {
+            phenomena.init(data, left, right, top, span, this::flip,
+                () -> { section = Section.GUIDE; flip(); });
+            return;
         }
         if (section != Section.GUIDE) {
             if (section == Section.GOALS) goalLinks();
@@ -350,10 +363,21 @@ public final class BestiaryScreen extends Screen {
     }
 
     private void navigation() {
+        if (sandLink()) link(right, 201, span - 25, tr("event.link"), false, () -> {
+            phenomena.open(ar.hardcorecreepers.core.WorldEvent.SAND);
+            section = Section.EVENTS;
+            flip();
+        });
         if (page > 0) link(left, 201, 24, Component.literal("<"), false, () -> turn(page - 1, 0, 0));
         if (page < order.length) link(right + span - 24, 201, 24, Component.literal(">"), false, () -> turn(page + 1, 0, 0));
         if (page > 0) link(left + 28, 201, span - 28, tr("index"), false, () -> turn(0, 0, 0));
         else link(left, 201, span, Component.translatable("gui.done"), false, this::onClose);
+    }
+
+    private boolean sandLink() {
+        return page > 0 && id().equals("kamikaze") && entry().getInt("stage") > 0
+            && data.getCompound("events").getCompound("sand").getInt("encounters") > 0
+            && !(showAttributes() && entry().contains("preview"));
     }
 
     private void selectCategory(int index) {
@@ -425,8 +449,16 @@ public final class BestiaryScreen extends Screen {
 
     private void claimButton(Component label, int id) {
         int width = Math.min(span, font.width(label) + 40);
-        addRenderableWidget(new Button(right + (span - width) / 2, top + 174, width, 20, label,
-            button -> Bestiary.claim(id), narration -> narration.get()) {
+        claimButton(right + (span - width) / 2, width, label, () -> Bestiary.claim(id));
+    }
+
+    void claimButton(int x, int width, Component label, Runnable claim) {
+        actionButton(x, width, label, true, claim);
+    }
+
+    void actionButton(int x, int width, Component label, boolean gift, Runnable claim) {
+        addRenderableWidget(new Button(x, top + 174, width, 20, label,
+            button -> claim.run(), narration -> narration.get()) {
             @Override
             protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
                 boolean hover = isHoveredOrFocused();
@@ -436,13 +468,13 @@ public final class BestiaryScreen extends Screen {
                 g.fill(x + 2, y + 2, x + w - 2, y + h - 2, hover ? 0xff397148 : GREEN);
                 g.fill(x + 2, y + 2, x + w - 2, y + 3, 0x48ffffff);
                 g.fill(x + 2, y + h - 4, x + w - 2, y + h - 2, 0x39000000);
-                rewardBadge(g, x + 11, y + 5, false, hover);
-                center(g, label, x + w / 2 + 7, y + 6, 0xfffff1c7);
+                if (gift) rewardBadge(g, x + (w - font.width(label) - 14) / 2, y + 5, false, hover);
+                center(g, fit(label, w - (gift ? 20 : 6)), x + w / 2 + (gift ? 7 : 0), y + 6, 0xfffff1c7);
             }
         });
     }
 
-    private int wrapped(GuiGraphics g, Component value, int x, int y, int color) {
+    int wrapped(GuiGraphics g, Component value, int x, int y, int color) {
         for (var line : font.split(value, span)) {
             g.drawString(font, line, x, top + y, color, false);
             y += 10;
@@ -592,13 +624,19 @@ public final class BestiaryScreen extends Screen {
         center(g, tr("openEntry"), right + span / 2, top + 205, FADED);
     }
 
-    private Component fit(Component label, int width) {
+    Component fit(Component label, int width) {
         return font.width(label) <= width ? label :
             Component.literal(font.plainSubstrByWidth(label.getString(), Math.max(0, width - font.width("…"))) + "…");
     }
 
-    private void link(int x, int y, int w, Component text, boolean selected, Runnable action) {
-        addRenderableWidget(new Link(x, top + y, w, 16, text, null, selected ? GREEN : RED, selected, action));
+    void link(int x, int y, int w, Component text, boolean selected, Runnable action) {
+        var link = new Link(x, top + y, w, 16, text, null, selected ? GREEN : RED, selected, action);
+        if (font.width(text) > w) link.setTooltip(Tooltip.create(text));
+        addRenderableWidget(link);
+    }
+
+    Button eventLink(int y, Component label, Component status, int color, boolean shade, Boolean paid, Runnable select) {
+        return addRenderableWidget(new Link(right, top+y, span, 14, label, status, color, shade, select, 0, paid));
     }
 
     private final class Link extends Button {
@@ -606,19 +644,27 @@ public final class BestiaryScreen extends Screen {
         private final Component label, extra;
         private final int color;
         private final boolean shaded;
+        private final Boolean paid;
 
         Link(int x, int y, int w, int h, Component label, Component extra, int color, boolean shaded, Runnable action) {
             this(x, y, w, h, label, extra, color, shaded, action, 0);
         }
 
         Link(int x, int y, int w, int h, Component label, Component extra, int color, boolean shaded, Runnable action, int icon) {
+            this(x, y, w, h, label, extra, color, shaded, action, icon,
+                icon != 0 && earned(award(icon)) ? award(icon).getBoolean("paid") : null);
+        }
+
+        Link(int x, int y, int w, int h, Component label, Component extra, int color, boolean shaded,
+             Runnable action, int icon, Boolean paid) {
             super(x, y, w, h, extra == null ? label : label.copy().append(" · ").append(extra), b -> action.run(), DEFAULT_NARRATION);
+            this.paid = paid;
             this.icon = icon;
             this.label = label;
             this.extra = extra;
             this.color = color;
             this.shaded = shaded;
-            if (extra != null && (icon != 0 && earned(award(icon))
+            if (extra != null && (paid != null
                 || font.width(label) + font.width(extra) + 12 + (icon == 0 ? 0 : 16) > w))
                 setTooltip(Tooltip.create(getMessage()));
         }
@@ -630,7 +676,7 @@ public final class BestiaryScreen extends Screen {
             if (hover || shaded) g.fill(x, y, x + w, y + h, hover ? 0xff77452d : 0x2062300c);
             if (extra == null) {
                 if (shaded) g.fill(x, y + h - 2, x + w, y + h, GREEN);
-                center(g, label, x + w / 2, y + 4, hover ? 0xffffedc2 : color);
+                center(g, fit(label, w), x + w / 2, y + 4, hover ? 0xffffedc2 : color);
             } else {
                 g.fill(x, y + 3, x + 2, y + h - 3, color);
                 if (icon != 0) {
@@ -643,17 +689,16 @@ public final class BestiaryScreen extends Screen {
                     g.pose().popPose();
                 }
                 int inset = icon == 0 ? 5 : 21;
-                boolean badge = icon != 0 && earned(award(icon));
-                int space = w - (badge ? 9 : font.width(extra)) - inset - 7;
+                int space = w - (paid != null ? 9 : font.width(extra)) - inset - 7;
                 Component visible = fit(label, space);
                 g.drawString(font, visible, x + inset, y + 4, hover ? 0xffffedc2 : INK, false);
-                if (badge) rewardBadge(g, x + w - 12, y + 3, award(icon).getBoolean("paid"), hover);
+                if (paid != null) rewardBadge(g, x + w - 12, y + 3, paid, hover);
                 else g.drawString(font, extra, x + w - 3 - font.width(extra), y + 4, hover ? 0xffffedc2 : color, false);
             }
         }
     }
 
-    private static void rewardBadge(GuiGraphics g, int x, int y, boolean paid, boolean hover) {
+    static void rewardBadge(GuiGraphics g, int x, int y, boolean paid, boolean hover) {
         if (paid) {
             int ink = hover ? 0xffc3ff91 : GREEN;
             for (int i = 0; i < 4; i++) g.fill(x+i, y+4+i, x+i+2, y+6+i, ink);
@@ -773,6 +818,7 @@ public final class BestiaryScreen extends Screen {
             }
             case 2 -> {
                 field("firstDay", p.getInt("unlock"));
+                if (p.getBoolean("debut")) heading("debut");
                 double percent = p.getDouble("chance") * 100;
                 field("local", decimal(percent > 0 && percent < .0001 ? "<0.0001%" : number(percent) + "%"));
                 if (data.contains("biome")) field("biome", biome(data.getString("biome")));
@@ -814,17 +860,22 @@ public final class BestiaryScreen extends Screen {
 
     private static Component yes(boolean value) { return Component.translatable(value ? "gui.yes" : "gui.no"); }
 
-    private void center(GuiGraphics g, Component text, int x, int y, int color) {
+    void center(GuiGraphics g, Component text, int x, int y, int color) {
         g.drawString(font, text, x - font.width(text) / 2, y, color, false);
     }
 
-    private void row(GuiGraphics g, int y, String key, Object value) {
+    void row(GuiGraphics g, int y, String key, Object value) {
         var text = value instanceof Component c ? c : Component.literal(value.toString());
-        g.drawString(font, tr(key), left, top + y, INK, false);
-        g.drawString(font, text, left + span - font.width(text), top + y, GREEN, false);
+        row(g, left, y, tr(key), text, GREEN);
     }
 
-    private void bar(GuiGraphics g, int y, int value, int cap, int color) {
+    void row(GuiGraphics g, int x, int y, Component label, Component value, int color) {
+        int end = x + span - font.width(value);
+        g.drawString(font, fit(label, end - x - 3), x, top + y, INK, false);
+        g.drawString(font, value, end, top + y, color, false);
+    }
+
+    void bar(GuiGraphics g, int y, int value, int cap, int color) {
         int filled = BestiaryStats.segments(value, cap);
         meter(g, left, top + y, span, value < cap ? Math.min(9, filled) : filled, color);
     }
@@ -847,8 +898,9 @@ public final class BestiaryScreen extends Screen {
         row(g, 145, "defeated", data.getInt("defeated") + "/" + order.length);
         row(g, 157, "studied", data.getInt("studied") + "/" + order.length);
         boolean complete = data.getInt("percent") == 100;
-        row(g, 171, complete ? "master" : "progress", data.getInt("percent") + "%");
-        bar(g, 183, data.getInt("percent"), 100, complete ? 0xffbc8017 : GREEN);
+        row(g, 169, complete ? "master" : "progress", data.getInt("percent") + "%");
+        bar(g, 179, data.getInt("percent"), 100, complete ? 0xffbc8017 : GREEN);
+        if (data.getBoolean("debut")) center(g, tr("debut"), left + span / 2, top + 187, RED);
     }
 
     private void variant(GuiGraphics g) {
@@ -1076,6 +1128,10 @@ public final class BestiaryScreen extends Screen {
             g.fill(side, top + 197, side + span, top + 198, 0xffbc905e);
             if (side == left || page == 0 || section != Section.GUIDE) g.fill(side, top + 29, side + span, top + 30, 0xffbc905e);
         }
+        if (section == Section.EVENTS) {
+            phenomena.render(g, mx, my);
+            return;
+        }
         if (section != Section.GUIDE) {
             center(g, section.title.copy().withStyle(ChatFormatting.BOLD), left + span / 2, top + 17, RED);
             if (section == Section.GOALS) goals(g);
@@ -1085,12 +1141,13 @@ public final class BestiaryScreen extends Screen {
         if (page == 0) overview(g);
         else variant(g);
         if (page > 0 && showAttributes() && entry().contains("preview")) return;
-        center(g, tr("page", page + 1, order.length + 1), right + (span - 25) / 2, top + 205, FADED);
+        if (!sandLink()) center(g, tr("page", page + 1, order.length + 1), right + (span - 25) / 2, top + 205, FADED);
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
+        if (section == Section.EVENTS) phenomena.tooltip(g, mx, my);
         if (section == Section.RECORD && mx >= left && mx < left + span && my >= top + 86 && my < top + 100)
             g.renderTooltip(font, font.split(tr("encounterHint"), Math.min(185, width / 2 - 18)), mx, my);
         if (section != Section.GUIDE) return;
@@ -1119,6 +1176,7 @@ public final class BestiaryScreen extends Screen {
                 if (!p.getBoolean("enabled") || (next ? p.getInt("unlock") != target : !p.getBoolean("open"))) continue;
                 if (count++ > 0) list.append(", ");
                 list.append(name(id, p.getInt("stage")));
+                if (p.getBoolean("debut")) list.append(" ★");
             }
             hint = tr(next ? "future" : "here", count == 0 ? tr("none") : list);
         } else if (y >= 130 && y < 194) hint = tr("completion", data.getInt("study"));
@@ -1127,6 +1185,7 @@ public final class BestiaryScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
+        if (section == Section.EVENTS && phenomena.key(key)) return true;
         if (section != Section.GUIDE) {
             if (key == GLFW.GLFW_KEY_HOME) {
                 turn(0, 0, 0);

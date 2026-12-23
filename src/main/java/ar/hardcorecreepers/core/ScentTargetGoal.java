@@ -31,8 +31,9 @@ final class ScentTargetGoal extends Goal {
     }
 
     private boolean scented(ServerPlayer p) {
+        double range = CorruptorGas.prey(mob,p) ? 128 : RANGE;
         return p.level() == mob.level() && p.isAlive() && !p.isSpectator() && !p.isCreative()
-            && p.hasEffect(CorruptorGas.SCENT) && !p.isInWater() && mob.distanceToSqr(p) <= RANGE * RANGE
+            && p.hasEffect(CorruptorGas.SCENT) && !p.isInWater() && mob.distanceToSqr(p) <= range * range
             && mob.canAttack(p);
     }
 
@@ -52,15 +53,24 @@ final class ScentTargetGoal extends Goal {
     }
 
     @Override public void start() {
-        var range = mob.getAttribute(Attributes.FOLLOW_RANGE);
-        if (range != null && range.getValue() < RANGE)
-            range.addOrUpdateTransientModifier(new AttributeModifier(BONUS, RANGE - range.getValue(),
-                AttributeModifier.Operation.ADD_VALUE));
+        if (CorruptorGas.prey(mob,tracked)) mob.playSound(net.minecraft.sounds.SoundEvents.FOX_SNIFF,1.3f,.6f);
+        updateRange();
         mob.setTarget(tracked);
         nextPath = mob.tickCount;
     }
 
+    private void updateRange() {
+        var range = mob.getAttribute(Attributes.FOLLOW_RANGE);
+        if (range==null) return;
+        double reach = CorruptorGas.prey(mob,tracked) ? 128 : RANGE;
+        range.removeModifier(BONUS);
+        if (range.getValue() < reach)
+            range.addOrUpdateTransientModifier(new AttributeModifier(BONUS, reach - range.getValue(),
+                AttributeModifier.Operation.ADD_VALUE));
+    }
+
     @Override public void tick() {
+        if (mob.tickCount%10==0 && mob.getTags().contains("hc4_cazador")) updateRange();
         // Some attack goals wait for visual contact. Guide idle mobs around cover until then.
         if (tracked != null && mob.tickCount >= nextPath && mob.getNavigation().isDone()
             && mob.distanceToSqr(tracked) > 16) {
