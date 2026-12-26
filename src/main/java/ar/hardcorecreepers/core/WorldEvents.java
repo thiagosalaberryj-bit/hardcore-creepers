@@ -75,10 +75,19 @@ final class WorldEvents extends SavedData {
     // between samples must not turn that partial second into an apparent time skip.
     static void resume(MinecraftServer server) {
         var state=get(server);
-        if (state.natural.current()==null) return;
+        var event = state.natural.current();
+        if (event == null) return;
         var ep=state.data.getCompound("episode");
+        if (!event.playable() && !ep.getBoolean("manualEncounter")) {
+            state.natural.cancel();
+            state.setDirty();
+            return;
+        }
         long now=server.overworld().getDayTime(), delta=now-ep.getLong("clock");
-        if (delta>0 && delta<=20) ep.putLong("clock",now);
+        if (delta>0 && delta<=20) {
+            ep.putLong("clock",now);
+            state.setDirty();
+        }
     }
 
     static WorldEvent localAt(ServerLevel level, BlockPos pos) {
@@ -194,7 +203,9 @@ final class WorldEvents extends SavedData {
             }
             return;
         }
-        if (server.getPlayerList().getPlayers().isEmpty()) return;
+        // Keep sampling an active episode until its empty-area grace expires.
+        // Otherwise the next login looks like a time skip, even after two seconds.
+        if (server.getPlayerList().getPlayers().isEmpty() && state.natural.current() == null) return;
         var activity = profiles.events.activity();
         List<Visitor> visitors = new ArrayList<>();
         for (var p : server.getPlayerList().getPlayers()) {
@@ -287,7 +298,7 @@ final class WorldEvents extends SavedData {
             var message = text(action, text(result.event().id()));
             p.sendSystemMessage(test ? text("test", message) : message);
             if (!test && action.equals("won")) EventGoal.sync(p, BestiaryGoals.settings());
-            if (!test && action.equals("start")) p.sendSystemMessage(text("painting"));
+            if (!test && result.event().playable() && action.equals("start")) p.sendSystemMessage(text("painting"));
             if (!test && result.event() == WorldEvent.HORIZON) {
                 if (action.equals("warning")) p.sendSystemMessage(text("horizonTip"));
                 if (action.equals("won")) {

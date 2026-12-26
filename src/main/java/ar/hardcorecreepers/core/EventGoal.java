@@ -102,7 +102,7 @@ public enum EventGoal {
         var history = WorldEvents.get(p.server).natural.player(p.getUUID());
         var enabled = available(profiles);
         boolean opened = profiles.events.enabled.get() && BestiaryGoals.ledger(p).contains("1")
-            && enabled.stream().anyMatch(e -> e != MOON && e != COLLAPSE);
+            && enabled.stream().anyMatch(WorldEvent::playable);
         if (opened) grant(p, "root");
         for (var goal : values()) {
             if (!enabled.contains(goal.event) || goal.day(history) == 0) continue;
@@ -137,6 +137,7 @@ public enum EventGoal {
             if (!enabled.contains(goal.event)) continue;
             int day = goal.day(history);
             if (!profiles.events.enabled.get() && day == 0) continue;
+            if (goal == LIGHT && day == 0 && !profiles.combat(CreeperBlast.Variant.FLASHBANG).flashEnabled()) continue;
             mask |= goal.bit();
             if (goal.secret() && day == 0) continue;
             var entry = goal.entry(history, profiles);

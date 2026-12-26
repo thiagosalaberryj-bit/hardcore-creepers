@@ -18,7 +18,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -47,8 +49,12 @@ public final class Wind {
         game.addListener(Wind::jump);
         game.addListener(Wind::land);
         game.addListener(Wind::tick);
+        // A pearl can leave the player airborne, but the original jump and its fall allowance are over.
+        game.addListener(EventPriority.LOWEST, (EntityTeleportEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) jumps.remove(p);
+        });
         game.addListener(SoulThread::tick);
-        game.addListener(SoulThread::teleport);
+        game.addListener(EventPriority.LOWEST, SoulThread::teleport);
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) jumps.remove(p);
         });

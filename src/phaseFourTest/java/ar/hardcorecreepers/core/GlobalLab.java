@@ -33,6 +33,7 @@ public final class GlobalLab {
         ep.putString("type", event.id());
         ep.putInt("duration",duration);
         ep.putBoolean("globalCombat",true);
+        ep.putBoolean("manualEncounter",true);
         data.putLong("serial",data.getLong("serial")+1);
         data.put("episode",ep);
     }

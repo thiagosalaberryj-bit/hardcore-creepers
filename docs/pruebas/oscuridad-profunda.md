@@ -29,3 +29,18 @@ Con Hilo de almas I o superior puesto, dejá que un Flashbang te deslumbre y mir
 El calendario natural de esta versión de desarrollo requiere `worldEvents = true` en la sección `[events]` de `hardcore-creepers-server.toml`. Con los valores originales, el evento puede empezar desde el día 18 tras cinco minutos de actividad bajo tierra, sujeto al calendario. Dura tres minutos. La cueva debe tener al menos tres bloques de cobertura natural en los 32 bloques por encima del jugador y quedar lejos de la cama o más de 32 bloques por debajo.
 
 La prueba abreviada `.\probar-eventos.ps1 -PdepthsSmoke` comprueba la entrega del cuadro, la visibilidad con y sin pared, la bonificación de velocidad, el casco y la tecla de ruta, además de la visión del casco antes, durante y después de un destello fuera del evento. Las capturas quedan en `build/phase-four-client/screenshots`. La prueba termina cerrando su cliente.
+
+## Logros 54 y 59
+
+Con el cliente anterior cerrado, ejecutá `.\probar-eventos.ps1 -PdepthsGoals`. La prueba crea otro mundo en supervivencia, abrevia los encuentros y vuelve a abrir el mundo dos veces. Gradle exige que la prueba termine con `CAVE FINISHED errors=0`.
+
+**Luz prestada (59).** El Flashbang detona dentro del juego. La prueba inmoviliza a los objetivos y aplica daño mortal atribuido al jugador para controlar la distancia y el momento de la baja. El servidor debe coincidir con el contorno del cliente cuando el Fantasma está bajo un arco fino o a 16 bloques del jugador y a 19 del estallido. La velocidad adicional depende de la explosión. Para el logro cuenta lo que se ve desde la posición del jugador.
+
+- Deben fallar una pared, 17 bloques de distancia, otro tipo de creeper, un efecto aplicado sin Flashbang, un destello vencido o de un encuentro anterior y morir antes de ganar.
+- Al sobrevivir, el premio es de 6 niveles y 2 pociones de visión nocturna de 8 minutos. Si el servidor fija `flashbang.abilities.abilityRange` o `flashbang.abilities.flashTicks` en cero, el libro oculta el secreto pendiente y conserva el ya ganado.
+
+**El hilo de vuelta (54).** La prueba aplica Hilo I desde el bestiario. Un teletransporte corto pausa la ruta y conserva su último tramo. El jugador camina con las teclas de movimiento por un corredor de 256 bloques a velocidad aumentada. Tras recargar, reanuda el registro sobre un punto conocido, activa la guía y vuelve a pie. El premio es de 4 niveles y 16 lapislázulis. La segunda recarga verifica las dos entradas, los avances y el rechazo de cobros repetidos.
+
+Al final se intenta saltar de Hilo I a III y se comprueba que el casco conserve el nivel I. Las mejoras consecutivas deben descontar 8 y 12 niveles, más 32 y 48 lapislázulis, respectivamente.
+
+El control de compilación prueba los 255 y 256 bloques útiles, el desvío diagonal recortado, los pisos superpuestos y el límite del casco. En terreno natural, repetí la maniobra en una cueva con escaleras y bifurcaciones para evaluar la claridad de las llamas.

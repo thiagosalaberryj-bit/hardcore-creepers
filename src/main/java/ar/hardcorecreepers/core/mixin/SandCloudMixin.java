@@ -2,6 +2,10 @@ package ar.hardcorecreepers.core.mixin;
 
 import ar.hardcorecreepers.core.client.WindVisuals;
 import ar.hardcorecreepers.core.client.MistVisuals;
+import ar.hardcorecreepers.core.client.GasMist;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.util.Mth;
@@ -28,8 +32,14 @@ abstract class SandCloudMixin {
         return volume * ar.hardcorecreepers.core.BlastPreferences.EVENTS.storm.ambient();
     }
 
+    @Inject(method="doesMobEffectBlockSky", at=@At("RETURN"), cancellable=true)
+    private void hc5$gasSky(Camera camera, CallbackInfoReturnable<Boolean> result) {
+        if (!result.getReturnValue() && GasMist.hidesSky(camera)) result.setReturnValue(true);
+    }
+
     @Inject(method="renderClouds", at=@At("HEAD"), cancellable=true)
     private void hc5$supercell(CallbackInfo ci) {
+        if (GasMist.hidesSky(Minecraft.getInstance().gameRenderer.getMainCamera())) { ci.cancel(); return; }
         if (ar.hardcorecreepers.core.client.StormSky.strength()>.45f && ar.hardcorecreepers.core.BlastPreferences.EVENTS.stormClouds.get()) ci.cancel();
     }
 

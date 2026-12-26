@@ -4,10 +4,24 @@
 
 [Última entrega](#bestiario-logros-y-cuadros) · [Errores y prevención](#errores-y-cómo-evitar-repetirlos) · [Pruebas pendientes](#pruebas-realizadas-y-trabajo-pendiente) · [Comandos](#cómo-probar-sin-afectar-la-partida-del-autor) · [Próximos eventos](#antes-de-sumar-los-eventos-8-y-9)
 
+Para continuar la validación, seguí el [plan de revisión de la 2.2.0](PLAN_REVISION_2.2.0.md). Incluye el estado de las pruebas, los casos de combate y el registro de correcciones.
+
+**Actualización posterior a `3fdc077` · Etapa 1.** El sorteo natural se limita a los siete jugables. Luna y Colapso conservan fichas y ensayos aislados sin progreso. Se ajustaron la reserva de noche, la vinculación de camas, la participación, el regreso al bioma, el servidor vacío y el guardado del tiempo hasta los refuerzos. Ver [pruebas de reinicio y migración](pruebas/2.2.0-fase-2.md#reinicios-y-migración-de-la-etapa-1). Para desarrollar los excepcionales revisá `WorldEvent.playable()` y las pruebas de exclusión antes de habilitar cada uno.
+
+**Etapa 2 · Tormenta de arena.** Se corrigieron el tridente que contaba para el 53 y la pérdida del cruce del 58 cuando el Kamikaze tarda más de 45 ticks en caer. El teletransporte con perla corta el salto de Vendaval aunque el jugador siga en el aire. La [prueba de combate y guardado](pruebas/2.2.0-fase-4.md#combate-de-arena-y-guardado) se repite con `.\probar-fase-4.ps1 -PsandGoals`. Las medidas de Vendaval quedaron en el plan para evaluar el balance.
+
+**Etapa 2 · Oscuridad profunda.** [Pruebas de Hilo de almas y Flashbang](pruebas/oscuridad-profunda.md#logros-54-y-59). El 54 recupera la longitud exacta al recortar rodeos y los teletransportes cortos pausan la ruta. Para el 59 se exige un destello del mismo episodio y un Fantasma visible a 16 bloques o menos del jugador. Se verificaron el regreso con la guía y la persistencia de avances y cobros.
+
+**Etapa 2 · Tempestad y repaso de los cinco logros.** La [prueba de Tres de un tiro](pruebas/tormenta-eterna.md#prueba-del-logro-55) verifica daño efectivo, carga, alcance, recarga y cobro. La cadena calcula el daño tras la absorción y solo acredita el logro al tirador que ya conocía el poder al disparar. En el plan quedaron los tres comandos y los resultados.
+
+**Etapa 3 · Siete encuentros.** Ver [mediciones y controles](pruebas/etapa-3-encuentros.md). La recuperación de terreno de Horizonte usa el tiempo del mundo aunque la entidad quede en pausa. La música se libera al descargar el nivel y el gas denso del Corruptor oculta las capas de cielo que atravesaban la niebla. Se mantuvieron los parámetros de dificultad. Queda valorar el balance en una partida normal y con varias personas.
+
+**Etapa 4 · Bestiario y economía.** Ver [pruebas y migración](pruebas/etapa-4-bestiario.md). Cada victoria otorga una aplicación de nivel I, incluido Horizonte. El premio adicional se cobra una sola vez. Las fichas reconocen cobros antiguos y la reposición distingue el paisaje aunque se renombre.
+
 ## Leé esto antes de tocar la rama
 
-1. Trabajá en `C:\Programacion\hardcore-creepers`, rama `codex/world-events`. Ejecutá los comandos de inspección de abajo. El commit que contiene esta actualización incluye `EventGoal.java`, `HorizonTimeline.java`, los sprites y los OGG de los siete eventos. Si faltan, verificá la rama y el historial local antes de reconstruir nada.
-2. La última entrega jugable integró los logros de los siete eventos con los sprites elegidos. Para seguir, priorizá probar en combate los logros 53, 54, 55, 58 y 59. Si el autor decide avanzar al evento 8, retomá el diseño de **La luna rota** más abajo. Todavía faltan su aprobación de ese diseño y el balance final de Horizonte.
+1. Trabajá en `C:\Programacion\hardcore-creepers`, rama `codex/world-events`. Ejecutá los comandos de inspección de abajo. El commit `3fdc077` incluye `EventGoal.java`, `HorizonTimeline.java`, los sprites y los OGG de los siete eventos. Si faltan, verificá la rama y el historial local antes de reconstruir nada.
+2. Las etapas 1 a 4 tienen verificación técnica. La etapa 5 queda pendiente. Quedan el contraste manual de los siete encuentros, el balance final de Horizonte y los cobros en red.
 3. Conservá los cambios posteriores y los respaldos. En `build/` también hay mundos, capturas y muestras locales. Evitá limpiar esa carpeta al compilar o restaurar los prototipos del stash sobre el trabajo actual.
 
 ```powershell
@@ -86,7 +100,7 @@ Cada pista regional dura **195 s** con 15 s de aviso y 180 s de encuentro por de
 
 **Evidencia local.** En `build/phase-four-client/screenshots/` quedaron `event-goals-link.png`, `event-goals.png`, `event-goals-secrets.png`, `horizon-goal.png` y `horizon-paid.png`. En consola se obtuvo `EVENT GOALS paid=true duplicate=false painting=true early=false carried=false replaced=true`. También se observaron las cuatro fases, ocho refuerzos simultáneos, recuperación de terreno, rechazo de una reliquia duplicada, alcance +3 y ataque +0 con Dominio III. El calendario simulado cubrió una muerte, una victoria y el límite de 720 s sin premio. La ronda acelerada no valida por sí sola la noche completa.
 
-**Siguiente prueba recomendada en supervivencia.** Probar las condiciones reales de estos cinco logros. La lógica y la persistencia tienen pruebas automáticas, pero falta completar cada maniobra en combate.
+**Pruebas en supervivencia.** El cliente integrado recorrió los cinco casos con posiciones controladas. Quedan el contraste manual en terreno natural y las partidas en red.
 
 | ID | Prueba positiva | Caso que debe fallar |
 |---|---|---|
@@ -119,7 +133,7 @@ Quedan por evaluar el impulso horizontal del salto corto de Vendaval y la propue
 
 ## Antes de sumar los eventos 8 y 9
 
-Los siguientes apartados son propuestas. Revisá los valores reales en el código antes de implementarlas. `EventGoal.victory()` hoy reconoce solo hasta el 50, `secret()` reconoce 58 y 59, y `GoalTree` reserva la fila 7 para los secretos. Al sumar 51 y 52 hay que ampliar esa clasificación y evitar que se superpongan las filas. Revisá también el manejo de `events/root`, la visibilidad de 57, los recursos de avances, los rangos de `checkGoalIcons`, `EventCalendarCheck`, las pruebas de cliente y ambos idiomas. El filtro de la raíz en `EventGoal.sync` también excluye expresamente Luna y Colapso. Respetá los números guardados y los identificadores del protocolo. Antes de añadir multiplicadores a Colapso seguí el recorrido de `GlobalCombat` para que el daño y las protecciones se apliquen una sola vez.
+Los siguientes apartados son propuestas. Revisá los valores reales en el código antes de implementarlas. `EventGoal.victory()` hoy reconoce solo hasta el 50, `secret()` reconoce 58 y 59, y `GoalTree` reserva la fila 7 para los secretos. Al sumar 51 y 52 hay que ampliar esa clasificación y evitar que se superpongan las filas. Revisá también el manejo de `events/root`, la visibilidad de 57, los recursos de avances, los rangos de `checkGoalIcons`, `EventCalendarCheck`, las pruebas de cliente y ambos idiomas. El filtro de la raíz en `EventGoal.sync` usa `WorldEvent.playable()` igual que el calendario. Respetá los números guardados y los identificadores del protocolo. Antes de añadir multiplicadores a Colapso seguí el recorrido de `GlobalCombat` para que el daño y las protecciones se apliquen una sola vez.
 
 ## 8 · La luna rota
 

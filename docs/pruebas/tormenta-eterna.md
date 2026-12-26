@@ -55,4 +55,14 @@ Para revisar las cinco fases en otro mundo, usá `-PstormSurvival -PstormPhases`
 - La primera victoria desbloquea **Después de la tormenta**, 6 niveles y 16 lapislázulis. El núcleo se retira por separado. Al colocarlo, la ficha guarda la ubicación. Si perdés la pieza sin colocar, confirmá la reposición para invalidar la copia anterior.
 - Cada victoria da una aplicación gratuita del nivel I en arco o ballesta. Agotadas las gratuitas cuesta 8 niveles y 24 lapislázulis. El II cuesta 12 y 48. El III cuesta 16 y 64.
 - Una flecha completamente cargada permite 2, 3 o 4 saltos adicionales con 6 bloques de alcance y línea de visión por salto. Cada uno aplica la mitad del daño efectivo del impacto inicial, hasta 6 puntos. Contra un único blanco añade 2, 3 o 4 puntos. Hay 2,5 segundos de recarga por jugador.
-- Alcanzar a tres hostiles con una sola cadena después de aprender el poder concede **Tres de un tiro**, 6 niveles y 24 lapislázulis una sola vez.
+- Dañar a tres hostiles distintos con una sola cadena después de aprender el poder concede **Tres de un tiro**, 6 niveles y 24 lapislázulis una sola vez. Cuenta el blanco inicial. El daño absorbido por completo no suma un blanco.
+
+## Prueba del logro 55
+
+Con el cliente anterior cerrado, ejecutá `.\probar-eventos.ps1 -PstormGoals`. El laboratorio usa el perfil Avanzado, día 61 y una tormenta abreviada. Prepara objetivos inmóviles y fija la dirección de las flechas que dispara el arco o la ballesta. La colisión, la absorción, los saltos y los cobros se resuelven dentro del juego. Buscá `CHAIN FINISHED errors=0`. Un ensayo incompleto o con errores hace fallar la tarea.
+
+1. Antes de la victoria, un arco prestado puede encadenar daño pero no concede el logro. Comprobar también una flecha que sigue en vuelo al aprender el poder.
+2. Después de la victoria, encantar arco y ballesta desde el libro. Probar carga parcial, dos disparos a parejas distintas, un blanco solo, una pared entre dos enemigos, separación mayor de 6 bloques y un aliado en tercera posición.
+3. Con absorción total en el primer blanco, verificar que no salte la cadena ni empiece la recarga. Con absorción total en el tercero, comprobar que el logro permanezca pendiente. Con absorción parcial, calcular los saltos con el daño restante.
+4. Activar el logro con tres enemigos separados por 6 bloques entre sí. Verificar el alcance de los tres niveles, el tope de 6 puntos por salto y la recarga compartida. En Multidisparo se demora otra flecha de la misma descarga hasta después de los 50 ticks. No debe iniciar una segunda cadena.
+5. Cobrar en el libro, intentar otra vez, reabrir el mundo y comprobar el avance, el día y el rechazo del segundo cobro.

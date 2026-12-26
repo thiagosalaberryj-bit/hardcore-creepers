@@ -6,7 +6,7 @@ Ejecutá `.\probar-eventos.ps1 -PhorizonFirst`. El laboratorio crea una partida 
 2. Entrá en la galería detrás del punto inicial. El techo tapa el cielo. Seguí la fase por el pulso, el indicador y la ficha del bestiario.
 3. Probá el arco mientras crece el campo de una Singularidad. Compará el tirón a campo abierto y detrás de un muro. Un techo te protege del pulso de cambio de fase.
 4. Al cierre, abrí el bestiario con clic derecho. En **Fenómenos** podés retirar el cuadro, cobrar la victoria y pedir la Singularidad contenida. Ponela sobre un bloque firme. Cada reposición invalida la copia anterior.
-5. En **Encantar**, seleccioná la pechera. La primera aplicación I es gratuita. Probá abrir un cofre a mayor distancia, recoger objetos y apagar el imán. Al arrojar un objeto propio, alejate del radio y volvé a entrar para atraerlo.
+5. En **Encantar**, seleccioná la pechera. Cada victoria suma una aplicación I gratuita. Probá otra pechera tras la segunda victoria y comprobá que el premio de niveles y lapislázuli sigue cobrado. Probá abrir un cofre a mayor distancia, recoger objetos y apagar el imán. Al arrojar un objeto propio, alejate del radio y volvé a entrar para atraerlo.
 
 En el laboratorio de Horizonte se aíslan las oleadas de las apariciones naturales. En una partida normal rigen el cupo de criaturas y las [reglas de servidor](../PERSONALIZACION.md#la-noche-del-horizonte). Con los valores originales el evento puede aparecer desde el día 27 y ocupa la noche hasta el alba.
 

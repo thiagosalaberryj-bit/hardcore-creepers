@@ -32,13 +32,15 @@ final class EventLab {
     private static final KeyMapping MENU = new KeyMapping("Elegir evento",GLFW.GLFW_KEY_J,"Hardcore Creepers");
     private static final EnumSet<WorldEvent> ready = EnumSet.of(FOREST,SAND,MIST,VISITORS,DEPTHS,STORM,HORIZON,COLLAPSE);
     static final boolean depthsSmoke = Boolean.getBoolean("hc5core.depthsSmoke");
+    private static final boolean depthsGoals = Boolean.getBoolean("hc5core.depthsGoals");
+    private static final boolean stormGoals = Boolean.getBoolean("hc5core.stormGoals");
     private static boolean cavern;
     private static boolean built;
     private static volatile WorldEvent selected = Boolean.getBoolean("hc5core.horizonFirst") || HorizonLab.check ? HORIZON
-        : Boolean.getBoolean("hc5core.stormFirst") ? STORM
-        : depthsSmoke || Boolean.getBoolean("hc5core.depthsFirst") ? DEPTHS
+        : stormGoals || Boolean.getBoolean("hc5core.stormFirst") ? STORM
+        : depthsSmoke || depthsGoals || Boolean.getBoolean("hc5core.depthsFirst") ? DEPTHS
         : visitorsSmoke || Boolean.getBoolean("hc5core.visitorsFirst") ? VISITORS
-        : mistSmoke || Boolean.getBoolean("hc5core.mistFirst") ? MIST
+        : mistSmoke || Boolean.getBoolean("hc5core.mistFirst") || Boolean.getBoolean("hc5core.gasCheck") ? MIST
         : !smoke && Boolean.getBoolean("hc5core.sandFirst") ? SAND : FOREST;
     private static boolean planted;
     private static volatile boolean active, prepared;
@@ -70,6 +72,10 @@ final class EventLab {
             System.out.println("FORESTLAB ready "+selected);
         }
         int t=ticks-startTick;
+        if (Boolean.getBoolean("hc5core.gasCheck")) {
+            GasCheck.tick(mc,s,t);
+            return;
+        }
         if (HorizonLab.check) {
             if (t == 73) SandLab.capture(mc,"horizon-rift");
             if (t == 478) SandLab.press(mc, "hc5core.book.events");
@@ -113,6 +119,14 @@ final class EventLab {
         }
         if(Boolean.getBoolean("hc5core.stormCheck")){
             StormLab.test(mc,s,t);
+            return;
+        }
+        if (stormGoals) {
+            if (t>=35) StormGoalsLab.tick(mc,s,t-35);
+            return;
+        }
+        if (depthsGoals) {
+            DepthsGoalsLab.tick(mc,s,t);
             return;
         }
         if (depthsSmoke) {
@@ -229,6 +243,7 @@ final class EventLab {
             ep.putString("type",selected.id());
             ep.putLong("clock",level.getDayTime());
             ep.putBoolean("globalCombat",true);
+            ep.putBoolean("manualEncounter",true);
             state.data.putLong("serial",state.data.getLong("serial")+1);
             state.data.put("episode",ep);
         } else {

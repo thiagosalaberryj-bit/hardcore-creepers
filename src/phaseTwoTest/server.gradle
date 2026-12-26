@@ -10,6 +10,9 @@ gradle.beforeProject { project ->
             throw new GradleException("Use a private loopback-only test server")
         project.neoForge.runs.configureEach {
             if (name == "server") {
+                systemProperty("hc5core.phaseCheckHorizon",project.hasProperty("phaseCheckHorizon").toString())
+                systemProperty("hc5core.phaseCheckEmpty",project.hasProperty("phaseCheckEmpty").toString())
+                systemProperty("hc5core.phaseCheckMigration",project.hasProperty("phaseCheckMigration").toString())
                 gameDirectory.set(folder)
                 programArguments.addAll("--world", world, "--nogui")
             }
@@ -19,4 +22,17 @@ gradle.beforeProject { project ->
 gradle.projectsEvaluated {
     rootProject.sourceSets.main.java.srcDir("src/phaseTwoTest/java")
     rootProject.tasks.named("jar").configure { enabled = false }
+    if (rootProject.hasProperty("phaseCheckEmpty")) {
+        rootProject.tasks.named("runServer").configure {
+            doFirst {
+                def id = rootProject.property("phaseCheckWorld")
+                if (!(id ==~ /phase-two-[0-9]+/)) throw new GradleException("Invalid test world")
+                def folder = rootProject.file("build/book-server/${id}")
+                if (folder.exists()) throw new GradleException("Choose an unused world for the empty-server test")
+                def config = new File(folder, "serverconfig/hardcore-creepers-server.toml")
+                config.parentFile.mkdirs()
+                config.setText("[events]\nworldEvents = true\n", "UTF-8")
+            }
+        }
+    }
 }

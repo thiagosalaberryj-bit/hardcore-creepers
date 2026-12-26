@@ -126,7 +126,9 @@ public final class SandLab {
         boolean staging = survival && SurvivalMenu.staging()
             && e.getEntity().getType().getCategory()==net.minecraft.world.entity.MobCategory.MONSTER
             && e.getLevel().getServer()!=null && NAME.equals(e.getLevel().getServer().getWorldData().getLevelName());
-        if (staging || !survival && events && (EventLab.visitorsSmoke || EventLab.isolateHorizon()))
+        boolean isolate=Boolean.getBoolean("hc5core.stageThree") && e.getLevel().getServer()!=null
+            && NAME.equals(e.getLevel().getServer().getWorldData().getLevelName());
+        if (staging || isolate || !survival && events && (EventLab.visitorsSmoke || EventLab.isolateHorizon()))
             e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
     }
 
@@ -160,6 +162,14 @@ public final class SandLab {
             return;
         }
         if (++ticks == 30) server.execute(() -> prepare(server));
+        if (Boolean.getBoolean("hc5core.stageThree")) {
+            if (ticks>=85) StageThree.client(mc,server);
+            return;
+        }
+        if (Boolean.getBoolean("hc5core.sandGoals")) {
+            if (ticks>=85) SandGoalsLab.tick(mc,server,ticks-85);
+            return;
+        }
         if (events) {
             EventLab.tick(mc,server,ticks);
             return;
@@ -234,7 +244,7 @@ public final class SandLab {
         if (smoke) command(server,"effect give @a minecraft:resistance infinite 4 true");
     }
 
-    private static void start(MinecraftServer s) {
+    static void start(MinecraftServer s) {
         var state = WorldEvents.get(s);
         if (state.natural.current() != null) return;
         var level = s.overworld();

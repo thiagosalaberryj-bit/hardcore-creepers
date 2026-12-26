@@ -20,6 +20,8 @@ public enum WorldEvent {
     WorldEvent(String... variants) { this.variants = variants; }
     public String id() { return name().toLowerCase(Locale.ROOT); }
     public boolean legendary() { return this == STORM || this == HORIZON; }
+    // Keep previews in the book and lab, but never spend a natural slot on them.
+    boolean playable() { return this != MOON && this != COLLAPSE; }
     public boolean global() { return legendary() || this == MOON || this == COLLAPSE; }
     public java.util.List<String> variants() {
         return this == MOON ? java.util.List.of("tempestad", "corruptor", "cazador", "fantasma", "kamikaze")

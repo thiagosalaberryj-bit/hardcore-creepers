@@ -43,7 +43,6 @@ final class EventBook {
 
     static void award(CompoundTag history, WorldEvent event) {
         String key = "learned_" + event.id();
-        if (event == WorldEvent.HORIZON && history.contains(key)) return;
         history.putInt(key, history.getInt(key) + 1);
     }
 
@@ -71,8 +70,7 @@ final class EventBook {
         var result = new CompoundTag();
         var ready = profiles.events.available(day, profiles);
         var wins = history.getCompound("wins");
-        if (wins.size() < 2) ready.remove(WorldEvent.MOON);
-        if (!wins.contains("storm") || !wins.contains("horizon")) ready.remove(WorldEvent.COLLAPSE);
+        ready.removeIf(e -> !e.playable() || !EventCalendar.qualified(e, wins));
         var inv = player.getInventory();
         var items = new ArrayList<ItemStack>();
         for (int i = 0; i < inv.getContainerSize(); i++) items.add(inv.getItem(i));
@@ -100,10 +98,21 @@ final class EventBook {
                 page.putBoolean("room", room(player, picture));
                 if (copies == 0) {
                     page.putInt("pictureDays", pictureDays(history, e, player.server.overworld().getDayTime()));
-                    page.putBoolean("carryingPicture", carrying(player, picture));
+                    page.putBoolean("carryingPicture", carrying(player, e));
                 }
             }
             page.putBoolean("active", clock.current() == e && clock.participating(player.getUUID()));
+            var options = profiles.events.forEvent(e);
+            // A recorded victory can predate the power. Share its payout with EventGoal
+            // without teaching an enchantment or granting a relic from an old record.
+            if (e.playable() && wins.getInt(id) > 0) {
+                var reward = options.reward();
+                page.putBoolean("claimed", history.getBoolean("claimed_" + id));
+                page.putInt("bonusXp", reward.xp());
+                page.putInt("bonusLapis", reward.lapis());
+                page.putBoolean("space", space >= reward.lapis());
+                page.putBoolean("claimAllowed", profiles.goals.rewards.get() && BestiaryGoals.eligible(player));
+            }
             if (history.getInt("learned_" + id) <= 0) continue;
             page.putBoolean("learned", true);
             if (e == WorldEvent.HORIZON) page.putBoolean("magnetOff", history.getBoolean("magnetOff"));
@@ -112,13 +121,6 @@ final class EventBook {
                 page.putString("coreSite",history.getString(StormCore.site(e)));
                 page.putBoolean("coreRoom",inv.getFreeSlot()>=0);
             }
-            var options = profiles.events.forEvent(e);
-            var reward = options.reward();
-            page.putBoolean("claimed", history.getBoolean("claimed_" + id));
-            page.putInt("bonusXp", reward.xp());
-            page.putInt("bonusLapis", reward.lapis());
-            page.putBoolean("space", space >= reward.lapis());
-            page.putBoolean("claimAllowed", profiles.goals.rewards.get() && BestiaryGoals.eligible(player) && wins.getInt(id) > 0);
             page.putInt("free", free(history, e));
             var power = power(player, e);
             page.putInt("maxRank", maxRank(options, power));
@@ -161,11 +163,11 @@ final class EventBook {
         history.putLong("pictureAfter_" + e.id(), now + WorldDays.WEEK);
     }
 
-    private static boolean carrying(ServerPlayer player, ItemStack picture) {
+    private static boolean carrying(ServerPlayer player, WorldEvent event) {
         var inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++)
-            if (ItemStack.isSameItemSameComponents(inv.getItem(i), picture)) return true;
-        return ItemStack.isSameItemSameComponents(player.containerMenu.getCarried(), picture);
+            if (Collectibles.isLandscape(inv.getItem(i), event)) return true;
+        return Collectibles.isLandscape(player.containerMenu.getCarried(), event);
     }
 
     private static boolean room(ServerPlayer player, ItemStack stack) {
@@ -176,7 +178,7 @@ final class EventBook {
     static boolean claimVictory(ServerPlayer p, VariantProfiles profiles, WorldEvent e) {
         var world = WorldEvents.get(p.server);
         var history = world.natural.player(p.getUUID());
-        if (history.getBoolean("claimed_" + e.id()) || history.getCompound("wins").getInt(e.id()) <= 0) return false;
+        if (!e.playable() || history.getBoolean("claimed_" + e.id()) || history.getCompound("wins").getInt(e.id()) <= 0) return false;
         var reward = profiles.events.forEvent(e).reward();
         if (lapisSpace(p) < reward.lapis()) return false;
         history.putBoolean("claimed_" + e.id(), true);
@@ -201,16 +203,16 @@ final class EventBook {
             long now = p.server.overworld().getDayTime();
             boolean replace = slot == -5;
             var picture = Collectibles.landscape(e);
-            if (!canWithdraw(history, e, now, replace) || replace && carrying(p, picture)
+            if (!canWithdraw(history, e, now, replace) || replace && carrying(p, e)
                 || !room(p, picture) || !inv.add(picture)) return false;
             withdrawn(history, e, now, replace);
+        } else if (slot == -1) {
+            return profiles.goals.rewards.get() && BestiaryGoals.eligible(p) && claimVictory(p, profiles, e);
         } else if (history.getInt("learned_" + e.id()) <= 0) return false;
         else if (slot == -4 && e == WorldEvent.HORIZON) {
             history.putBoolean("magnetOff", rank == 0);
         } else if (slot == -3 && e.legendary()) {
             if (!StormCore.claim(p,history,revision,e)) return false;
-        } else if (slot == -1) {
-            return profiles.goals.rewards.get() && BestiaryGoals.eligible(p) && claimVictory(p, profiles, e);
         } else {
             var quote = quotes.get(p);
             if (quote == null || quote.revision != revision || slot < 0 || slot >= quote.items.size()) return false;

@@ -7,8 +7,12 @@ gradle.beforeProject { project ->
                 gameDirectory.set(project.layout.projectDirectory.dir(filmingHorizon ? "build/horizon-film" : "build/phase-four-client"))
                 programArguments.addAll("--width", "1280", "--height", "720")
                 systemProperty("hc5core.sandSmoke", project.hasProperty("sandSmoke").toString())
+                systemProperty("hc5core.stageThree", project.hasProperty("stageThree").toString())
+                systemProperty("hc5core.gasCheck", project.hasProperty("gasCheck").toString())
+                systemProperty("hc5core.sandGoals", project.hasProperty("sandGoals").toString())
                 systemProperty("hc5core.globalSmoke", project.hasProperty("globalSmoke").toString())
-                systemProperty("hc5core.eventLab", project.hasProperty("eventLab").toString())
+                systemProperty("hc5core.eventLab", (project.hasProperty("eventLab") || project.hasProperty("depthsGoals") || project.hasProperty("stormGoals")).toString())
+                systemProperty("hc5core.stormGoals", project.hasProperty("stormGoals").toString())
                 systemProperty("hc5core.eventOptions", project.hasProperty("eventOptions").toString())
                 if (filmingHorizon) systemProperty("hc5core.wellShots",project.hasProperty("wellShots").toString())
                 if (filmingHorizon) systemProperty("hc5core.wellTrial",project.hasProperty("wellTrial").toString())
@@ -19,6 +23,7 @@ gradle.beforeProject { project ->
                 systemProperty("hc5core.gearSmoke",project.hasProperty("gearSmoke").toString())
                 systemProperty("hc5core.visitorsSmoke",project.hasProperty("visitorsSmoke").toString())
                 systemProperty("hc5core.depthsSmoke",project.hasProperty("depthsSmoke").toString())
+                systemProperty("hc5core.depthsGoals",project.hasProperty("depthsGoals").toString())
                 systemProperty("hc5core.depthsFirst",project.hasProperty("depthsFirst").toString())
                 if (project.hasProperty("horizonSurvival") && ["stormSurvival","stormCheck","stormPhases","horizonCheck"].any { project.hasProperty(it) })
                     throw new GradleException("Use -PhorizonSurvival alone for the full night")
@@ -52,4 +57,21 @@ gradle.beforeProject { project ->
 gradle.projectsEvaluated {
     rootProject.sourceSets.main.java.srcDir("src/phaseFourTest/java")
     rootProject.tasks.named('jar').configure { enabled = false }
+    def goals = ["sand","depths","storm"].findAll { rootProject.hasProperty(it+"Goals") }
+    if (rootProject.hasProperty("stageThree")) goals.add("stageThree")
+    if (goals.size()>1) throw new GradleException("Run one event test at a time")
+    if (goals) {
+        def lab = goals.first()
+        def result = rootProject.file("build/phase-four-client/${lab}-goals.result")
+        rootProject.tasks.named("runClient").configure {
+            doFirst {
+                result.parentFile.mkdirs()
+                result.setText("incomplete", "UTF-8")
+            }
+            doLast {
+                if (result.getText("UTF-8") != "0")
+                    throw new GradleException("Event checks failed or incomplete. See ${lab} output.")
+            }
+        }
+    }
 }

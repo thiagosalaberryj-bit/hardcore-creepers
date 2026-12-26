@@ -60,6 +60,13 @@ public final class Collectibles {
         return stack;
     }
 
+    // A custom name or other anvil data does not change which landscape is carried.
+    static boolean isLandscape(ItemStack stack, WorldEvent event) {
+        if (!stack.is(net.minecraft.world.item.Items.PAINTING)) return false;
+        var data = stack.get(net.minecraft.core.component.DataComponents.ENTITY_DATA);
+        return data != null && ("hc5core:" + event.id()).equals(data.copyTag().getString("variant"));
+    }
+
     public static ItemStack artwork(Painting painting) {
         if (painting.getVariant().is(FAMILY)) return painting();
         return painting.getVariant().unwrapKey().map(ResourceKey::location)

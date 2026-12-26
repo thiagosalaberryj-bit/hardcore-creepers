@@ -46,6 +46,7 @@ final class SurvivalChallenges {
         final Map<UUID, Long> firstEffect = new HashMap<>();
         final Map<UUID, Exposure> clouds = new HashMap<>();
         boolean recover, flashed, flashChallenge;
+        long flashEpisode = -1;
         long milkDeadline, outsideUntil;
         long nextNotice;
     }
@@ -186,10 +187,11 @@ final class SurvivalChallenges {
         if (run(p).strikes.merge(storm.getUUID(), 1, Integer::sum) >= 5) earn(p, 23);
     }
 
-    static void flashed(ServerPlayer p, Creeper source) {
+    static void flashed(ServerPlayer p, Creeper source, boolean blackout) {
         if (allowed(p, source)) {
             Run r = run(p);
             r.flashed = true;
+            r.flashEpisode = blackout ? WorldEvents.get(p.server).natural.serial() : -1;
             r.flashChallenge = studied(ledger(p), FLASHBANG);
         }
     }
@@ -284,8 +286,11 @@ final class SurvivalChallenges {
         var r = runs.get(p);
         Window w = r == null ? null : r.windows.remove(c.getUUID());
         if (w != null && now(p) < w.end && studied(state, Trophies.variant(w.id))) state.putInt("goal" + w.id, 1);
-        if (r != null && r.flashed && r.flashChallenge && p.hasEffect(Flashbang.FLASHED)) state.putInt("goal37", 1);
         Variant variant = Variant.of(c.getTags());
+        if (r != null && r.flashed && p.hasEffect(Flashbang.FLASHED)) {
+            if (r.flashChallenge) state.putInt("goal37", 1);
+            if (variant == FANTASMA && r.flashEpisode >= 0) Depths.killed(p, c, r.flashEpisode);
+        }
         if (variant == FANTASMA && p.hasEffect(MobEffects.DARKNESS)) state.putInt("goal20", 1);
         // kill() runs before encounter() adds this kill, so the study kill cannot win the trophy.
         if (!studied(state, variant)) return;

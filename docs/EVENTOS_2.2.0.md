@@ -587,13 +587,13 @@ H es la tecla inicial, reasignable. Los mismos controles están en **Fenómenos 
 
 **Distancia útil.** La ruta registra los bloques recorridos con su altura y suma las distancias entre ellos. El límite mide longitud de camino, no tiempo, pasos ni cantidad de puntos. Al volver a un punto anterior por el mismo paso transitable, recortar el rodeo y devolver su distancia al contador. Un desvío de 300 bloques que vuelve al mismo cruce libera esos 300 bloques. No unir pasillos separados por roca ni pisos superpuestos. Mostrar distancia restante y avisar al 80 % y al 95 %. Al llegar al máximo conservar desde la entrada hasta la última posición válida, avisar y reanudar al volver sobre el tramo guardado. Nunca descartar el inicio en silencio.
 
-Se guarda una ruta por jugador y dimensión. Volvé a un tramo conocido para reanudarla. El casco se pausa al quitarlo o cambiar de dimensión y al detectar saltos de posición de más de cuatro bloques en un tick. Si el paso se bloquea o hay un desnivel peligroso, el casco avisa. No registra ubicaciones de muerte.
+Se guarda una ruta por jugador y dimensión. Volvé a un tramo conocido para reanudarla. El casco se pausa al quitarlo, al cambiar de dimensión, al usar un teletransporte incluso corto o al detectar saltos de posición de más de cuatro bloques en un tick. Si el paso se bloquea o hay un desnivel peligroso, el casco avisa. No registra ubicaciones de muerte.
 
 ### Legendarios
 
 **La tormenta eterna · Cadena de tormenta · arco o ballesta · I–III**
 
-Un disparo totalmente cargado que golpea a un hostil encadena relámpagos entre enemigos cercanos, incluso bajo techo y con cielo despejado. Alcanza 2 / 3 / 4 objetivos adicionales, con hasta 6 bloques y visión directa entre saltos. Cada salto causa el 50 % del daño del impacto original, con tope de 6 puntos por enemigo. Si el blanco está solo, la descarga se concentra en él y añade 2 / 3 / 4 puntos al golpe en vez de encadenarse.
+Un disparo totalmente cargado que daña a un hostil encadena relámpagos entre enemigos cercanos, incluso bajo techo y con cielo despejado. Alcanza 2 / 3 / 4 objetivos adicionales, con hasta 6 bloques y visión directa entre saltos. Cada salto causa el 50 % del daño efectivo del impacto original tras la absorción, con tope de 6 puntos por enemigo. Si el blanco está solo, la descarga se concentra en él y añade 2 / 3 / 4 puntos al golpe en vez de encadenarse.
 
 Recarga de 2,5 s desde la activación, incluida la descarga contra un blanco solo. Una cadena por disparo, incluso con Multidisparo o Perforación. No repetir objetivos, iniciar incendios, cargar creepers ni alcanzar aliados. Una flecha de 10 puntos contra un grupo en nivel III puede repartir 30 puntos en total. Comparar ese máximo con un arco normal y ajustar primero los saltos.
 

@@ -28,8 +28,18 @@ final class EventActivity {
             + stats.getValue(Stats.CUSTOM.get(Stats.CROUCH_ONE_CM));
     }
 
+    static BlockPos home(CompoundTag state, ServerLevel level) {
+        if (!state.contains("bed")) return null;
+        var bed = BlockPos.of(state.getLong("bed"));
+        if (!level.hasChunkAt(bed)) return bed;
+        var block = level.getBlockState(bed);
+        if (block.getBlock() instanceof BedBlock && block.getValue(BedBlock.PART) == BedPart.HEAD) return bed;
+        invalidate(state);
+        return null;
+    }
+
     static void bind(CompoundTag state, ServerLevel level, BlockPos position) {
-        if (state.contains("bed") || position == null || !level.hasChunkAt(position)) return;
+        if (home(state, level) != null || position == null || !level.hasChunkAt(position)) return;
         var block = level.getBlockState(position);
         if (!(block.getBlock() instanceof BedBlock)) return;
         BlockPos head = block.getValue(BedBlock.PART) == BedPart.HEAD ? position : position.relative(block.getValue(BedBlock.FACING));
@@ -75,29 +85,33 @@ final class EventActivity {
         return family(biome)==event || event.followsBiome() && biome.is(BiomeTags.IS_RIVER);
     }
 
-    EventCalendar.Visitor sample(ServerPlayer p, CompoundTag state, EventSettings.Activity rules) {
-        var level = p.serverLevel();
-        var pos = p.blockPosition();
-        long current = walking(p);
+    // A negative sample pauses all counters, including presence in an episode.
+    int activeDistance(BlockPos pos, long current, long lastAction) {
         long delta = lastCm < 0 ? 0 : current - lastCm;
         lastCm = current;
         boolean jump = previous != null && !previous.closerThan(pos, 32);
         previous = pos;
-        if (action != p.getLastActionTime() || delta > 0 && !jump) idle = 0;
+        if (action != lastAction || delta > 0 && !jump) idle = 0;
         else idle = Math.min(idle + 1, 90);
-        action = p.getLastActionTime();
-        if (idle >= 90 || jump) return null;
-        if (!state.contains("bed") && p.getRespawnDimension() == Level.OVERWORLD)
+        action = lastAction;
+        return idle >= 90 || jump ? -1 : (int)Math.clamp(delta, 0, 2500);
+    }
+
+    EventCalendar.Visitor sample(ServerPlayer p, CompoundTag state, EventSettings.Activity rules) {
+        var level = p.serverLevel();
+        var pos = p.blockPosition();
+        int cm = activeDistance(pos, walking(p), p.getLastActionTime());
+        if (cm < 0) return null;
+        BlockPos bed = home(state, level);
+        if (bed == null && p.getRespawnDimension() == Level.OVERWORLD) {
             bind(state, level, p.getRespawnPosition());
-        BlockPos bed = state.contains("bed") ? BlockPos.of(state.getLong("bed")) : null;
-        if (bed != null && level.hasChunkAt(bed) && !(level.getBlockState(bed).getBlock() instanceof BedBlock)) {
-            invalidate(state);
-            bed = null;
+            bed = home(state, level);
         }
         double distance = bed == null ? Double.POSITIVE_INFINITY : Math.hypot(pos.getX() - bed.getX(), pos.getZ() - bed.getZ());
         boolean underground = (distance > rules.homeRadius() || pos.getY() < bed.getY() - 32) && cave(level, pos);
-        var opportunity = progress(state, distance, underground, (int)Math.clamp(delta, 0, 2500),
-            family(level, pos), SectionPos.asLong(pos.getX() >> 4, 0, pos.getZ() >> 4), rules);
+        boolean pending = !underground && bed != null && distance <= rules.homeRadius() && !level.hasChunkAt(bed);
+        var opportunity = pending ? null : progress(state, distance, underground, cm, family(level, pos),
+            SectionPos.asLong(pos.getX() >> 4, 0, pos.getZ() >> 4), rules);
         BlockPos center = opportunity == VISITORS ? bed : pos;
         return new EventCalendar.Visitor(p.getUUID(), pos.getX(), pos.getY(), pos.getZ(), opportunity,
             center.getX(), center.getY(), center.getZ());

@@ -21,9 +21,6 @@ import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 
 /** Limited surface reinforcements for active encounters only. */
 final class EventReinforcements {
-    private int nextAttempt;
-    private long episode;
-
     void tick(MinecraftServer server, EventCalendar clock, VariantProfiles profiles, List<EventCalendar.Visitor> visitors) {
         var event = clock.current();
         boolean local = event == WorldEvent.SAND || event == WorldEvent.FOREST || event == WorldEvent.MIST
@@ -32,17 +29,13 @@ final class EventReinforcements {
         var options = profiles.events.forEvent(event);
         if (!options.reinforcements.get()) return;
         if (local && visitors.stream().noneMatch(v -> clock.localAt(v.x(),v.y(),v.z()) == event)) return;
-        if (episode != clock.serial()) {
-            episode = clock.serial();
-            // Leave time for the first practice circle before the first pursuit.
-            nextAttempt = event==WorldEvent.STORM ? Math.min(13,1+clock.stormPhaseRemaining()/4) : 0;
-        }
         var level = server.overworld();
-        if (visitors.isEmpty() || --nextAttempt>0) return;
+        if (visitors.isEmpty()) return;
         boolean horizon = event == WorldEvent.HORIZON;
-        if (horizon && !clock.horizonWave(options.interval.get())) return;
+        if (horizon) {
+            if (!clock.horizonWave(options.interval.get())) return;
+        } else if (!clock.reinforcementDue(options.intervalSeconds(profiles.balance, clock.stormPhase()))) return;
         boolean eternal = event == WorldEvent.STORM;
-        nextAttempt = horizon ? 0 : options.intervalSeconds(profiles.balance, clock.stormPhase());
         if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || level.getDifficulty() == Difficulty.PEACEFUL) return;
         if (eternal) {
             // Count only surface participants. Keep each player's share stable even
@@ -69,7 +62,7 @@ final class EventReinforcements {
             int slots = options.slots(clock.stormPhase(), visitors.size(), index);
             if (p != null && reinforce(level, p, clock, profiles,slots) && !eternal) return;
         }
-        if (local && options.interval.get()==0) nextAttempt=Math.min(3,nextAttempt);
+        if (local && options.interval.get()==0) clock.retryReinforcement();
     }
 
     static boolean allowRegionalSpawn(ServerLevel level,net.minecraft.world.entity.Mob mob,WorldEvent event) {

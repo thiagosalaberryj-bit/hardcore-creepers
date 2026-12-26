@@ -1,6 +1,7 @@
 package ar.hardcorecreepers.core;
 
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -11,8 +12,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -124,14 +128,13 @@ final class BestiaryGoals {
         if (event.getEntity() instanceof ServerPlayer victim && event.getSource().getEntity() instanceof Creeper source
             && source.getTags().contains("hc4_kamikaze"))
             WorldEvents.get(victim.server).sand.struck(source, victim.getUUID());
-        if (event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+        if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && !(arrow instanceof ThrownTrident)
             && event.getSource().getEntity() instanceof ServerPlayer p && arrow.getOwner() == p
             && event.getEntity() instanceof net.minecraft.world.entity.monster.Enemy
             && !event.getEntity().isAlliedTo(p) && !p.isAlliedTo(event.getEntity())
             && event.getEntity().getControllingPassenger() != p) {
             var shot = arrow.getPersistentData().getCompound(SHOT);
-            if (shot.getBoolean("gale") && shot.hasUUID("shooter") && p.getUUID().equals(shot.getUUID("shooter"))
-                && event.getEntity().distanceToSqr(shot.getDouble("x"), shot.getDouble("y"), shot.getDouble("z")) >= 100)
+            if (galeHit(shot, p.getUUID(), event.getEntity().position()))
                 EventGoal.AIR_SHOT.mastery(p);
         }
         if (event.getEntity() instanceof ServerPlayer player && Bestiary.creeperDamage(player, event.getSource()))
@@ -139,6 +142,11 @@ final class BestiaryGoals {
         if (event.getEntity() instanceof Creeper mob && mob.getTags().contains("hc4_demoledor")
             && event.getSource().getEntity() instanceof ServerPlayer attacker && armored(attacker))
             mob.getPersistentData().putBoolean(ARMORED + attacker.getStringUUID(), true);
+    }
+
+    static boolean galeHit(CompoundTag shot, UUID player, Vec3 target) {
+        return shot.getBoolean("gale") && shot.hasUUID("shooter") && player.equals(shot.getUUID("shooter"))
+            && target.distanceToSqr(shot.getDouble("x"), shot.getDouble("y"), shot.getDouble("z")) >= 100;
     }
 
     private static void shot(EntityJoinLevelEvent event) {
@@ -173,7 +181,6 @@ final class BestiaryGoals {
         if (variant == Variant.TEMPESTAD && (mob.isIgnited() || mob.getSwellDir() > 0))
             state.putBoolean("stormFuse", true);
         if (variant == Variant.SINGULARIDAD) Singularity.kill(player, mob, source, state);
-        if (variant == Variant.FANTASMA) Depths.killed(player, mob);
         SurvivalChallenges.kill(player, mob, state);
     }
 

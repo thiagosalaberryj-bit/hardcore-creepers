@@ -54,7 +54,8 @@ public final class SoulThread {
     static final class Path {
         final String dimension;
         final ListTag points;
-        final HashMap<Long,Integer> index = new HashMap<>();
+        private record Step(int index, double length) {}
+        private final HashMap<Long,Step> index = new HashMap<>();
         boolean guide, full, blocked, returning;
         double length;
         BlockPos last;
@@ -64,8 +65,8 @@ public final class SoulThread {
             this.points=points;
             for (int i=0;i<points.size();i++) {
                 var at = point(i);
-                index.put(at.asLong(),i);
                 if (i>0) length+=Math.sqrt(point(i-1).distSqr(at));
+                index.put(at.asLong(),new Step(i,length));
             }
         }
 
@@ -78,22 +79,22 @@ public final class SoulThread {
         BlockPos end() { return point(points.size()-1); }
 
         boolean record(BlockPos at, int max) {
-            Integer found = index.get(at.asLong());
+            Step found = index.get(at.asLong());
             if (found != null) {
-                while (points.size()>found+1) {
+                while (points.size()>found.index+1) {
                     var removed=end();
                     points.remove(points.size()-1);
                     index.remove(removed.asLong());
-                    length-=Math.sqrt(removed.distSqr(end()));
                 }
-                length=Math.max(0,length);
+                // Restore the original prefix exactly, even after a long diagonal detour.
+                length=found.length;
                 full=false;
                 return true;
             }
             if (full) return false;
             double next=length+(points.isEmpty()?0:Math.sqrt(at.distSqr(end())));
             if (next>max+1e-6) { full=true; return false; }
-            index.put(at.asLong(),points.size());
+            index.put(at.asLong(),new Step(points.size(),next));
             points.add(LongTag.valueOf(at.asLong()));
             length=next;
             return true;
@@ -165,7 +166,8 @@ public final class SoulThread {
     }
 
     static void teleport(net.neoforged.neoforge.event.entity.EntityTeleportEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && active.containsKey(p)) active.get(p).returning = false;
+        // Even a short pearl or command can cross a wall. Resume on a recorded block.
+        if (e.getEntity() instanceof ServerPlayer p) stop(p,"paused");
     }
 
     static void tick(PlayerTickEvent.Post e) {

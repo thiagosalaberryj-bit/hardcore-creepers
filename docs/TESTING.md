@@ -4,6 +4,8 @@ Para compilar la versión de desarrollo y ejecutar los controles automáticos us
 
 ## Pruebas de la 2.2.0
 
+El [plan de revisión de la 2.2.0](PLAN_REVISION_2.2.0.md) ordena las pruebas por dependencia y detalla cómo repetir cada caso después de una corrección.
+
 - Consultá el [estado de la rama](CONTINUIDAD_2.2.0.md) y las pruebas de [variantes](pruebas/2.2.0-fase-1.md), [calendario](pruebas/2.2.0-fase-2.md) y [bestiario](pruebas/2.2.0-fase-3.md).
 - Para probar un encuentro usá `.\probar-eventos.ps1`. Con **J** elegís el escenario y con **K** lo iniciás. La [guía de combate](pruebas/2.2.0-fase-4.md) enlaza las pruebas de cada evento. Para las persecuciones usá el [laboratorio de IA](IA.md).
 - Guardá capturas, videos y mezclas de prueba en `build/muestras/`. Los archivos de `assets/` se usan en la distribución, la wiki y la documentación pública.

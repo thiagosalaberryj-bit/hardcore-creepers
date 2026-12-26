@@ -39,6 +39,8 @@ public final class BookLab {
     private static boolean launched;
     private static int ticks, open;
     private static boolean held;
+    private static volatile boolean verified;
+    private static boolean missing;
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
@@ -53,6 +55,10 @@ public final class BookLab {
         var server = mc.getSingleplayerServer();
         if (server == null || !NAME.equals(server.getWorldData().getLevelName()) || mc.player == null || mc.level == null) return;
         if (mc.screen instanceof ProfileScreen && ticks < 60) mc.setScreen(null);
+        if (Boolean.getBoolean("hc5core.economyCheck")) {
+            EconomyLab.tick(mc, server, ++ticks);
+            return;
+        }
         if (++ticks == 30) server.execute(() -> prepare(server));
         if (ticks == 65 && gallery) mc.getWindow().setTitle("Hardcore Creepers • Galería de fenómenos");
         if (ticks == 110 && smoke) {
@@ -102,7 +108,29 @@ public final class BookLab {
             case 200 -> capture(mc, "mixed");
             case 205 -> toggle(mc, server);
             case 215 -> capture(mc, "all");
-            case 225 -> mc.stop();
+            case 220 -> press(screen, "hc5core.book.event.goals");
+            case 225 -> capture(mc, "event-goals");
+            case 230 -> press(screen, "hc5core.book.goal.50.name");
+            case 235 -> capture(mc, "event-title");
+            case 240 -> press(screen, "hc5core.book.claimReward");
+            case 255 -> capture(mc, "event-paid");
+            case 260 -> press(screen, "hc5core.book.category.4");
+            case 265 -> {
+                capture(mc, "secrets");
+                long hidden = screen.children().stream()
+                    .filter(child -> child instanceof Button b && b.getMessage().getString().startsWith("?????")).count();
+                System.out.println("BOOKLAB hidden=" + hidden + " language=" + mc.getLanguageManager().getSelected());
+                if (hidden != 5) missing = true;
+            }
+            case 270 -> server.execute(() -> {
+                var p = server.getPlayerList().getPlayers().getFirst();
+                var book = Bestiary.snapshot(p);
+                verified &= book.getCompound("goals").getCompound("50").getBoolean("paid")
+                    && book.getCompound("events").getCompound("horizon").getBoolean("claimed")
+                    && p.experienceLevel == 201 && p.getInventory().countItem(Items.LAPIS_LAZULI) == 1016;
+                System.out.println("BOOKLAB 50 shared payment " + (verified ? "PASS" : "FAIL"));
+            });
+            case 280 -> finish(mc, verified && !missing);
         }
     }
 
@@ -136,11 +164,25 @@ public final class BookLab {
 
     private static void press(BestiaryScreen screen, String key, Object... args) {
         String text = Component.translatable(key,args).getString();
+        if (text.equals(key)) {
+            missing = true;
+            System.out.println("BOOKLAB untranslated " + key);
+        }
         for (var child : screen.children()) if (child instanceof Button b && b.getMessage().getString().startsWith(text)) {
             b.onPress();
             return;
         }
+        missing = true;
         System.out.println("BOOKLAB missing " + text);
+    }
+
+    static void finish(Minecraft mc, boolean success) {
+        try {
+            java.nio.file.Files.writeString(java.nio.file.Path.of("book.result"), success ? "0" : "1");
+        } catch (java.io.IOException ex) {
+            throw new java.io.UncheckedIOException(ex);
+        }
+        mc.stop();
     }
 
     private static void capture(Minecraft mc, String id) {
@@ -154,6 +196,7 @@ public final class BookLab {
         boolean ok = boots.getDamageValue() == 17 && boots.getEnchantments().size() == 2
             && sand.getBoolean("claimed") && sand.getInt("free") == 0
             && sand.getCompound("slot36").getInt("rank") == 2 && event.getInt("xp") == 195 && event.getInt("lapis") == 1000;
+        verified = ok;
         System.out.println("BOOKLAB rewards " + (ok ? "PASS" : "FAIL") + " " + sand + " xp=" + event.getInt("xp") + " lapis=" + event.getInt("lapis"));
     }
 
@@ -252,6 +295,7 @@ public final class BookLab {
         for (int i=0; i<16; i++) inv.add(new ItemStack(Items.LAPIS_LAZULI, 64));
         p.giveExperienceLevels(200);
         var world = WorldEvents.get(server);
+        if (smoke) BestiaryGoals.settings().events.enabled.set(true);
         var history = world.natural.player(p.getUUID());
         for (var e : WorldEvent.values()) {
             int day = 20 + e.ordinal()*7;

@@ -31,7 +31,7 @@ public final class RisingBlock extends Entity {
     private static java.util.function.Supplier<Source> source;
     private static final EntityDataAccessor<Integer> INDEX=SynchedEntityData.defineId(RisingBlock.class,EntityDataSerializers.INT);
     private BlockPos home;
-    private long serial;
+    private long serial, returnAt;
     private HorizonTimeline.Lift lift;
 
     static void register(DeferredRegister.Blocks blocks,IEventBus bus) {
@@ -68,6 +68,7 @@ public final class RisingBlock extends Entity {
         rock.home=pos.immutable();
         rock.serial=serial;
         rock.lift=new HorizonTimeline.Lift(pos.getY(),height,hold);
+        rock.returnAt=level.getGameTime()+rock.lift.duration();
         rock.setPos(pos.getBottomCenter());
         var slot=source.get().defaultBlockState().setValue(MATERIAL,index);
         if (!level.setBlock(pos,slot,Block.UPDATE_ALL)) return false;
@@ -80,12 +81,13 @@ public final class RisingBlock extends Entity {
         if (!(level() instanceof ServerLevel level)) return;
         if (home==null || !level.getBlockState(home).is(source.get())) { discard(); return; }
         var clock=WorldEvents.get(level.getServer()).natural;
-        if (tickCount>=lift.duration() || clock.serial()!=serial || clock.horizonPhase()==0) {
+        if (level.getGameTime()>=returnAt || clock.serial()!=serial || clock.horizonPhase()==0) {
             Source.restore(level,home);
             discard();
             return;
         }
-        setPos(home.getX()+.5,lift.y(tickCount),home.getZ()+.5);
+        int age=lift.duration()-(int)(returnAt-level.getGameTime());
+        setPos(home.getX()+.5,lift.y(age),home.getZ()+.5);
     }
 
     private static final class Source extends Block {
@@ -104,10 +106,14 @@ public final class RisingBlock extends Entity {
             // carrier may extend the reservation, never an unrelated neighbouring block.
             var area=new net.minecraft.world.phys.AABB(p).expandTowards(0,10,0);
             for (var rock:l.getEntitiesOfClass(RisingBlock.class,area,e -> p.equals(e.home))) {
-                if (rock.tickCount<rock.lift.duration()) {
-                    l.scheduleTick(p,this,Math.min(90,rock.lift.duration()-rock.tickCount+1));
+                // Block ticks can continue at the simulation border while the carrier is paused.
+                long left=rock.returnAt-l.getGameTime();
+                var clock=WorldEvents.get(l.getServer()).natural;
+                if (left>0 && rock.serial==clock.serial() && clock.horizonPhase()!=0) {
+                    l.scheduleTick(p,this,(int)Math.min(90,left+1));
                     return;
                 }
+                rock.discard();
             }
             restore(l,p);
         }

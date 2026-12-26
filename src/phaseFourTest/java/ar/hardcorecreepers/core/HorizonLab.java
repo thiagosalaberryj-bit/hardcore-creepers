@@ -12,6 +12,8 @@ final class HorizonLab {
     static final boolean check = Boolean.getBoolean("hc5core.horizonCheck");
     private static boolean built;
     private static BlockPos recovery;
+    private static final int FORCED_X = 96;
+    private static BlockPos border;
     private static boolean moved,restored;
     private static int phases, spawns;
     private static double attack, reach, initialY, highestY;
@@ -42,6 +44,8 @@ final class HorizonLab {
         var p = s.overworld().players().getFirst();
         var clock = WorldEvents.get(s).natural;
         if (t == 24) {
+            // The ring around a forced chunk ticks blocks but leaves entities paused.
+            s.overworld().setChunkForced(FORCED_X,0,true);
             recovery=new BlockPos(X+10,s.overworld().getMinBuildHeight()+3,0);
             var level=s.overworld();
             level.setBlock(recovery,Blocks.STONE.defaultBlockState(),3);
@@ -52,6 +56,11 @@ final class HorizonLab {
             highestY=initialY=p.getY();
         }
         if (t==54) {
+            var level=s.overworld();
+            border=new BlockPos(16*(FORCED_X+1)+8,level.getMinBuildHeight()+3,8);
+            level.setBlockAndUpdate(border,Blocks.ANDESITE.defaultBlockState());
+            if (!RisingBlock.raise(level,border,2,clock.serial(),HorizonTimeline.LONG_HOLD))
+                throw new AssertionError("Could not lift border block");
             var rocks=s.overworld().getEntitiesOfClass(RisingBlock.class,new net.minecraft.world.phys.AABB(recovery).inflate(.1,6,.1));
             moved=rocks.stream().anyMatch(r -> r.getY()>recovery.getY()+.8 && r.material().is(Blocks.STONE));
             rocks.forEach(net.minecraft.world.entity.Entity::discard); // simulate losing the moving entity
@@ -59,6 +68,17 @@ final class HorizonLab {
         if (t==124) {
             restored=s.overworld().getBlockState(recovery).is(Blocks.STONE);
             System.out.println("HORIZON CHECK terrain moved="+moved+" recovered="+restored);
+        }
+        if (t==354) {
+            var level=s.overworld();
+            boolean ticking=level.getChunkSource().isPositionTicking(new net.minecraft.world.level.ChunkPos(border).toLong());
+            boolean paused=!level.isPositionEntityTicking(border);
+            var rocks=level.getEntitiesOfClass(RisingBlock.class,new net.minecraft.world.phys.AABB(border).expandTowards(0,10,0));
+            System.out.println("HORIZON CHECK edge ticking="+ticking+" paused="+paused+" state="+level.getBlockState(border)
+                +" carriers="+rocks.stream().map(e->e.tickCount).toList());
+            level.setChunkForced(FORCED_X,0,false);
+            if (!ticking || !paused || !rocks.isEmpty() || !level.getBlockState(border).is(Blocks.ANDESITE))
+                throw new AssertionError("Terrain left reserved at simulation border");
         }
         if (clock.horizonPhase()==2) highestY=Math.max(highestY,p.getY());
         if (clock.horizonPhase() > 0) {
@@ -80,6 +100,9 @@ final class HorizonLab {
             var enchantment = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT,
                 net.minecraft.resources.ResourceLocation.parse("hc5core:dominio_gravitatorio"));
             chest.enchant(registry.getOrThrow(enchantment),3);
+            chest.enchant(registry.getOrThrow(net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.ENCHANTMENT,
+                net.minecraft.resources.ResourceLocation.parse("hc5core:velo_espectral"))),3);
             p.getInventory().setItem(38,chest);
         }
         if (t == 467) {
@@ -134,7 +157,9 @@ final class HorizonLab {
             probe.discard();
             if (outside || !inside) throw new AssertionError("Singularidad proximity threshold");
             boolean collected = p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD) == 1;
-            System.out.println("HORIZON CHECK magnet="+collected+" sky="+ar.hardcorecreepers.core.client.HorizonSky.opacity());
+            float veil=clock.player(p.getUUID()).getFloat("veilHealth");
+            System.out.println("HORIZON CHECK magnet="+collected+" veil="+veil+" sky="+ar.hardcorecreepers.core.client.HorizonSky.opacity());
+            if (veil!=10) throw new AssertionError("Veil and Gravity Mastery on same chestplate");
             if (!moved || !restored || !collected || highestY-initialY<.5 || phases != 30 || spawns < 1 || spawns > 8 || clock.current() != null
                     || p.entityInteractionRange() != attack || p.blockInteractionRange() != reach+3
                     || clock.player(p.getUUID()).getInt("learned_horizon") != 1)

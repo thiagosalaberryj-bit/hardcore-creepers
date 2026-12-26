@@ -8,6 +8,15 @@ import static ar.hardcorecreepers.core.SandLab.*;
 /** Compare two settled sprints on the same level surface, then check the HUD and a half-heart hit. */
 final class GearSmoke {
     private static double start, base;
+    private static int ticksBeforeDeath;
+
+    private static int shownHearts() {
+        try {
+            var field=ar.hardcorecreepers.core.client.VeilHearts.class.getDeclaredField("capacity");
+            field.setAccessible(true);
+            return field.getInt(null);
+        } catch (ReflectiveOperationException error) { throw new AssertionError(error); }
+    }
 
     static void tick(Minecraft mc,MinecraftServer s,int t) {
         var p=mc.player;
@@ -51,7 +60,22 @@ final class GearSmoke {
                     throw new AssertionError("Spectral Veil migration or absorption failed");
             });
             case 163 -> capture(mc,"veil-half");
-            case 174 -> mc.stop();
+            case 174 -> {
+                if (shownHearts()!=5) throw new AssertionError("Missing Veil before death");
+                ticksBeforeDeath=p.tickCount;
+                s.execute(()->{
+                    command(s,"gamerule doImmediateRespawn true");
+                    command(s,"gamerule keepInventory false");
+                    command(s,"kill @p");
+                });
+            }
+            case 234 -> {
+                System.out.println("GEAR respawn alive="+p.isAlive()+" chestEmpty="+p.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
+                    +" displayed="+shownHearts());
+                if (!p.isAlive() || p.tickCount>=ticksBeforeDeath || !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
+                        || shownHearts()!=0) throw new AssertionError("Stale veil after respawn");
+                mc.stop();
+            }
         }
     }
 }

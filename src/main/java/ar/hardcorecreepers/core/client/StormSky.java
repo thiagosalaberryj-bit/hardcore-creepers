@@ -325,7 +325,7 @@ public final class StormSky {
         boolean world=e.getStage()==RenderLevelStageEvent.Stage.AFTER_PARTICLES;
         if(!sky && !world || level==null || level!=Minecraft.getInstance().level) return;
         if(world && jumps.isEmpty() && illuminated.isEmpty()) return;
-        if(sky && (opacity<=0 && aurora<=0 || EVENTS.storm.atmosphere()==0)) return;
+        if(sky && (opacity<=0 && aurora<=0 || EVENTS.storm.atmosphere()==0 || GasMist.hidesSky(e.getCamera()))) return;
         var p=Minecraft.getInstance().player;
         if(p==null || sky && (e.getCamera().getFluidInCamera()!=FogType.NONE ||
             p.hasEffect(MobEffects.BLINDNESS) || p.hasEffect(MobEffects.DARKNESS))) return;

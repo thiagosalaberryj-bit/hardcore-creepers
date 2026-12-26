@@ -118,6 +118,11 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         current = null;
     }
 
+    // Changing dimensions can drop the audio channel before the next sound tick.
+    @SubscribeEvent public static void unload(net.neoforged.neoforge.event.level.LevelEvent.Unload e) {
+        if (e.getLevel() instanceof ClientLevel level && current!=null && current.level==level) reset();
+    }
+
     @Override public void tick() {
         if (level != Minecraft.getInstance().level) { stop(); return; }
         if (ttl > 0) {

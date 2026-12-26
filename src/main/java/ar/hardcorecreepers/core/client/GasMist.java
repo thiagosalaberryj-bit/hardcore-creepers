@@ -213,6 +213,11 @@ public final class GasMist {
         return amount;
     }
 
+    // Vanilla celestial bodies and cloud layers are drawn separately from terrain fog.
+    public static boolean hidesSky(Camera camera) {
+        return inside(camera)>=.75f;
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void color(ViewportEvent.ComputeFogColor event) {
         float f = inside(event.getCamera());

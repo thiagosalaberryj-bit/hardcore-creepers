@@ -130,6 +130,21 @@ final class EventCalendar {
         return true;
     }
 
+    // Store the countdown in the episode so a restart cannot grant an extra wave
+    // or reset the grace before the first storm reinforcement.
+    boolean reinforcementDue(int interval) {
+        var ep = data.getCompound("episode");
+        int left = ep.contains("nextAttempt") ? ep.getInt("nextAttempt")
+            : current() == STORM ? Math.min(13, 1 + stormPhaseRemaining()/4) : 0;
+        ep.putInt("nextAttempt", left > 1 ? left - 1 : interval);
+        return left <= 1;
+    }
+
+    void retryReinforcement() {
+        var ep = data.getCompound("episode");
+        ep.putInt("nextAttempt", Math.min(3, ep.getInt("nextAttempt")));
+    }
+
     int stormPhase() {
         if (combat() != STORM) return 0;
         var ep = data.getCompound("episode");
@@ -155,18 +170,24 @@ final class EventCalendar {
     }
     CompoundTag player(UUID id) { return section(section(data, "players"), id.toString()); }
 
-    private boolean qualified(WorldEvent event, List<Visitor> visitors) {
-        for (var v : visitors) {
-            var history = player(v.id).getCompound("wins");
-            if (event == MOON && history.size() >= 2) return true;
-            if (event == COLLAPSE && history.contains(STORM.id()) && history.contains(HORIZON.id())) return true;
-        }
+    static boolean qualified(WorldEvent event, CompoundTag wins) {
+        if (event == COLLAPSE) return wins.getInt(STORM.id()) > 0 && wins.getInt(HORIZON.id()) > 0;
+        if (event != MOON) return true;
+        int distinct = 0;
+        for (var e : values())
+            if (e != MOON && e.playable() && wins.getInt(e.id()) > 0 && ++distinct == 2) return true;
         return false;
+    }
+
+    private boolean qualified(WorldEvent event, List<Visitor> visitors) {
+        return visitors.stream().anyMatch(v -> qualified(event, player(v.id).getCompound("wins")));
     }
 
     private boolean eligible(Window w, WorldEvent event) {
         String key = "last_" + event.id();
-        return w.available.contains(event) && (!data.contains(key) || w.day - data.getInt(key) >= w.schedule.rule(event).rest());
+        return event.playable() && w.available.contains(event)
+            && (!event.legendary() || w.day >= data.getInt("legendAfter"))
+            && (!data.contains(key) || w.day - data.getInt(key) >= w.schedule.rule(event).rest());
     }
 
     private WorldEvent rare(Window w, List<Visitor> visitors, boolean night, boolean fullMoon) {
@@ -174,7 +195,7 @@ final class EventCalendar {
         if (night && eligible(w, COLLAPSE) && qualified(COLLAPSE, visitors) && rng.nextInt(100) < w.schedule.rule(COLLAPSE).selection()) return COLLAPSE;
         if (night && fullMoon && eligible(w, MOON) && qualified(MOON, visitors) && rng.nextInt(100) < w.schedule.rule(MOON).selection()) return MOON;
         var legend = night ? HORIZON : STORM;
-        if (eligible(w, legend) && w.day >= data.getInt("legendAfter") && rng.nextInt(100) < w.schedule.rule(legend).selection()) return legend;
+        if (eligible(w, legend) && rng.nextInt(100) < w.schedule.rule(legend).selection()) return legend;
         return null;
     }
 
@@ -210,7 +231,8 @@ final class EventCalendar {
         boolean reserved = w.night() && data.getLong("reservedSlot") == w.slot();
         if (reserved) {
             var e = WorldEvent.find(data.getString("reserved"));
-            if (e != null && eligible(w, e) && w.cycle && (e != MOON || w.fullMoon)
+            if (e != null && !e.playable()) reserved = false; // Old preview reservation.
+            else if (e != null && e.nightOnly() && eligible(w, e) && w.cycle && (e != MOON || w.fullMoon)
                 && (e.legendary() || qualified(e, visitors))) selected = e;
         }
         data.remove("reserved");
@@ -225,6 +247,9 @@ final class EventCalendar {
                 if (evening != null) data.putString("reserved", evening.id());
                 return null;
             }
+            // Preserve a missed roll even if the morning's local warning is cancelled.
+            if (eligible(w, HORIZON))
+                data.putLong("reservedSlot", w.slot() + 1);
         }
         if (selected != null) return begin(selected, visitors.getFirst(), w, visitors);
         Visitor v = local(w, visitors);
@@ -272,6 +297,12 @@ final class EventCalendar {
         data.put("episode", ep);
         var audience = inside(event, ep, visitors);
         for (var id : audience) section(ep, "warned").putBoolean(id.toString(), true);
+        if (!test && event.followsBiome()) {
+            // Seed the region immediately, even if the host leaves before the next sample.
+            followBiome(List.of(host));
+            for (var v : visitors) if (v.opportunity == event && audience.contains(v.id))
+                section(ep, "travelers").putBoolean(v.id.toString(), true);
+        }
         return new Notice(event, "warning", audience, Set.of());
     }
 
@@ -350,8 +381,8 @@ final class EventCalendar {
     void died(UUID id) {
         var ep = data.getCompound("episode");
         var e = current();
-        if (e == null || ep.getCompound("dead").contains(id.toString())) return;
-        if (!test && ep.getCompound("seen").contains(id.toString())) increment(player(id), "deaths", e);
+        if (e == null || !participating(id) || ep.getCompound("dead").contains(id.toString())) return;
+        if (!test && e.playable()) increment(player(id), "deaths", e);
         section(ep, "dead").putBoolean(id.toString(), true);
     }
 
@@ -368,6 +399,8 @@ final class EventCalendar {
     private Notice advance(Window w, List<Visitor> visitors) {
         var e = current();
         var ep = data.getCompound("episode");
+        if (!test && !e.playable() && !ep.getBoolean("manualEncounter")) return cancel();
+        boolean record = !test && e.playable();
         long delta = w.solarTicks - ep.getLong("clock");
         if (!test && e == VISITORS && !w.night()) return cancel();
         if (!test && (!w.available.contains(e) || delta < 0 || delta > 20 || e.global() && !w.cycle)) return cancel();
@@ -381,13 +414,16 @@ final class EventCalendar {
         int empty = present.isEmpty() ? ep.getInt("empty") + 1 : 0;
         if (empty >= (ep.contains("regions") ? RETURN_SECONDS : w.schedule.emptySeconds())) return cancel();
         ep.putInt("empty", empty);
+        // A travelling group may return during its grace period. Do not start
+        // combat or consume its date while the last second of the omen is empty.
+        if (present.isEmpty() && ep.contains("regions") && ep.getInt("elapsed") == -1) return null;
         int elapsed = ep.getInt("elapsed") + 1;
         ep.putInt("elapsed", elapsed);
         if (elapsed < 0) return null;
         var seen = section(ep, "seen");
         if (elapsed == 0) {
             if (present.isEmpty() && !ep.contains("regions")) return cancel();
-            if (!test) {
+            if (record) {
                 // Only the development world's manual selector can skip the entry requirements.
                 if (!ep.getBoolean("manualEncounter")) {
                     if (!e.global() && !ep.contains("regions") && visitors.stream().noneMatch(v -> present.contains(v.id) && v.opportunity == e)) return cancel();
@@ -398,8 +434,12 @@ final class EventCalendar {
                 data.putString("previous", e.id());
                 data.putInt("last_" + e.id(), w.day);
                 data.putInt("count_" + e.id(), data.getInt("count_" + e.id()) + 1);
-                for (var v : visitors) if (present.contains(v.id) && v.opportunity == e)
+                // A river can continue an omen without offering a new travel opportunity.
+                var travelers = ep.getCompound("travelers");
+                for (var v : visitors) if (present.contains(v.id)
+                        && (v.opportunity == e || travelers.getBoolean(v.id.toString())))
                     EventActivity.consume(player(v.id), e);
+                ep.remove("travelers");
             }
         }
         var newcomers = new HashSet<UUID>();
@@ -407,7 +447,7 @@ final class EventCalendar {
             String key = id.toString();
             if (!seen.contains(key)) {
                 newcomers.add(id);
-                if (!test) {
+                if (record) {
                     increment(player(id), "encounters", e);
                     var first = section(player(id), "firstSeen");
                     if (!first.contains(e.id())) first.putInt(e.id(), w.day);
@@ -425,7 +465,7 @@ final class EventCalendar {
         for (var key : seen.getAllKeys()) {
             UUID id = UUID.fromString(key);
             audience.add(id);
-            if (seen.getInt(key) * 100L >= duration * required && present.contains(id) && !ep.getCompound("dead").getBoolean(key)) {
+            if ((record || test) && seen.getInt(key) * 100L >= duration * required && present.contains(id) && !ep.getCompound("dead").getBoolean(key)) {
                 winners.add(id);
                 if (!test) {
                     increment(player(id), "wins", e);

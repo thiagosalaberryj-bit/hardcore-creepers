@@ -4,7 +4,7 @@
 
 En **Mods → Hardcore Creepers → Configuración**, abrí la configuración del servidor y elegí **Fenómenos**. En un servidor dedicado editá `hardcore-creepers-server.toml` con el servidor apagado. Si ya existe una sección, cambiá sus valores sin repetir el encabezado.
 
-En la 2.2.0 de desarrollo el calendario natural viene apagado. Se conservan los interruptores anteriores de `[events]`. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
+En la 2.2.0 de desarrollo el calendario natural viene apagado. Al habilitarlo, participan los siete fenómenos jugables. La luna rota y El colapso conservan sus fichas y ajustes, pero quedan fuera del sorteo hasta completar sus mecánicas. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
 
 ```toml
 [events]

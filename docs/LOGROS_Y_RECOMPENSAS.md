@@ -113,9 +113,9 @@ El [plan de progresión](EVENTOS_2.2.0.md#propuesta-de-progresión-de-43-a-60-lo
 | 48 | Una luz al fondo | Sobreviví a Oscuridad profunda. | 3 niveles y 8 lapislázulis |
 | 49 | Después de la tormenta | Sobreviví a La tormenta eterna. | 6 niveles y 16 lapislázulis |
 | 50 | Más allá del horizonte | Sobreviví a La noche del horizonte. | 6 niveles y 16 lapislázulis |
-| 53 | Tiro en suspensión | Tras el doble salto de Vendaval dispará antes de tocar el suelo. Acertá a un hostil a 10 bloques o más del punto de disparo. | 4 niveles y 16 lapislázulis |
+| 53 | Tiro en suspensión | Tras el doble salto de Vendaval dispará una flecha antes de tocar el suelo. Acertá a un hostil a 10 bloques o más del punto de disparo. La flecha puede llegar después de aterrizar. | 4 niveles y 16 lapislázulis |
 | 54 | El hilo de vuelta | Registrá 256 bloques útiles con Hilo de almas, activá la guía y volvé a pie a la marca original sin teletransportarte. | 4 niveles y 16 lapislázulis |
-| 55 | Tres de un tiro | Alcanzá a tres hostiles distintos con un disparo de Cadena de tormenta. | 6 niveles y 24 lapislázulis |
+| 55 | Tres de un tiro | Dañá a tres hostiles distintos con un solo disparo de Cadena de tormenta a plena carga. El blanco inicial cuenta. | 6 niveles y 24 lapislázulis |
 
 Las victorias usan el premio de la ficha del evento. El juego conserva las victorias registradas y los cobros anteriores, incluso el pago automático antiguo de Tres de un tiro. Los retos de dominio admiten el nivel I y pueden completarse fuera del evento.
 

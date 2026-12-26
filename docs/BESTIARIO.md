@@ -14,6 +14,8 @@ En **Fenómenos**, elegí el evento y pulsá **Retirar cuadro**. Cada encuentro 
 
 Las partidas que ya registraban retiros sin guardar la fecha permiten la primera reposición de inmediato. Reponer no consume encuentros futuros. La espera es independiente para cada persona, mundo y paisaje.
 
+**Cada victoria te da una aplicación gratis de nivel I** del poder de ese evento, también en Horizonte. Las aplicaciones se acumulan hasta que las uses en una pieza compatible. Si ganaste dos veces, podés encantar dos piezas gratis en **Fenómenos → Encantar**. Subir a II o III cuesta niveles y lapislázuli. El premio adicional de la primera victoria se cobra una sola vez.
+
 En **Logros → Fenómenos** se consultan las siete victorias y los tres retos de dominio. También podés abrir la lista con **Logros de fenómenos** al pie del índice de Fenómenos. Los dos retos ocultos están en **Logros → Secretos**. Podés cobrar la victoria desde cualquiera de las dos fichas una sola vez. Los poderes, las reliquias y los cuadros se retiran desde el fenómeno. La tecla L abre los avances de Minecraft.
 
 ## Marcadores

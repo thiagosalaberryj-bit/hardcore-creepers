@@ -40,6 +40,7 @@ final class SurvivalMenu extends Screen {
         STORM,HORIZON,MOON,COLLAPSE};
     private static volatile int testStep;
     private static int nextCheck;
+    private static int leaving;
 
     private static KeyMapping key(String name,int code) { return new KeyMapping(name,code,"Hardcore Creepers"); }
     static void keys(RegisterKeyMappingsEvent e) { e.register(START); e.register(MENU); e.register(OPTIONS); }
@@ -57,7 +58,10 @@ final class SurvivalMenu extends Screen {
             if (ticks==102) SandLab.capture(mc,"selector-supervivencia");
             if (ticks==108) mc.setScreen(null);
             if (ticks>=120 && ticks%10==0) server.execute(()->verify(server));
-            if (testStep>checks.length) mc.stop();
+            if (testStep>checks.length) {
+                if (!SCORE) mc.stop();
+                else verifyMusicExit(mc,server);
+            }
             return;
         }
         if ((MENU.consumeClick() || PICKER && ticks==95) && mc.screen==null) mc.setScreen(new SurvivalMenu());
@@ -68,6 +72,20 @@ final class SurvivalMenu extends Screen {
             else if (selected==HORIZON) HorizonSurvival.start(server);
             else StormSurvival.start(server);
         });
+    }
+
+    private static void verifyMusicExit(Minecraft mc,MinecraftServer server) {
+        if (++leaving==1) {
+            server.execute(()->SandLab.command(server,"execute as @a in minecraft:the_nether run tp @s 0 130 0"));
+        } else if (mc.level.dimension()==net.minecraft.world.level.Level.NETHER) {
+            try {
+                var field=ar.hardcorecreepers.core.client.EventMusic.class.getDeclaredField("current");
+                field.setAccessible(true);
+                if (field.get(null)!=null) throw new AssertionError("Regional music retained the Overworld");
+            } catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
+            System.out.println("SCORE EXIT OK");
+            mc.stop();
+        } else if (leaving>400) throw new AssertionError("Dimension change timed out");
     }
 
     private static void start(MinecraftServer server,WorldEvent event) {

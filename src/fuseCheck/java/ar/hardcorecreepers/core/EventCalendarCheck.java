@@ -6,6 +6,7 @@ import java.io.*;
 import java.util.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.world.phys.Vec3;
 import static ar.hardcorecreepers.core.WorldEvent.*;
 
 final class EventCalendarCheck {
@@ -19,12 +20,17 @@ final class EventCalendarCheck {
         paintings();
         eventGoals();
         eventGoalIndex();
+        disabledFlash();
         activity();
+        calendarRegressions();
+        participationAndRecovery();
         selection();
         persistence();
         interruptions();
         forced();
         sandstorm();
+        galeShot();
+        stormVolley();
         roaming();
         toxicMist();
         visitors();
@@ -91,6 +97,26 @@ final class EventCalendarCheck {
         }
     }
 
+    private static void disabledFlash() {
+        for (String option : List.of("abilityRange","flashTicks")) {
+            var profiles = new VariantProfiles();
+            var config = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+            config.set("events.worldEvents",true);
+            config.set("flashbang.abilities."+option,0);
+            net.neoforged.fml.config.InMemoryConfig.load(profiles.spec,config);
+            var history = new CompoundTag();
+            var book = new CompoundTag();
+            EventGoal.append(history,profiles,book);
+            check(book.contains("54") && (book.getInt("eventMask") & EventGoal.LIGHT.bit())==0,
+                "disabled flash hides only the unearned secret: "+option);
+            EventGoal.LIGHT.record(history,18);
+            book = new CompoundTag();
+            EventGoal.append(history,profiles,book);
+            check(book.getCompound("59").getInt("day")==18 && (book.getInt("eventMask") & EventGoal.LIGHT.bit())!=0,
+                "earned secret survives disabled flash: "+option);
+        }
+    }
+
     private static void eventGoals() throws IOException {
         var goals = new HashSet<Integer>();
         var profiles = new VariantProfiles();
@@ -149,6 +175,19 @@ final class EventCalendarCheck {
         check(path.returning, "256 blocks with guide");
         path.toggleGuide();
         check(!path.returning, "guide switched off");
+        // Returning to the same junction must restore the exact distance, including at the threshold.
+        var loop = new SoulThread.Path("overworld", new net.minecraft.nbt.ListTag());
+        for (int i=0; i<=13; i++) loop.record(new net.minecraft.core.BlockPos(i,60,0),2048);
+        for (int i=1; i<=172; i++) loop.record(new net.minecraft.core.BlockPos(13+i,60,i),2048);
+        for (int i=171; i>=0; i--) loop.record(new net.minecraft.core.BlockPos(13+i,60,i),2048);
+        for (int i=14; i<=255; i++) loop.record(new net.minecraft.core.BlockPos(i,60,0),2048);
+        loop.toggleGuide();
+        check(!loop.returning,"removed detour does not count toward 256");
+        loop.record(new net.minecraft.core.BlockPos(256,60,0),2048);
+        check(!loop.returning,"early guide activation does not arm the return later");
+        loop.toggleGuide();
+        loop.toggleGuide();
+        check(loop.returning && loop.length==256,"exactly 256 after trimming a diagonal detour: "+loop.length);
         System.out.println("Event achievements: 12 entries, legacy rewards, secrets, routes and painting cooldowns OK");
     }
 
@@ -396,6 +435,33 @@ final class EventCalendarCheck {
         }
     }
 
+    private static void stormVolley() throws IOException {
+        var history = new CompoundTag();
+        check(StormChain.ready(history, 3, 0), "fresh bow can fire on day one");
+        history.putLong("chainAt", 100);
+        history.putLong("chainVolley", 96);
+        history = reload(history);
+        check(!StormChain.ready(history, 149, 148), "cooldown survives reload and weapon changes");
+        check(StormChain.ready(history, 150, 148), "50 ticks since impact");
+        check(!StormChain.ready(history, 200, 96), "same volley cannot activate twice");
+        check(!StormChain.ready(history, 200, 95), "older arrow cannot revive a spent volley");
+    }
+
+    private static void galeShot() throws IOException {
+        var shot = new CompoundTag();
+        shot.putUUID("shooter", A);
+        shot.putDouble("x", 50);
+        shot.putDouble("y", 70);
+        shot.putDouble("z", -8);
+        var edge = new Vec3(56, 70, 0);
+        check(!BestiaryGoals.galeHit(shot, A, edge), "ordinary arrow");
+        shot.putBoolean("gale", true);
+        shot = reload(shot);
+        check(!BestiaryGoals.galeHit(shot, B, edge), "arrow belongs to the shooter");
+        check(!BestiaryGoals.galeHit(shot, A, new Vec3(59.999, 70, -8)), "under ten blocks");
+        check(BestiaryGoals.galeHit(shot, A, edge), "exactly ten blocks from launch");
+    }
+
     private static void sandstorm() throws IOException {
         var data = ready();
         var clock = new EventCalendar(data, new Random(4), false);
@@ -447,17 +513,28 @@ final class EventCalendarCheck {
         return data;
     }
 
-    private static CompoundTag reload(CompoundTag data) throws IOException {
+    static CompoundTag reload(CompoundTag data) throws IOException {
         var output = new ByteArrayOutputStream();
         NbtIo.write(data, new DataOutputStream(output));
         return NbtIo.read(new DataInputStream(new ByteArrayInputStream(output.toByteArray())));
     }
 
     private static void activity() throws IOException {
+        var sample = new EventActivity();
+        var pos = new net.minecraft.core.BlockPos(0,64,0);
+        check(sample.activeDistance(pos,50000,1)==0,"login has no prior distance");
+        for (int i=1;i<90;i++) check(sample.activeDistance(pos,50000,1)==0,"idle grace");
+        check(sample.activeDistance(pos,50000,1)==-1,"90 seconds inactive");
+        check(sample.activeDistance(pos,50000,2)==0,"action resumes activity");
+        check(sample.activeDistance(pos.offset(32,0,0),52000,3)==-1,"teleport excluded");
+        check(sample.activeDistance(pos.offset(33,0,0),52100,4)==100,"no deferred jump credit");
+        check(new EventActivity().activeDistance(pos,99000,5)==0,"new sample after sleep or logout");
         var state = new CompoundTag();
         state.putLong("bed", 123);
-        for (int i = 1; i <= 599; i++) check(EventActivity.progress(state, 128, false, 0, null, 0) == null, "home early");
+        EventActivity.progress(state,127,false,0,null,0);
+        for (int i = 2; i <= 599; i++) check(EventActivity.progress(state, 128, false, 0, null, 0) == null, "home early");
         check(EventActivity.progress(state, 129, false, 300, FOREST, 1) == null && !state.contains("travel"), "buffer");
+        check(EventActivity.progress(state,144,false,300,FOREST,1)==null && state.getInt("outside")==0,"outer buffer");
         check(EventActivity.progress(state, 128, false, 0, null, 0) == VISITORS, "home boundary");
         for (int i = 0; i < 300; i++) EventActivity.progress(state, 0, true, 200, null, 0);
         check(state.getInt("cave") == 300 && !state.contains("walked"), "mine below bed");
@@ -479,6 +556,133 @@ final class EventCalendarCheck {
         check(EventActivity.progress(nomad, 500, false, 0, MIST, 2) == MIST, "no bed, 30 minutes");
     }
 
+    private static void calendarRegressions() throws IOException {
+        var failures = new ArrayList<String>();
+        var lucky = new Random(1) { @Override public int nextInt(int max) { return 0; } };
+        for (var e : List.of(MOON, COLLAPSE)) {
+            var data = ready();
+            var clock = new EventCalendar(data, lucky, false);
+            var wins = EventCalendar.section(clock.player(A), "wins");
+            wins.putInt("storm", 1);
+            wins.putInt("horizon", 1);
+            var previous = clock.player(A).copy();
+            var night = new Window(51, 1212000, true, true, EnumSet.of(e));
+            if (clock.step(night, BOTH) != null) failures.add("natural " + e);
+            clock.cancel();
+            data.putLong("reservedSlot", night.slot());
+            data.putString("reserved", e.id());
+            data.remove("checked");
+            data = reload(data);
+            clock = new EventCalendar(data, lucky, false);
+            if (clock.step(night, BOTH) != null) failures.add("legacy reservation " + e);
+            clock.cancel();
+            clock.begin(e, HOST, night, BOTH);
+            data = reload(data);
+            clock = new EventCalendar(data, lucky, false);
+            for (int t = 1; t <= 599 && clock.current() != null; t++)
+                clock.step(new Window(51, 1212000 + t*20, true, true, night.available()), BOTH);
+            if (clock.current() != null || !previous.equals(clock.player(A)) || clock.due() != 11)
+                failures.add("legacy episode " + e);
+        }
+        var data = ready();
+        var rolls = new Random(1) {
+            int attempts;
+            @Override public int nextInt(int bound) { return attempts++ == 0 ? 99 : 0; }
+        };
+        var clock = new EventCalendar(data, rolls, false);
+        clock.step(new Window(51,1200000,true,false,EnumSet.of(HORIZON)), BOTH);
+        clock = new EventCalendar(reload(data), rolls, false);
+        clock.step(new Window(51,1212000,true,false,EnumSet.of(HORIZON)), BOTH);
+        if (rolls.attempts != 1 || clock.current() != null) failures.add("night rerolled after reload");
+        var cancelled = new Random(1) {
+            int attempts;
+            @Override public int nextInt(int bound) { return bound==100 && attempts++ == 0 ? 99 : 0; }
+        };
+        data=ready();
+        clock=new EventCalendar(data,cancelled,false);
+        var available=EnumSet.of(HORIZON,FOREST);
+        clock.step(new Window(51,1200000,true,false,available), BOTH);
+        check(clock.current()==FOREST,"local fallback after failed night roll");
+        clock.cancel();
+        clock=new EventCalendar(reload(data),cancelled,false);
+        clock.step(new Window(51,1212000,true,false,available), BOTH);
+        check(cancelled.attempts==1 && clock.current()==FOREST,"no reroll after cancelled local warning");
+
+        data = ready();
+        clock = new EventCalendar(data, lucky, false);
+        for (int t=0;t<=195;t++) {
+            if (t==40) clock.died(B);
+            clock.step(morning(t), t<50 ? List.of(HOST) : BOTH);
+        }
+        if (clock.player(B).getCompound("wins").getInt("forest") != 1)
+            failures.add("death before joining");
+        data = ready();
+        clock = new EventCalendar(data, lucky, false);
+        for (int t=0;t<=40;t++) {
+            var group = t<5 ? BOTH : List.<Visitor>of();
+            clock.followBiome(group);
+            clock.step(morning(t), group);
+        }
+        if (clock.current()!=null || clock.due()!=11 || data.contains("count_forest"))
+            failures.add("empty warning spent next date");
+        check(failures.isEmpty(), "calendar regressions " + failures);
+    }
+
+    private static void participationAndRecovery() throws IOException {
+        for (int seconds : new int[]{89, 90}) {
+            var data = ready();
+            var clock = new EventCalendar(data, new Random(4), false);
+            EventCalendar.Notice end = null;
+            for (int t=0;t<=195;t++) {
+                end = clock.step(morning(t), t > 195 - seconds ? BOTH : List.of(HOST));
+                if (t==150) clock = new EventCalendar(reload(data),new Random(4),false);
+            }
+            check(end.winners().contains(B) == (seconds==90), "minimum active seconds " + seconds);
+            check(clock.player(B).getCompound("encounters").getInt("forest")==1,
+                "one encounter even below the participation threshold");
+        }
+        var data = ready();
+        var clock = new EventCalendar(data,new Random(7),false);
+        for (int t=0;t<=35;t++) {
+            var group = t>=10 && t<29 ? List.<Visitor>of() : BOTH;
+            clock.followBiome(group);
+            clock.step(morning(t),group);
+            if (t==20) {
+                check(clock.due()==11 && clock.localAt(0,60,0)==null, "wait during empty omen");
+                data=reload(data);
+                clock=new EventCalendar(data,new Random(7),false);
+            }
+            if (t==29) check(clock.remaining()==180 && data.getInt("count_forest")==1,"return starts once");
+        }
+        check(clock.reinforcementDue(5) && !clock.reinforcementDue(5),"initial reinforcement");
+        clock = new EventCalendar(reload(data),new Random(4),false);
+        for(int i=0;i<3;i++) check(!clock.reinforcementDue(5),"no extra reinforcement on restart");
+        check(clock.reinforcementDue(5),"remaining cooldown preserved");
+        clock.retryReinforcement();
+        check(!clock.reinforcementDue(5) && !clock.reinforcementDue(5) && clock.reinforcementDue(5),
+            "short retry after unsuccessful regional reinforcement");
+        clock.cancel();
+        check(!clock.player(A).contains("wins"), "administrative cancellation");
+
+        for (var e : List.of(MOON,COLLAPSE)) {
+            data=ready();
+            clock=new EventCalendar(data,new Random(4),false);
+            clock.begin(e,HOST,new Window(51,1212000,true,true,EnumSet.of(e)),BOTH);
+            data.getCompound("episode").putBoolean("manualEncounter",true);
+            EventCalendar.Notice end=null;
+            for (int t=1;t<=599;t++) {
+                end=clock.step(new Window(51,1212000+t*20,true,t<600,EnumSet.of(e)),BOTH);
+                if(t==25) {
+                    check(clock.current()==e && (clock.combat()==COLLAPSE)==(e==COLLAPSE),"lab available "+e);
+                    clock.died(B);
+                }
+            }
+            check(end != null && end.phase().equals("end") && end.winners().isEmpty() && !data.contains("players")
+                && clock.due()==11 && !data.contains("previous"), "isolated preview "+e);
+        }
+        System.out.println("Calendar regressions: previews, night roll, empty omen, 89/90 seconds and cooldown reload OK");
+    }
+
     private static void selection() throws IOException {
         var all = EnumSet.allOf(WorldEvent.class);
         check(unlocked(3, WorldDays::unlock, all).isEmpty(), "day three");
@@ -498,12 +702,13 @@ final class EventCalendarCheck {
         clock.step(morning(1), BOTH);
         check(clock.due() == due && clock.current() == null, "stable schedule");
         var win = new Window(51, 1200000, true, true, EnumSet.of(COLLAPSE, MOON, FOREST));
-        var night = new Window(51, 1212000, true, true, win.available());
         var lucky = new Random(1) { @Override public int nextInt(int max) { return 0; } };
         var rare = ready();
         clock = new EventCalendar(rare, lucky, false);
         EventCalendar.section(clock.player(A), "wins").putInt("storm", 2);
         EventCalendar.section(clock.player(B), "wins").putInt("horizon", 1);
+        check(!EventCalendar.qualified(COLLAPSE,clock.player(A).getCompound("wins"))
+            && !EventCalendar.qualified(COLLAPSE,clock.player(B).getCompound("wins")), "no pooled wins");
         check(clock.step(win, BOTH).event() == FOREST, "do not pool wins or repeat same kind");
         clock.cancel();
         check(clock.step(win, BOTH) == null, "no reroll in same window");
@@ -512,9 +717,13 @@ final class EventCalendarCheck {
         var wins = EventCalendar.section(clock.player(A), "wins");
         wins.putInt("storm", 1);
         wins.putInt("horizon", 1);
-        check(clock.step(win, BOTH) == null && rare.getString("reserved").equals("collapse"), "reserve dusk");
+        check(EventCalendar.qualified(COLLAPSE,wins), "both legendary wins on one player");
+        var playable = EnumSet.of(COLLAPSE, MOON, HORIZON, FOREST);
+        check(clock.step(new Window(51,1200000,true,true,playable), BOTH) == null
+            && rare.getString("reserved").equals("horizon"), "reserve playable dusk");
         clock = new EventCalendar(reload(rare), new Random(36), false);
-        check(clock.step(night, BOTH).event() == COLLAPSE, "reserved night survives reload");
+        check(clock.step(new Window(51,1212000,true,true,playable), BOTH).event() == HORIZON,
+            "reserved night survives reload");
         check(clock.step(new Window(51, 1212020, true, true, EnumSet.noneOf(WorldEvent.class)), BOTH)
             .phase().equals("cancel"), "disabled while active");
         var day24 = new Window(24, 552000, true, false, EnumSet.of(STORM));
@@ -592,8 +801,15 @@ final class EventCalendarCheck {
         }
         check(waves==3 && clock.horizonPhase()==0 && !clock.blocksSleep(0,0,0), "three waves and cleanup");
         check(clock.player(A).getInt("learned_horizon")==1 && !clock.player(B).contains("learned_horizon"), "survival");
-        EventBook.award(clock.player(A), HORIZON);
-        check(clock.player(A).getInt("learned_horizon")==1, "one free enchantment");
+        for (var event : WorldEvent.values()) {
+            var history = new CompoundTag();
+            EventBook.award(history, event);
+            check(history.getInt("learned_" + event.id()) == 1, "free rank I on first win " + event);
+            history.putInt("used_" + event.id(), 1);
+            EventBook.award(history, event);
+            check(history.getInt("learned_" + event.id()) == 2 && history.getInt("used_" + event.id()) == 1,
+                "second win adds another rank I " + event);
+        }
         clock = new EventCalendar(ready(), lucky, false);
         clock.step(horizonNight, BOTH);
         for (int second=1; second<=721; second++) clock.step(horizonNight,BOTH);
@@ -607,7 +823,11 @@ final class EventCalendarCheck {
         var lunarWins = EventCalendar.section(clock.player(A), "wins");
         lunarWins.putInt("forest", 1);
         lunarWins.putInt("sand", 1);
-        check(clock.step(moon, BOTH).event() == MOON, "two distinct wins and full moon");
+        check(EventCalendar.qualified(MOON,lunarWins) && clock.step(moon, BOTH)==null,
+            "two distinct wins do not activate a preview");
+        lunarWins.putInt("sand",0);
+        lunarWins.putInt("unknown",1);
+        check(!EventCalendar.qualified(MOON,lunarWins), "only valid positive wins count");
         var home = new Visitor(A, 128, 65, 0, VISITORS, 0, 64, 0);
         var beyond = new Visitor(B, 129, 65, 0, null);
         clock = new EventCalendar(ready(), lucky, false);
@@ -654,8 +874,29 @@ final class EventCalendarCheck {
         check(clock.step(morning(10), BOTH).phase().equals("cancel") && clock.due() == 11, "time jump");
         clock = new EventCalendar(ready(), new Random(123), false);
         clock.step(morning(0), BOTH);
-        for (int i = 1; i < 15; i++) clock.step(morning(i), List.of());
-        check(clock.step(morning(15), List.of()).phase().equals("cancel"), "empty area");
+        for (int i = 1; i < 30; i++) {
+            clock.followBiome(List.of());
+            check(clock.step(morning(i), List.of())==null && clock.current()==FOREST, "grace from first second");
+        }
+        clock.followBiome(List.of());
+        check(clock.step(morning(30), List.of()).phase().equals("cancel") && clock.due()==11, "empty region");
+        clock = new EventCalendar(ready(), new Random(123), false);
+        clock.player(A).putInt("walked",100000);
+        clock.player(B).putInt("walked",50000);
+        clock.step(morning(0), BOTH);
+        var river = List.of(new Visitor(A, 5,60,0,null),GUEST);
+        for (int i=1;i<=15;i++) {
+            clock.followBiome(river);
+            clock.step(morning(i),river);
+        }
+        check(clock.remaining()==180 && !clock.player(A).contains("walked")
+            && clock.player(B).getInt("walked")==50000,"crossing a river only consumes the host trip");
+        clock = new EventCalendar(ready(), new Random(123), false);
+        var cave = new Visitor(A,0,60,0,DEPTHS);
+        clock.begin(DEPTHS,cave,new Window(20,456000,true,false,EnumSet.of(DEPTHS)),List.of(cave));
+        for(int i=1;i<15;i++) clock.step(new Window(20,456000+i*20,true,false,EnumSet.of(DEPTHS)),List.of());
+        check(clock.step(new Window(20,456300,true,false,EnumSet.of(DEPTHS)),List.of()).phase().equals("cancel"),
+            "empty fixed area");
         clock = new EventCalendar(ready(), new Random(123), false);
         for (int i = 0; i < 195; i++) clock.step(morning(i), i < 106 ? List.of(HOST) : BOTH);
         check(clock.step(morning(195), BOTH).winners().equals(Set.of(A,B)), "exactly half qualifies");

@@ -54,8 +54,8 @@ final class EventPages {
     private Component power() { return Component.translatable("enchantment.hc5core." + current.power()); }
     private static Component numeral(int n) { return Component.translatable("enchantment.level." + n); }
     private static Component str(Object value) { return Component.literal(value.toString()); }
-    private static boolean seen(CompoundTag p) { return p.getInt("encounters") > 0; }
-    private static boolean pending(CompoundTag p) { return p.getInt("wins") > 0 && !p.getBoolean("claimed"); }
+    private static boolean seen(CompoundTag p) { return p.getInt("encounters") > 0 || p.getInt("wins") > 0; }
+    private static boolean pending(CompoundTag p) { return p.contains("claimed") && !p.getBoolean("claimed"); }
 
     void open(WorldEvent target) {
         fromGuide = target != null;
@@ -106,6 +106,10 @@ final class EventPages {
                 && !page.getBoolean("carryingPicture") && page.getBoolean("room"))
                 screen.link(left, 176, span, t("replacePainting"), false,
                     () -> Bestiary.eventAction(current, -5, revision, 0));
+            boolean claim = pending(page) && page.getBoolean("claimAllowed") && page.getBoolean("space");
+            int width = Math.min(span / 2, font.width(tr("claim")) + 36);
+            if (claim) screen.claimButton(right, width, tr("claim"),
+                () -> Bestiary.eventAction(current, -1, revision, 0));
             if (page.getBoolean("learned")) {
                 if (current == WorldEvent.DEPTHS)
                     screen.link(right, 137, span, t("route"), false, () -> ThreadGuide.menu(screen));
@@ -117,10 +121,6 @@ final class EventPages {
                         Bestiary.eventAction(current,-3,edition,0);
                     });
                 }
-                boolean claim = pending(page) && page.getBoolean("claimAllowed") && page.getBoolean("space");
-                int width = Math.min(span / 2, font.width(tr("claim")) + 36);
-                if (claim) screen.claimButton(right, width, tr("claim"),
-                    () -> Bestiary.eventAction(current, -1, revision, 0));
                 int start = claim ? width+4 : 0;
                 screen.link(right + start, 176, span-start, t("gear"), false, () -> { gear = true; refresh.run(); });
             }
@@ -177,10 +177,10 @@ final class EventPages {
             var p = events.getCompound(e.id());
             var name = seen(p) ? title(e) : str("?????");
             boolean learned = p.getBoolean("learned");
-            var extra = learned && p.getInt("wins") > 0 ? tr(pending(p) ? "claim" : "paid") : seen(p) ? t("visited") : status(p);
+            var extra = p.contains("claimed") ? tr(pending(p) ? "claim" : "paid") : seen(p) ? t("visited") : status(p);
             int color = p.getBoolean("active") || pending(p) ? RED : learned ? GREEN : seen(p) ? VIOLET : FADED;
             links.put(e, screen.eventLink(y, name, extra, color, links.size()%2 == 0,
-                learned && p.getInt("wins") > 0 ? p.getBoolean("claimed") : null, () -> select(e)));
+                p.contains("claimed") ? p.getBoolean("claimed") : null, () -> select(e)));
             y += 14;
         }
         screen.link(left, 201, span, tr("guide"), false, guide);
@@ -332,6 +332,7 @@ final class EventPages {
         g.fill(right, top+101, right+span, top+102, GOLD);
         if (!page.getBoolean("learned")) {
             center(g, t(page.getInt("wins") > 0 ? "trial" : "survive"), right, 134, VIOLET);
+            if (page.contains("claimed")) drawBonus(g);
             return;
         }
         g.renderFakeItem(new ItemStack(Items.ENCHANTED_BOOK), right, top+103);
@@ -346,9 +347,15 @@ final class EventPages {
             relic(g, right+2, top+141);
             line(g, t("relic."+current.id()), right+19, 143, span-19, FADED, false);
         }
+        drawBonus(g);
+    }
+
+    private void drawBonus(GuiGraphics g) {
         g.fill(right, top+155, right+span, top+156, GOLD);
         if (page.getInt("wins") == 0) {
             center(g, t("needWin"), right, 161, FADED);
+        } else if (!page.contains("claimed")) {
+            center(g, t("trial"), right, 161, VIOLET);
         } else if (!pending(page)) {
             var paid = tr("paid");
             rewardBadge(g, right+(span-font.width(paid))/2-8, top+160, true, false);

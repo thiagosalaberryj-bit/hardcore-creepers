@@ -146,5 +146,6 @@ final class CombatSettings {
     double knockback() { return knockback.get(); }
     float penetration() { return penetration.get().floatValue(); }
     int range() { return range.get(); }
+    boolean flashEnabled() { return duration() > 0 && range() > 0; }
     int duration() { return duration.get(); }
 }
