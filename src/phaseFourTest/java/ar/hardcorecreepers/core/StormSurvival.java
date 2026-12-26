@@ -2,7 +2,6 @@ package ar.hardcorecreepers.core;
 
 import java.util.EnumSet;
 import java.util.List;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -14,11 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import org.lwjgl.glfw.GLFW;
 
 /** Only the starting inventory and first calendar roll differ from ordinary survival. */
 final class StormSurvival {
-    static final KeyMapping START = new KeyMapping("La tormenta eterna · Amanecer", GLFW.GLFW_KEY_K, "Hardcore Creepers");
     private static final long DAWN = 23L * WorldDays.LENGTH;
     private static volatile boolean ready;
     private static final boolean check=Boolean.getBoolean("hc5core.stormCheck");
@@ -86,20 +83,35 @@ final class StormSurvival {
             if(ticks==555) mc.stop();
             return;
         }
-        if (ticks==80) mc.getWindow().setTitle("Hardcore Creepers · Supervivencia · K para iniciar La tormenta eterna");
-        if (START.consumeClick() && mc.screen==null) server.execute(()->start(server));
+        if (ticks==80) mc.getWindow().setTitle("Hardcore Creepers · Supervivencia · J eventos · K iniciar · O ajustes");
+        SurvivalMenu.tick(mc,server,ticks);
     }
 
     private static void prepare(MinecraftServer server) {
         var p=server.getPlayerList().getPlayers().getFirst();
-        SandLab.command(server,"hc5_profile hardcore");
-        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
-        p.setHealth(p.getMaxHealth());
         SandLab.command(server,"gamerule doDaylightCycle false");
         // This new world starts on day 24. Do not announce every earlier unlock at login.
         Core.write(server.getScoreboard(),"#calendar_day",24);
         server.overworld().setDayTime(DAWN);
-        chooseShore(p);
+        chooseStart(p,false);
+        equip(p);
+        var inv=p.getInventory();
+        SurvivalMenu.help(p);
+        ready=true;
+        System.out.println("Storm kit "+Balance.load(server)+" HP="+p.getHealth()+"/"+p.getMaxHealth()
+            +" sword="+inv.getItem(0)+" pearls="+inv.countItem(Items.ENDER_PEARL)+" armor="+inv.armor);
+        System.out.println("StormSurvival ready "+p.blockPosition()+" biome="+p.level().getBiome(p.blockPosition())+" yaw="+p.getYRot());
+    }
+
+    static void restoreHearts(net.minecraft.server.level.ServerPlayer p) {
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
+        p.setHealth(p.getMaxHealth());
+    }
+
+    static void equip(net.minecraft.server.level.ServerPlayer p) {
+        SandLab.command(p.server,"hc5_profile hardcore");
+        SandLab.command(p.server,"gamerule keepInventory true");
+        restoreHearts(p);
         var inv=p.getInventory();
         var ench=p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var gear=List.of(Items.NETHERITE_BOOTS,Items.NETHERITE_LEGGINGS,Items.NETHERITE_CHESTPLATE,Items.NETHERITE_HELMET);
@@ -114,64 +126,92 @@ final class StormSurvival {
         sword.enchant(ench.getOrThrow(Enchantments.SHARPNESS),5);
         inv.setItem(0,sword);
         inv.setItem(1,new ItemStack(Items.ENDER_PEARL,16));
-        inv.setItem(2,new ItemStack(Items.BOW));
+        var bow=new ItemStack(Items.BOW);
+        bow.enchant(ench.getOrThrow(Enchantments.POWER),5);
+        inv.setItem(2,bow);
         inv.setItem(3,new ItemStack(Items.NETHERITE_PICKAXE));
         inv.setItem(4,new ItemStack(Items.COBBLESTONE,64));
         inv.setItem(5,new ItemStack(Items.WATER_BUCKET));
-        inv.setItem(6,new ItemStack(Items.GOLDEN_APPLE,4));
-        inv.setItem(7,new ItemStack(Items.COOKED_BEEF,32));
+        inv.setItem(6,new ItemStack(Items.GOLDEN_APPLE,16));
+        inv.setItem(7,new ItemStack(Items.COOKED_BEEF,64));
         inv.setItem(8,new ItemStack(Bestiary.BOOK.get()));
         for(int i=9;i<=11;i++) inv.setItem(i,new ItemStack(Items.ARROW,64));
         for(int i=12;i<=13;i++) inv.setItem(i,new ItemStack(Items.LAPIS_LAZULI,64));
         inv.setItem(14,new ItemStack(Items.CROSSBOW));
         inv.setItem(15,new ItemStack(Items.ENDER_PEARL,16));
         inv.selected=0;
-        p.giveExperienceLevels(30);
+        for (int i=16;i<22;i++) inv.setItem(i,new ItemStack(Items.LAPIS_LAZULI,64));
+        inv.setItem(22,new ItemStack(Items.NETHERITE_AXE));
+        p.giveExperienceLevels(500-p.experienceLevel);
+        // Automated reward tests need pristine progression.
+        if (!Boolean.getBoolean("hc5core.selectorCheck") && !Boolean.getBoolean("hc5core.stormCheck")
+                && !Boolean.getBoolean("hc5core.horizonSpawnCheck") && !Boolean.getBoolean("hc5core.stormPhases")) {
+            var state=WorldEvents.get(p.server);
+            var history=state.natural.player(p.getUUID());
+            for (var event:WorldEvent.values()) EventBook.award(history,event);
+            state.setDirty();
+        }
+        System.out.println("Survival kit profile="+Balance.load(p.server)+" difficulty="+p.level().getDifficulty()
+            +" hp="+p.getHealth()+" power="+bow.getEnchantments().getLevel(ench.getOrThrow(Enchantments.POWER))
+            +" xp="+p.experienceLevel+" lapis="+inv.countItem(Items.LAPIS_LAZULI)
+            +" keepInventory="+p.server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY));
         p.inventoryMenu.broadcastChanges();
-        p.sendSystemMessage(Component.literal("§bLa tormenta eterna §7· §fPresioná §eK §fpara empezar al amanecer. Duración completa · Daño real"));
-        ready=true;
-        System.out.println("Storm kit "+Balance.load(server)+" HP="+p.getHealth()+"/"+p.getMaxHealth()
-            +" sword="+inv.getItem(0)+" pearls="+inv.countItem(Items.ENDER_PEARL)+" armor="+inv.armor);
-        System.out.println("StormSurvival ready "+p.blockPosition()+" biome="+p.level().getBiome(p.blockPosition())+" yaw="+p.getYRot());
     }
 
-    private static void chooseShore(net.minecraft.server.level.ServerPlayer p) {
+    static void chooseStart(net.minecraft.server.level.ServerPlayer p, boolean horizon) {
         var world=p.serverLevel();
         var map=Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
         var center=world.getSharedSpawnPos();
+        if (horizon) {
+            var chunks=world.getChunkSource();
+            var plains=chunks.getGenerator().getBiomeSource().findBiomeHorizontal(center.getX(),72,center.getZ(),
+                2400,12,b -> b.is(net.minecraft.world.level.biome.Biomes.PLAINS),world.random,true,
+                chunks.randomState().sampler());
+            if (plains!=null) center=plains.getFirst();
+        }
         BlockPos best=null;
-        int score=0;
+        int score=horizon ? Integer.MIN_VALUE : 0;
         float yaw=0;
         for(int x=-96;x<=96;x+=6) for(int z=-96;z<=96;z+=6) {
             var ground=world.getHeightmapPos(map,center.offset(x,0,z));
             if (!world.canSeeSky(ground) || !world.getBlockState(ground.below()).isSolid()
                 || !world.isEmptyBlock(ground.above()) || !world.getBlockState(ground).getCollisionShape(world,ground).isEmpty()) continue;
+            if (horizon && !world.getBlockState(ground.below()).is(Blocks.GRASS_BLOCK)) continue;
             int open=0;
             for(int a=-5;a<=5;a+=2) for(int b=-5;b<=5;b+=2) {
                 var near=world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,ground.offset(a,0,b));
                 if(near.getY()>ground.getY()+2) open-=5;
                 else if(!world.getBlockState(near.below()).is(Blocks.WATER)) open++;
             }
-            for(int dir=0;dir<8;dir++) {
+            for(int dir=0; dir<(horizon ? 1 : 8); dir++) {
                 double dx=-Math.sin(dir*Math.PI/4), dz=Math.cos(dir*Math.PI/4);
                 int quality=open;
+                if (horizon) {
+                    for (int a=-6;a<=6;a+=2) for (int b=-6;b<=12;b+=2) {
+                        var near=world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,ground.offset(a,0,b));
+                        if (!world.getBlockState(near.below()).is(Blocks.GRASS_BLOCK)) quality-=4;
+                        else if (Math.abs(near.getY()-ground.getY())<=1) quality+=2;
+                        else quality-=4;
+                        if (b>0 && near.getY()>ground.getY()+2) quality-=20;
+                    }
+                }
                 for(int d=6;d<=48;d+=6) for(int s=-1;s<=1;s++) {
                     var pos=ground.offset((int)(d*dx+s*d*.48*dz),0,(int)(d*dz-s*d*.48*dx));
                     if(!world.hasChunkAt(pos)) continue;
                     var top=world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,pos);
                     if(top.getY()>ground.getY()+d*.13) quality-=4;
-                    else quality+=world.getBlockState(top.below()).is(Blocks.WATER)?4:2;
+                    else quality+=world.getBlockState(top.below()).is(Blocks.WATER) ? (horizon ? -4 : 4) : 2;
                 }
                 if(quality>score) { score=quality; yaw=dir*45; best=ground; }
             }
         }
         if(best!=null) {
-            p.connection.teleport(best.getX()+.5,best.getY(),best.getZ()+.5,yaw,-10);
+            p.connection.teleport(best.getX()+.5,best.getY(),best.getZ()+.5,yaw,horizon ? -22 : -10);
             p.setRespawnPosition(Level.OVERWORLD,best,yaw,true,false);
         }
     }
 
-    private static void start(MinecraftServer server) {
+    static void start(MinecraftServer server) {
         var p=server.getPlayerList().getPlayers().getFirst();
         var clock=WorldEvents.get(server);
         if (clock.natural.current()!=null || p.level().dimension()!=Level.OVERWORLD || !p.isAlive()) return;
@@ -186,6 +226,7 @@ final class StormSurvival {
         var host=new EventCalendar.Visitor(p.getUUID(),p.getBlockX(),p.getBlockY(),p.getBlockZ(),null);
         var window=new EventCalendar.Window(Progression.day(server.getScoreboard()),dawn,true,false,EnumSet.of(WorldEvent.STORM));
         WorldEvents.send(server,clock.natural.begin(WorldEvent.STORM,host,window,List.of(host)),false);
+        SurvivalMenu.started();
         clock.setDirty();
         System.out.println("StormSurvival started day="+window.day()+" seconds="+clock.natural.remaining());
     }

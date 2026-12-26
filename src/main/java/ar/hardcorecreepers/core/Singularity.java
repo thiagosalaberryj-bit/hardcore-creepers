@@ -50,7 +50,6 @@ public final class Singularity {
     private double progress;
     private int radius;
     private boolean pulsed;
-    private int nextPulse;
 
     public static boolean charged(Creeper c) {
         var tag = c.getPersistentData();
@@ -162,11 +161,6 @@ public final class Singularity {
             if (world.noCollision(c, AABB.ofSize(c.position().add(0, .85 * size, 0), .6 * size, 1.7 * size, .6 * size)))
                 scale.addOrUpdateTransientModifier(new AttributeModifier(GROWTH, add, AttributeModifier.Operation.ADD_VALUE));
         }
-        // Overlap the original pulse so the field sounds continuous as it accelerates.
-        if (elapsed >= field.nextPulse && (elapsed == 0 || limit - elapsed >= 4)) {
-            world.playSound(null, c.blockPosition(), PULSE.value(), SoundSource.HOSTILE, 1.3f, (float)(.8 + .5 * t));
-            field.nextPulse = elapsed + (int)Math.round(8 - 4 * t);
-        }
         var event = GlobalCombat.event(c);
         boolean horizon = event == WorldEvent.HORIZON;
         int radius = field.radius = GlobalCombat.radius(event, settings.range(), t);
@@ -175,10 +169,7 @@ public final class Singularity {
             PacketDistributor.sendToPlayersTrackingEntity(c, new GravityWave(c.getId(), radius, elapsed, (float)t, horizon));
         if (elapsed < Math.min(10, limit / 5)) return;
         boolean pulse = horizon && !field.pulsed;
-        if (pulse) {
-            field.pulsed = true;
-            world.playSound(null, c.blockPosition(), PULSE.value(), SoundSource.HOSTILE, 2f, .5f);
-        }
+        if (pulse) field.pulsed = true;
         if (horizon) {
             for (var shot : world.getEntitiesOfClass(Projectile.class, c.getBoundingBox().inflate(radius))) {
                 if (shot.onGround() || shot.getDeltaMovement().lengthSqr() < .001

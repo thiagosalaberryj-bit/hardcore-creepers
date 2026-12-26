@@ -35,9 +35,10 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = "hc5core", value = Dist.CLIENT)
 public final class SandLab {
-    private static final boolean survival = Boolean.getBoolean("hc5core.stormSurvival");
+    private static final boolean horizon = Boolean.getBoolean("hc5core.horizonSurvival");
+    private static final boolean survival = horizon || Boolean.getBoolean("hc5core.stormSurvival");
     private static final String NAME = System.getProperty("hc5core.resumeStorm",
-        (survival ? "Tormenta eterna - " : "Fase 4 - ") + System.currentTimeMillis());
+        (Boolean.getBoolean("hc5core.eventSurvival") ? "Fenómenos - " : horizon ? "Horizonte - " : survival ? "Tormenta eterna - " : "Fase 4 - ") + System.currentTimeMillis());
     private static final boolean smoke = Boolean.getBoolean("hc5core.sandSmoke");
     private static final boolean events = Boolean.getBoolean("hc5core.eventLab");
     private static final KeyMapping START = new KeyMapping("Tormenta de arena", GLFW.GLFW_KEY_K, "Hardcore Creepers");
@@ -46,7 +47,19 @@ public final class SandLab {
     private static volatile int revision;
     private static double startZ, baseY, maxY;
 
+    @SubscribeEvent public static void respawn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {
+        if (survival && !event.isEndConquered() && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer p
+                && NAME.equals(p.server.getWorldData().getLevelName())) StormSurvival.restoreHearts(p);
+    }
+
     @SubscribeEvent public static void countBolts(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (Boolean.getBoolean("hc5core.selectorCheck") && event.getLevel() instanceof net.minecraft.server.level.ServerLevel level
+                && event.getEntity() instanceof net.minecraft.world.entity.monster.Creeper mob && !level.players().isEmpty()) {
+            var clock=WorldEvents.get(level.getServer()).natural;
+            var type=clock.current();
+            if (type!=null && !type.global() && mob.getPersistentData().contains("hc5core:"+type.id()))
+                System.out.println("REGIONAL JOIN "+type+" at "+mob.blockPosition()+" dy="+(mob.getBlockY()-level.players().getFirst().getBlockY()));
+        }
         if(events && Boolean.getBoolean("hc5core.stormCheck") && !event.getLevel().isClientSide()
             && event.getEntity().getTags().contains("hc5_cosmetic_bolt"))
             System.out.println("BOLT VISUAL "+event.getEntity().getId());
@@ -56,6 +69,12 @@ public final class SandLab {
         if(events && Boolean.getBoolean("hc5core.stormCheck") && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
             && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.LIGHTNING_BOLT) && event.getAmount()==2f)
             System.out.println("FIELD pulse="+player.level().getGameTime());
+    }
+
+    @SubscribeEvent public static void score(net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent event) {
+        var id = event.getSound().getLocation();
+        if (id.getNamespace().equals("hc5core") && id.getPath().startsWith("music."))
+            System.out.println("EVENT SCORE streaming " + id + " source=" + event.getSound().getSource());
     }
 
     @SubscribeEvent public static void source(net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent event) {
@@ -95,14 +114,19 @@ public final class SandLab {
     }
 
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent event) {
-        if (survival) event.register(StormSurvival.START);
+        if (survival) SurvivalMenu.keys(event);
         else if (events) EventLab.keys(event);
         else event.register(START);
     }
 
     // Keep the mob cap available when checking the event-only, light-independent spawn path.
-    @SubscribeEvent public static void isolateVisitors(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) {
-        if (events && EventLab.visitorsSmoke && e.getSpawnType()==net.minecraft.world.entity.MobSpawnType.NATURAL)
+    @SubscribeEvent public static void isolateEncounters(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) {
+        if (e.getSpawnType()!=net.minecraft.world.entity.MobSpawnType.NATURAL) return;
+        // A paused sunset can otherwise fill the entire monster budget in caves before K.
+        boolean staging = survival && SurvivalMenu.staging()
+            && e.getEntity().getType().getCategory()==net.minecraft.world.entity.MobCategory.MONSTER
+            && e.getLevel().getServer()!=null && NAME.equals(e.getLevel().getServer().getWorldData().getLevelName());
+        if (staging || !survival && events && (EventLab.visitorsSmoke || EventLab.isolateHorizon()))
             e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
     }
 
@@ -121,7 +145,7 @@ public final class SandLab {
                 mc.createWorldOpenFlows().openWorld(NAME,()->mc.setScreen(title));
                 return;
             }
-            var settings = new LevelSettings(NAME, GameType.SURVIVAL, false, Difficulty.NORMAL,
+            var settings = new LevelSettings(NAME, GameType.SURVIVAL, false, survival ? Difficulty.HARD : Difficulty.NORMAL,
                 true, new GameRules(), WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(NAME, settings, new WorldOptions(1234L, survival, false),
                 r -> r.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(survival ? WorldPresets.NORMAL : WorldPresets.FLAT).createWorldDimensions(), mc.screen);
@@ -131,7 +155,8 @@ public final class SandLab {
         if (server == null || !NAME.equals(server.getWorldData().getLevelName()) || mc.player == null || mc.level == null) return;
         if (mc.screen instanceof ProfileScreen && ticks < 60) mc.setScreen(null);
         if (survival) {
-            StormSurvival.tick(mc,server,++ticks);
+            if (horizon) HorizonSurvival.tick(mc,server,++ticks);
+            else StormSurvival.tick(mc,server,++ticks);
             return;
         }
         if (++ticks == 30) server.execute(() -> prepare(server));

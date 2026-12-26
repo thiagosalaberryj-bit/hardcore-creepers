@@ -32,6 +32,12 @@ abstract class SandCloudMixin {
     private void hc5$supercell(CallbackInfo ci) {
         if (ar.hardcorecreepers.core.client.StormSky.strength()>.45f && ar.hardcorecreepers.core.BlastPreferences.EVENTS.stormClouds.get()) ci.cancel();
     }
+
+    @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method="renderClouds",
+        at=@At(value="INVOKE",target="Lcom/mojang/blaze3d/systems/RenderSystem;getShader()Lnet/minecraft/client/renderer/ShaderInstance;"))
+    private net.minecraft.client.renderer.ShaderInstance hc5$clipClouds(net.minecraft.client.renderer.ShaderInstance shader) {
+        return ar.hardcorecreepers.core.client.HorizonRift.cloudShader(shader);
+    }
     // The distance fog can completely replace the cloud tint when viewing from low elevations.
     @Inject(method = "renderClouds", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/renderer/FogRenderer;levelFogColor()V", shift = At.Shift.AFTER))

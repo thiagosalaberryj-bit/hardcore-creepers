@@ -34,7 +34,8 @@ final class EventLab {
     static final boolean depthsSmoke = Boolean.getBoolean("hc5core.depthsSmoke");
     private static boolean cavern;
     private static boolean built;
-    private static volatile WorldEvent selected = Boolean.getBoolean("hc5core.stormFirst") ? STORM
+    private static volatile WorldEvent selected = Boolean.getBoolean("hc5core.horizonFirst") || HorizonLab.check ? HORIZON
+        : Boolean.getBoolean("hc5core.stormFirst") ? STORM
         : depthsSmoke || Boolean.getBoolean("hc5core.depthsFirst") ? DEPTHS
         : visitorsSmoke || Boolean.getBoolean("hc5core.visitorsFirst") ? VISITORS
         : mistSmoke || Boolean.getBoolean("hc5core.mistFirst") ? MIST
@@ -46,6 +47,8 @@ final class EventLab {
     private static BlockPos screen;
     private static int launch, flank;
     private static int startTick;
+
+    static boolean isolateHorizon() { return selected == HORIZON; }
 
     static void keys(RegisterKeyMappingsEvent e) { e.register(GO); e.register(MENU); e.register(OPTIONS); }
 
@@ -67,6 +70,47 @@ final class EventLab {
             System.out.println("FORESTLAB ready "+selected);
         }
         int t=ticks-startTick;
+        if (HorizonLab.check) {
+            if (t == 73) SandLab.capture(mc,"horizon-rift");
+            if (t == 478) SandLab.press(mc, "hc5core.book.events");
+            if (t == 482) SandLab.capture(mc, "event-goals-link");
+            if (t == 484) SandLab.press(mc, "hc5core.book.event.goals");
+            if (t == 490) {
+                for (var goal : EventGoal.values()) {
+                    var name = Component.translatable("hc5core.book.goal." + goal.id + ".name").getString();
+                    boolean listed = mc.screen != null && mc.screen.children().stream()
+                        .anyMatch(child -> child instanceof Button b && b.getMessage().getString().startsWith(name));
+                    if (listed == goal.secret()) throw new AssertionError("Unexpected event goal visibility " + goal);
+                }
+                SandLab.capture(mc, "event-goals");
+            }
+            if (t == 495) SandLab.press(mc, "hc5core.book.goal.50.name");
+            if (t == 503) SandLab.capture(mc, "horizon-goal");
+            if (t == 507) SandLab.press(mc, "hc5core.book.claimReward");
+            if (t == 521) SandLab.capture(mc, "horizon-paid");
+            if (t == 522) SandLab.press(mc, "hc5core.book.category.4");
+            if (t == 524) {
+                if (mc.screen == null || mc.screen.children().stream()
+                    .filter(child -> child instanceof Button b && b.getMessage().getString().startsWith("?????")).count() != 5)
+                    throw new AssertionError("Expected five locked secrets");
+                SandLab.capture(mc, "event-goals-secrets");
+            }
+            if (t == 525 && mc.screen instanceof ar.hardcorecreepers.core.client.BestiaryScreen book) book.onClose();
+            if (t == 146) SandLab.capture(mc,"horizon-pulse");
+            if (t == 202) SandLab.capture(mc,"horizon-check");
+            if (t == 204) mc.player.setYRot(180);
+            if (t == 216) SandLab.capture(mc,"horizon-north");
+            if (t == 218) mc.player.setYRot(0);
+            s.execute(() -> {
+                if (t == 15) begin(s);
+                if (active) advance(s);
+                HorizonLab.verify(s,t);
+                if (t == 545) { enter(s,STORM); begin(s); }
+                if (t == 660) WorldEvents.get(s).natural.cancel();
+            });
+            if (t > 730) mc.stop();
+            return;
+        }
         if(Boolean.getBoolean("hc5core.stormCheck")){
             StormLab.test(mc,s,t);
             return;
@@ -103,6 +147,7 @@ final class EventLab {
     static void enter(MinecraftServer s, WorldEvent next) {
         var level=s.overworld();
         if(next==STORM) StormLab.build(level);
+        if(next==HORIZON) HorizonLab.build(level);
         if (next==DEPTHS && !cavern) {
             Cavern.build(level);
             cavern=true;
@@ -134,16 +179,16 @@ final class EventLab {
             if (missing > 0) p.getInventory().add(new ItemStack(Items.LAPIS_LAZULI,missing));
         }
         command(s,"gamerule doDaylightCycle "+next.global());
-        command(s,"time set "+(next.global() ? next==STORM ? 1441000 : 1453000 : next==DEPTHS ? 409000 : next==VISITORS ? 421600 : next==MIST ? 337000 : next==FOREST ? 265800 : 265000));
+        command(s,"time set "+(next.global() ? next==STORM ? 1441000 : next==HORIZON ? 1454200 : 1453000 : next==DEPTHS ? 409000 : next==VISITORS ? 421600 : next==MIST ? 337000 : next==FOREST ? 265800 : 265000));
         var history=clock.natural.player(p.getUUID());
         history.remove("bed");
         history.remove("home");
         if (next==VISITORS) EventActivity.bind(history,level,Refuge.bed(level));
         selected=next;
-        p.connection.teleport(origin()+.5,level.getMinBuildHeight()+4,.5,0,next==FOREST ? -16 : 0);
+        p.connection.teleport(origin()+.5,level.getMinBuildHeight()+4,.5,0,next==FOREST ? -16 : next==HORIZON ? -22 : 0);
         cleanup(s);
         p.sendSystemMessage(Component.literal("§6K §f· ").append(Component.translatable("hc5core.events."+next.id()))
-            .append(next.global() && next!=STORM ? " §7· Prueba de combate sin premio" : " §7· 60 s"));
+            .append(next==COLLAPSE ? " §7· Prueba de combate sin premio" : " §7· 60 s"));
     }
 
     static void cleanup(MinecraftServer s) {
@@ -172,7 +217,14 @@ final class EventLab {
         var p=s.getPlayerList().getPlayers().getFirst();
         enter(s,selected);
         p.resetLastActionTime();
-        if (selected.global()) {
+        if (selected == HORIZON) {
+            var host = new EventCalendar.Visitor(p.getUUID(), p.getBlockX(), p.getBlockY(), p.getBlockZ(), selected);
+            int duration = HorizonLab.check ? 16 : 60;
+            var rules = new EventSettings.Timing(5, duration, 0, 100, 128, 50, true);
+            var schedule = new EventSettings.Schedule(5,10,10,15,java.util.Map.of(selected, rules));
+            var night = new EventCalendar.Window(61, level.getDayTime(), true, false, EnumSet.of(selected), schedule);
+            state.natural.begin(selected,host,night,List.of(host));
+        } else if (selected.global()) {
             var ep=new net.minecraft.nbt.CompoundTag();
             ep.putString("type",selected.id());
             ep.putLong("clock",level.getDayTime());
@@ -203,7 +255,7 @@ final class EventLab {
         }
         var ep=state.data.getCompound("episode");
         ep.putInt("elapsed",-5);
-        ep.putInt("duration",smoke || mistSmoke ?16:60);
+        ep.putInt("duration",smoke || mistSmoke || HorizonLab.check ?16:60);
         state.setDirty();
         age=flank=launch=0;
         jumper=runner=null;
@@ -213,6 +265,7 @@ final class EventLab {
 
     private static int origin() {
         return switch(selected) {
+            case HORIZON -> HorizonLab.X;
             case STORM -> StormLab.X;
             case DEPTHS -> Cavern.X;
             case VISITORS -> Refuge.X;
@@ -276,8 +329,12 @@ final class EventLab {
             }
             if (runner!=null && runner.isAlive() && runner.getNavigation().isInProgress() &&
                 runner.goalSelector.getAvailableGoals().stream().anyMatch(goal->goal.isRunning() && goal.getGoal() instanceof ForestTactics)) flank++;
+        } else if (selected==HORIZON) {
+            if (!HorizonLab.check && (age==280 || age==800) && s.overworld().getEntitiesOfClass(Creeper.class,
+                    p.getBoundingBox().inflate(96), c -> c.isAlive() && c.getTags().contains("hc4_singularidad")).isEmpty())
+                example(s,"singularidad",0,0,16);
         } else if (age==45 || age==500) {
-            if (selected!=HORIZON) example(s,"tempestad",-5,0,15);
+            example(s,"tempestad",-5,0,15);
             if (selected!=STORM) example(s,"singularidad",5,0,13);
         }
     }
@@ -306,7 +363,7 @@ final class EventLab {
             g.drawCenteredString(font,active ? "Cambiar cancela la prueba actual" : "Elegí un escenario y pulsá K para iniciar",cx,top-14,0xffffffff);
             for (var e : WorldEvent.values()) {
                 if (e==selected) g.drawString(font,"▶",cx-119,top+5,0xffffca67);
-                g.drawString(font,!ready.contains(e) ? "Pendiente" : e.global() && e!=STORM ? "Combate" : "Completo",cx+110,top+5,
+                g.drawString(font,!ready.contains(e) ? "Pendiente" : e==COLLAPSE ? "Combate" : "Completo",cx+110,top+5,
                     !ready.contains(e) ? 0xff999999 : e.global() ? 0xff80caff : 0xff96ee99);
                 top+=18;
             }

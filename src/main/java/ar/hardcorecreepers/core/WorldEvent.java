@@ -38,6 +38,8 @@ public enum WorldEvent {
             case COLLAPSE -> "impacto_sismico";
         };
     }
+    boolean followsBiome() { return this == SAND || this == FOREST || this == MIST; }
+
     boolean nightOnly() { return this == VISITORS || this == HORIZON || this == MOON || this == COLLAPSE; }
     boolean fits(boolean night) {
         if (nightOnly()) return night;

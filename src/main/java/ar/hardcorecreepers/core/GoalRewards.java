@@ -59,6 +59,14 @@ final class GoalRewards {
             case 25 -> List.of(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(
                 player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FEATHER_FALLING), 4)));
             case 27 -> List.of(new ItemStack(Items.EMERALD, 24));
+            case 53, 54 -> List.of(new ItemStack(Items.LAPIS_LAZULI, 16));
+            case 55 -> List.of(new ItemStack(Items.LAPIS_LAZULI, 24));
+            case 58 -> List.of(new ItemStack(Items.WIND_CHARGE, 4));
+            case 59 -> {
+                var potion = net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                    Items.POTION, net.minecraft.world.item.alchemy.Potions.LONG_NIGHT_VISION);
+                yield List.of(potion, potion.copy());
+            }
             case 42 -> List.of(new ItemStack(Items.ENDER_PEARL, 16));
             case 43 -> List.of(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
             case 40 -> List.of(Trophies.prize(player, 40), new ItemStack(Items.NETHER_STAR));

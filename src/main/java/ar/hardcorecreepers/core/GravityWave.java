@@ -26,6 +26,7 @@ record GravityWave(int entity, int radius, int tick, float progress, boolean exp
     }
 
     private void paint(Creeper c) {
+        ar.hardcorecreepers.core.client.SingularityCharge.update(c, tick, progress);
         float amount = BlastPreferences.of(CreeperBlast.Variant.SINGULARIDAD).amount();
         if (amount <= 0) return;
         double r = expanding ? radius : radius * (1 - tick % 24 / 24.0);

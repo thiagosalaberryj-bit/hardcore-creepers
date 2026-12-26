@@ -36,36 +36,44 @@ public final class StormCore extends Block implements EntityBlock {
     private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks("hc5core");
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems("hc5core");
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"hc5core");
-    static final java.util.function.Supplier<StormCore> CORE=BLOCKS.register("storm_core",StormCore::new);
+    static final java.util.function.Supplier<StormCore> CORE=BLOCKS.register("storm_core",()->new StormCore(WorldEvent.STORM));
+    static final java.util.function.Supplier<StormCore> HORIZON=BLOCKS.register("contained_singularity",()->new StormCore(WorldEvent.HORIZON));
+    private final WorldEvent event;
+
+    static String edition(WorldEvent e) { return e == WorldEvent.HORIZON ? "horizonEdition" : "coreEdition"; }
+    static String site(WorldEvent e) { return e == WorldEvent.HORIZON ? "horizonSite" : "coreSite"; }
     private static final java.util.function.Supplier<BlockEntityType<Pedestal>> TYPE=ENTITIES.register("storm_core",
-        ()->BlockEntityType.Builder.of(Pedestal::new,CORE.get()).build(null));
+        ()->BlockEntityType.Builder.of(Pedestal::new,CORE.get(),HORIZON.get()).build(null));
 
     static void register(IEventBus bus){
+        RisingBlock.register(BLOCKS,bus);
         ITEMS.register("storm_core",()->new BlockItem(CORE.get(),new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+        ITEMS.register("contained_singularity",()->new BlockItem(HORIZON.get(),new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
     }
 
-    private StormCore(){
+    private StormCore(WorldEvent event){
         super(Properties.of().strength(1.3f,1200).sound(SoundType.COPPER).lightLevel(s->7)
             .noOcclusion().pushReaction(PushReaction.BLOCK));
+        this.event = event;
     }
 
-    static boolean claim(ServerPlayer p,CompoundTag history,int edition){
-        if(history.contains("coreSite") || history.getInt("coreEdition")!=edition || p.getInventory().getFreeSlot()<0) return false;
+    static boolean claim(ServerPlayer p,CompoundTag history,int edition,WorldEvent event){
+        if(history.contains(site(event)) || history.getInt(edition(event))!=edition || p.getInventory().getFreeSlot()<0) return false;
         var tag=new CompoundTag();
         tag.putUUID("author",p.getUUID());
         tag.putString("name",p.getGameProfile().getName());
-        tag.putInt("day",history.getCompound("firstWin").getInt("storm"));
+        tag.putInt("day",history.getCompound("firstWin").getInt(event.id()));
         tag.putInt("edition",edition+1);
-        if(!p.getInventory().add(item(tag))) return false;
-        history.putInt("coreEdition",edition+1);
+        if(!p.getInventory().add(item(tag,event))) return false;
+        history.putInt(edition(event),edition+1);
         return true;
     }
 
-    private static ItemStack item(CompoundTag tag){
-        var stack=new ItemStack(CORE.get());
+    private static ItemStack item(CompoundTag tag,WorldEvent event){
+        var stack=new ItemStack(event == WorldEvent.HORIZON ? HORIZON.get() : CORE.get());
         stack.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));
         return stack;
     }
@@ -81,7 +89,7 @@ public final class StormCore extends Block implements EntityBlock {
             var t=data(c.getItemInHand());
             if(!t.hasUUID("author")) return null;
             var h=WorldEvents.get(world.getServer()).natural.player(t.getUUID("author"));
-            if(t.getInt("edition")<=0 || t.getInt("edition")!=h.getInt("coreEdition") || h.contains("coreSite")) return null;
+            if(t.getInt("edition")<=0 || t.getInt("edition")!=h.getInt(edition(event)) || h.contains(site(event))) return null;
         }
         return defaultBlockState();
     }
@@ -93,7 +101,7 @@ public final class StormCore extends Block implements EntityBlock {
             if(!be.info.hasUUID("author"))return;
             var w=WorldEvents.get(world.getServer());
             var h=w.natural.player(be.info.getUUID("author"));
-            h.putString("coreSite",world.dimension().location().getPath()+" "+pos.toShortString());
+            h.putString(site(event),world.dimension().location().getPath()+" "+pos.toShortString());
             w.setDirty();
         }
     }
@@ -102,7 +110,7 @@ public final class StormCore extends Block implements EntityBlock {
         if (!next.is(this) && l instanceof ServerLevel world && l.getBlockEntity(pos) instanceof Pedestal b && b.info.hasUUID("author")){
             var w=WorldEvents.get(world.getServer());
             var h=w.natural.player(b.info.getUUID("author"));
-            if(h.getInt("coreEdition")==b.info.getInt("edition")) h.remove("coreSite");
+            if(h.getInt(edition(event))==b.info.getInt("edition")) h.remove(site(event));
             w.setDirty();
         }
         super.onRemove(state,l,pos,next,moving);
@@ -110,7 +118,7 @@ public final class StormCore extends Block implements EntityBlock {
 
     @Override protected List<ItemStack> getDrops(BlockState state,LootParams.Builder params){
         if(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof Pedestal b && b.info.hasUUID("author"))
-            return List.of(item(b.info));
+            return List.of(item(b.info,event));
         return List.of();
     }
 
@@ -121,6 +129,16 @@ public final class StormCore extends Block implements EntityBlock {
     }
 
     @Override public void animateTick(BlockState state,Level l,BlockPos p,RandomSource r){
+        if (event == WorldEvent.HORIZON) {
+            double t = (l.getGameTime() % 60) / 60.0;
+            for (int i=0; i<5; i++) {
+                double angle = (t-i*.015)*Math.TAU, d = .46*(1-t)+i*.014;
+                l.addParticle(i==0 ? ParticleTypes.END_ROD : ParticleTypes.WITCH,
+                    p.getX()+.5+d*Math.cos(angle),p.getY()+.56+.4*d*Math.cos(angle),
+                    p.getZ()+.5+d*Math.sin(angle),0,0,0);
+            }
+            return;
+        }
         if(!r.nextBoolean())return;
         for(int i=0;i<4;i++) {
             double a=i*Math.PI/2+r.nextDouble()*.5;

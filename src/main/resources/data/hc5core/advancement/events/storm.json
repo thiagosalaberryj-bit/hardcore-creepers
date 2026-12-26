@@ -1,18 +1,21 @@
 {
+  "parent": "hc5core:events/root",
   "display": {
     "icon": {
-      "id": "hc5core:storm_core"
+      "id": "hc5core:bestiary",
+      "components": {
+        "minecraft:custom_model_data": 49
+      }
     },
     "title": {
-      "translate": "hc5core.events.stormGoal"
+      "translate": "hc5core.book.goal.49.name"
     },
     "description": {
-      "translate": "hc5core.events.stormDesc"
+      "translate": "hc5core.book.goal.49.task"
     },
-    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
     "frame": "challenge",
     "announce_to_chat": false,
-    "hidden": true
+    "hidden": false
   },
   "criteria": {
     "done": {

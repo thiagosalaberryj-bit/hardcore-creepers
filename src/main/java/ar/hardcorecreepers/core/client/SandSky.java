@@ -37,7 +37,7 @@ public final class SandSky {
     private final float opacity;
 
     private SandSky(Matrix4f view, float opacity, double seconds) {
-        this.view = view;
+        this.view = new Matrix4f(view);
         this.opacity = opacity;
         this.seconds = seconds;
         mesh = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -48,8 +48,13 @@ public final class SandSky {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
         float mist = MistVisuals.intensity();
         float night = Haunting.intensity();
-        float opacity = Math.max(night,Math.max(mist, WindVisuals.intensity()));
+        float horizon = HorizonSky.opacity();
+        float opacity = Math.max(horizon, Math.max(night,Math.max(mist, WindVisuals.intensity())));
         if (opacity <= 0 || event.getCamera().getFluidInCamera() != FogType.NONE) return;
+        // The custom sky uses an un-fogged shader. Hide its landmarks under Corruptor gas.
+        float clear = 1 - Math.min(1f, GasMist.inside(event.getCamera()) / .75f);
+        opacity *= clear;
+        if (opacity <= 0) return;
         var player = Minecraft.getInstance().player;
         if (player == null || player.hasEffect(MobEffects.BLINDNESS) || player.hasEffect(MobEffects.DARKNESS)) return;
         var shader = RenderSystem.getShader();
@@ -59,12 +64,17 @@ public final class SandSky {
         RenderSystem.defaultBlendFunc();
         try {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            if (horizon>0) {
+                HorizonSky.draw(event.getModelViewMatrix(),horizon*clear);
+                return;
+            }
             var dome = new SandSky(event.getModelViewMatrix(), opacity,
                 EVENTS.stillSky.get() ? 0 : (player.tickCount + event.getPartialTick().getGameTimeDeltaPartialTick(false)) / 20.0);
             if (night>0) dome.haunted();
             else if (mist>0) dome.marsh(Minecraft.getInstance().level.getSkyDarken(event.getPartialTick().getGameTimeDeltaPartialTick(false)));
             else dome.draw();
-            BufferUploader.drawWithShader(dome.mesh.buildOrThrow());
+            var sky = dome.mesh.build();
+            if (sky != null) BufferUploader.drawWithShader(sky);
         } finally {
             RenderSystem.setShader(() -> shader);
             RenderSystem.disableBlend();

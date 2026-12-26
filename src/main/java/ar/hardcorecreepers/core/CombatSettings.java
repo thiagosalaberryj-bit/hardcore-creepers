@@ -55,7 +55,7 @@ final class CombatSettings {
         penetration = builder.defineInRange("coverPenetration", floor, 0, 1);
         switch (id) {
             case "singularidad" -> {
-                triggerDistance = builder.defineInRange("triggerDistance", 12, 3, 32);
+                triggerDistance = builder.defineInRange("triggerDistance", 8, 3, 8);
                 range = builder.defineInRange("abilityRange", 16, 4, 40);
                 gravity = builder.defineInRange("gravity", .17, .01, .4);
                 finalScale = builder.defineInRange("finalScale", 2.1, .4, 4);

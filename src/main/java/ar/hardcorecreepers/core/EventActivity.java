@@ -57,12 +57,22 @@ final class EventActivity {
         return false;
     }
 
-    private static WorldEvent family(ServerLevel level, BlockPos pos) {
-        var b = level.getBiome(pos);
+    static WorldEvent family(ServerLevel level, BlockPos pos) {
+        return family(level.getBiome(pos));
+    }
+
+    static WorldEvent family(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> b) {
         if (b.is(Biomes.DESERT) || b.is(BiomeTags.IS_SAVANNA) || b.is(BiomeTags.IS_BADLANDS)) return SAND;
         if (b.is(Biomes.SWAMP) || b.is(Biomes.MANGROVE_SWAMP) || b.is(BiomeTags.IS_JUNGLE)) return MIST;
-        if (b.is(BiomeTags.IS_FOREST) || b.is(BiomeTags.IS_TAIGA)) return FOREST;
+        if (b.is(BiomeTags.IS_FOREST) || b.is(BiomeTags.IS_TAIGA)
+            || b.is(Biomes.CHERRY_GROVE) || b.is(Biomes.WINDSWEPT_FOREST)) return FOREST;
         return null;
+    }
+
+    // Rivers carry an existing encounter across the water, but do not qualify for a new one.
+    static boolean continues(WorldEvent event, ServerLevel level, BlockPos pos) {
+        var biome=level.getBiome(pos);
+        return family(biome)==event || event.followsBiome() && biome.is(BiomeTags.IS_RIVER);
     }
 
     EventCalendar.Visitor sample(ServerPlayer p, CompoundTag state, EventSettings.Activity rules) {

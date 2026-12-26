@@ -1,10 +1,10 @@
-# Hardcore Creepers · 43 logros y recompensas
+# Hardcore Creepers · 55 logros y recompensas
 
-El [bestiario](BESTIARIO.md) usa los valores predeterminados de `GoalSettings` y `GoalRewards`. Hay 40 logros públicos y 3 secretos. Cada jugador cobra los niveles y materiales una vez por mundo. El servidor puede personalizar los premios.
+El [bestiario](BESTIARIO.md) usa los valores predeterminados de `GoalSettings` y `GoalRewards`. En la 2.2.0 en desarrollo, con los siete fenómenos jugables y todas las variantes habilitadas hay 50 logros públicos y 5 secretos. Cada jugador cobra los niveles y materiales una vez por mundo. El servidor puede personalizar los premios.
 
 Desde la página del logro podés reponer el diploma, el cuadro, el disco o cada trofeo, incluido el dorado. Cada pieza tiene su propia espera de **7 días del mundo** desde el cobro o la última reposición. Dormir adelanta la cuenta. En partidas antiguas se toma el día del logro si falta la fecha de cobro. Necesitás espacio y no llevar la pieza encima. Guardarla en un cofre o colocarla en el mundo no detiene la cuenta. La reposición es manual y nunca vuelve a dar experiencia ni materiales.
 
-Los 43 logros suman **458 niveles completos**. Descubrimiento aporta 68, combate 127, supervivencia 91, desafíos 127 y secretos 45. Los premios se cobran en el libro y conservan la fracción de la barra de experiencia.
+Los 43 logros originales suman **458 niveles completos**. Descubrimiento aporta 68, combate 127, supervivencia 91, desafíos 127 y secretos 45. Los premios se cobran en el libro y conservan la fracción de la barra de experiencia.
 
 ## 1. Descubrimiento · 7
 
@@ -82,15 +82,17 @@ Estudiá primero la variante correspondiente. La baja que completa el estudio to
 - El Corruptor deja la nube después de explotar. El reloj de Antídoto comienza al recibir el primer efecto de esa nube. No hace falta un segundo Corruptor. Hay que comprobar que la leche quite al menos un efecto atribuible a esa nube.
 - Si la configuración desactiva la táctica de los logros 29, 30, 32 o 33, el destello del 19 o 37, la oscuridad del 20 o todos los efectos de la nube del 35, el libro pide cinco bajas de la variante correspondiente. El 21 aplica la misma alternativa cuando la duración efectiva queda por debajo de 202 ticks.
 
-## 5. Secretos · 3
+## 5. Secretos · 5
 
-Ocultar título, condición y premio hasta conseguirlos. Mostrar solamente tres casillas con interrogaciones en el libro. Al abrir cada casilla, la pista aparece desde el principio.
+Ocultar título, condición y premio hasta conseguirlos. Mostrar una casilla con interrogaciones por secreto habilitado. Al abrir cada casilla, la pista aparece desde el principio.
 
 | Nº | Secreto | Objetivo | Premio | Pista |
 |---:|---|---|---|---|
 | 38 | Lado B | Conseguí que una flecha de esqueleto dé el golpe final a un creeper especial que te estaba persiguiendo. | +10 niveles y el disco original «Punto de fuga» | A veces, cuando los huesos pierden el compás, el último siseo suena a música. |
 | 39 | Foto de familia | Con el bestiario en la mano, mantené a tres variantes especiales distintas a 12 bloques o menos durante 5 segundos y sobreviví. | +15 niveles y un cuadro exclusivo con las once variantes | En el margen del libro hay un retrato de grupo. Ninguna cara se repite. |
 | 40 | Museo de la pólvora | Reclamá tus once trofeos, colocá uno de cada tipo a 8 bloques o menos de vos y abrí el bestiario en medio de la colección. | +20 niveles, un Tempestad dorado y una estrella del Nether | En la sala de los recuerdos ya no queda un solo pedestal vacío. |
+| 58 | Ojo del remolino | Cruzá el remolino de despegue, esquivá la caída del mismo Kamikaze y sobreviví a Tormenta de arena. | +6 niveles y 4 cargas de viento | El viento guarda la huella de quien acaba de saltar. |
+| 59 | Luz prestada | Derrotá a un Fantasma que veas a 16 bloques o menos bajo el destello de un Flashbang y sobreviví a Oscuridad profunda. | +6 niveles y 2 pociones de visión nocturna de 8 minutos | En lo profundo, a veces conviene que te deslumbren. |
 
 El disco se suma al botín habitual. Para el secreto 38, gana el jugador perseguido al morir el creeper. El 40 exige los once desafíos propios y once trofeos distintos colocados. Mover un trofeo no elimina un logro ya obtenido.
 
@@ -98,11 +100,30 @@ El disco se suma al botín habitual. Para el secreto 38, gana el jugador persegu
 
 Los logros 41, 42 y 43 conservan los identificadores del servidor. Aparecen en Desafíos, Supervivencia y Combate respectivamente. Si el servidor desactiva su táctica, se aplica la alternativa de cinco bajas. El trofeo requiere completar primero el estudio.
 
+### Fenómenos · 10
+
+El [plan de progresión](EVENTOS_2.2.0.md#propuesta-de-progresión-de-43-a-60-logros) conserva los números reservados a futuros eventos. Con los premios predeterminados, los siete triunfos, tres retos y dos secretos nuevos suman 53 niveles, para un total de 511.
+
+| Nº | Logro | Objetivo | Premio de una vez |
+|---:|---|---|---|
+| 44 | Arena en los bolsillos | Sobreviví a Tormenta de arena. | 3 niveles y 8 lapislázulis |
+| 45 | Entre las ramas | Sobreviví a Bosque de sombras. | 3 niveles y 8 lapislázulis |
+| 46 | Aire fresco | Sobreviví a Niebla tóxica. | 3 niveles y 8 lapislázulis |
+| 47 | Esta es mi casa | Sobreviví a Visitantes. | 3 niveles y 8 lapislázulis |
+| 48 | Una luz al fondo | Sobreviví a Oscuridad profunda. | 3 niveles y 8 lapislázulis |
+| 49 | Después de la tormenta | Sobreviví a La tormenta eterna. | 6 niveles y 16 lapislázulis |
+| 50 | Más allá del horizonte | Sobreviví a La noche del horizonte. | 6 niveles y 16 lapislázulis |
+| 53 | Tiro en suspensión | Tras el doble salto de Vendaval dispará antes de tocar el suelo. Acertá a un hostil a 10 bloques o más del punto de disparo. | 4 niveles y 16 lapislázulis |
+| 54 | El hilo de vuelta | Registrá 256 bloques útiles con Hilo de almas, activá la guía y volvé a pie a la marca original sin teletransportarte. | 4 niveles y 16 lapislázulis |
+| 55 | Tres de un tiro | Alcanzá a tres hostiles distintos con un disparo de Cadena de tormenta. | 6 niveles y 24 lapislázulis |
+
+Las victorias usan el premio de la ficha del evento. El juego conserva las victorias registradas y los cobros anteriores, incluso el pago automático antiguo de Tres de un tiro. Los retos de dominio admiten el nivel I y pueden completarse fuera del evento.
+
 ## 6. Objetos y presentación
 
 ### Libro con portada fija
 
-La portada de 16 × 16 píxeles muestra de frente la tapa verde bosque y la cara de creeper verde lima. Conserva el lomo de cuero marrón, el papel crema y la cinta lima. La portada se conserva del 0 al 100 %. Los iconos de logro usan modelos propios solo para la interfaz.
+La portada de 16 × 16 píxeles muestra de frente la tapa verde bosque y la cara de creeper verde lima. Conserva el lomo de cuero marrón, el papel crema y la cinta lima. La portada se conserva del 0 al 100 %. Los iconos de logro usan modelos propios solo para la interfaz. Los 12 logros de fenómenos y su pestaña tienen sprites planos de 16 × 16 píxeles. Cada dibujo se comparte entre el libro y los avances. Los dos secretos muestran un candado mientras estén ocultos.
 
 ### Atributos y daño estimado
 
@@ -153,7 +174,7 @@ El diploma muestra nombre del jugador, día, bajas, muertes y perfil activo al r
 ## 7. Libro, avances y cobro
 
 - Tres marcadores laterales sobre el libro actual. Verde para Bestiario, dorado para Logros y rojo para Estadísticas.
-- En Logros, mostrar total sobre 43, progreso por categoría, secretos ocultos y cantidad de premios pendientes. Cada ficha incluye requisito, avance, dificultad y premio. Integrar una pestaña propia en los avances de Minecraft.
+- En Logros, mostrar el total según los objetivos habilitados, progreso por categoría, secretos ocultos y cantidad de premios pendientes. Cada ficha incluye requisito, avance, dificultad y premio. Integrar una pestaña propia en los avances de Minecraft.
 - En Estadísticas, resumir bajas, muertes, variante más derrotada, encuentros y trofeos obtenidos. Mantener el detalle individual en cada ficha.
 - Clasificar como avance los objetivos sencillos, desafío los de habilidad y legendario los hitos mayores. Usar principalmente niveles en los sencillos, niveles y objetos vanilla en los intermedios, y coleccionables exclusivos en los especiales.
 - Cobro manual por defecto. El servidor valida el logro y entrega niveles completos conservando la fracción de barra. Si falta espacio, dejar todo el premio pendiente. Impedir el doble cobro al repetir clic, reconectar, morir o cambiar de libro.

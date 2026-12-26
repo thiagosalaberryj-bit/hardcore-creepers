@@ -12,6 +12,8 @@ public final class StormRules {
         return 1 + (initial - 1) * Math.clamp(remaining, 0, span) / span;
     }
 
+    static float strikeFloor(int phase) { return phase<=2 ? 4f : 6f; }
+
     static int lock(boolean practice) { return practice ? 30 : 12; }
 
     static int impactAge(int phase,boolean practice) { return lock(practice)+warning(phase); }

@@ -86,19 +86,7 @@ final class StormChain {
             arc(level,route.get(i-1),to);
             if(to.hurt(level.damageSources().indirectMagic(p,p),damage)) hits++;
         }
-        if (hits>=3 && history.getInt("learned_storm")>0 && !history.getBoolean("chainMaster")) {
-            history.putBoolean("chainMaster",true);
-            p.giveExperienceLevels(6);
-            var lapis=new net.minecraft.world.item.ItemStack(Items.LAPIS_LAZULI,24);
-            if (!p.getInventory().add(lapis)) p.drop(lapis,false);
-            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("hc5core.events.chainMaster"));
-            goal(p,"three_targets");
-        }
-    }
-
-    static void goal(ServerPlayer p,String path) {
-        var goal=p.server.getAdvancements().get(ResourceLocation.parse("hc5core:events/"+path));
-        if (goal!=null) p.getAdvancements().award(goal,"done");
+        if (hits >= 3) EventGoal.CHAIN.mastery(p);
     }
 
     static void arc(ServerLevel level,LivingEntity from,LivingEntity to) {

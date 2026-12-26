@@ -39,6 +39,7 @@ final class WorldEvents extends SavedData {
     private static final Factory<WorldEvents> FACTORY = new Factory<>(
         () -> new WorldEvents(new CompoundTag()), (tag, registries) -> new WorldEvents(tag.getCompound("calendar")));
     final CompoundTag data;
+    final HorizonField horizon = new HorizonField();
     final EternalStorm storm = new EternalStorm();
     private final EventReinforcements reinforcements = new EventReinforcements();
     private final Map<ServerPlayer, Vec3> pulls = new HashMap<>();
@@ -81,8 +82,13 @@ final class WorldEvents extends SavedData {
     }
 
     static WorldEvent localAt(ServerLevel level, BlockPos pos) {
+        return localAt(level,pos,false);
+    }
+
+    private static WorldEvent localAt(ServerLevel level, BlockPos pos, boolean includeWarning) {
         var local = level.dimension() == Level.OVERWORLD ? get(level.getServer()).natural
-            .localAt(pos.getX(), pos.getY(), pos.getZ()) : null;
+            .localAt(pos.getX(), pos.getY(), pos.getZ(),includeWarning) : null;
+        if (local!=null && local.followsBiome() && !EventActivity.continues(local,level,pos)) return null;
         return local == WorldEvent.DEPTHS && !EventActivity.cave(level, pos) ? null : local;
     }
 
@@ -93,17 +99,38 @@ final class WorldEvents extends SavedData {
 
     static void register(IEventBus bus, VariantProfiles profiles) {
         StormChain.register(bus);
+        bus.addListener(HorizonField::hit);
+        bus.addListener(EventImpact::limitMitigation);
+        GravityMastery.register(bus);
         bus.addListener((net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent event) -> {
             var p = event.getEntity();
-            if (p.serverLevel()==p.server.overworld()
-                && get(p.server).natural.blocksSleep(p.getBlockX(), p.getBlockY(), p.getBlockZ()))
+            var clock=get(p.server).natural;
+            var eventType=clock.current();
+            if (p.serverLevel()==p.server.overworld() && eventType!=null
+                && (!eventType.followsBiome() || EventActivity.continues(eventType,p.serverLevel(),p.blockPosition()))
+                && clock.blocksSleep(p.getBlockX(), p.getBlockY(), p.getBlockZ()))
                 event.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
         });
         bus.addListener((ServerTickEvent.Post e) -> get(e.getServer()).applyPulls());
         bus.addListener((RegisterCommandsEvent event) -> commands(event, profiles));
         bus.addListener((MobSpawnEvent.PositionCheck event) -> {
-            if (event.getSpawnType() != MobSpawnType.NATURAL || !(event.getEntity() instanceof Creeper c)
-                || !(c.level() instanceof ServerLevel level) || localAt(level,c.blockPosition()) != WorldEvent.SAND) return;
+            var mob = event.getEntity();
+            if (event.getSpawnType() != MobSpawnType.NATURAL || !(mob.level() instanceof ServerLevel level)
+                || level.dimension() != Level.OVERWORLD || mob.getType().getCategory() != net.minecraft.world.entity.MobCategory.MONSTER) return;
+            var clock = get(level.getServer()).natural;
+            if (clock.current() == WorldEvent.HORIZON) {
+                if (!EventReinforcements.allowHorizonSpawn(level, mob, clock.combat() == WorldEvent.HORIZON,
+                        profiles.events.forEvent(WorldEvent.HORIZON)))
+                    event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+                return;
+            }
+            var local=localAt(level,mob.blockPosition());
+            if (local==null) return;
+            if (!EventReinforcements.allowRegionalSpawn(level,mob,local)) {
+                event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+                return;
+            }
+            if (!(mob instanceof Creeper c) || local!=WorldEvent.SAND) return;
             // Do not leave a vanilla creeper behind where neither storm variant is allowed or fits.
             var source=c.createCommandSourceStack();
             var odds=profiles.localChances(source,Progression.day(level.getScoreboard()),SpawnWeights.Context.at(source),false);
@@ -150,6 +177,7 @@ final class WorldEvents extends SavedData {
         var state = get(server);
         state.sand.gusts(server.overworld(), state.natural);
         state.storm.tick(server.overworld(), state.natural);
+        state.horizon.tick(server.overworld(), state.natural);
         if (server.getTickCount() % 20 != 0) return;
         if (state.lab != null) {
             var result = state.lab.step(window(server, profiles), testPlayers(server));
@@ -180,15 +208,35 @@ final class WorldEvents extends SavedData {
             if (visitor != null && (state.natural.current() != WorldEvent.DEPTHS ||
                 EventActivity.cave(p.serverLevel(), p.blockPosition()))) visitors.add(visitor);
         }
+        var active=state.natural.current();
+        if (active!=null && active.followsBiome()) {
+            visitors.removeIf(v -> !EventActivity.continues(active,server.overworld(),new BlockPos(v.x(),v.y(),v.z())));
+            state.natural.followBiome(visitors);
+        }
         send(server, state.natural.step(window(server, profiles), visitors), false);
+        state.horizonSky(server);
         state.localWeather(server);
         state.reinforcements.tick(server, state.natural, profiles, visitors);
         state.setDirty();
     }
 
+    private boolean showingHorizon;
+
+    private void horizonSky(MinecraftServer server) {
+        int phase = natural.horizonPhase();
+        if (phase == 0 && !showingHorizon) return;
+        showingHorizon = phase != 0;
+        int left = natural.horizonPhaseRemaining();
+        int length = natural.horizonPhaseLength();
+        horizon.step(server.overworld(), natural, phase, length - left, length);
+        for (var p : server.overworld().players())
+            Wind.signal(p, Wind.HORIZON, phase, new Vec3(left, length, natural.remaining()));
+    }
+
     private final Map<UUID, WorldEvent> audience = new HashMap<>();
 
     private static void weather(ServerPlayer p, WorldEvent e, int remaining) {
+        if (remaining==0) Wind.regionalScore(p,e,-1,0);
         if (e == WorldEvent.FOREST) Wind.forest(p, remaining);
         else if (e == WorldEvent.MIST) Wind.mist(p, remaining);
         else if (e == WorldEvent.DEPTHS) Wind.signal(p, Wind.DEPTHS, remaining, Vec3.ZERO);
@@ -197,6 +245,7 @@ final class WorldEvents extends SavedData {
     }
 
     void stopLocal(MinecraftServer server) {
+        if (showingHorizon && natural.current() == null) horizonSky(server);
         sand.stop();
         audience.forEach((id, e) -> {
             var p = server.getPlayerList().getPlayer(id);
@@ -212,10 +261,11 @@ final class WorldEvents extends SavedData {
             return;
         }
         for (var p : server.getPlayerList().getPlayers()) {
-            var local = p.isAlive() ? localAt(p.serverLevel(), p.blockPosition()) : null;
+            var local = p.isAlive() ? localAt(p.serverLevel(), p.blockPosition(),true) : null;
             if (local != null) {
                 audience.put(p.getUUID(), local);
-                weather(p,local,natural.remaining());
+                Wind.regionalScore(p,local,natural.regionalOffset(),natural.serial());
+                if (data.getCompound("episode").getInt("elapsed")>=0) weather(p,local,natural.remaining());
             } else {
                 var old = audience.remove(p.getUUID());
                 if (old == null) continue;
@@ -236,9 +286,15 @@ final class WorldEvents extends SavedData {
             var action = result.winners().contains(p.getUUID()) ? "won" : result.phase();
             var message = text(action, text(result.event().id()));
             p.sendSystemMessage(test ? text("test", message) : message);
+            if (!test && action.equals("won")) EventGoal.sync(p, BestiaryGoals.settings());
             if (!test && action.equals("start")) p.sendSystemMessage(text("painting"));
+            if (!test && result.event() == WorldEvent.HORIZON) {
+                if (action.equals("warning")) p.sendSystemMessage(text("horizonTip"));
+                if (action.equals("won")) {
+                    p.sendSystemMessage(text("horizonWon"));
+                }
+            }
             if (!test && result.event()==WorldEvent.STORM && action.equals("won")) {
-                StormChain.goal(p,"storm");
                 p.sendSystemMessage(text("stormWon"));
             }
             if (!test && result.event() == WorldEvent.DEPTHS) {

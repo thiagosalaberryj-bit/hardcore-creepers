@@ -55,7 +55,7 @@ public final class SoulThread {
         final String dimension;
         final ListTag points;
         final HashMap<Long,Integer> index = new HashMap<>();
-        boolean guide, full, blocked;
+        boolean guide, full, blocked, returning;
         double length;
         BlockPos last;
 
@@ -67,6 +67,11 @@ public final class SoulThread {
                 index.put(at.asLong(),i);
                 if (i>0) length+=Math.sqrt(point(i-1).distSqr(at));
             }
+        }
+
+        void toggleGuide() {
+            guide = !guide;
+            returning = guide && length >= 256 && !full;
         }
 
         BlockPos point(int i) { return BlockPos.of(((LongTag)points.get(i)).getAsLong()); }
@@ -149,13 +154,18 @@ public final class SoulThread {
             tell(p,path.guide?"guide":"record",Math.max(0,max-(int)Math.ceil(path.length)));
             return;
         } else if (command==TOGGLE) {
-            path.guide=!path.guide;
+            path.toggleGuide();
+            if (path.returning && !EventGoal.learned(p, WorldEvent.DEPTHS)) path.returning = false;
             if (!path.guide) Wind.signal(p,Wind.THREAD,-1,Vec3.ZERO);
             tell(p,path.guide?"guide":"record",Math.max(0,max-(int)Math.ceil(path.length)));
             return;
         }
         path.last=at;
         active.put(p,path);
+    }
+
+    static void teleport(net.neoforged.neoforge.event.entity.EntityTeleportEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && active.containsKey(p)) active.get(p).returning = false;
     }
 
     static void tick(PlayerTickEvent.Post e) {
@@ -166,6 +176,8 @@ public final class SoulThread {
         var at=p.blockPosition();
         if (rank==0 || !p.isAlive() || p.isSpectator() || !p.level().dimension().location().toString().equals(path.dimension)
             || path.last.distSqr(at)>16) { stop(p,"paused"); return; }
+        if (p.isPassenger() || p.isFallFlying() || p.getAbilities().flying || !BestiaryGoals.eligible(p))
+            path.returning = false;
         if (!at.equals(path.last)) {
             path.last=at;
             double before=path.length;
@@ -173,7 +185,11 @@ public final class SoulThread {
             boolean wasFull=path.full;
             if (path.record(at,max)) {
                 WorldEvents.get(p.server).setDirty();
-                if (path.points.size()==1 && before>0) { stop(p,"arrived"); return; }
+                if (path.points.size()==1 && before>0) {
+                    if (path.returning) EventGoal.RETURN.mastery(p);
+                    stop(p,"arrived");
+                    return;
+                }
                 if (wasFull || before<max*.80 && path.length>=max*.80 || before<max*.95 && path.length>=max*.95)
                     tell(p,"left",Math.max(0,max-(int)Math.ceil(path.length)));
             } else if (!wasFull) tell(p,"full",path.end().getX(),path.end().getY(),path.end().getZ());

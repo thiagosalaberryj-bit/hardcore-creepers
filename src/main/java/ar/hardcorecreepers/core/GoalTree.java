@@ -27,7 +27,7 @@ public final class GoalTree {
 
     public static Collection<AdvancementHolder> display(ServerPlayer player, Set<AdvancementHolder> visible,
                                                         Collection<AdvancementHolder> added) {
-        if (added.stream().noneMatch(h -> IDS.containsKey(h.id()))) return added;
+        if (added.stream().noneMatch(h -> IDS.containsKey(h.id()) || eventTab(h))) return added;
         var known = new ResourceLocation[GoalSettings.COUNT + 1];
         for (var h : visible) {
             Integer id = IDS.get(h.id());
@@ -35,11 +35,38 @@ public final class GoalTree {
         }
         var result = new ArrayList<AdvancementHolder>(added.size());
         for (var h : added) {
+            if (eventTab(h) && h.value().display().isPresent()) {
+                result.add(phenomenon(h));
+                continue;
+            }
             Integer id = IDS.get(h.id());
             result.add(id == null || known[id] == null || h.value().display().isEmpty()
                 ? h : present(player, h, id, known));
         }
         return result;
+    }
+
+    private static boolean eventTab(AdvancementHolder h) {
+        return h.id().getNamespace().equals("hc5core") && h.id().getPath().startsWith("events/");
+    }
+
+    // Keep the mastery beside its source and reserve the bottom row for earned secrets.
+    private static AdvancementHolder phenomenon(AdvancementHolder h) {
+        var goal = EventGoal.find(h.id());
+        if (goal == null && !h.id().getPath().equals("events/root")) return h;
+        var a = h.value();
+        var original = a.display().orElseThrow();
+        var info = new DisplayInfo(original.getIcon(), original.getTitle(), original.getDescription(),
+            original.getBackground(), original.getType(), original.shouldShowToast(),
+            original.shouldAnnounceChat(), original.isHidden());
+        var parent = a.parent();
+        if (goal == null) info.setLocation(0, 3);
+        else if (goal.secret()) {
+            info.setLocation(1.25f * (goal.id - 57), 7);
+            parent = Optional.of(ResourceLocation.parse("hc5core:events/root"));
+        } else info.setLocation(goal.victory() ? 1.25f : 2.5f, goal.event.ordinal());
+        return new AdvancementHolder(h.id(), new Advancement(parent, Optional.of(info),
+            a.rewards(), a.criteria(), a.requirements(), a.sendsTelemetryEvent()));
     }
 
     private static AdvancementHolder present(ServerPlayer player, AdvancementHolder h, int id, ResourceLocation[] known) {

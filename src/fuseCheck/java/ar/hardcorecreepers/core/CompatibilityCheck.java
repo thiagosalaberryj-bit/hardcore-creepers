@@ -20,6 +20,13 @@ public final class CompatibilityCheck {
         check(hall.depth(new Vec3(0, 0, tunnel), 1) > 0 && hall.depth(new Vec3(0, 0, tunnel + 1), 1) == 0, "tunnel gas");
         check(hall.depth(new Vec3(0, 0, tunnel), .75f) == 0, "front has not arrived");
         check(hall.depth(new Vec3(3, 0, 0), 1) == 0, "sealed wall");
+        var edge = new Vec3(0, 0, open);
+        for (var view : java.util.List.of(new Vec3(0, 2, open + 4), new Vec3(0, 2, open - 4),
+                new Vec3(4, 2, open), new Vec3(-4, 2, open), new Vec3(0, 6, open)))
+            check(field.obscurity(view, edge, 1) >= .75f, "gas follows player across camera angles");
+        check(field.obscurity(new Vec3(0, 7, 0), Vec3.ZERO, 1) == 1
+            && field.obscurity(edge, edge, .75f) == 0
+            && hall.obscurity(new Vec3(3, 2, 0), new Vec3(3, 0, 0), 1) == 0, "gas core, front and walls");
         var exit = new CloudSpread(BlockPos.ZERO, range, (x, y, z) -> y < 0
             || (Math.abs(x) == 2 && z < tunnel / 2));
         int reach = tunnel / 2 + open / 2;
@@ -95,6 +102,11 @@ public final class CompatibilityCheck {
         String menu = "eventPresentation.";
         client.set(menu + "eventVolume", 50);
         client.set(menu + "storm.eventWarnings", 40);
+        client.set(menu + "horizon.eventAtmosphere", 75);
+        client.set(menu + "horizon.eventAmbience", 0);
+        client.set(menu + "storm.eventMusic", 25);
+        client.set(menu + "sand.eventMusic", 0);
+        client.set(menu + "forest.eventMusic", 80);
         client.set(menu + "storm.stormRain", 0);
         client.set(menu + "forest.eventAtmosphere", 25);
         client.set(menu + "depths.eventAmbience", 0);
@@ -107,9 +119,22 @@ public final class CompatibilityCheck {
         check(prefs.timers.get() && prefs.softerFlashes.get() && prefs.rain() == 0, "local event preferences");
         check(prefs.forest.atmosphere() == .25f && prefs.storm.atmosphere() == 1
             && prefs.visitors.particles() == 0, "visual settings isolated by event");
-        check(prefs.soundGain("storm.static") == .2f && prefs.soundGain("storm.roll") == .5f
+        check(prefs.soundGain("storm.static") == .2f && prefs.soundGain("storm.roll") == .2f
+            && prefs.soundGain("storm.distant") == .2f && prefs.soundGain("storm.tension") == .2f
+            && prefs.soundGain("storm.tempest") == .36f * .2f && prefs.soundGain("storm.ground") == .48f * .2f
             && prefs.soundGain("depths.hollow") == 0 && prefs.soundGain("event.sand.wind") == .5f,
             "ambient and warning channels");
+        check(prefs.horizon.atmosphere() == .75f && prefs.soundGain("event.horizon.drone") == 0
+            && prefs.soundGain("event.horizon.pulse") == .5f && prefs.soundGain("singularity.pulse") == 1,
+            "horizon ambience independent from phase cues and normal singularities");
+        check(prefs.soundGain("music.sand")==0 && prefs.soundGain("music.forest")==.4f
+            && prefs.soundGain("music.mist")==.5f && prefs.soundGain("music.visitors")==.5f
+            && prefs.soundGain("music.depths")==.5f, "independent regional music levels");
+        check(prefs.soundGain("music.horizon")==.5f && prefs.soundGain("music.horizon2")==.5f
+            && prefs.soundGain("music.horizon3")==.5f && prefs.soundGain("music.horizon4")==.5f
+            && prefs.soundGain("event.horizon.orbit")==0 && prefs.soundGain("event.horizon.well")==0
+            && prefs.soundGain("music.storm")==.125f && prefs.soundGain("music.storm6")==.125f,
+            "legendary music volumes independent of ambience");
         check(prefs.soundGain("storm.strike") == 1 && prefs.soundGain("flashbang.warning") == 1
             && BlastPreferences.darkFlash() && BlastPreferences.ringingVolume() == 0, "preserve unrelated audio");
         System.out.println("Client event preferences: TOML reload, graphics and audio isolation OK");

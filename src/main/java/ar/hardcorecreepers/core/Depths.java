@@ -50,5 +50,14 @@ public final class Depths {
         return true;
     }
 
+    static void killed(ServerPlayer player, Creeper ghost) {
+        var level = player.serverLevel();
+        // The outline is centered on the viewer, independent of the speed buff near the blast.
+        if (ghost.level() != level || !player.hasEffect(Flashbang.FLASHED) || player.distanceToSqr(ghost) > 256 || !player.hasLineOfSight(ghost)
+            || WorldEvents.localAt(level, player.blockPosition()) != WorldEvent.DEPTHS
+            || WorldEvents.localAt(level, ghost.blockPosition()) != WorldEvent.DEPTHS) return;
+        WorldEvents.get(player.server).natural.markSecret(player.getUUID(), EventGoal.LIGHT);
+    }
+
     private Depths() {}
 }

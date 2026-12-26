@@ -16,17 +16,140 @@ final class EventCalendarCheck {
 
     static void run() throws IOException {
         configuration();
+        paintings();
+        eventGoals();
+        eventGoalIndex();
         activity();
         selection();
         persistence();
         interruptions();
         forced();
         sandstorm();
+        roaming();
         toxicMist();
         visitors();
         depths();
         globalCombat();
         System.out.println("Event engine: NBT reload, two participants, single winner, 9 isolated scenarios OK");
+    }
+
+    private static void paintings() throws IOException {
+        long now = 34567;
+        var h = new CompoundTag();
+        check(!EventBook.canWithdraw(h, FOREST, now, true), "no replacement before encounter");
+        EventCalendar.section(h, "encounters").putInt("forest", 2);
+        check(!EventBook.canWithdraw(h, FOREST, now, true), "use earned copies first");
+        EventBook.withdrawn(h, FOREST, now, false);
+        check(EventBook.canWithdraw(h, FOREST, now, false), "no wait between earned copies");
+        EventBook.withdrawn(h, FOREST, now + 10, false);
+        h = reload(h);
+        now += 10;
+        check(EventBook.pictureDays(h, FOREST, now) == 7 && EventBook.pictureDays(h, FOREST, now+24000) == 6,
+            "cooldown starts at last successful withdrawal");
+        check(!EventBook.canWithdraw(h, FOREST, now + WorldDays.WEEK - 1, true), "one tick early");
+        now += WorldDays.WEEK;
+        check(EventBook.canWithdraw(h, FOREST, now, true), "week elapsed");
+        EventBook.withdrawn(h, FOREST, now, true);
+        check(!EventBook.canWithdraw(h, FOREST, now, true) && h.getInt("pictures_forest") == 2,
+            "replacement resets timer without borrowing a future encounter");
+        h.getCompound("encounters").putInt("forest", 3);
+        check(EventBook.canWithdraw(h, FOREST, now, false), "new encounter during cooldown");
+        h.getCompound("encounters").putInt("storm", 1);
+        h.putInt("pictures_storm", 1);
+        check(EventBook.canWithdraw(h, STORM, now, true), "legacy copy and independent timers");
+    }
+
+    private static void eventGoalIndex() throws IOException {
+        var profiles = new VariantProfiles();
+        var config = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        config.set("events.worldEvents", true);
+        net.neoforged.fml.config.InMemoryConfig.load(profiles.spec, config);
+        var history = new CompoundTag();
+        var book = new CompoundTag();
+        EventGoal.append(history, profiles, book);
+        int mask = book.getInt("eventMask");
+        check(Arrays.equals(EventGoal.bookIds(mask, false).toArray(), new int[]{44,45,46,47,48,49,50,53,54,55}),
+            "seven victories and three mastery goals in the book");
+        check(Arrays.equals(EventGoal.bookIds(mask, true).toArray(), new int[]{58,59})
+            && !book.contains("58") && !book.contains("59"), "locked secrets only expose their slots");
+        for (var goal : EventGoal.values()) {
+            if (goal.victory()) EventCalendar.section(history, "wins").putInt(goal.event.id(), 1);
+            else goal.record(history, 27);
+        }
+        history.putBoolean("claimed_storm", true);
+        history.putBoolean("paid_return", true);
+        history.putBoolean("paid_vortex", true);
+        book = new CompoundTag();
+        book.putInt("completed", 43);
+        book.putInt("pending", 1);
+        EventGoal.append(reload(history), profiles, book);
+        check(book.getInt("completed") == 55 && book.getInt("pending") == 10, "combined bestiary counts");
+        for (var goal : EventGoal.values()) {
+            var entry = book.getCompound(Integer.toString(goal.id));
+            check(entry.contains("day") && entry.getInt("progress") == 1
+                && entry.getBoolean("paid") == Set.of(49,54,58).contains(goal.id), "journal entry " + goal.id);
+        }
+    }
+
+    private static void eventGoals() throws IOException {
+        var goals = new HashSet<Integer>();
+        var profiles = new VariantProfiles();
+        var config = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        config.set("events.worldEvents", true);
+        config.set("events.mist", false);
+        net.neoforged.fml.config.InMemoryConfig.load(profiles.spec, config);
+        check(!EventGoal.available(profiles).contains(MIST), "disabled phenomenon");
+        var book = new CompoundTag();
+        EventGoal.append(new CompoundTag(), profiles, book);
+        check(!book.contains("46") && EventGoal.bookIds(book.getInt("eventMask"), false).count() == 9,
+            "disabled phenomenon omitted from the book");
+        for (var goal : EventGoal.values()) {
+            check(goals.add(goal.id) && EventGoal.find(goal.id) == goal, "unique event goal");
+            String path = "/data/hc5core/advancement/events/" + goal.path + ".json";
+            try (var in = EventCalendarCheck.class.getResourceAsStream(path)) {
+                check(in != null, path);
+                var json = com.google.gson.JsonParser.parseReader(new InputStreamReader(in,
+                    java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                var display = json.getAsJsonObject("display");
+                check(display.get("hidden").getAsBoolean() == goal.secret(), "secret visibility");
+                var icon = display.getAsJsonObject("icon");
+                check(icon.get("id").getAsString().equals("hc5core:bestiary")
+                    && icon.getAsJsonObject("components").get("minecraft:custom_model_data").getAsInt() == goal.id,
+                    "event advancement must use its bestiary sprite: " + goal.path);
+                check(json.get("parent").getAsString().equals("hc5core:events/" +
+                    (goal.victory() ? "root" : goal.event.id())), "parallel victories, related powers");
+                check(!json.has("rewards"), "no second vanilla reward");
+            }
+            var h = new CompoundTag();
+            EventBook.award(h, goal.event);
+            check(goal.day(h) == 0, "test equipment alone is not a win");
+            if (goal.victory()) {
+                EventCalendar.section(h, "wins").putInt(goal.event.id(), 2);
+                EventCalendar.section(h, "firstWin").putInt(goal.event.id(), 27);
+                check(goal.entry(h, profiles).getInt("lapis") == (goal.event.legendary() ? 16 : 8), "victory cost");
+            } else {
+                goal.record(h, 27);
+                goal.record(h, 29);
+            }
+            check(goal.day(h) == 27 && !goal.paid(h), "keep first completion");
+            h.putBoolean(goal.victory() ? "claimed_" + goal.event.id() : "paid_" + goal.path, true);
+            check(goal.entry(reload(h), profiles).getBoolean("paid"), "one claim across pages after reload");
+        }
+        check(goals.equals(Set.of(44,45,46,47,48,49,50,53,54,55,58,59)), "seven events only");
+        var h = new CompoundTag();
+        h.putBoolean("chainMaster", true);
+        check(EventGoal.CHAIN.paid(h) && EventGoal.CHAIN.day(h) > 0, "old automatic chain payout");
+        var path = new SoulThread.Path("overworld", new net.minecraft.nbt.ListTag());
+        for (int i = 0; i <= 255; i++) path.record(new net.minecraft.core.BlockPos(i, 60, 0), 2048);
+        path.toggleGuide();
+        check(!path.returning, "short route");
+        path.toggleGuide();
+        path.record(new net.minecraft.core.BlockPos(256,60,0),2048);
+        path.toggleGuide();
+        check(path.returning, "256 blocks with guide");
+        path.toggleGuide();
+        check(!path.returning, "guide switched off");
+        System.out.println("Event achievements: 12 entries, legacy rewards, secrets, routes and painting cooldowns OK");
     }
 
     private static void configuration() throws IOException {
@@ -71,6 +194,9 @@ final class EventCalendarCheck {
             check(options.price(0, 0).xp() == (e.legendary() ? 8 : e.global() ? 10 : 5), "base cost " + e);
             check(options.reward().xp() == (e.legendary() ? 6 : e.global() ? 8 : 3), "bonus " + e);
         }
+        var horizon = settings.forEvent(HORIZON);
+        check(horizon.maxDepth.get()==20 && horizon.ordinaryLimit.get()==10 && horizon.slots(0,1,0)==8,
+            "Horizon surface, monster and wave budgets");
         var forest = settings.forEvent(FOREST);
         check(forest.price(1, 1).xp() == 19 && forest.reward().lapis() == 0 && forest.blastDamage.get() == .75,
             "independent prices, rewards and damage");
@@ -124,6 +250,8 @@ final class EventCalendarCheck {
         for (int t=0;t<=195;t++) {
             clock.step(new Window(18,409000L+20L*t,true,false,EnumSet.of(DEPTHS)),people);
             if (t==60) {
+                clock.markSecret(A, EventGoal.LIGHT);
+                clock.markSecret(B, EventGoal.LIGHT);
                 clock.died(B);
                 clock=new EventCalendar(reload(data),new Random(4),false);
             }
@@ -131,6 +259,8 @@ final class EventCalendarCheck {
         }
         check(clock.player(A).getInt("learned_depths")==1 && !clock.player(B).contains("learned_depths"),
             "only the survivor receives Soul Thread");
+        check(EventGoal.LIGHT.day(clock.player(A)) == 18 && EventGoal.LIGHT.day(clock.player(B)) == 0,
+            "ghost secret persists through reload only for survivor");
         for (var id : List.of(A,B)) {
             var history=clock.player(id);
             check(EventBook.pictures(history,DEPTHS)==1,"one landscape per witness including deaths");
@@ -166,6 +296,7 @@ final class EventCalendarCheck {
         for (int i=0; i<500; i++) {
             episode.putInt("elapsed", i);
             check(clock.stormPhase() == 1+i/100, "five equal storm phases");
+            check(StormRules.strikeFloor(clock.stormPhase())==(i<200?4:6),"storm armor floor");
             check(clock.stormPhaseRemaining()==100-i%100, "phase countdown");
         }
         check(new EventCalendar(reload(data), new Random(3), true).combat() == null, "test is harmless");
@@ -181,7 +312,8 @@ final class EventCalendarCheck {
         for (int i=0; i<=100; i++) {
             double t = i/100.0;
             int r = GlobalCombat.radius(HORIZON,16,t);
-            check(r == 16 + (int)Math.floor(16*t) && r<=32, "growing horizon");
+            check(r == 16 + (int)Math.floor(8*t) && r<=24, "growing horizon");
+            check(GlobalCombat.radius(HORIZON,40,t)==24, "cap above configured base");
             check(GlobalCombat.pullFactor(HORIZON, r, r, t) > GlobalCombat.pullFactor(HORIZON, 2, r, t), "faster at rim");
             check(GlobalCombat.radius(COLLAPSE,16,t)==24 && GlobalCombat.radius(null,16,t)==16, "distinct fields");
         }
@@ -245,6 +377,25 @@ final class EventCalendarCheck {
             "only the survivor learns Toxic Trail");
     }
 
+    private static void roaming() throws IOException {
+        var data=ready();
+        var clock=new EventCalendar(data,new Random(7),false);
+        clock.step(morning(0),BOTH);
+        for(int t=1;t<=120;t++) {
+            List<Visitor> group=t>60 && t<90 || t>90 ? List.of()
+                : List.of(new Visitor(A,10*t,60,0,FOREST),new Visitor(B,9000,60,0,null));
+            clock.followBiome(group);
+            clock.step(morning(t),group);
+            if(t==60) {
+                check(clock.localAt(600,60,0)==FOREST && clock.localAt(0,60,0)==null,"moving zone");
+                check(!clock.participating(B),"no distant join");
+                clock=new EventCalendar(reload(data),new Random(7),false);
+            }
+            if(t==90) check(clock.localAt(900,60,0)==FOREST,"return after 29 s");
+            check((clock.current()==FOREST)==(t<120),"30 s biome grace "+t);
+        }
+    }
+
     private static void sandstorm() throws IOException {
         var data = ready();
         var clock = new EventCalendar(data, new Random(4), false);
@@ -252,8 +403,12 @@ final class EventCalendarCheck {
         for (int t=0; t<=195; t++) {
             var window = new Window(11, 240000L + 20L*t, true, false, EnumSet.of(SAND));
             clock.step(window, visitors);
+            if (t<195) check(clock.regionalOffset()==t,"regional score alignment after reload "+t);
             if (t==14 || t==195) check(clock.sandReinforcement(true,true)==null, "no off-event reinforcement");
             if (t==15) {
+                clock.markSecret(A, EventGoal.VORTEX);
+                clock.markSecret(B, EventGoal.VORTEX);
+                check(EventGoal.VORTEX.day(clock.player(A)) == 0, "wait for victory");
                 check("kamikaze".equals(clock.sandReinforcement(true,true)), "Kamikaze leads");
                 check("demoledor".equals(clock.sandReinforcement(false,true)), "respect local veto");
                 check(clock.sandReinforcement(false,false)==null, "no other variant substitutes");
@@ -274,6 +429,8 @@ final class EventCalendarCheck {
         }
         check(clock.player(A).getInt("learned_sand")==1 && clock.player(B).getInt("learned_sand")==0,
             "only the survivor learns Vendaval once");
+        check(EventGoal.VORTEX.day(clock.player(A)) == 11 && EventGoal.VORTEX.day(clock.player(B)) == 0,
+            "vortex belongs to the winning player");
     }
 
     private static void check(boolean ok, String label) {
@@ -367,12 +524,80 @@ final class EventCalendarCheck {
             var notice=clock.step(new Window(24,552000+20L*second,true,false,EnumSet.of(STORM)),BOTH);
             if(second<15) check(clock.combat()==null,"no storm during warning");
             if(second==15) check(clock.stormPhase()==1 && clock.remaining()==584,"storm starts after 15 s");
+            if(second<599) {
+                int segment=second<15 ? 0 : 1+(second-15)/117;
+                int start=segment==0 ? 0 : 15+117*(segment-1);
+                check(clock.stormPhase()==segment && clock.stormPhaseElapsed()==second-start,"storm music sync "+second);
+            }
             if(second==310) clock.died(B);
             if(second==599) check(notice!=null && notice.winners().equals(Set.of(A)),"storm ends before dusk");
         }
         check(clock.player(A).getInt("learned_storm")==1 && clock.player(B).getInt("learned_storm")==0,
             "only surviving participants learn Storm Chain");
         check(clock.combat()==null && clock.stormPhase()==0,"no lingering storm");
+        long dusk = 26*24000L + 12000;
+        var horizonNight = new Window(27, dusk, true, false, EnumSet.of(HORIZON));
+        check(HorizonTimeline.TRAVEL_TICKS==40 && HorizonTimeline.WARNING==100,"independent travel and suction");
+        check(!HorizonTimeline.crush(19) && HorizonTimeline.crush(20) && !HorizonTimeline.crush(21)
+            && HorizonTimeline.crush(35),"core grace and damage cadence");
+        var longLift=new HorizonTimeline.Lift(70,2.35,HorizonTimeline.hold(2,180,135));
+        check(longLift.duration()==188 && longLift.y(0)==70 && longLift.y(188)==70,"lift and return");
+        for (int i=14;i<174;i++)
+            check(Math.abs(longLift.y(i)-72.35)<.19,"eight seconds suspended at tick "+i);
+        check(HorizonTimeline.hold(2,180,0)==40 && HorizonTimeline.hold(3,240,80)==50
+            && HorizonTimeline.hold(4,60,35)==60,"progressive holds");
+        check(HorizonTimeline.hold(2,120,90)==160,"custom phase timing preserves long hold");
+        var stateH = ready();
+        clock = new EventCalendar(stateH, lucky, false);
+        check(clock.step(horizonNight, BOTH).event() == HORIZON && clock.blocksSleep(900,0,0), "global sleep lock");
+        int waves = 0;
+        for (int second=1; second<=600; second++) {
+            var notice = clock.step(new Window(27, dusk + second*20, true, false, EnumSet.of(HORIZON)), BOTH);
+            if (second < 600) {
+                int length = second<120 ? 120 : second<300 ? 180 : second<540 ? 240 : 60;
+                int start = second<120 ? 0 : second<300 ? 120 : second<540 ? 300 : 540;
+                check(clock.horizonPhaseLength()==length && clock.horizonPhaseRemaining()==start+length-second,
+                    "score follows horizon phase after reload");
+                int phase=clock.horizonPhase();
+                check(HorizonTimeline.duration(phase)==length,"Horizon recording length");
+                int slot=HorizonTimeline.wellSlot(phase,length,second-start);
+                if (phase==1 || second-start+17>length) check(slot==0,"quiet edges");
+                if (second==140 || second==340 || second==420 || second==510 || second==542)
+                    check(slot==1,"well volley at "+second);
+                if (second==342 || second==544) check(slot==2,"flank portal");
+                if (second==344 || second==546) check(slot==3,"opposite flank");
+                for (int lead : new int[]{0,2}) {
+                    int cue=switch(second+lead) {
+                        case 120,165,255 -> 1;
+                        case 300,380,460 -> 2;
+                        case 540,560,575,585,590 -> 3;
+                        case 595 -> 4;
+                        default -> 0;
+                    };
+                    check(HorizonTimeline.pulse(phase,length,second-start+lead)==cue,
+                        "Horizon cue and anticipation at "+second);
+                }
+            }
+            if (second < 120) check(clock.combat()==null && clock.horizonPhase()==1, "two-minute omen");
+            if (second == 120) check(clock.combat()==HORIZON && clock.remaining()==480, "full night");
+            if (second == 1 || second == 120 || second == 300 || second == 540)
+                check(clock.horizonPhaseRemaining() == (second == 1 ? 119 : second == 120 ? 180 : second == 300 ? 240 : 60),
+                    "Horizon phase countdown");
+            if (second == 270) clock = new EventCalendar(stateH.copy(), lucky, false);
+            if (second == 300) check(clock.horizonPhase()==3, "midnight");
+            if (clock.horizonWave(0)) waves++;
+            check(!clock.horizonWave(0), "no replay");
+            if (second == 400) clock.died(B);
+            if (second == 600) check(notice.winners().equals(Set.of(A)), "dawn");
+        }
+        check(waves==3 && clock.horizonPhase()==0 && !clock.blocksSleep(0,0,0), "three waves and cleanup");
+        check(clock.player(A).getInt("learned_horizon")==1 && !clock.player(B).contains("learned_horizon"), "survival");
+        EventBook.award(clock.player(A), HORIZON);
+        check(clock.player(A).getInt("learned_horizon")==1, "one free enchantment");
+        clock = new EventCalendar(ready(), lucky, false);
+        clock.step(horizonNight, BOTH);
+        for (int second=1; second<=721; second++) clock.step(horizonNight,BOTH);
+        check(clock.current()==null && !clock.player(A).contains("learned_horizon"), "safety timeout");
         var cooling = ready();
         cooling.putInt("legendAfter", 31);
         clock = new EventCalendar(cooling, lucky, false);

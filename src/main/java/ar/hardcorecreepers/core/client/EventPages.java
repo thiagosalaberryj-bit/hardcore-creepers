@@ -55,7 +55,7 @@ final class EventPages {
     private static Component numeral(int n) { return Component.translatable("enchantment.level." + n); }
     private static Component str(Object value) { return Component.literal(value.toString()); }
     private static boolean seen(CompoundTag p) { return p.getInt("encounters") > 0; }
-    private static boolean pending(CompoundTag p) { return p.getBoolean("learned") && !p.getBoolean("claimed"); }
+    private static boolean pending(CompoundTag p) { return p.getInt("wins") > 0 && !p.getBoolean("claimed"); }
 
     void open(WorldEvent target) {
         fromGuide = target != null;
@@ -92,23 +92,32 @@ final class EventPages {
         if (!page.getBoolean("learned")) gear = false;
         if (gear) {
             equipment();
+            if (current == WorldEvent.HORIZON) {
+                boolean off = page.getBoolean("magnetOff");
+                screen.link(left, 176, span, t(off ? "magnetOn" : "magnetOff"), false,
+                    () -> Bestiary.eventAction(current, -4, revision, off ? 1 : 0));
+            }
             screen.link(right, 201, span, t("back"), false, this::back);
         } else {
             if (page.getInt("pictures") > 0 && page.getBoolean("room"))
                 screen.link(left, 176, span, t("painting", page.getInt("pictures")), false,
                     () -> Bestiary.eventAction(current, -2, revision, 0));
+            if (page.contains("pictureDays") && page.getInt("pictureDays") == 0
+                && !page.getBoolean("carryingPicture") && page.getBoolean("room"))
+                screen.link(left, 176, span, t("replacePainting"), false,
+                    () -> Bestiary.eventAction(current, -5, revision, 0));
             if (page.getBoolean("learned")) {
                 if (current == WorldEvent.DEPTHS)
                     screen.link(right, 137, span, t("route"), false, () -> ThreadGuide.menu(screen));
-                if (current==WorldEvent.STORM && page.getString("coreSite").isEmpty() && page.getBoolean("coreRoom")) {
+                if (current.legendary() && page.getString("coreSite").isEmpty() && page.getBoolean("coreRoom")) {
                     int edition=page.getInt("edition");
-                    screen.link(right,137,span,t(edition==0?"core":replaceCore?"invalidate":"replaceCore"),false,()->{
+                    screen.link(right,137,span,t(edition==0 ? current==WorldEvent.HORIZON ? "relic.horizon" : "core" : replaceCore?"invalidate":"replaceCore"),false,()->{
                         if(edition>0 && !replaceCore) { replaceCore=true; refresh.run(); return; }
                         replaceCore=false;
                         Bestiary.eventAction(current,-3,edition,0);
                     });
                 }
-                boolean claim = pending(page) && page.getBoolean("space");
+                boolean claim = pending(page) && page.getBoolean("claimAllowed") && page.getBoolean("space");
                 int width = Math.min(span / 2, font.width(tr("claim")) + 36);
                 if (claim) screen.claimButton(right, width, tr("claim"),
                     () -> Bestiary.eventAction(current, -1, revision, 0));
@@ -124,6 +133,7 @@ final class EventPages {
     }
 
     private Component status(CompoundTag p) {
+        if (p.getInt("horizonPhase") > 0) return Component.translatable("hc5core.events.horizonPhase"+p.getInt("horizonPhase"));
         return t(p.getBoolean("active") ? "active" : p.getInt("wins") > 0 ? "won" : seen(p) ? "seen" :
             p.getBoolean("ready") ? "ready" : "unknown");
     }
@@ -167,13 +177,14 @@ final class EventPages {
             var p = events.getCompound(e.id());
             var name = seen(p) ? title(e) : str("?????");
             boolean learned = p.getBoolean("learned");
-            var extra = learned ? tr(pending(p) ? "claim" : "paid") : seen(p) ? t("visited") : status(p);
+            var extra = learned && p.getInt("wins") > 0 ? tr(pending(p) ? "claim" : "paid") : seen(p) ? t("visited") : status(p);
             int color = p.getBoolean("active") || pending(p) ? RED : learned ? GREEN : seen(p) ? VIOLET : FADED;
             links.put(e, screen.eventLink(y, name, extra, color, links.size()%2 == 0,
-                learned ? p.getBoolean("claimed") : null, () -> select(e)));
+                learned && p.getInt("wins") > 0 ? p.getBoolean("claimed") : null, () -> select(e)));
             y += 14;
         }
         screen.link(left, 201, span, tr("guide"), false, guide);
+        screen.eventGoalsLink();
     }
 
     private void index(GuiGraphics g, int mx, int my) {
@@ -202,7 +213,6 @@ final class EventPages {
         screen.row(g, 150, "pending", rewards);
         screen.row(g, 165, "event.chronicler", won + "/" + order.size());
         screen.bar(g, 179, won, order.size(), won == order.size() ? 0xffbc8017 : GREEN);
-        center(g, t("choose"), right, 205, FADED);
     }
 
     private void line(GuiGraphics g, Component text, int x, int y, int w, int ink, boolean center) {
@@ -281,7 +291,12 @@ final class EventPages {
         } else {
             paragraph(g, t("desc." + current.id()), left, 134, 39, INK);
             g.fill(left, top+171, left+span, top+172, GOLD);
-            if (gear || page.getInt("pictures") == 0) paragraph(g, t("tip." + current.id()), left, 175, 20, GREEN);
+            int days = page.getInt("pictureDays");
+            if (gear) {
+                if (current != WorldEvent.HORIZON) paragraph(g, t("tip." + current.id()), left, 175, 20, GREEN);
+            } else if (days > 0) {
+                center(g, tr("replaceIn", tr(days == 1 ? "oneDay" : "days", days)), left, 181, FADED);
+            } else if (page.getBoolean("carryingPicture")) center(g, t("carryingPainting"), left, 181, FADED);
             else if (!page.getBoolean("room")) center(g, t("full"), left, 181, RED);
         }
         if (gear) {
@@ -323,7 +338,7 @@ final class EventPages {
         line(g, power().copy().append("  I–").append(numeral(current.global() && !current.legendary() ? 2 : 3)),
             right+18, 107, span-18, RED, false);
         paragraph(g, t("skill." + current.id()), right, 120, 20, INK);
-        if (current==WorldEvent.STORM) {
+        if (current.legendary()) {
             var site=page.getString("coreSite");
             if(!site.isEmpty()) line(g,str(site),right,143,span,FADED,false);
             else if(!page.getBoolean("coreRoom")) center(g,t("full"),right,143,RED);
@@ -332,11 +347,14 @@ final class EventPages {
             line(g, t("relic."+current.id()), right+19, 143, span-19, FADED, false);
         }
         g.fill(right, top+155, right+span, top+156, GOLD);
-        if (!pending(page)) {
+        if (page.getInt("wins") == 0) {
+            center(g, t("needWin"), right, 161, FADED);
+        } else if (!pending(page)) {
             var paid = tr("paid");
             rewardBadge(g, right+(span-font.width(paid))/2-8, top+160, true, false);
             screen.center(g, paid, right+span/2+7, top+161, GREEN);
-        } else if (!page.getBoolean("space")) center(g, t("full"), right, 161, RED);
+        } else if (!page.getBoolean("claimAllowed")) center(g, tr("pausedGoals"), right, 161, RED);
+        else if (!page.getBoolean("space")) center(g, t("full"), right, 161, RED);
         else center(g, t("bonus", page.getInt("bonusXp"), page.getInt("bonusLapis")), right, 161, GREEN);
     }
 
@@ -442,6 +460,7 @@ final class EventPages {
 
     private Component effect(int n) {
         return switch (current) {
+            case HORIZON -> t("gravity", n, 2+2*n);
             case SAND -> t("gale"+n);
             case FOREST -> t("stride", Stride.bonusPercent(n));
             case MIST -> t("trail", n+1);

@@ -1,0 +1,162 @@
+package ar.hardcorecreepers.core;
+
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.stream.IntStream;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import static ar.hardcorecreepers.core.WorldEvent.*;
+
+/** Stable journal numbers, including gaps reserved for Moon and Collapse. */
+public enum EventGoal {
+    SAND_WIN(44, SAND, "sand"),
+    FOREST_WIN(45, FOREST, "forest"),
+    MIST_WIN(46, MIST, "mist"),
+    VISITORS_WIN(47, VISITORS, "visitors"),
+    DEPTHS_WIN(48, DEPTHS, "depths"),
+    STORM_WIN(49, STORM, "storm"),
+    HORIZON_WIN(50, HORIZON, "horizon"),
+    AIR_SHOT(53, SAND, "air_shot"),
+    RETURN(54, DEPTHS, "return"),
+    CHAIN(55, STORM, "three_targets"),
+    VORTEX(58, SAND, "vortex"),
+    LIGHT(59, DEPTHS, "borrowed_light");
+
+    public final int id;
+    final WorldEvent event;
+    final String path;
+
+    EventGoal(int id, WorldEvent event, String path) {
+        this.id = id;
+        this.event = event;
+        this.path = path;
+    }
+
+    public static EventGoal find(int id) {
+        for (var goal : values()) if (goal.id == id) return goal;
+        return null;
+    }
+
+    static EventGoal find(ResourceLocation key) {
+        for (var goal : values()) if (key.getPath().equals("events/" + goal.path)) return goal;
+        return null;
+    }
+
+    boolean victory() { return id <= 50; }
+    public boolean secret() { return this == VORTEX || this == LIGHT; }
+    int bit() { return 1 << (id - 44); }
+
+    // Locked secrets still have a slot, even though their entry is absent from the snapshot.
+    public static IntStream bookIds(int mask, boolean secrets) {
+        return Arrays.stream(values()).filter(g -> (mask & g.bit()) != 0 && g.secret() == secrets)
+            .mapToInt(g -> g.id);
+    }
+
+    static EnumSet<WorldEvent> available(VariantProfiles profiles) {
+        return profiles.events.available(Integer.MAX_VALUE, profiles);
+    }
+
+    // Old victories and chain payouts already have a durable record. Never infer a win from lab gear.
+    int day(CompoundTag history) {
+        if (victory()) return history.getCompound("wins").getInt(event.id()) > 0
+            ? Math.max(1, history.getCompound("firstWin").getInt(event.id())) : 0;
+        int day = history.getCompound("eventGoals").getInt(path);
+        if (this == CHAIN && day == 0 && history.getBoolean("chainMaster"))
+            return Math.max(1, history.getCompound("firstWin").getInt("storm"));
+        return day;
+    }
+
+    boolean paid(CompoundTag history) {
+        if (victory()) return history.getBoolean("claimed_" + event.id());
+        return this == CHAIN && history.getBoolean("chainMaster") || history.getBoolean("paid_" + path);
+    }
+
+    void record(CompoundTag history, int day) {
+        if (day(history) == 0) EventCalendar.section(history, "eventGoals").putInt(path, Math.max(1, day));
+    }
+
+    static boolean learned(ServerPlayer p, WorldEvent e) {
+        return WorldEvents.get(p.server).natural.player(p.getUUID()).getInt("learned_" + e.id()) > 0;
+    }
+
+    void mastery(ServerPlayer player) {
+        if (!BestiaryGoals.eligible(player) || !learned(player, event)
+            || !available(BestiaryGoals.settings()).contains(event)) return;
+        var world = WorldEvents.get(player.server);
+        var history = world.natural.player(player.getUUID());
+        if (day(history) != 0) return;
+        record(history, 1 + (int)(player.server.overworld().getDayTime() / WorldDays.LENGTH));
+        world.setDirty();
+        sync(player, BestiaryGoals.settings());
+    }
+
+    private static void grant(ServerPlayer p, String path) {
+        var holder = p.server.getAdvancements().get(ResourceLocation.parse("hc5core:events/" + path));
+        if (holder != null && !p.getAdvancements().getOrStartProgress(holder).isDone())
+            p.getAdvancements().award(holder, "done");
+    }
+
+    static void sync(ServerPlayer p, VariantProfiles profiles) {
+        if (!BestiaryGoals.eligible(p)) return;
+        var history = WorldEvents.get(p.server).natural.player(p.getUUID());
+        var enabled = available(profiles);
+        boolean opened = profiles.events.enabled.get() && BestiaryGoals.ledger(p).contains("1")
+            && enabled.stream().anyMatch(e -> e != MOON && e != COLLAPSE);
+        if (opened) grant(p, "root");
+        for (var goal : values()) {
+            if (!enabled.contains(goal.event) || goal.day(history) == 0) continue;
+            if (!opened) grant(p, "root");
+            opened = true;
+            grant(p, goal.path);
+        }
+    }
+
+    CompoundTag entry(CompoundTag history, VariantProfiles profiles) {
+        var tag = new CompoundTag();
+        int day = day(history);
+        if (day > 0) tag.putInt("day", day);
+        tag.putInt("progress", day > 0 ? 1 : 0);
+        tag.putInt("target", 1);
+        tag.putBoolean("paid", paid(history));
+        if (victory()) {
+            var bonus = profiles.events.forEvent(event).reward();
+            tag.putInt("levels", bonus.xp());
+            tag.putInt("lapis", bonus.lapis());
+        } else {
+            tag.putInt("levels", this == CHAIN || this == VORTEX || this == LIGHT ? 6 : 4);
+            tag.putBoolean("items", profiles.goals.items.get());
+        }
+        return tag;
+    }
+
+    static void append(CompoundTag history, VariantProfiles profiles, CompoundTag result) {
+        var enabled = available(profiles);
+        int mask = 0;
+        for (var goal : values()) {
+            if (!enabled.contains(goal.event)) continue;
+            int day = goal.day(history);
+            if (!profiles.events.enabled.get() && day == 0) continue;
+            mask |= goal.bit();
+            if (goal.secret() && day == 0) continue;
+            var entry = goal.entry(history, profiles);
+            result.put(Integer.toString(goal.id), entry);
+            if (day == 0) continue;
+            result.putInt("completed", result.getInt("completed") + 1);
+            if (!goal.paid(history)) result.putInt("pending", result.getInt("pending") + 1);
+        }
+        result.putInt("eventMask", mask);
+    }
+
+    boolean claim(ServerPlayer p, VariantProfiles profiles) {
+        if (!available(profiles).contains(event)) return false;
+        var world = WorldEvents.get(p.server);
+        var history = world.natural.player(p.getUUID());
+        if (day(history) == 0 || paid(history)) return false;
+        if (victory()) return EventBook.claimVictory(p, profiles, event);
+        if (!GoalRewards.give(p, id, entry(history, profiles))) return false;
+        history.putBoolean("paid_" + path, true);
+        world.setDirty();
+        return true;
+    }
+}

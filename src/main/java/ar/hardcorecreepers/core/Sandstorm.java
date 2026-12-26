@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Only a live local episode changes the world. The operator's calendar simulator stays harmless. */
 final class Sandstorm {
-    private record Vortex(Vec3 pos, long expires, Set<UUID> crossed) {}
+    private record Vortex(UUID source, Vec3 pos, long expires, Set<UUID> crossed, Set<UUID> hit) {}
     private final List<Vortex> vortices = new java.util.ArrayList<>();
 
     static boolean active(ServerLevel level, BlockPos pos) {
@@ -29,7 +29,7 @@ final class Sandstorm {
         if (kind == Wind.TWISTER) {
             level.playSound(null,c.blockPosition(),EventSounds.BREEZE_WHIRL,SoundSource.HOSTILE,1.1f,.85f);
             var wind = WorldEvents.get(level.getServer()).sand;
-            wind.vortices.add(new Vortex(c.position(), level.getGameTime()+45, new HashSet<>()));
+            wind.vortices.add(new Vortex(c.getUUID(), c.position(), level.getGameTime()+45, new HashSet<>(), new HashSet<>()));
         }
     }
 
@@ -49,6 +49,22 @@ final class Sandstorm {
             var tangent = new Vec3(-d.z,0,d.x).normalize().scale(.18);
             p.push(tangent.x,0,tangent.z);
             p.hurtMarked = true;
+        }
+    }
+
+    void struck(Creeper c, UUID player) {
+        for (var v : vortices) if (v.source.equals(c.getUUID())) v.hit.add(player);
+    }
+
+    static void landed(ServerLevel level, Creeper c) {
+        var world = WorldEvents.get(level.getServer());
+        for (var v : world.sand.vortices) {
+            if (!v.source.equals(c.getUUID()) || v.expires <= level.getGameTime()) continue;
+            for (var p : level.players()) {
+                if (v.crossed.contains(p.getUUID()) && !v.hit.contains(p.getUUID()) && p.isAlive()
+                    && p.distanceToSqr(c) >= 4 && BestiaryGoals.eligible(p) && active(level, p.blockPosition()))
+                    world.natural.markSecret(p.getUUID(), EventGoal.VORTEX);
+            }
         }
     }
 

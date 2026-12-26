@@ -1,12 +1,12 @@
 # Hardcore Creepers 2.2.0 · The Unpredictable Update
 
-**Para retomar en otra sesión** · [Estado, decisiones y próximos pasos](CONTINUIDAD_2.2.0.md). El siguiente evento es La noche del horizonte.
+**Para retomar en otra sesión** · [Estado, decisiones y próximos pasos](CONTINUIDAD_2.2.0.md). La noche del horizonte está en prueba jugable.
 
 **Diseño en revisión** · Título provisional · Base publicada 2.1.0 · Rama de trabajo `codex/world-events` · Minecraft 1.21.1 · NeoForge
 
 El jugador debería poder reconocer un peligro por el entorno, aprender a sobrevivir y llevarse una habilidad inspirada en lo que acaba de superar. Se mantienen el creeper normal y las diez variantes especiales.
 
-**Estado real.** El calendario de fase 2 registra encuentros. La [fase 3](pruebas/2.2.0-fase-3.md) agrega las nueve fichas ilustradas, el historial y la aplicación de encantamientos desde el libro. La [fase 4](pruebas/2.2.0-fase-4.md) incluye Tormenta de arena con Vendaval, [Bosque de sombras con Zancada](pruebas/bosque-de-sombras.md), [Niebla tóxica con Estela tóxica](pruebas/niebla-toxica.md), [Visitantes con Velo espectral](pruebas/visitantes.md), [Oscuridad profunda con Hilo de almas](pruebas/oscuridad-profunda.md) y [La tormenta eterna con Cadena de tormenta](pruebas/tormenta-eterna.md). La noche del horizonte y El colapso incorporan combate en desarrollo. Quedan pendientes su ambientación completa, La luna rota, los tres encantamientos restantes y sus reliquias. Las simulaciones del calendario no habilitan premios.
+**Estado real.** El calendario de fase 2 registra encuentros. La [fase 3](pruebas/2.2.0-fase-3.md) agrega las nueve fichas ilustradas, el historial y la aplicación de encantamientos desde el libro. La [fase 4](pruebas/2.2.0-fase-4.md) incluye Tormenta de arena con Vendaval, [Bosque de sombras con Zancada](pruebas/bosque-de-sombras.md), [Niebla tóxica con Estela tóxica](pruebas/niebla-toxica.md), [Visitantes con Velo espectral](pruebas/visitantes.md), [Oscuridad profunda con Hilo de almas](pruebas/oscuridad-profunda.md) y [La tormenta eterna con Cadena de tormenta](pruebas/tormenta-eterna.md). [La noche del horizonte](pruebas/noche-del-horizonte.md) incorpora Dominio gravitatorio y la Singularidad contenida. Quedan pendientes La luna rota y completar El colapso, incluidos sus encantamientos y reliquias. Las simulaciones del calendario no habilitan premios.
 
 **Fase 1 implementada en desarrollo.** Avisos, probabilidad de estreno, contornos y árbol de avances. Consultar la [prueba local](pruebas/2.2.0-fase-1.md). El gas del Corruptor y el rastro del Cazador ya estaban en 2.1.0.
 
@@ -297,11 +297,13 @@ Cada tanda intenta colocar una marca bajo el jugador quieto o tres bloques por d
 
 **Condiciones.** Atardecer, Singularidad disponible desde hace tres días, día 27 con los valores originales. Ciclo de tiempo activo y al menos una persona en supervivencia. La noche dura hasta el amanecer y **no se puede saltear**.
 
-**Presagio y cielo.** Probar dos minutos de estrellas prematuras que se estiran hacia un punto oscuro. Las nubes giran, la luna desaparece y el cielo queda negro. Un agujero negro enorme con un centro negro y un disco de acreción violeta con motas lilas, como el efecto de Singularidad, crece hasta medianoche y se afina hasta el alba. Las antorchas, el terreno y la interfaz siguen siendo legibles. El núcleo del cielo indica el paso del tiempo y carece de atracción propia.
+**Presagio y cielo.** El aviso «Mirá el cielo» señala el sur. Los crujidos se alargan hasta que el cielo se rompe a los 13 segundos. Las nubes siguen visibles fuera de la grieta. Una banda tenue de polvo violeta atraviesa el cielo estrellado. El disco violeta crece hasta medianoche y se cierra al alba. En los cambios de fase, la música cede el lugar al pulso que eleva entidades a cielo abierto. Los pulsos elevan bloques del terreno y los devuelven a su posición original. Un techo evita la elevación.
+
+A los 3 min 30 s, hasta dos Singularidades visibles por participante pueden recibir un escudo orbital de 12 segundos. Reduce el daño un 45 % y una flecha lo rompe. Puede repetirse en la última oleada. A los 5 min 40 s, 7 min y 8 min 30 s, los pozos marcan su ubicación con una columna violeta durante cinco segundos. Atraen durante diez y sueltan al cerrarse. Un muro interrumpe el tirón.
 
 **Solo Singularidad** entre las nuevas apariciones gestionadas. Buscar una cantidad notoria sin sumar tirones inevitables. Probar oleadas al anochecer, a medianoche y antes del alba. Hasta cuatro intentos adicionales por grupo a 32–64 bloques, con un tope de ocho Singularidades vivas en 96 bloques. Si hay seis, solo caben dos. Ajustar a la geometría de la cueva y a los límites globales.
 
-**Horizonte creciente.** El círculo de cada Singularidad crece con su propia mecha desde el radio configurado hasta 32 bloques (16 → 24 → 32 con el perfil original). El rango de encendido se conserva. El tirón aumenta con el tiempo y es más rápido en el borde que junto al centro. La primera atracción da un pulso y el campo curva los proyectiles en movimiento. Se respeta la línea de visión y se aplica un único empuje por jugador y tick. El radio especial de esta noche es independiente del de El colapso.
+**Horizonte creciente.** El círculo de cada Singularidad crece con su propia mecha desde el radio configurado hasta 24 bloques (16 → 20 → 24 con el perfil original). El rango de encendido se conserva. El tirón aumenta con el tiempo y es más rápido en el borde que junto al centro. La primera atracción da un pulso y el campo curva los proyectiles en movimiento. Se respeta la línea de visión y se aplica un único empuje por jugador y tick. El radio especial de esta noche es independiente del de El colapso.
 
 **Decisión.** Buscar paredes sólidas que corten la atracción y conservar una ruta lateral. Ensayar por jugador y tick solo el tirón más fuerte con visión válida. Las otras mechas siguen su curso. Conservar el control de la cámara. Los sonidos de gravedad y el estado del libro permiten seguir la fase bajo tierra.
 
@@ -378,7 +380,7 @@ En Hardcore, la potencia explosiva de Singularidad pasa de 8 a 10 y, si absorbe 
 
 ### Cuadros de paisajes
 
-Cada vez que presenciás un fenómeno, el bestiario suma una copia de su paisaje, incluso si morís. Abrí **Fenómenos**, elegí la ficha y usá **Retirar cuadro**. El contador incluye los encuentros anteriores registrados en ese mundo. Si falta espacio, el cuadro queda pendiente. Colgalo en una pared con 4 × 2 bloques libres. Al descolgarlo en supervivencia conserva el dibujo. Los cuadros comunes ya no sortean estos paisajes. Foto de familia conserva su obtención exclusiva.
+Cada vez que presenciás un fenómeno, el bestiario suma una copia de su paisaje, incluso si morís. Abrí **Fenómenos**, elegí la ficha y usá **Retirar cuadro**. El contador incluye los encuentros anteriores registrados en ese mundo. Si falta espacio, el cuadro queda pendiente. Al agotar las copias, podés reponer ese paisaje cada 7 días del mundo desde el último retiro o reposición, siempre que no lo lleves encima. Cada nuevo encuentro suma una copia inmediata. Colgalo en una pared con 4 × 2 bloques libres. Al descolgarlo en supervivencia conserva el dibujo. Los cuadros comunes ya no sortean estos paisajes. Foto de familia conserva su obtención exclusiva.
 
 ### Avisos sin adelantar descubrimientos
 
@@ -458,7 +460,7 @@ El servidor guarda una edición vigente. Si la pieza sigue colocada, la ficha in
 
 ### Propuesta de progresión de 43 a 60 logros
 
-Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificadores, progreso y cobros. Proponer 17 nuevos, con números provisionales 44–60. Con todo habilitado habría 54 objetivos públicos y 6 secretos. Los 17 están en diseño. Los contadores de eventos presenciados, muertes y repeticiones quedan como estadísticas del diario.
+Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificadores, progreso y cobros. Proponer 17 nuevos, con números provisionales 44–60. Con todo habilitado habría 54 objetivos públicos y 6 secretos. Ya funcionan 44–50, 53–55 y 58–59. Quedan 51, 52, 56, 57 y 60. Los contadores de eventos presenciados, muertes y repeticiones quedan como estadísticas del diario.
 
 **Primera victoria · 44–52.** Sobrevivir una vez al fenómeno correspondiente según las reglas de participación. La recompensa principal ya es el conocimiento permanente y la primera aplicación I gratuita. Los últimos cuatro también entregan su reliquia. Vincular la ficha del evento y la de Logros al mismo registro para evitar un segundo cobro. La columna final es el premio adicional de una sola vez, expresado en niveles completos y unidades de lapislázuli.
 
@@ -487,11 +489,11 @@ Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificador
 
 **Certificado de Cronista del fin.** Reconocimiento de la colección completa, independiente de las cuatro reliquias y del diploma de maestría de variantes. Colgable, con pergamino oscuro, marco de cobre y un sello de luna partida. En el centro, el nombre del jugador y «Sobrevivió a todos los fenómenos de este mundo». Alrededor, los emblemas de los fenómenos superados en el orden de sus primeras victorias. Los cuatro últimos tipos usan detalles de color del fenómeno. Al interactuar, mostrar la firma, el día de la primera y la última victoria, el recuento real (por ejemplo, 9/9) y la lista con sus fechas. Si hay eventos desactivados, conservar la lista exacta de la edición conseguida. Nunca simular un 9/9. Al completar la colección, una única animación reúne los emblemas sobre el sello en el diario. Permitir versión estática y reposición por pérdida sin repetir la experiencia ni los materiales.
 
-**Lectura en L.** Proponer una pestaña Fenómenos separada del árbol actual. Agrupar las cinco victorias normales en paralelo. Enlazar cada reto de dominio solo a su poder de origen. Mostrar las dos victorias legendarias como requisitos de El colapso. La luna rota pide dos victorias distintas, no una pareja fija. Reservar una fila para los secretos conseguidos. Usar el mismo criterio de visibilidad que el diario y suprimir objetivos imposibles sin borrar victorias anteriores.
+**Lectura en L.** Los siete eventos jugables tienen una pestaña Fenómenos separada del árbol original. Agrupar las cinco victorias normales en paralelo. Enlazar cada reto de dominio solo a su poder de origen. Mostrar las dos victorias legendarias como requisitos de El colapso. La luna rota pide dos victorias distintas, no una pareja fija. Reservar una fila para los secretos conseguidos. Usar el mismo criterio de visibilidad que el diario y suprimir objetivos imposibles sin borrar victorias anteriores.
 
 ### Secretos actuales y disco Punto de fuga
 
-Con todas las variantes habilitadas hay 43 logros, de los cuales 40 son públicos y 3 secretos. La tecla L muestra los públicos al desbloquear Primeras páginas y añade los secretos conseguidos. Las filas agrupan actividades. La mayoría de las tareas se pueden completar en paralelo. Para los once desafíos de trofeo, primero estudiá la variante. El bestiario muestra el progreso y permite cobrar.
+Con todas las variantes y los siete fenómenos jugables habilitados hay 55 logros, de los cuales 50 son públicos y 5 secretos. La tecla L muestra los públicos al desbloquear Primeras páginas y añade los secretos conseguidos. Las filas agrupan actividades. La mayoría de las tareas se pueden completar en paralelo. Para los once desafíos de trofeo, primero estudiá la variante. El bestiario muestra el progreso y permite cobrar.
 
 Con las opciones predeterminadas jugá en supervivencia, fuera del laboratorio. Abrí **Bestiario → Logros → Secretos** y cobrá el premio al lograrlo. Dejá espacio en el inventario.
 
@@ -515,7 +517,7 @@ Probar un disco nuevo, **Después del trueno**, con un motivo de tres notas que 
 
 Para escapar, salir del radio o cortar la línea de visión con cobertura antes de la detonación. Ambas alternativas admiten cualquier herramienta. Recibir daño no invalida la maniobra. Registrar el escape para ese jugador y episodio, incluso si vuelve al combate. Si falla, puede intentarlo con otra Singularidad en el mismo evento. Morir antes del cierre invalida la victoria. Probar también con dos jugadores para comprobar que el mérito corresponde a quien activó la mecha y escapó.
 
-El servidor registra la acción durante el episodio y concede el logro al confirmar la supervivencia. Cobrar el disco en **Bestiario → Logros → Secretos → A contratiempo**. Sobrevivir sin cumplir la maniobra permite conseguir Impacto sísmico y la reliquia, pero no el disco. No repetir el cobro por reconexión. Ocultar nombres y condiciones hasta conseguirlos. Estos tres retos son propuestas y todavía no cuentan en los 43.
+El servidor registra la acción durante el episodio y concede el logro al confirmar la supervivencia. Cobrar el disco en **Bestiario → Logros → Secretos → A contratiempo**. Sobrevivir sin cumplir la maniobra permite conseguir Impacto sísmico y la reliquia, pero no el disco. No repetir el cobro por reconexión. Ocultar nombres y condiciones hasta conseguirlos. Los secretos 58 y 59 ya cuentan en los 55. El 60 queda reservado para El colapso.
 
 ## Encantamientos de evento
 
@@ -638,9 +640,9 @@ Comparar equipo sin premio, con nivel I y con nivel máximo. Recorrer una cueva 
 | Un evento activo pierde sus condiciones obligatorias | Cancelar de forma segura, quitar bonificaciones y restricciones temporales, avisar y conservar historial. En La luna rota recalcular antes las fases restantes. |
 | Se apaga todo el sistema | Detener sorteos, apariciones especiales y efectos ambientales. Mantener el resto del mod y los cambios base de las variantes según su configuración propia. |
 
-**Opciones del mundo.** La [configuración común](PERSONALIZACION.md#configuración-de-fenómenos) conserva los interruptores de los nueve fenómenos. El servidor controla la frecuencia, los requisitos de actividad, el presagio, la duración, los descansos, la selección, la participación, los refuerzos, las explosiones, el sueño y la economía del bestiario. Falta evaluar la protección de bloques por evento. Al completar La noche del horizonte y El colapso, revisar el bloqueo del sueño previsto en el diseño.
+**Opciones del mundo.** La [configuración común](PERSONALIZACION.md#configuración-de-fenómenos) conserva los interruptores de los nueve fenómenos. El servidor controla la frecuencia, los requisitos de actividad, el presagio, la duración, los descansos, la selección, la participación, los refuerzos, las explosiones, el sueño y la economía del bestiario. Falta evaluar la protección de bloques por evento. Al completar El colapso, revisar el bloqueo del sueño previsto en el diseño.
 
-**Opciones locales.** Los seis eventos jugables comparten el [menú de imagen y sonido](PERSONALIZACION.md#imagen-y-sonido-de-los-fenómenos). Al sumar eventos, integrar sus efectos en `EventPreferences`. Mantener el modo de destello oscuro y volumen del Flashbang. Ofrecer información por forma y texto si falta color, sonido o cielo visible. Probar nubes rápidas, detalladas, apagadas y shaders del modpack. Evitar capas que se corten al mirar hacia arriba.
+**Opciones locales.** Los siete eventos jugables comparten el [menú de imagen y sonido](PERSONALIZACION.md#imagen-y-sonido-de-los-fenómenos). Al sumar eventos, integrar sus efectos en `EventPreferences`. Mantener el modo de destello oscuro y volumen del Flashbang. Ofrecer información por forma y texto si falta color, sonido o cielo visible. Probar nubes rápidas, detalladas, apagadas y shaders del modpack. Evitar capas que se corten al mirar hacia arriba.
 
 ### Estado que debe sobrevivir a una recarga
 

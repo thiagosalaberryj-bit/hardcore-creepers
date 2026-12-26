@@ -2,17 +2,20 @@
   "parent": "hc5core:events/storm",
   "display": {
     "icon": {
-      "id": "minecraft:crossbow"
+      "id": "hc5core:bestiary",
+      "components": {
+        "minecraft:custom_model_data": 55
+      }
     },
     "title": {
-      "translate": "hc5core.events.chainGoal"
+      "translate": "hc5core.book.goal.55.name"
     },
     "description": {
-      "translate": "hc5core.events.chainDesc"
+      "translate": "hc5core.book.goal.55.task"
     },
     "frame": "goal",
     "announce_to_chat": false,
-    "hidden": true
+    "hidden": false
   },
   "criteria": {
     "done": {

@@ -127,10 +127,11 @@ public final class StormSky {
         illuminated.clear();
     }
 
-    static void receive(int stage,int left,int stageLeft) {
+    static void receive(int stage,int left,int stageLeft,int elapsed) {
         var mc=Minecraft.getInstance();
         if(mc.level==null || mc.level.dimension()!=Level.OVERWORLD) return;
         if(mc.level!=level) reset(mc.level);
+        EventMusic.phase(ar.hardcorecreepers.core.WorldEvent.STORM,stage,elapsed);
         if(stage<0) {
             conductors(mc);
             return;

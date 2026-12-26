@@ -203,7 +203,7 @@ function sprite(name,c){
       chunk('IDAT',z.deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]))
 }
 // Keep order in sync with EventHorizon.
-module.exports={Canvas,n,chunk}
+module.exports={Canvas,n,chunk,blockDisk}
 if (require.main===module) {
 for(let frame=0;frame<40;frame++){
   const c=new Canvas(72,72)

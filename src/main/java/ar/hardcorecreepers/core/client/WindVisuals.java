@@ -3,6 +3,7 @@ package ar.hardcorecreepers.core.client;
 import static ar.hardcorecreepers.core.BlastPreferences.EVENTS;
 
 import ar.hardcorecreepers.core.Wind;
+import ar.hardcorecreepers.core.WorldEvent;
 import ar.hardcorecreepers.core.ToxicTrail;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,8 +44,24 @@ public final class WindVisuals {
     public static void receive(int kind, int value, Vec3 pos) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (kind == Wind.SUPERCELL) {
-            StormSky.receive(value,(int)pos.x,(int)pos.y);
+        if (kind == Wind.REGIONAL_SCORE) {
+            var event=switch(value) {
+                case Wind.WEATHER -> WorldEvent.SAND;
+                case Wind.FOREST -> WorldEvent.FOREST;
+                case Wind.MIST -> WorldEvent.MIST;
+                case Wind.VISITORS -> WorldEvent.VISITORS;
+                case Wind.DEPTHS -> WorldEvent.DEPTHS;
+                default -> null;
+            };
+            if (event!=null) EventMusic.regional(event,(int)pos.x,(long)pos.y);
+        } else if (kind == Wind.LIFT) {
+            HorizonEffects.suspend(value,pos);
+        } else if (kind == Wind.HORIZON) {
+            HorizonSky.receive(value, pos);
+        } else if (kind == Wind.GRAVITY_WELL || kind == Wind.ORBIT || kind == Wind.WELL_PATH || kind == Wind.WELL_BLINK) {
+            HorizonEffects.receive(kind,value,pos);
+        } else if (kind == Wind.SUPERCELL) {
+            StormSky.receive(value,(int)pos.x,(int)pos.y,(int)pos.z);
         } else if (kind == Wind.STATIC_CHARGE) {
             StormSky.warning(value,pos);
         } else if (kind == Wind.ARC) {
@@ -78,6 +95,9 @@ public final class WindVisuals {
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        HorizonSky.reset();
+        SingularityCharge.clear();
+        EventMusic.reset();
         ttl = 0;
         strength = 0;
         pressed = false;
@@ -91,6 +111,9 @@ public final class WindVisuals {
         var p = mc.player;
         var level = mc.level;
         if (p == null || level == null || mc.isPaused()) return;
+        HorizonSky.tick(level);
+        SingularityCharge.advance();
+        HorizonEffects.tick(level);
         // Brief vanilla hotbar animation on recharge. The server owns the actual timer.
         if (trailCooldown>0 && --trailCooldown==0) {
             var power=p.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(ToxicTrail.POWER);

@@ -120,6 +120,7 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         if (hc5$jump != null && isAlive() && hc5$jump.landed((Creeper)(Object)this)) {
             hc5$jump = null;
             explodeCreeper();
+            Kamikaze.afterLanding((Creeper)(Object)this);
         }
     }
 

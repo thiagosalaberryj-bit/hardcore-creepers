@@ -6,7 +6,9 @@ import ar.hardcorecreepers.core.Bestiary;
 import ar.hardcorecreepers.core.BestiaryStats;
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
 import ar.hardcorecreepers.core.BestiaryRoster;
+import ar.hardcorecreepers.core.EventGoal;
 import java.util.Arrays;
+import java.util.stream.IntStream;
 import ar.hardcorecreepers.core.client.BookRibbon.Section;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.math.Axis;
@@ -64,6 +66,7 @@ public final class BestiaryScreen extends Screen {
     private Section section = Section.GUIDE;
     private int category, goal;
     // IDs are persisted on the server. Group by activity without renumbering existing awards.
+    private static final int SECRETS = 4, PHENOMENA = 5;
     private static final int[][] CATEGORIES = {
         {1,2,3,4,5,6,7},
         {8,9,10,11,12,13,14,15,16,17,43},
@@ -80,16 +83,24 @@ public final class BestiaryScreen extends Screen {
         // A missing mask denotes an older server with the full catalog.
         roster = new BestiaryRoster(goals.contains("roster") ? goals.getInt("roster") : (1 << ORDER.length) - 1);
         order = Arrays.stream(ORDER).filter(roster::includes).toArray(Variant[]::new);
-        var filtered = Arrays.stream(CATEGORIES)
-            .map(group -> Arrays.stream(group).filter(roster::visible).toArray()).toArray(int[][]::new);
-        categoryIds = java.util.stream.IntStream.range(0, filtered.length).filter(i -> filtered[i].length > 0).toArray();
+        int mask = goals.getInt("eventMask");
+        int[][] filtered = new int[PHENOMENA + 1][];
+        for (int i = 0; i < CATEGORIES.length; i++)
+            filtered[i] = Arrays.stream(CATEGORIES[i]).filter(roster::visible).toArray();
+        filtered[SECRETS] = IntStream.concat(Arrays.stream(filtered[SECRETS]), EventGoal.bookIds(mask, true)).toArray();
+        filtered[PHENOMENA] = EventGoal.bookIds(mask, false).toArray();
+        categoryIds = IntStream.range(0, filtered.length).filter(i -> filtered[i].length > 0).toArray();
         categories = Arrays.stream(categoryIds).mapToObj(i -> filtered[i]).toArray(int[][]::new);
         page = tab = sheet = goal = category = 0;
         details = false;
         previewProfile = null;
     }
 
-    private static boolean secret(int id) { return id >= 38 && id <= 40; }
+    private static boolean secret(int id) {
+        if (id <= 43) return id >= 38 && id <= 40;
+        var event = EventGoal.find(id);
+        return event != null && event.secret();
+    }
     private int position() {
         int[] ids = categories[category];
         for (int i = 0; i < ids.length; i++) if (ids[i] == goal) return i;
@@ -122,7 +133,8 @@ public final class BestiaryScreen extends Screen {
             if (screen.data.equals(data)) return;
             var old = screen.data;
             screen.data = data;
-            if (old.getCompound("goals").getInt("roster") != data.getCompound("goals").getInt("roster")) {
+            if (old.getCompound("goals").getInt("roster") != data.getCompound("goals").getInt("roster")
+                || old.getCompound("goals").getInt("eventMask") != data.getCompound("goals").getInt("eventMask")) {
                 screen.rebuildIndex(data.getCompound("goals"));
                 screen.rebuildWidgets();
                 return;
@@ -385,6 +397,15 @@ public final class BestiaryScreen extends Screen {
         selectGoal(0);
     }
 
+    void eventGoalsLink() {
+        int index = Arrays.binarySearch(categoryIds, PHENOMENA);
+        if (index < 0) return;
+        link(right, 201, span, tr("event.goals"), false, () -> {
+            section = Section.GOALS;
+            selectCategory(index);
+        });
+    }
+
     private void selectGoal(int index) {
         goal = index;
         flip();
@@ -402,6 +423,8 @@ public final class BestiaryScreen extends Screen {
 
     private Component reward(CompoundTag award) {
         int levels = award.getInt("levels");
+        if (award.contains("lapis") && award.getInt("lapis") > 0)
+            return tr("event.bonus", levels, award.getInt("lapis"));
         var text = tr(levels == 1 ? "oneLevel" : "levelsAward", levels).copy();
         if (award.getBoolean("items")) text.append(" · ").append(tr("items." + goal));
         if (award.getBoolean("trophyPending") || award.getBoolean("trophyClaimed")) {
@@ -420,7 +443,7 @@ public final class BestiaryScreen extends Screen {
             for (int j : categories[i]) if (earned(award(j))) done++;
             addRenderableWidget(new Link(left, top + 32 + i * 16, span, 15, tr("category." + categoryIds[i]),
                 Component.literal(done + "/" + categories[i].length), i == category ? GREEN : FADED,
-                i == category, () -> selectCategory(index)));
+                i == category, () -> selectCategory(index), categoryIds[i] == PHENOMENA ? GoalIcons.PHENOMENA : 0, null));
         }
         int[] ids = categories[category];
         if (goal == 0) {
@@ -664,9 +687,15 @@ public final class BestiaryScreen extends Screen {
             this.extra = extra;
             this.color = color;
             this.shaded = shaded;
-            if (extra != null && (paid != null
-                || font.width(label) + font.width(extra) + 12 + (icon == 0 ? 0 : 16) > w))
+            if (extra != null && (paid != null || font.width(label) > labelSpace(w)))
                 setTooltip(Tooltip.create(getMessage()));
+        }
+
+        private int labelInset() { return icon == 0 ? 5 : 19; }
+
+        private int labelSpace(int width) {
+            // The 12 px icon ends at x + 17. Keep two pixels clear on both sides of the title.
+            return width - labelInset() - (paid != null ? 14 : font.width(extra) + 5);
         }
 
         @Override
@@ -688,10 +717,8 @@ public final class BestiaryScreen extends Screen {
                     g.renderFakeItem(GoalIcons.at(visibleIcon ? icon : 0), 0, 0);
                     g.pose().popPose();
                 }
-                int inset = icon == 0 ? 5 : 21;
-                int space = w - (paid != null ? 9 : font.width(extra)) - inset - 7;
-                Component visible = fit(label, space);
-                g.drawString(font, visible, x + inset, y + 4, hover ? 0xffffedc2 : INK, false);
+                Component visible = fit(label, labelSpace(w));
+                g.drawString(font, visible, x + labelInset(), y + 4, hover ? 0xffffedc2 : INK, false);
                 if (paid != null) rewardBadge(g, x + w - 12, y + 3, paid, hover);
                 else g.drawString(font, extra, x + w - 3 - font.width(extra), y + 4, hover ? 0xffffedc2 : color, false);
             }

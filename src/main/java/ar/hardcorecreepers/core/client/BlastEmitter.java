@@ -59,8 +59,11 @@ public final class BlastEmitter extends NoRenderParticle {
 
     @SubscribeEvent
     public static void register(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(CreeperBlast.HORIZON.get(), sprites -> (type, level, x, y, z, power, duration, unused) ->
-            EventHorizon.create(level, x, y, z, sprites, power, (int)duration, unused));
+        event.registerSpriteSet(CreeperBlast.HORIZON.get(), sprites -> {
+            WellDust.grains=sprites;
+            return (type, level, x, y, z, power, duration, unused) ->
+                EventHorizon.create(level, x, y, z, sprites, power, (int)duration, unused);
+        });
         event.registerSpriteSet(CreeperBlast.TYPE.get(), sprites -> {
             WindVisuals.cloudSprites = sprites;
             return (blast, level, x, y, z, dx, dy, dz) -> new BlastEmitter(blast, level, x, y, z, sprites);

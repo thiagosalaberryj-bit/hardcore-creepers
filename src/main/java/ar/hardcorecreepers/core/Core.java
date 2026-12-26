@@ -49,8 +49,12 @@ public final class Core {
 
     public static boolean visibleAdvancement(ResourceLocation id) {
         String prefix = "bestiary/goal_";
-        if (!id.getNamespace().equals("hc5core") || !id.getPath().startsWith(prefix) || !profiles.spec.isLoaded())
-            return true;
+        if (!id.getNamespace().equals("hc5core") || !profiles.spec.isLoaded()) return true;
+        if (id.getPath().startsWith("events/")) {
+            var goal = EventGoal.find(id);
+            return goal == null || EventGoal.available(profiles).contains(goal.event);
+        }
+        if (!id.getPath().startsWith(prefix)) return true;
         String number = id.getPath().substring(prefix.length());
         if (!number.matches("[1-9][0-9]?")) return true;
         int goal = Integer.parseInt(number);

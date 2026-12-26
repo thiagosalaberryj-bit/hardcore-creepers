@@ -1,4 +1,37 @@
 {
+  "music.sand": {"sounds":[{"name":"hc5core:music/sand","stream":true}]},
+  "music.forest": {"sounds":[{"name":"hc5core:music/forest","stream":true}]},
+  "music.mist": {"sounds":[{"name":"hc5core:music/mist","stream":true}]},
+  "music.visitors": {"sounds":[{"name":"hc5core:music/visitors","stream":true}]},
+  "music.depths": {"sounds":[{"name":"hc5core:music/depths","stream":true}]},
+  "music.horizon": {
+    "sounds": [{"name":"hc5core:music/horizon","stream":true}]
+  },
+  "music.horizon2": {"sounds":[{"name":"hc5core:music/horizon2","stream":true}]},
+  "music.horizon3": {"sounds":[{"name":"hc5core:music/horizon3","stream":true}]},
+  "music.horizon4": {"sounds":[{"name":"hc5core:music/horizon4","stream":true}]},
+  "singularity.charge": {"subtitle":"subtitles.hc5core.singularity.charge","sounds":["hc5core:singularity/charge"]},
+  "event.horizon.orbit": {"sounds":["hc5core:horizon/orbit"]},
+  "event.horizon.well": {"sounds":["hc5core:horizon/well"]},
+  "music.storm2": {"sounds":[{"name":"hc5core:music/storm2","stream":true}]},
+  "music.storm3": {"sounds":[{"name":"hc5core:music/storm3","stream":true}]},
+  "music.storm4": {"sounds":[{"name":"hc5core:music/storm4","stream":true}]},
+  "music.storm5": {"sounds":[{"name":"hc5core:music/storm5","stream":true}]},
+  "music.storm6": {"sounds":[{"name":"hc5core:music/storm6","stream":true}]},
+  "music.storm": {
+    "sounds": [{"name":"hc5core:music/storm","stream":true}]
+  },
+  "event.horizon.drone": {
+    "subtitle": "subtitles.hc5core.horizon.drone",
+    "sounds": [{"name":"hc5core:horizon/rift","stream":true}]
+  },
+  "event.horizon.pulse2": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/pulse2"]},
+  "event.horizon.pulse3": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/pulse3"]},
+  "event.horizon.release": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/release"]},
+  "event.horizon.pulse": {
+    "subtitle": "subtitles.hc5core.horizon.pulse",
+    "sounds": ["hc5core:horizon/pulse"]
+  },
   "event.sand.wind": {
     "subtitle": "subtitles.entity.breeze.whirl",
     "sounds": [{"type":"event","name":"minecraft:entity.breeze.whirl"}]

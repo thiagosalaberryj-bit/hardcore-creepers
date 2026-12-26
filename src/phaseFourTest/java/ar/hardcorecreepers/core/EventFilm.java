@@ -47,7 +47,7 @@ public final class EventFilm {
     static boolean enabled() { return encoder!=null; }
 
     @SubscribeEvent public static void sound(PlaySoundSourceEvent e) {
-        if (!enabled() || frame<0 || work==null) return;
+        if (!enabled() || HorizonFilm.enabled() || frame<0 || work==null) return;
         var sound=e.getSound();
         if (sound.getSound()==null) return;
         var id=sound.getSound().getPath();
@@ -252,7 +252,7 @@ public final class EventFilm {
                 EventLab.cleanup(s);
                 if(t==1521){
                     var site=new BlockPos(0,y+1,2);
-                    System.out.println("TEMPEST blocked replacement="+!StormCore.claim(p,h,1));
+                    System.out.println("TEMPEST blocked replacement="+!StormCore.claim(p,h,1,STORM));
                     w.destroyBlock(site,true);
                     System.out.println("TEMPEST core pickup="+!h.contains("coreSite"));
                 }
@@ -266,7 +266,7 @@ public final class EventFilm {
                     testGroup.add(mob);
                 }
             }
-            case 1262,1362,1562,1586,1627 -> System.out.println("TEMPEST hits="+testGroup.stream().map(Husk::getHealth).toList()+" mastery="+h.getBoolean("chainMaster")+" cooldown="+h.getLong("chainAt"));
+            case 1262,1362,1562,1586,1627 -> System.out.println("TEMPEST hits="+testGroup.stream().map(Husk::getHealth).toList()+" mastery="+(EventGoal.CHAIN.day(h)>0)+" cooldown="+h.getLong("chainAt"));
             case 1540,1568,1602 -> {
                 var cross=inv.getItem(6);
                 if(t==1540) power(p,STORM,EquipmentSlot.MAINHAND);

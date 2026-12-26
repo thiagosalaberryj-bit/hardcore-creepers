@@ -48,6 +48,7 @@ public final class Wind {
         game.addListener(Wind::land);
         game.addListener(Wind::tick);
         game.addListener(SoulThread::tick);
+        game.addListener(SoulThread::teleport);
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) jumps.remove(p);
         });
@@ -79,7 +80,21 @@ public final class Wind {
 
     public static final int VISITORS = 7, VEIL = 8;
     public static final int DEPTHS = 9, BLACKOUT = 10, THREAD = 12;
-    public static final int SUPERCELL = 13, ARC = 14, RESIDUAL = 15, SURGE = 16, STATIC_CHARGE = 17;
+    public static final int SUPERCELL = 13, ARC = 14, RESIDUAL = 15, SURGE = 16, STATIC_CHARGE = 17, HORIZON = 18,
+        GRAVITY_WELL = 19, ORBIT = 20, REGIONAL_SCORE = 21, LIFT = 22, WELL_PATH = 23, WELL_BLINK = 24;
+
+    // Reuse the weather IDs so adding another enum value cannot reorder the protocol.
+    static void regionalScore(ServerPlayer p, WorldEvent event, int offset, long serial) {
+        int track=switch(event) {
+            case SAND -> WEATHER;
+            case FOREST -> FOREST;
+            case MIST -> MIST;
+            case VISITORS -> VISITORS;
+            case DEPTHS -> DEPTHS;
+            default -> throw new IllegalArgumentException(event.id());
+        };
+        signal(p,REGIONAL_SCORE,track,new Vec3(offset,serial,0));
+    }
 
     static void signal(ServerPlayer p, int kind, int value, Vec3 pos) {
         PacketDistributor.sendToPlayer(p, new Signal(kind, value, pos.x, pos.y, pos.z));
@@ -158,8 +173,14 @@ public final class Wind {
         }
     }
 
+    static boolean afterGale(ServerPlayer p) {
+        var jump = jumps.get(p);
+        return jump != null && jump.launched && !jump.grounded && !p.onGround() && jump.valid(p);
+    }
+
     private static void jump(LivingEvent.LivingJumpEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !p.onGround() || !eligible(p)) return;
+        if (p.serverLevel()==p.server.overworld()) WorldEvents.get(p.server).horizon.wells.escape(p);
         int rank = rank(p);
         if (rank > 0) jumps.put(p, new Jump(p, rank));
     }

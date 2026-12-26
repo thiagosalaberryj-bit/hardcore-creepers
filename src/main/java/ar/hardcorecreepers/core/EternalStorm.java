@@ -51,8 +51,11 @@ public final class EternalStorm {
     private final List<Aftershock> patches = new ArrayList<>();
     private static final ResourceLocation RANGE = ResourceLocation.parse("hc5core:eternal_range");
     private final Set<UUID> charged = new HashSet<>();
+    private final Map<UUID,Long> nextStrike=new HashMap<>();
     private final Map<UUID,Integer> notified = new HashMap<>();
     private long episode;
+    private long announced = -1;
+    private int presageTicks;
     private int phase, ticks;
 
     public static boolean active(Creeper c) {
@@ -148,11 +151,18 @@ public final class EternalStorm {
 
     void tick(ServerLevel level, EventCalendar clock) {
         int next = clock.stormPhase();
-        if(clock.current()==WorldEvent.STORM && next==0 && level.getGameTime()%90==0) {
-            for(var p:level.players()) {
-                p.playNotifySound(ROLL,SoundSource.WEATHER,.88f,.85f);
-                Wind.signal(p,Wind.SUPERCELL,-1,Vec3.ZERO);
+        if (clock.current()==WorldEvent.STORM && next==0) {
+            if (announced!=clock.serial()) {
+                announced=clock.serial();
+                presageTicks=0;
             }
+            if (presageTicks++%90==0) for(var p:level.players()) {
+                p.playNotifySound(ROLL,SoundSource.WEATHER,.88f,.85f);
+                Wind.signal(p,Wind.SUPERCELL,-1,new Vec3(0,0,clock.stormPhaseElapsed()));
+            }
+        } else if (announced!=-1) {
+            if (next==0) for (var p:level.players()) Wind.signal(p,Wind.SUPERCELL,0,Vec3.ZERO);
+            announced=-1;
         }
         if (next == 0 && phase == 0) return;
         if (next == 0 || episode != clock.serial()) {
@@ -162,6 +172,7 @@ public final class EternalStorm {
             if(next==0) for(var p:level.players()) Wind.signal(p,Wind.SUPERCELL,0,Vec3.ZERO);
             arcs.clear();
             notified.clear();
+            nextStrike.clear();
             charged.clear();
             episode = clock.serial();
             phase = ticks = 0;
@@ -175,7 +186,7 @@ public final class EternalStorm {
         boolean start = ticks>=20 && (ticks-20)%interval==0;
         for (var p : level.players()) {
             if(ticks%20==0 || !notified.containsKey(p.getUUID()))
-                Wind.signal(p,Wind.SUPERCELL,phase,new Vec3(clock.remaining(),clock.stormPhaseRemaining(),0));
+                Wind.signal(p,Wind.SUPERCELL,phase,new Vec3(clock.remaining(),clock.stormPhaseRemaining(),clock.stormPhaseElapsed()));
             if (!eligible(p)) continue;
             if (notified.getOrDefault(p.getUUID(), 0) != phase) {
                 p.sendSystemMessage(Component.translatable("hc5core.events.storm" + phase)
@@ -275,9 +286,25 @@ public final class EternalStorm {
             if (tempest(e)) {
                 if (mark.phase >= 3) charged.add(e.getUUID());
             } else if (e instanceof ServerPlayer player && eligible(player) || mark.phase >= 3 && e instanceof Monster)
-                e.hurt(level.damageSources().lightningBolt(), 10f+Math.min(4,mark.phase)*1.5f);
+                skyHit(e,mark.phase);
         }
         return null;
+    }
+
+    // Direct bolts from the sky and Tempest share a half-second window. Fuse sparks
+    // can occur every two ticks, and must not deal a full strike on every flash.
+    boolean strike(ServerPlayer player,EventImpact bolt,float amount) {
+        long now=player.serverLevel().getGameTime();
+        if (now<nextStrike.getOrDefault(player.getUUID(),0L) || !player.hurt(bolt,amount)) return false;
+        nextStrike.put(player.getUUID(),now+10);
+        return true;
+    }
+
+    void skyHit(LivingEntity target,int stage) {
+        float amount=10f+Math.min(4,stage)*1.5f;
+        var bolt=target.damageSources().lightningBolt();
+        if (target instanceof ServerPlayer p) strike(p,new EventImpact(bolt,StormRules.strikeFloor(stage)),amount);
+        else target.hurt(bolt,amount);
     }
 
     private static boolean tempest(LivingEntity c) {

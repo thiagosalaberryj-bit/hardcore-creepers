@@ -1,4 +1,4 @@
-# Bestiario de creepers · 2.1.0
+# Bestiario de creepers · 2.2.0 en desarrollo
 
 El libro se adapta a las [variantes habilitadas](PERSONALIZACION.md#protección-de-bloques-y-maestría). Las que todavía no se desbloquearon conservan su lugar. Las desactivadas desaparecen del índice, el diario y los logros exclusivos, aunque ya las hayas estudiado. Al habilitarlas de nuevo recuperás el historial y los premios pendientes. Los premios cobrados no se repiten.
 
@@ -8,10 +8,18 @@ Poné **un libro y una pólvora** en dos casillas cualesquiera del inventario o 
 
 En esta prueba el día 15 ya se desbloquearon ocho variantes. El indicador de la esquina superior izquierda corresponde a Improved Mobs, que lleva su propio contador.
 
+## Cuadros y premios de fenómenos
+
+En **Fenómenos**, elegí el evento y pulsá **Retirar cuadro**. Cada encuentro presenciado suma una copia aunque mueras. Podés retirar varias seguidas. Si las agotaste, **Reponer cuadro** se habilita 7 días del mundo después del último retiro o reposición de ese paisaje. Necesitás espacio y no llevar ese mismo paisaje encima. Otro encuentro te da una copia inmediata aunque siga corriendo el plazo.
+
+Las partidas que ya registraban retiros sin guardar la fecha permiten la primera reposición de inmediato. Reponer no consume encuentros futuros. La espera es independiente para cada persona, mundo y paisaje.
+
+En **Logros → Fenómenos** se consultan las siete victorias y los tres retos de dominio. También podés abrir la lista con **Logros de fenómenos** al pie del índice de Fenómenos. Los dos retos ocultos están en **Logros → Secretos**. Podés cobrar la victoria desde cualquiera de las dos fichas una sola vez. Los poderes, las reliquias y los cuadros se retiran desde el fenómeno. La tecla L abre los avances de Minecraft.
+
 ## Marcadores
 
 - **Verde · Bestiario.** Vuelve a la ficha que estabas leyendo. La tecla Inicio y el botón inferior Bestiario vuelven al índice.
-- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Con todas las variantes hay 43 logros, con 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos y 3 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
+- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Con todas las variantes y los siete eventos jugables habilitados hay 55 logros. Hay 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos, 10 de Fenómenos y 5 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
 - **Rojo · Estadísticas.** Muestra tus bajas, muertes, encuentros, la variante que más derrotaste y el progreso del libro. Los totales muestran las variantes habilitadas. El desglose de bajas y muertes de cada variante se revela al estudiarla. Pulsá una fila para abrir su ficha.
 
 Cada ficha muestra cuatro iconos en una sola fila. Al elegir Atributos, Habilidades, Hábitat o Diario se despliega su nombre y los otros tres quedan compactos. Las barras de dificultad y progreso usan los mismos segmentos que las de atributos.
@@ -28,7 +36,7 @@ Para «Desde la otra punta» cuenta la distancia desde donde lanzaste el proyect
 
 Al estudiar todas las variantes habilitadas podés cobrar un diploma de maestría para colgar en una pared. Conserva los datos de quien lo ganó, incluso si otro jugador lo coloca. Si lo perdés, entrá a **Logros → Descubrimiento → Experto en explosivos → Reponer diploma** con un espacio libre y el bestiario en la mano. El botón aparece a los 7 días del mundo desde el cobro o la última reposición, cuando no llevás un diploma en el inventario y el servidor admite objetos y premios. Los niveles no se repiten. Si antes recibiste el libro firmado, también podés pedir tu diploma.
 
-El cuadro, el disco y cada trofeo tienen su propio plazo de 7 días. El libro muestra los días restantes en la página del logro. **Reponer objeto** entrega solamente la pieza, incluso si el premio original incluía otros materiales.
+El cuadro Foto de familia, el disco y cada trofeo tienen su propio plazo de 7 días. El libro muestra los días restantes en la página del logro. **Reponer objeto** entrega solamente la pieza, incluso si el premio original incluía otros materiales.
 
 ### Supervivencia y desafíos
 
@@ -99,7 +107,7 @@ El radio de daño es el doble de la potencia efectiva. En Personalizado depende 
 
 Para avistar a Singularidad, miralo con línea de visión a 32 bloques o menos. La primera baja personal desbloquea las estadísticas y la tercera completa el estudio. Sus tres objetivos aparecen junto a los de las demás variantes. Buscá **Horizonte de sucesos** en Desafíos, **Velocidad de escape** en Supervivencia y **Órbita imposible** en Combate. Para obtener el trofeo estudiá la variante y después derrotala con espada en el último quinto de la mecha. El arco y la perla tienen desafíos propios. [Ver los premios](LOGROS_Y_RECOMPENSAS.md#singularidad).
 
-El nuevo multiplicador de daño base es 2,8. Si tu servidor ya guardó `damageMultiplier = 1.65`, lo conserva hasta que lo cambies. El servidor puede cambiar el día, la vida, la escala inicial y la mecha en `[singularidad]`. En `[singularidad.abilities]`, la opción `cancelableFuse` permite que la IA apague la mecha antes del colapso. El encendido forzado se mantiene. También podés ajustar `triggerDistance`, `abilityRange`, `gravity`, `slowLevel` y `finalScale`. Las estadísticas del libro respetan el perfil y la configuración del servidor. La maestría y el museo pasan a exigir once variantes para los logros nuevos. Los premios ya registrados se conservan.
+El nuevo multiplicador de daño base es 2,8. Si tu servidor ya guardó `damageMultiplier = 1.65`, lo conserva hasta que lo cambies. El servidor puede cambiar el día, la vida, la escala inicial y la mecha en `[singularidad]`. En `[singularidad.abilities]`, la opción `cancelableFuse` permite que la IA apague la mecha antes del colapso. El encendido forzado se mantiene. El encendido por proximidad (`triggerDistance`) admite entre 3 y 8 bloques, con 8 por defecto dentro y fuera de eventos. También podés ajustar `abilityRange`, `gravity`, `slowLevel` y `finalScale`. Las estadísticas del libro respetan el perfil y la configuración del servidor. La maestría y el museo pasan a exigir once variantes para los logros nuevos. Los premios ya registrados se conservan.
 
 ## Inventario creativo
 

@@ -29,7 +29,8 @@ final class EventHorizon extends TextureSheetParticle {
     }
 
     // SpriteSet order matches design/singularidad.cjs. Zero ticks selects the local impact flash.
-    private static final int DISK_FRAMES = 40, FLASH_FRAMES = 30, STAR = DISK_FRAMES + FLASH_FRAMES, GRAIN = STAR + 1;
+    private static final int DISK_FRAMES = 40, FLASH_FRAMES = 30;
+    static final int STAR = DISK_FRAMES + FLASH_FRAMES, GRAIN = STAR + 1;
     // Only the visual tail extends past impact. The disk must close on the server's hit tick.
     private static final int FLASH_PEAK = 7, AFTERGLOW = 39;
     private final boolean burst;

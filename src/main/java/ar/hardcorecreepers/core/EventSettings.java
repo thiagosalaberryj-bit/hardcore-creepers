@@ -23,8 +23,8 @@ final class EventSettings {
                 case COLLAPSE -> 1;
                 default -> 1;
             };
-            return new Timing(15, event.global() ? 0 : 180, event.global() ? 0 : 3,
-                selection, 128, 50, event == STORM);
+            return new Timing(event == HORIZON ? 120 : 15, event.global() ? 0 : 180, event.global() ? 0 : 3,
+                selection, 128, 50, event.legendary());
         }
 
         int durationFor(WorldEvent event, int left) {
@@ -69,7 +69,7 @@ final class EventSettings {
         private final WorldEvent event;
         private final IntValue warning, duration, rest, selection, participation, radius;
         final BooleanValue blockSleep, reinforcements;
-        final IntValue interval, limit;
+        final IntValue interval, limit, ordinaryLimit, maxDepth;
         final DoubleValue blastDamage;
         private final Amount reward;
         private final Amount[] costs;
@@ -97,6 +97,8 @@ final class EventSettings {
             reinforcements = b.define("extraSpawns", true);
             interval = b.comment("0 follows the balance profile and phase.").defineInRange("intervalSeconds", 0, 0, 600);
             limit = b.comment("0 follows the encounter's own cap.").defineInRange("creeperLimit", 0, 0, 128);
+            ordinaryLimit = event == HORIZON ? b.defineInRange("ordinaryMonsterLimit", 10, 0, 128) : null;
+            maxDepth = event == HORIZON ? b.defineInRange("singularityDepth", 20, 0, 384) : null;
             b.pop();
             b.push("eventRewards");
             reward = new Amount(b, "victory", legendary ? 6 : global ? 8 : 3, legendary ? 16 : global ? 24 : 8);
@@ -124,6 +126,7 @@ final class EventSettings {
 
         int slots(int phase, int players, int index) {
             if (limit.get() != 0) return limit.get();
+            if (event == HORIZON) return 8;
             if (event == STORM) return StormRules.reinforcementSlots(phase, players, index);
             return event == SAND ? 7 : 4;
         }

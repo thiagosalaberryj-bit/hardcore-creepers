@@ -43,6 +43,7 @@ final class EventBook {
 
     static void award(CompoundTag history, WorldEvent event) {
         String key = "learned_" + event.id();
+        if (event == WorldEvent.HORIZON && history.contains(key)) return;
         history.putInt(key, history.getInt(key) + 1);
     }
 
@@ -91,16 +92,24 @@ final class EventBook {
             for (var key : List.of("wins", "encounters", "deaths", "firstSeen", "lastWin", "firstWin"))
                 page.putInt(key, history.getCompound(key).getInt(id));
             page.putBoolean("ready", ready.contains(e));
-            if (pictures(history, e) > 0) {
-                page.putInt("pictures", pictures(history, e));
-                page.putBoolean("room", room(player, Collectibles.landscape(e)));
+            if (e == WorldEvent.HORIZON) page.putInt("horizonPhase", clock.horizonPhase());
+            if (page.getInt("encounters") > 0) {
+                int copies = pictures(history, e);
+                page.putInt("pictures", copies);
+                var picture = Collectibles.landscape(e);
+                page.putBoolean("room", room(player, picture));
+                if (copies == 0) {
+                    page.putInt("pictureDays", pictureDays(history, e, player.server.overworld().getDayTime()));
+                    page.putBoolean("carryingPicture", carrying(player, picture));
+                }
             }
             page.putBoolean("active", clock.current() == e && clock.participating(player.getUUID()));
             if (history.getInt("learned_" + id) <= 0) continue;
             page.putBoolean("learned", true);
-            if (e==WorldEvent.STORM) {
-                page.putInt("edition",history.getInt("coreEdition"));
-                page.putString("coreSite",history.getString("coreSite"));
+            if (e == WorldEvent.HORIZON) page.putBoolean("magnetOff", history.getBoolean("magnetOff"));
+            if (e.legendary()) {
+                page.putInt("edition",history.getInt(StormCore.edition(e)));
+                page.putString("coreSite",history.getString(StormCore.site(e)));
                 page.putBoolean("coreRoom",inv.getFreeSlot()>=0);
             }
             var options = profiles.events.forEvent(e);
@@ -109,6 +118,7 @@ final class EventBook {
             page.putInt("bonusXp", reward.xp());
             page.putInt("bonusLapis", reward.lapis());
             page.putBoolean("space", space >= reward.lapis());
+            page.putBoolean("claimAllowed", profiles.goals.rewards.get() && BestiaryGoals.eligible(player) && wins.getInt(id) > 0);
             page.putInt("free", free(history, e));
             var power = power(player, e);
             page.putInt("maxRank", maxRank(options, power));
@@ -132,9 +142,50 @@ final class EventBook {
         return Math.max(0, history.getCompound("encounters").getInt(e.id()) - history.getInt("pictures_" + e.id()));
     }
 
+    static int pictureDays(CompoundTag history, WorldEvent e, long now) {
+        // Old saves have a withdrawal count but no timestamp. Allow their first replacement immediately.
+        if (history.getInt("pictures_" + e.id()) <= 0) return -1;
+        long next = history.getLong("pictureAfter_" + e.id());
+        return (int) Math.ceilDiv(Math.max(0L, next - now), WorldDays.LENGTH);
+    }
+
+    static boolean canWithdraw(CompoundTag history, WorldEvent e, long now, boolean replace) {
+        if (!replace) return pictures(history, e) > 0;
+        return history.getCompound("encounters").getInt(e.id()) > 0 && pictures(history, e) == 0
+            && pictureDays(history, e, now) == 0;
+    }
+
+    static void withdrawn(CompoundTag history, WorldEvent e, long now, boolean replace) {
+        String key = "pictures_" + e.id();
+        if (!replace) history.putInt(key, history.getInt(key) + 1);
+        history.putLong("pictureAfter_" + e.id(), now + WorldDays.WEEK);
+    }
+
+    private static boolean carrying(ServerPlayer player, ItemStack picture) {
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++)
+            if (ItemStack.isSameItemSameComponents(inv.getItem(i), picture)) return true;
+        return ItemStack.isSameItemSameComponents(player.containerMenu.getCarried(), picture);
+    }
+
     private static boolean room(ServerPlayer player, ItemStack stack) {
         var inv = player.getInventory();
         return inv.getFreeSlot() >= 0 || inv.getSlotWithRemainingSpace(stack) >= 0;
+    }
+
+    static boolean claimVictory(ServerPlayer p, VariantProfiles profiles, WorldEvent e) {
+        var world = WorldEvents.get(p.server);
+        var history = world.natural.player(p.getUUID());
+        if (history.getBoolean("claimed_" + e.id()) || history.getCompound("wins").getInt(e.id()) <= 0) return false;
+        var reward = profiles.events.forEvent(e).reward();
+        if (lapisSpace(p) < reward.lapis()) return false;
+        history.putBoolean("claimed_" + e.id(), true);
+        p.giveExperienceLevels(reward.xp());
+        if (reward.lapis() > 0) p.getInventory().add(new ItemStack(Items.LAPIS_LAZULI, reward.lapis()));
+        world.setDirty();
+        p.getInventory().setChanged();
+        p.inventoryMenu.broadcastChanges();
+        return true;
     }
 
     static boolean submit(ServerPlayer p, VariantProfiles profiles, int event, int slot, int revision, int rank) {
@@ -146,21 +197,20 @@ final class EventBook {
         var world = WorldEvents.get(p.server);
         var history = world.natural.player(p.getUUID());
         var inv = p.getInventory();
-        if (slot == -2) {
+        if (slot == -2 || slot == -5) {
+            long now = p.server.overworld().getDayTime();
+            boolean replace = slot == -5;
             var picture = Collectibles.landscape(e);
-            if (pictures(history, e) == 0 || !room(p, picture) || !inv.add(picture)) return false;
-            String key = "pictures_" + e.id();
-            history.putInt(key, history.getInt(key) + 1);
+            if (!canWithdraw(history, e, now, replace) || replace && carrying(p, picture)
+                || !room(p, picture) || !inv.add(picture)) return false;
+            withdrawn(history, e, now, replace);
         } else if (history.getInt("learned_" + e.id()) <= 0) return false;
-        else if (slot == -3 && e==WorldEvent.STORM) {
-            if(!StormCore.claim(p,history,revision)) return false;
+        else if (slot == -4 && e == WorldEvent.HORIZON) {
+            history.putBoolean("magnetOff", rank == 0);
+        } else if (slot == -3 && e.legendary()) {
+            if (!StormCore.claim(p,history,revision,e)) return false;
         } else if (slot == -1) {
-            if (history.getBoolean("claimed_" + e.id())) return false;
-            var reward = options.reward();
-            if (lapisSpace(p) < reward.lapis()) return false;
-            history.putBoolean("claimed_" + e.id(), true);
-            p.giveExperienceLevels(reward.xp());
-            if (reward.lapis() > 0) inv.add(new ItemStack(Items.LAPIS_LAZULI, reward.lapis()));
+            return profiles.goals.rewards.get() && BestiaryGoals.eligible(p) && claimVictory(p, profiles, e);
         } else {
             var quote = quotes.get(p);
             if (quote == null || quote.revision != revision || slot < 0 || slot >= quote.items.size()) return false;

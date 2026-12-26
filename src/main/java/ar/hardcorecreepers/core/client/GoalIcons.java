@@ -8,12 +8,13 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 
-/** UI-only stacks. The three secrets share the same lock. */
+/** UI-only stacks. All secrets share the same lock. */
 final class GoalIcons {
-    private static final ItemStack[] CACHE = new ItemStack[44];
+    static final int PHENOMENA = 100;
+    private static final ItemStack[] CACHE = new ItemStack[PHENOMENA + 1];
 
     static ItemStack at(int goal) {
-        int id = Math.clamp(goal, 0, 43);
+        int id = goal >= 0 && goal < CACHE.length ? goal : 0;
         if (CACHE[id] == null) {
             var icon = switch (id) {
                 case 38 -> Collectibles.DISC.toStack();

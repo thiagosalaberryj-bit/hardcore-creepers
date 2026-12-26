@@ -42,7 +42,7 @@ def checkLanguage = tasks.register('checkLanguage') {
         def en = parse('en_us')
         def es = parse('es_ar')
         def placeholders = { text -> (text =~ /%s/).count }
-        (1..43).each { index ->
+        ((1..50) + [53,54,55,58,59]).each { index ->
             ['name', 'task', 'reward'].each { field ->
                 if (!en["hc5core.book.goal.${index}.${field}"]) {
                     throw new GradleException("Missing achievement ${index} ${field}")
@@ -99,20 +99,26 @@ def checkBestiaryStats = tasks.register('checkBestiaryStats', JavaExec) {
 def checkGoalIcons = tasks.register('checkGoalIcons') {
     def root = file('src/main/resources/assets/hc5core')
     def goals = file('src/main/resources/data/hc5core/advancement/bestiary')
+    def events = file('src/main/resources/data/hc5core/advancement/events')
     inputs.dir(root)
     inputs.dir(goals)
+    inputs.dir(events)
     doLast {
         def json = new groovy.json.JsonSlurper()
         def models = json.parse(new File(root,'models/item/bestiary.json')).overrides
-        ((1..38) + (41..43)).each { id ->
-            def model = models[id < 41 ? id - 1 : id - 3]
+        def sprites = (1..38) + (41..50) + [53,54,55,58,59,100]
+        if (models.collect { it.predicate.custom_model_data } != sprites)
+            throw new GradleException('Bestiary sprite overrides must be unique and in order')
+        sprites.eachWithIndex { id, index ->
+            def model = models[index]
             def sprite = javax.imageio.ImageIO.read(new File(root, "textures/item/goals/${id}.png"))
-            def layer = json.parse(new File(root, "models/item/goals/${id}.json")).textures.layer0
+            def item = json.parse(new File(root, "models/item/goals/${id}.json"))
             if (model.predicate.custom_model_data != id || model.model != "hc5core:item/goals/${id}" ||
-                layer != model.model || sprite.width != 16 || sprite.height != 16) {
+                item.parent != 'minecraft:item/generated' || item.textures.layer0 != model.model ||
+                sprite.width != 16 || sprite.height != 16 || !sprite.colorModel.hasAlpha()) {
                 throw new GradleException("Invalid icon for goal ${id}")
             }
-            if (id != 38) {
+            if (id < 44 && id != 38) {
                 def entry = json.parse(new File(goals,"goal_${id}.json"))
                 if (entry.display.icon.id != 'hc5core:bestiary' ||
                     entry.display.icon.components['minecraft:custom_model_data'] != id || entry.rewards) {
@@ -120,6 +126,9 @@ def checkGoalIcons = tasks.register('checkGoalIcons') {
                 }
             }
         }
+        def tab = json.parse(new File(events, 'root.json')).display.icon
+        if (tab.id != 'hc5core:bestiary' || tab.components['minecraft:custom_model_data'] != 100)
+            throw new GradleException('Phenomena tab must use its own sprite')
     }
 }
 def checkTrophies = tasks.register('checkTrophies') {

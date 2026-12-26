@@ -4,11 +4,26 @@ El laboratorio se abre con `.\probar-eventos.ps1 -PstormFirst`. Usá **K** para 
 
 ## Prueba completa en supervivencia
 
-Ejecutá `.\probar-eventos.ps1 -PstormSurvival` para abrir un mundo nuevo de supervivencia con terreno natural, dificultad normal de Minecraft y perfil Hardcore del mod. Solo en este escenario arrancás con 30 corazones, armadura de netherita con Protección IV, botas con Caída de pluma IV, espada de netherita con Filo V, 32 perlas de ender, escudo, víveres, bestiario y materiales para las mejoras. Se aplican las reglas normales de daño y pérdida de objetos al morir.
+Ejecutá `.\probar-eventos.ps1 -PstormSurvival` para abrir un mundo nuevo de supervivencia con terreno natural, dificultad Difícil de Minecraft y perfil Hardcore del mod. Arrancás con 30 corazones, armadura de netherita con Protección IV, botas con Caída de pluma IV, espada de netherita con Filo V, arco con Poder V, 32 perlas de ender, escudo, víveres, bestiario y materiales para las mejoras. Al morir conservás el inventario y la experiencia. Reaparecés con 30 corazones.
 
 El amanecer queda en pausa hasta que presiones **K**. La tecla garantiza la elección de La tormenta eterna y reanuda el ciclo solar. El aviso, los refuerzos, las cinco fases y las recompensas siguen el calendario de la partida. Después de terminar podés usar **K** para pasar al amanecer siguiente y repetir el evento con lo que te quede de equipo.
 
 Para comprobar el clima automáticamente, usá `-PstormSurvival -PstormCheck` juntos. Solo en ese modo se acelera el reloj del evento, se otorga resistencia, se simulan saltos y desplazamientos, se coloca un techo de prueba y se cierra el cliente. Los registros `STORMTEST` y `STORMSOUND` permiten comprobar los refuerzos y las señales de audio.
+
+## Música de Tempestad
+
+La versión eléctrica dura diez minutos. Desde el amanecer se escuchan 15 segundos de presagio y 584 de combate. El evento finaliza un segundo antes del atardecer y la pista deja ese segundo para la cola del trueno. Cada tramo sigue la fase y el tiempo que indica el servidor, incluso después de volver a entrar. Si el evento empieza más tarde o se configura una duración menor, la siguiente fase adelanta el cambio de pista.
+
+| Desde | Etapa |
+|---|---|
+| 0:00 | Presagio |
+| 0:15 | Electricidad estática |
+| 2:12 | Ionización |
+| 4:09 | Sobrecarga |
+| 6:06 | Resonancia |
+| 8:03 | Furia eléctrica |
+
+Para escuchar la música, revisá el canal **Música** de Minecraft y **Música del evento** en los ajustes de La tormenta eterna.
 
 ## Sonidos de las descargas
 
@@ -23,6 +38,8 @@ Con `-PstormFirst -PstormCheck`, revisá las líneas `BOLT SOURCE` y `FIELD puls
 Con `worldEvents = true` y el ciclo solar activo, la primera oportunidad aparece el día 24 con la configuración original. La probabilidad es del 5 % por ventana elegible. El aviso dura 15 segundos. Desde el comienzo exacto del día quedan 584 segundos de combate. Si el calendario arranca más tarde, conserva el final justo antes del atardecer. Para ganar tenés que participar al menos la mitad del encuentro, seguir en el Overworld al final y no morir.
 
 Sobre la barra rápida aparecen el nombre de la fase y el tiempo para la siguiente. En la quinta fase se muestra lo que falta para el cierre. Desde el inicio del combate, las fases comienzan a los 0 s, 117 s, 234 s, 351 s y 468 s si la tormenta se inició justo al amanecer.
+
+Los rayos directos del cielo y de los Tempestad durante el evento quitan como mínimo **2 corazones en las fases I y II** y **3 en las fases III a V** después de la armadura y los encantamientos. Con equipo más débil pueden causar más daño. Resistencia, Absorción y Velo espectral conservan su efecto. Los impactos eléctricos directos comparten una pausa de 0,5 s por jugador. El suelo electrificado y los rayos naturales de Minecraft conservan su daño habitual.
 
 1. El primer impacto es inofensivo. El primer intento de refuerzo llega tras 12 segundos. En Hardcore los intervalos siguientes son 18, 12, 8, 7 y 5 segundos según la fase. El cupo base de uno, dos o tres se multiplica por los participantes activos de superficie y por 1,8. Se redondea una vez y se reparte entre los jugadores. En las fases III a V hay hasta 5 plazas para una persona, 11 para dos y 162 para treinta. Un mismo creeper cuenta una sola vez. Cada intento puede sumar un refuerzo por jugador si el terreno lo permite.
 2. La primera marca de cada tanda intenta caer en tu posición si estás quieto o tres bloques por delante si te movés. Desde la tercera fase alterna con una predicción según tu velocidad de hasta nueve bloques. La marca queda fija. Desde el aviso azul tenés 1,75 / 1,50 / 1,25 / 1 / 0,75 segundos según la fase para salir del radio de tres bloques. Un techo sólido te protege. La lluvia usa el sistema de Minecraft y se escucha amortiguada bajo techo.

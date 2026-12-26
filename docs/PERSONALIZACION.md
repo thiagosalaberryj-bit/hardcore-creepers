@@ -62,7 +62,21 @@ rank3Lapis = 48
 | `reinforcementRules` | `extraSpawns` permite refuerzos. El intervalo entre intentos y el cupo se ajustan por separado. 0 conserva el cálculo original de cada uno. El cupo manual de Tormenta Eterna es por participante de superficie. |
 | `eventRewards` | Premio único de victoria y costos por nivel en niveles de experiencia y lapislázuli. Los créditos gratuitos se usan antes de pagar I. Los excepcionales tienen dos niveles. |
 
+En Tormenta de arena, Bosque de sombras y Niebla tóxica, el radio acompaña a cada participante por biomas de la misma familia. La arena cubre desiertos, sabanas y badlands. El bosque incluye taigas, cerezos y bosques azotados por el viento. La niebla alcanza selvas, pantanos y manglares. Los ríos normales y congelados mantienen el encuentro activo al cruzarlos, incluida la música. Por sí solos no inician eventos. Al salir de la región se deja de acumular tiempo. Podés volver en menos de 30 segundos. Si nadie vuelve, el evento se cancela. Visitantes conserva el centro en la cama y Oscuridad profunda requiere permanecer en la cueva.
+
+Los refuerzos regionales tienen un cupo local independiente de las cuevas profundas. Buscan suelo transitable a una altura próxima al jugador. Las apariciones naturales de otros monstruos se reducen durante el combate dentro de la región.
+
 Al empezar el presagio quedan fijados el radio, la duración, la participación mínima y la regla de sueño. Al recargar una partida se conservan esos datos. Desactivar un encuentro cancela el episodio sin perder el historial. Los precios se consultan al servidor. La simulación `/hc5_events test` conserva sus tiempos breves y no da premios.
+
+### La noche del horizonte
+
+Con los valores iniciales, el presagio dura 120 segundos y se puede fijar la reaparición en una cama sin saltar la noche. En configuraciones existentes se respetan `warningSeconds` y `blockSleep` de `[events.eventRules.horizon]`. Usá 120 y `true` para adoptar estos valores en un mundo que ya tenía las reglas de prueba.
+
+En `reinforcementRules`, un intervalo de 0 programa tres oleadas. Un intervalo positivo fija los segundos entre intentos. El límite automático es de ocho Singularidades cercanas por grupo. Cada oleada intenta incorporar hasta cuatro dentro del cupo disponible.
+
+En esa misma sección, `ordinaryMonsterLimit` limita los demás monstruos desde el presagio. De forma predeterminada se aceptan hasta 10 cerca del jugador y se descarta el 75 % de sus intentos naturales. `singularityDepth` admite apariciones hasta 20 bloques por debajo de la superficie en cada columna. Las Singularidades más profundas no consumen cupo de refuerzos. Se mantienen las criaturas existentes y los generadores.
+
+Con **Dominio gravitatorio** en la pechera, usá **Bestiario → Fenómenos → La noche del horizonte → Encantar** para apagar o activar el imán. El alcance adicional para bloques se mantiene.
 
 ## Bloqueo frontal
 
@@ -279,6 +293,8 @@ Los multiplicadores predeterminados valen 1. Para probar una calavera verde, us�
 
 Entrá en **Imagen y sonido locales → Fenómenos · Imagen y sonido**. Los cambios se guardan en `[eventPresentation]` de `config/hardcore-creepers-client.toml` y solo afectan a tu cliente. Podés ocultar los temporizadores, reducir el movimiento del cielo y suavizar los destellos de los eventos. Este último ajuste deja activos otros destellos del juego. El Flashbang tiene su propio control.
 
-Cada uno de los seis eventos jugables muestra los controles que usa. Las intensidades y los volúmenes van de 0 a 100, con 100 como valor original. En **La tormenta eterna**, por ejemplo, podés ocultar las nubes, reducir la lluvia y bajar el ambiente sin perder los avisos sonoros. El volumen general de los fenómenos afecta tanto al ambiente como a los avisos. En 0 silencia ambos. Los cambios visuales mantienen las señales de peligro y las reglas del servidor siguen vigentes.
+Cada uno de los siete eventos jugables muestra los controles que usa. Las intensidades y los volúmenes van de 0 a 100, con 100 como valor original. En **La tormenta eterna**, por ejemplo, podés ocultar las nubes, reducir la lluvia y bajar el ambiente sin perder los avisos sonoros. El volumen general de los fenómenos afecta tanto al ambiente como a los avisos. En 0 silencia ambos. Los cambios visuales mantienen las señales de peligro y las reglas del servidor siguen vigentes.
+
+Los cinco eventos regionales, **La tormenta eterna** y **La noche del horizonte** tienen pistas instrumentales propias. Para escucharlas, subí **Música** en Minecraft. En **Fenómenos · Imagen y sonido** ajustá el volumen general y **Música del evento** dentro de cada ficha. Cada pista regional tiene 15 segundos de aviso y tres minutos de combate. Si volvés a la región, la música retoma la posición del reloj del evento. Las pistas se desvanecen al terminar. Silenciarlas deja activos los avisos.
 
 Para probarlo en el laboratorio, ejecutá `.\probar-eventos.ps1 -PstormFirst -PeventOptions`. Cerrá el menú con **Listo**. Usá **K** para iniciar o repetir el evento, **J** para elegir otro y **O** para volver a los ajustes.

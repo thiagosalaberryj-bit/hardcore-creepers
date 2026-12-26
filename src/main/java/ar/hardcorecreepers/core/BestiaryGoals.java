@@ -42,6 +42,8 @@ final class BestiaryGoals {
         bus.addListener(BestiaryGoals::login);
     }
 
+    static VariantProfiles settings() { return profiles; }
+
     static boolean eligible(ServerPlayer player) {
         return !(player instanceof FakePlayer) && !player.isSpectator()
             && (!player.isCreative() || config.creative.get())
@@ -69,7 +71,10 @@ final class BestiaryGoals {
     private static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             var state = ledger(player);
-            if (eligible(player)) update(player, state);
+            if (eligible(player)) {
+                update(player, state);
+                EventGoal.sync(player, profiles);
+            }
         }
     }
 
@@ -77,8 +82,10 @@ final class BestiaryGoals {
         if (event.getEntity() instanceof ServerPlayer player && event.getCrafting().is(Bestiary.BOOK.get())) {
             var state = ledger(player);
             if (!eligible(player)) return;
+            boolean first = !state.contains("1");
             state.putBoolean("crafted", true);
             update(player, state);
+            if (first) EventGoal.sync(player, profiles);
         }
     }
 
@@ -114,6 +121,19 @@ final class BestiaryGoals {
 
     private static void damage(LivingDamageEvent.Post event) {
         if (event.getNewDamage() <= 0) return;
+        if (event.getEntity() instanceof ServerPlayer victim && event.getSource().getEntity() instanceof Creeper source
+            && source.getTags().contains("hc4_kamikaze"))
+            WorldEvents.get(victim.server).sand.struck(source, victim.getUUID());
+        if (event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+            && event.getSource().getEntity() instanceof ServerPlayer p && arrow.getOwner() == p
+            && event.getEntity() instanceof net.minecraft.world.entity.monster.Enemy
+            && !event.getEntity().isAlliedTo(p) && !p.isAlliedTo(event.getEntity())
+            && event.getEntity().getControllingPassenger() != p) {
+            var shot = arrow.getPersistentData().getCompound(SHOT);
+            if (shot.getBoolean("gale") && shot.hasUUID("shooter") && p.getUUID().equals(shot.getUUID("shooter"))
+                && event.getEntity().distanceToSqr(shot.getDouble("x"), shot.getDouble("y"), shot.getDouble("z")) >= 100)
+                EventGoal.AIR_SHOT.mastery(p);
+        }
         if (event.getEntity() instanceof ServerPlayer player && Bestiary.creeperDamage(player, event.getSource()))
             resetStreak(ledger(player));
         if (event.getEntity() instanceof Creeper mob && mob.getTags().contains("hc4_demoledor")
@@ -126,6 +146,7 @@ final class BestiaryGoals {
             || !(projectile.getOwner() instanceof ServerPlayer player) || !eligible(player)) return;
         var shot = new CompoundTag();
         shot.putUUID("shooter", player.getUUID());
+        if (Wind.afterGale(player) && EventGoal.learned(player, WorldEvent.SAND)) shot.putBoolean("gale", true);
         shot.putDouble("x", player.getX());
         shot.putDouble("y", player.getY());
         shot.putDouble("z", player.getZ());
@@ -152,6 +173,7 @@ final class BestiaryGoals {
         if (variant == Variant.TEMPESTAD && (mob.isIgnited() || mob.getSwellDir() > 0))
             state.putBoolean("stormFuse", true);
         if (variant == Variant.SINGULARIDAD) Singularity.kill(player, mob, source, state);
+        if (variant == Variant.FANTASMA) Depths.killed(player, mob);
         SurvivalChallenges.kill(player, mob, state);
     }
 
@@ -316,6 +338,7 @@ final class BestiaryGoals {
         result.putInt("completed", completed);
         result.putInt("pending", pending);
         result.putInt("trophies", trophies);
+        EventGoal.append(WorldEvents.get(player.server).natural.player(player.getUUID()), profiles, result);
         return result;
     }
 
@@ -349,9 +372,13 @@ final class BestiaryGoals {
     }
 
     static boolean claim(ServerPlayer player, int id, boolean automatic) {
-        if (id < 1 || id > GoalSettings.COUNT || !player.isAlive() || !config.rewards.get() || !eligible(player)) return false;
-        if (!profiles.roster().visible(id)) return false;
+        if (!player.isAlive() || !config.rewards.get() || !eligible(player)) return false;
         if (automatic ? !config.automatic.get() : !player.isHolding(Bestiary.BOOK.get())) return false;
+        if (id > GoalSettings.COUNT) {
+            var goal = EventGoal.find(id);
+            return goal != null && goal.claim(player, profiles);
+        }
+        if (id < 1 || !profiles.roster().visible(id)) return false;
         var award = ledger(player).getCompound(Integer.toString(id));
         if (!award.contains("day") || award.getBoolean("paid") && !award.getBoolean("trophyPending")) return false;
         boolean success = GoalRewards.give(player, id, award);
@@ -369,6 +396,9 @@ final class BestiaryGoals {
             for (int i = 1; i <= GoalSettings.COUNT; i++) {
                 if (state.contains(Integer.toString(i))) claim(player, i, true);
             }
+            var history = WorldEvents.get(player.server).natural.player(player.getUUID());
+            for (var goal : EventGoal.values())
+                if (goal.day(history) > 0 && !goal.paid(history)) claim(player, goal.id, true);
         }
     }
 }

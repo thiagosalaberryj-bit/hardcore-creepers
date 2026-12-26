@@ -129,7 +129,7 @@ public final class Bestiary extends Item {
             });
         registrar.playToServer(Claim.TYPE, ByteBufCodecs.VAR_INT.map(Claim::new, Claim::id), (request, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer player) || !player.isHolding(BOOK.get())
-                || request.id() == 0 || request.id() < -GoalSettings.COUNT || request.id() > GoalSettings.COUNT) return;
+                || request.id() == 0 || request.id() < -GoalSettings.COUNT || request.id() > GoalSettings.COUNT && EventGoal.find(request.id()) == null) return;
             int tick = player.server.getTickCount();
             if (tick - lastClaim.getOrDefault(player, -10) < 3) return;
             lastClaim.put(player, tick);
@@ -208,8 +208,8 @@ public final class Bestiary extends Item {
     }
 
     // Distinguish Tempestad from natural lightning without making it a melee hit.
-    private static final class StormHit extends DamageSource {
-        StormHit(Creeper storm) { super(storm.damageSources().lightningBolt().typeHolder()); }
+    private static final class StormHit extends EventImpact {
+        StormHit(Creeper storm,float minimum) { super(storm.damageSources().lightningBolt(),minimum); }
     }
 
     public static void stormHit(ServerPlayer victim, Creeper storm, boolean newCharge) {
@@ -218,9 +218,15 @@ public final class Bestiary extends Item {
         try {
             victim.invulnerableTime = 0;
             // Reserve the stronger hit for a real pursuit charge, never the repeated fuse pulses.
-            float damage = GlobalCombat.collapse(storm) ? 8.4f : EternalStorm.active(storm) ? (newCharge ? 10f : 6.9f) : 6f;
-            if (victim.hurt(new StormHit(storm), damage) && newCharge)
-                SurvivalChallenges.struck(victim, storm);
+            boolean hit;
+            if (EternalStorm.active(storm)) {
+                var state=WorldEvents.get(victim.server);
+                var bolt=new StormHit(storm,StormRules.strikeFloor(state.natural.stormPhase()));
+                hit=state.storm.strike(victim,bolt,newCharge ? 10f : 6.9f);
+            } else {
+                hit=victim.hurt(new StormHit(storm,0),GlobalCombat.collapse(storm) ? 8.4f : 6f);
+            }
+            if (hit && newCharge) SurvivalChallenges.struck(victim, storm);
         } finally {
             victim.invulnerableTime = cooldown;
         }

@@ -1,0 +1,25 @@
+{
+  "parent": "hc5core:events/sand",
+  "display": {
+    "icon": {
+      "id": "hc5core:bestiary",
+      "components": {
+        "minecraft:custom_model_data": 58
+      }
+    },
+    "title": {
+      "translate": "hc5core.book.goal.58.name"
+    },
+    "description": {
+      "translate": "hc5core.book.goal.58.task"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

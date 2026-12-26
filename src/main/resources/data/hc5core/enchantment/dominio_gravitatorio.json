@@ -7,5 +7,12 @@
   "max_cost": {"base": 21, "per_level_above_first": 10},
   "anvil_cost": 1,
   "slots": ["chest"],
-  "effects": {}
+  "effects": {
+    "minecraft:attributes": [{
+      "id": "hc5core:dominio_gravitatorio",
+      "attribute": "minecraft:player.block_interaction_range",
+      "amount": {"type": "minecraft:linear", "base": 1, "per_level_above_first": 1},
+      "operation": "add_value"
+    }]
+  }
 }

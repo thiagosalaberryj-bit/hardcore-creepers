@@ -216,8 +216,17 @@ final class VariantProfiles {
 
     double[] localChances(CommandSourceStack source, int day, SpawnWeights.Context context, boolean manual) {
         var chances = chances(day, context, manual);
-        if (!manual) GlobalCombat.distribution(GlobalCombat.event(source.getLevel()), chances);
         if (!manual) {
+            var active = GlobalCombat.event(source.getLevel());
+            if (active == WorldEvent.HORIZON && !EventReinforcements.nearSurface(source.getLevel(),
+                    net.minecraft.core.BlockPos.containing(source.getPosition()),events.forEvent(active).maxDepth.get())) {
+                // A pre-existing unassigned creeper can be scanned after the wave starts.
+                boolean normal = chances[0] > 0;
+                java.util.Arrays.fill(chances,0);
+                if (normal) chances[0] = 1;
+                return chances;
+            }
+            GlobalCombat.distribution(active, chances);
             // Index order is the one used by hc4:roll.
             var local = WorldEvents.localAt(source.getLevel(), net.minecraft.core.BlockPos.containing(source.getPosition()));
             if (local == WorldEvent.SAND) {

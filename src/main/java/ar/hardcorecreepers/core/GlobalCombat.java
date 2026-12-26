@@ -41,8 +41,8 @@ public final class GlobalCombat {
     static int radius(WorldEvent event, int base, double progress) {
         if (event == COLLAPSE) return (int)Math.round(base * 1.5);
         if (event != HORIZON) return base;
-        int start = Math.min(base, 32);
-        return start + (int)Math.floor((32 - start) * Math.clamp(progress, 0, 1));
+        int start = Math.min(base, 24);
+        return start + (int)Math.floor((24 - start) * Math.clamp(progress, 0, 1));
     }
 
     static double pullFactor(WorldEvent event, double distance, int radius, double progress) {

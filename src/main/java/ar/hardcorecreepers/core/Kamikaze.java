@@ -95,6 +95,10 @@ public final class Kamikaze {
         flame(level, c.position());
     }
 
+    public static void afterLanding(Creeper c) {
+        if (c.level() instanceof ServerLevel level) Sandstorm.landed(level, c);
+    }
+
     public boolean landed(Creeper c) {
         return airborne() && age > RISE && (c.onGround() || c.isInWater() || c.isInLava());
     }
