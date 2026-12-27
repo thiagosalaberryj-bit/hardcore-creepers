@@ -6,7 +6,7 @@
 
 El jugador debería poder reconocer un peligro por el entorno, aprender a sobrevivir y llevarse una habilidad inspirada en lo que acaba de superar. Se mantienen el creeper normal y las diez variantes especiales.
 
-**Estado real.** El calendario de fase 2 registra encuentros. La [fase 3](pruebas/2.2.0-fase-3.md) agrega las nueve fichas ilustradas, el historial y la aplicación de encantamientos desde el libro. La [fase 4](pruebas/2.2.0-fase-4.md) incluye Tormenta de arena con Vendaval, [Bosque de sombras con Zancada](pruebas/bosque-de-sombras.md), [Niebla tóxica con Estela tóxica](pruebas/niebla-toxica.md), [Visitantes con Velo espectral](pruebas/visitantes.md), [Oscuridad profunda con Hilo de almas](pruebas/oscuridad-profunda.md) y [La tormenta eterna con Cadena de tormenta](pruebas/tormenta-eterna.md). [La noche del horizonte](pruebas/noche-del-horizonte.md) incorpora Dominio gravitatorio y la Singularidad contenida. Quedan pendientes La luna rota y completar El colapso, incluidos sus encantamientos y reliquias. Las simulaciones del calendario no habilitan premios.
+**Estado real.** El calendario de fase 2 registra encuentros. La [fase 3](pruebas/2.2.0-fase-3.md) agrega las ocho fichas ilustradas, el historial y la aplicación de encantamientos desde el libro. La [fase 4](pruebas/2.2.0-fase-4.md) incluye Tormenta de arena con Vendaval, [Bosque de sombras con Zancada](pruebas/bosque-de-sombras.md), [Niebla tóxica con Estela tóxica](pruebas/niebla-toxica.md), [Visitantes con Velo espectral](pruebas/visitantes.md), [Oscuridad profunda con Hilo de almas](pruebas/oscuridad-profunda.md) y [La tormenta eterna con Cadena de tormenta](pruebas/tormenta-eterna.md). [La noche del horizonte](pruebas/noche-del-horizonte.md) incorpora Dominio gravitatorio y la Singularidad contenida. Falta completar El colapso con su encantamiento y reliquia. Las simulaciones del calendario no habilitan premios.
 
 **Fase 1 implementada en desarrollo.** Avisos, probabilidad de estreno, contornos y árbol de avances. Consultar la [prueba local](pruebas/2.2.0-fase-1.md). El gas del Corruptor y el rastro del Cazador ya estaban en 2.1.0.
 
@@ -14,9 +14,9 @@ El jugador debería poder reconocer un peligro por el entorno, aprender a sobrev
 
 - **Desbloqueos.** El chat anuncia «Nueva variante desbloqueada» en su color sin revelar el nombre. El día del estreno se favorece en los sorteos naturales, desde un 50 % para las primeras hasta un 10 % para Singularidad. El área de un evento usa su propio reparto.
 - **Contornos.** Cazador y Kamikaze visibles en rojo a la vista hasta 32 bloques. Tras una pared, solo si hay amenaza inmediata para el jugador a un máximo de 6 bloques y 3 de desnivel. Evitar que la base muestre las cuevas de abajo.
-- **Nueve fenómenos.** Cinco normales ligados al entorno, dos legendarios globales y dos excepcionales. Uno activo por vez. Ensayar intervalos de 5 a 10 días con condiciones de lugar, actividad y progresión. La supervivencia se acredita por participante, sin exigir bajas.
-- **Bestiario → Fenómenos.** Registrar señales, encuentros, muertes y victorias. La primera supervivencia enseña el encantamiento y permite aplicarlo una vez gratis. Solo el bestiario aplica y mejora estos nueve poderes. Ver [costes por pieza](#cómo-conseguirlos-y-mejorarlos).
-- **Cuatro reliquias.** Cada legendario y excepcional ofrecerá además una miniatura animada de un bloque. Cada encuentro presenciado da derecho a otra copia del cuadro del fenómeno en el bestiario.
+- **Ocho fenómenos.** Cinco normales ligados al entorno, dos legendarios globales y un excepcional. Uno activo por vez. Ensayar intervalos de 5 a 10 días con condiciones de lugar, actividad y progresión. La supervivencia se acredita por participante, sin exigir bajas.
+- **Bestiario → Fenómenos.** Registrar señales, encuentros, muertes y victorias. La primera supervivencia enseña el encantamiento. Cada victoria concede una aplicación gratuita de nivel I. Solo el bestiario aplica y mejora estos ocho poderes. Ver [costes por pieza](#cómo-conseguirlos-y-mejorarlos).
+- **Tres reliquias.** Cada legendario y excepcional ofrecerá además una miniatura animada de un bloque. Cada encuentro presenciado da derecho a otra copia del cuadro del fenómeno en el bestiario.
 - **Primera prueba completa.** Validar los cambios de variantes, el calendario y Tormenta de arena de principio a fin, incluida la aplicación de Vendaval. Probar aparte [Hilo de almas](#hilo-de-almas) en una cueva con varios pisos antes de cerrar sus controles.
 | Cómo leer la guía | Qué implica al implementar |
 | --- | --- |
@@ -38,21 +38,20 @@ El jugador debería poder reconocer un peligro por el entorno, aprender a sobrev
 | 5 | Oscuridad profunda · Deep Darkness | Normal · cuevas | Flashbang y Fantasma | Día 18 | Hilo de almas |
 | 6 | La tormenta eterna · The Eternal Storm | Legendario · global, día | Solo Tempestad | Día 24 | Cadena de tormenta + Núcleo de tormenta |
 | 7 | La noche del horizonte · The Event Horizon | Legendario · global, noche | Solo Singularidad | Día 27 | Dominio gravitatorio + Singularidad contenida |
-| 8 | La luna rota · The Shattered Moon | Excepcional · global, luna llena | Una variante favorecida por fase | Día 30 y dos eventos distintos sobrevividos | Filo lunar + Fragmento lunar |
-| 9 | El colapso · The Collapse | Excepcional · global, atardecer y noche | Solo Tempestad y Singularidad | Día 50 y ambos legendarios sobrevividos | Impacto sísmico + Núcleo del colapso |
+| 8 | El colapso · The Collapse | Excepcional · global, atardecer y noche | Solo Tempestad y Singularidad | Día 50 y ambos legendarios sobrevividos | Impacto sísmico + Núcleo del colapso |
 
-Las fechas del 1 al 5 reflejan el último desbloqueo de sus protagonistas con los valores originales. El día de desbloqueo habilita una posibilidad. El lugar, la actividad y el calendario deciden cuándo ocurre. Si se cambia la progresión, calcular con las fechas reales del mundo. Los eventos 6 y 7 esperan tres días desde el desbloqueo real de su variante como punto de partida. Mantener los mínimos del 8 y del 9.
+Las fechas del 1 al 5 reflejan el último desbloqueo de sus protagonistas con los valores originales. El día de desbloqueo habilita una posibilidad. El lugar, la actividad y el calendario deciden cuándo ocurre. Si se cambia la progresión, calcular con las fechas reales del mundo. Los eventos 6 y 7 esperan tres días desde el desbloqueo real de su variante como punto de partida. Mantener el mínimo del 8.
 
 **Límites del diseño**
 
-- Un solo evento activo por vez en la primera versión. Cada pareja tiene un único inicio, área, presupuesto de apariciones y final. El colapso se diseña por separado y se prueba después de los dos legendarios. La luna rota cambia de fase sin iniciar eventos secundarios.
+- Un solo evento activo por vez en la primera versión. Cada pareja tiene un único inicio, área, presupuesto de apariciones y final. El colapso se diseña por separado y se prueba después de los dos legendarios.
 - En los normales aumenta mucho la presencia de los protagonistas. Puede haber otras variantes elegibles. Los legendarios individuales son exclusivos. La única pareja exclusiva es la de El colapso.
 - Sobrevivir alcanza. No exigir bajas, un bioma especial en los globales ni haber visto el cielo. Al terminar vuelve la normalidad, sin explosión final obligatoria ni oleada de castigo. Las bajas conservan la experiencia y la pólvora habituales.
 - El cielo cobrizo intenso corresponde a Tormenta de arena. Quedan fuera el meteorito, el cráter, las mechas de fuego y la cuenta regresiva.
 
 ## Fase 2 · motor de eventos en pruebas
 
-El [motor del servidor](../src/main/java/ar/hardcorecreepers/core/WorldEvents.java) integra el [calendario](../src/main/java/ar/hardcorecreepers/core/EventCalendar.java), la [actividad personal](../src/main/java/ar/hardcorecreepers/core/EventActivity.java) y las [condiciones de los nueve tipos](../src/main/java/ar/hardcorecreepers/core/WorldEvent.java). El calendario natural se habilita expresamente en una copia de prueba. En fase 4, ocho fenómenos modifican el combate. Los cinco eventos regionales y La tormenta eterna entregan créditos de encantamiento. Consultar las [pruebas de recompensas de Tormenta](pruebas/tormenta-eterna.md#recompensas).
+El [motor del servidor](../src/main/java/ar/hardcorecreepers/core/WorldEvents.java) integra el [calendario](../src/main/java/ar/hardcorecreepers/core/EventCalendar.java), la [actividad personal](../src/main/java/ar/hardcorecreepers/core/EventActivity.java) y las [condiciones de los ocho tipos](../src/main/java/ar/hardcorecreepers/core/WorldEvent.java). El calendario natural se habilita expresamente en una copia de prueba. En fase 4, ocho fenómenos modifican el combate. Los siete encuentros completos entregan créditos de encantamiento. Consultar las [pruebas de recompensas de Tormenta](pruebas/tormenta-eterna.md#recompensas).
 
 La [prueba de fase 2](pruebas/2.2.0-fase-2.md) verificó la continuidad en dos ejecuciones del servidor dedicado con dos participantes simulados. Falta comprobar partidas con usuarios reales y ajustar el ritmo de los sorteos.
 
@@ -61,7 +60,7 @@ La [prueba de fase 2](pruebas/2.2.0-fase-2.md) verificó la continuidad en dos e
 ### Tres medidas de tiempo
 
 1. **Progresión compartida.** Seguir el calendario del mod. El día 1 arranca en el tick 0 y un día son 24.000 ticks de Minecraft. Sirve para desbloqueos y para espaciar los eventos. Dormir puede adelantar el calendario. El tiempo real con el mundo cerrado no cuenta.
-2. **Hora, luna y entorno.** El estado actual del Overworld determina si hay amanecer, atardecer, luna llena o tiempo suficiente para jugar la escena. Una noche salteada no dispara todas sus oportunidades al despertar.
+2. **Hora y entorno.** El estado actual del Overworld determina si hay amanecer, atardecer o tiempo suficiente para jugar la escena. Una noche salteada no dispara todas sus oportunidades al despertar.
 3. **Actividad individual.** Contar ticks de juego y distancia realmente recorrida. Dormir, adelantar la hora, teletransportarse o estar desconectado no concede minutos de exploración. Los contadores se guardan por jugador y mundo.
 
 ### Casa, viaje y cuevas
@@ -89,10 +88,10 @@ La [prueba de fase 2](pruebas/2.2.0-fase-2.md) verificó la continuidad en dos e
 2. Llegada la fecha, formar candidatos realmente jugables. Revisar contexto, fase del día, tiempo restante, configuración, variantes disponibles, descanso y espacio. Agrupar jugadores que comparten zona. Los globales pueden entrar aunque nadie esté de viaje o en casa.
 3. **Propuesta de prueba.** Dar a las ventanas especiales del día una oportunidad antes de ocupar la fecha con un normal. Evaluar al amanecer y al atardecer según corresponda. Si se reserva una noche, comprobar de nuevo sus condiciones al empezar. Evitar que elegir siempre el primer normal por la mañana vuelva imposibles las noches.
 4. Para los normales elegir entre opciones válidas con más peso para las menos vistas y penalización a la última jugada. Probar un descanso de tres días por zona y tipo. Si no hay candidatos, conservar la fecha vencida y esperar la siguiente ventana válida. Evitar otra tirada de baja probabilidad sobre todos los normales después de esperar los 5–10 días.
-5. Como ensayo, 5 % por ventana elegible para cada legendario y diez ciclos de descanso compartido entre ambos. Para La luna rota, el borrador anterior sugería 8 % por luna llena elegible. Comparar su frecuencia efectiva con la de los legendarios. El colapso debe ser el más raro. El primer ensayo usa un 1 % por ventana válida, pendiente de balance. Un fallo de un evento raro deja disponibles los demás candidatos.
+5. Como ensayo, 5 % por ventana elegible para cada legendario y diez ciclos de descanso compartido entre ambos. El colapso debe ser el más raro. El primer ensayo usa un 1 % por ventana válida, pendiente de balance. Un fallo de un evento raro deja disponibles los demás candidatos.
 6. Guardar la ventana ya evaluada, la elección y los descansos. Si nadie califica, reintentar en otra ventana. Un reinicio, varios jugadores juntos o mover la cama no multiplican las tiradas. Un evento forzado de prueba no altera el sorteo natural.
 
-**Validación del ritmo.** Comparar mundos nuevos y avanzados, con y sin sueño, jugadores de base y exploradores, uno y varios participantes. Registrar intervalos, cuántos candidatos se descartaron y por qué, oportunidades de luna llena y frecuencia por tipo. Si abundan los intervalos largos, revisar primero las condiciones y el orden del sorteo. Si los legendarios son prácticamente inaccesibles, ensayar después de diez fallos elegibles un punto porcentual adicional por fallo hasta el 15 %. Excluir a los excepcionales de esa ayuda inicial.
+**Validación del ritmo.** Comparar mundos nuevos y avanzados, con y sin sueño, jugadores de base y exploradores, uno y varios participantes. Registrar intervalos, cuántos candidatos se descartaron y por qué y frecuencia por tipo. Si abundan los intervalos largos, revisar primero las condiciones y el orden del sorteo. Si los legendarios son prácticamente inaccesibles, ensayar después de diez fallos elegibles un punto porcentual adicional por fallo hasta el 15 %. Excluir a El colapso de esa ayuda inicial.
 
 ## Apariciones
 
@@ -109,7 +108,6 @@ Separar la **proporción** de cada variante de la **cantidad** de encuentros. Su
 | Visitantes | 70 % Fantasma cuando es elegible, respetando el mínimo de normales, y el resto según el mundo. Los intentos adicionales junto a la casa son exclusivamente Fantasmas protegidos contra daño a bloques. |
 | Oscuridad profunda | 40 % Flashbang y 40 % Fantasma en cuevas cuando son elegibles. El resto se reparte proporcionalmente y se respeta el mínimo de normales. |
 | Legendario individual | 100 % del protagonista durante la ventana. |
-| La luna rota | Probar 50 % de la variante anunciada y repartir el resto. Reemplazar la bonificación al cambiar de fase. |
 | El colapso | Aproximadamente mitad Tempestad y mitad Singularidad. No introducir una tercera variante. |
 
 - **Perfil y filtros.** Las cuotas son objetivos estadísticos. En los eventos no exclusivos respetar el mínimo de Normal cuando corresponda y ajustar las cuotas en proporción. Mantener los pesos relativos restantes. En los exclusivos filtrar primero por protagonistas válidos y omitir un intento incompatible. Respetar desactivaciones, pesos explícitamente nulos, progresión, dificultad pacífica, reglas de aparición, protecciones de otros mods y límite de criaturas.
@@ -313,47 +311,15 @@ A los 3 min 30 s, hasta dos Singularidades visibles por participante pueden reci
 
 ## Excepcionales
 
-### 8. La luna rota · The Shattered Moon
-
-> La luna se está desmoronando.
-
-**Condiciones.** Día 30 en adelante, inicio de una noche de luna llena, probabilidad muy baja y al menos una persona presente que haya sobrevivido a **dos tipos de evento diferentes**. Dos victorias del mismo tipo cuentan una vez para este requisito. Exigir al menos dos colores jugables. Si faltan condiciones, conservar la oportunidad general.
-
-**Secuencia.** Aparece una grieta. Probar que tome el color y la forma del siguiente fragmento 15 segundos antes de desprenderse. El fragmento cruza el cielo y al desvanecerse produce una onda que cambia la tonalidad del horizonte. En ese instante cambia la distribución de las apariciones. Los fragmentos son señales visuales y dejan el terreno intacto.
-
-| Fragmento | Favorece a | Señal que se entiende sin color | Decisión |
-| --- | --- | --- | --- |
-| Azul | Tempestad | Grieta en forma de rayo y trueno | Dejar espacio a los costados. |
-| Violeta | Corruptor | Anillos de humo y burbujeo | Evitar quedar encerrado cerca del gas. |
-| Rojo | Cazador | Tres trazos de garra y olfateo | Elegir un camino con dos salidas. |
-| Blanco | Fantasma | Llamas de alma | Buscar el rastro durante la invisibilidad. |
-| Naranja | Kamikaze | Estela curva con brasas | Reservar una salida lateral. |
-
-**Mejora exclusiva de cada fragmento.** La habilidad dura solo durante su fase.
-
-| Fragmento | Efecto |
-| --- | --- |
-| Azul | El rayo de Tempestad produce descargas secundarias cerca del impacto. |
-| Violeta | El gas del Corruptor se separa en tres nubes más pequeñas. |
-| Rojo | El Cazador acelera según la vida perdida por su objetivo, hasta un límite. |
-| Blanco | El Fantasma genera dos imágenes falsas que imitan sus movimientos y se desvanecen. |
-| Naranja | Al aterrizar, el Kamikaze emite un anillo de fuego que se esquiva saltando. |
-
-**Variedad.** Elegir de tres a cinco colores sin repetir, o dos si solo quedan dos válidos. Repartir la noche en tramos comparables. El siguiente fragmento sustituye al anterior. Por ejemplo, violeta, naranja y azul producen una noche de gas, saltos y cargas eléctricas. Una fase azul no inicia La tormenta eterna. Evitar anunciar la secuencia completa de antemano.
-
-**En cuevas.** Anticipar la misma transición con un pulso ambiental suave, sonido, icono y mensaje. Si se deshabilita una variante, retirar su bonificación y saltar su fragmento. Si no se puede continuar, limpiar la secuencia sin borrar el historial.
-
-**Cierre.** Al alba se desvanece la última onda. Propuesta inicial de sueño normal del servidor. Si se saltea la noche, cerrar sin victoria. Evaluar esta regla en multijugador antes de fijarla porque una persona podría terminar la noche para todos.
-
-**Reliquia · Fragmento lunar.** Sobre pizarra, una luna cuadrada de calcita se abre por las grietas de sus fases. Una esquirla se separa un píxel y vuelve a reunirse con el resto.
-
-### 9. El colapso · The Collapse
+### 8. El colapso · The Collapse
 
 > Algo está alterando el equilibrio del mundo.
 
 **Condiciones.** Desde el día 50. Tempestad y Singularidad habilitados y disponibles. Al menos una persona presente debe haber sobrevivido personalmente a los dos legendarios. No sumar el historial de dos jugadores diferentes. Probabilidad extremadamente baja. Debe ser el suceso más raro y peligroso de la versión.
 
 **Entorno.** La tormenta empieza al atardecer. Entre las nubes se forma un agujero negro. Las nubes giran, los relámpagos se curvan al acercarse al centro y el disco de acreción se ilumina en azul y violeta. Las estrellas se absorben progresivamente. Las descargas iluminan brevemente el paisaje. En cuevas usar truenos, resonancia de gravedad e indicadores de fase. Mantener una alternativa sin destellos intensos.
+
+**Propuesta de cierre para probar.** Al atardecer se ve primero la tormenta. Un rayo que se desvía hacia el núcleo anuncia el cambio de fase. En la culminación, el disco arrastra la nube más baja, el trueno se corta y una única descarga ilumina el terreno. La luz vuelve por sectores mientras amanece. Dar la misma señal bajo tierra con sonido y ofrecer una versión sin destellos. Comprobar que se distingan la carga peligrosa de una Singularidad cercana y el final ambiental del evento.
 
 **Encuentro.** Solo Tempestades y Singularidades, en proporciones similares. La atracción obliga a interrumpir la línea de visión mientras el Tempestad busca un flanco. Las descargas pueden cruzar el campo de atracción. Compartir el límite de enemigos, mantener rutas de escape y evitar sumar dos calendarios de oleadas. No se puede adelantar la noche. Se aplican las mismas garantías de sueño y recuperación que en La noche del horizonte.
 
@@ -394,15 +360,7 @@ Cada vez que presenciás un fenómeno, el bestiario suma una copia de su paisaje
 | 8 | Flashbang | Blanco | 21 | Tempestad | Azul |
 | 10 | Kamikaze | Rojo oscuro | 24 | Singularidad | Violeta claro |
 
-**Eventos.** Distinguir que algo se habilitó de que ya esté pasando. Propuesta de textos localizables para La luna rota.
-
-| Momento | Español | Inglés |
-| --- | --- | --- |
-| Desbloqueo personal | Evento desbloqueado · La luna rota. Observá la próxima luna llena. | Event unlocked · The Shattered Moon. Watch the next full moon. |
-| Presagio | Una grieta atraviesa la luna. | A crack runs across the moon. |
-| Inicio | Comenzó La luna rota. La luna se está desmoronando. | The Shattered Moon has begun. The moon is crumbling. |
-| Fase | Fragmento violeta · Evitá las nubes de gas. | Purple fragment · Avoid the gas clouds. |
-| Cierre | Terminó La luna rota. Volvió la calma. | The Shattered Moon has ended. The world is quiet again. |
+**Eventos.** Distinguir que algo se habilitó de que ya esté pasando.
 
 - Avisar una vez por desbloqueo y persona. Si se cruzan varios umbrales, ordenar por día y espaciar las líneas. Primero las variantes, después los eventos. Respetar notificaciones y configuración. Evitar una avalancha de mensajes históricos al cargar una partida anterior.
 - Comunicar presagio, inicio, cambio importante y final a los participantes. Quien entra tarde recibe la fase actual y la acción inmediata una sola vez. Evitar nombres de variantes todavía desconocidas en pistas automáticas. Usar señal, sonido y una instrucción útil además del color cuando haya peligro.
@@ -414,9 +372,9 @@ La cinta violeta de luna partida abre la sección en el [diario actual](BESTIARI
 
 **Propuesta de navegación.** Añadir una cinta con una luna partida y el título **Fenómenos** al índice general. Mantener el Diario de cada variante. Desde la ficha del Kamikaze se podrá volver a Tormenta de arena si ya se presenció, sin perder la página anterior.
 
-- **Índice independiente.** Cinco normales, dos legendarios y dos excepcionales. Conservar estados e indicador de premio. Al elegir una entrada, abrir dos páginas enfrentadas para ese fenómeno. Volver al índice en la misma posición.
+- **Índice independiente.** Cinco normales, dos legendarios y un excepcional. Conservar estados e indicador de premio. Al elegir una entrada, abrir dos páginas enfrentadas para ese fenómeno. Volver al índice en la misma posición.
 - **Página izquierda · el fenómeno.** Nombre y categoría, ilustración grande del evento jugable y un texto breve que explique qué sucede, cómo reconocerlo y cómo sobrevivir. Mostrar una pista ambiental antes del descubrimiento. Si está activo, destacar la fase actual y la acción recomendada.
-- **Página derecha · tu historial.** Día del primer encuentro, veces presenciado, victorias, muertes, última supervivencia y protagonistas descubiertos. Al pie, icono y nivel del encantamiento, botón para aplicar o mejorar y, en los cuatro finales, una vista previa de la reliquia y su cobro. Abrir los controles de equipo en un panel y volver a la misma doble página. Evitar un tercer folio obligatorio.
+- **Página derecha · tu historial.** Día del primer encuentro, veces presenciado, victorias, muertes, última supervivencia y protagonistas descubiertos. Al pie, icono y nivel del encantamiento, botón para aplicar o mejorar y, en los tres finales, una vista previa de la reliquia y su cobro. Abrir los controles de equipo en un panel y volver a la misma doble página. Evitar un tercer folio obligatorio.
 
 | Estado individual | Qué se guarda y muestra |
 | --- | --- |
@@ -437,11 +395,11 @@ La cinta violeta de luna partida abre la sección en el [diario actual](BESTIARI
 
 ### Colección de recompensas
 
-**Primer triunfo.** Los nueve eventos conceden su [encantamiento](#encantamientos-de-evento). Solo La tormenta eterna, La noche del horizonte, La luna rota y El colapso permiten además reclamar una reliquia decorativa por persona y mundo. No se duplica al repetir el evento. Si falta espacio, dejarla pendiente sin afectar el encantamiento.
+**Primer triunfo.** Los ocho eventos conceden su [encantamiento](#encantamientos-de-evento). Solo La tormenta eterna, La noche del horizonte y El colapso permiten además reclamar una reliquia decorativa por persona y mundo. No se duplica al repetir el evento. Si falta espacio, dejarla pendiente sin afectar el encantamiento.
 
 **Dirección artística.** Miniaturas de sobremesa con silueta reconocible a distancia. Cada una cabe en un solo bloque, incluido el movimiento. Usar una cuadrícula de 16 × 16 × 16, base de 10 a 12 píxeles de lado y 2 de alto, figura completa de 10 a 14 píxeles de alto. Texturas pixeladas y materiales reconocibles de Minecraft. Un solo detalle animado por pieza, sin haces, partículas continuas ni modelos realistas.
 
-**Referencias.** Modelar las cuatro miniaturas a partir del cielo y los efectos que se vean en el juego. Comparar las cuatro juntas en un estante de un bloque y al lado de una captura del fenómeno correspondiente.
+**Referencias.** Modelar las tres miniaturas a partir del cielo y los efectos que se vean en el juego. Comparar las tres juntas en un estante de un bloque y al lado de una captura del fenómeno correspondiente.
 
 - Un objeto ocupa una casilla y se coloca sobre una superficie válida. Al retirar la miniatura recuperar una sola pieza. Si la colocación falla, conservar el objeto.
 - Conservar autor, día y evento. Mostrar esos datos al interactuar. Verificar recarga de sectores y resistencia a explosiones.
@@ -452,7 +410,7 @@ La cinta violeta de luna partida abre la sección en el [diario actual](BESTIARI
 
 ### Trofeos de evento y reposición por pérdida
 
-La reposición de esta sección se aplica solo a las cuatro reliquias. Los once trofeos de variante de la 2.1.0 mantienen sus reglas.
+La reposición de esta sección se aplica solo a las tres reliquias. Los once trofeos de variante de la 2.1.0 mantienen sus reglas.
 
 Si el objeto se pierde en lava, al morir o al extraviarse un cofre, su dueño puede pedir **Reponer** en la ficha y confirmar. La reposición es gratuita. Conserva el autor y el día de la primera victoria, sin repetir el evento ni otorgar progreso adicional. Con el inventario lleno queda todo como estaba.
 
@@ -460,7 +418,7 @@ El servidor guarda una edición vigente. Si la pieza sigue colocada, la ficha in
 
 ### Propuesta de progresión de 43 a 60 logros
 
-Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificadores, progreso y cobros. Proponer 17 nuevos, con números provisionales 44–60. Con todo habilitado habría 54 objetivos públicos y 6 secretos. Ya funcionan 44–50, 53–55 y 58–59. Quedan 51, 52, 56, 57 y 60. Los contadores de eventos presenciados, muertes y repeticiones quedan como estadísticas del diario.
+Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificadores, progreso y cobros. El objetivo de 60 queda pendiente de definir el 51. Los otros 16 nuevos conservan su numeración. Ya funcionan 44–50, 53–55 y 58–59. Quedan 52, 56, 57 y 60. Los contadores de eventos presenciados, muertes y repeticiones quedan como estadísticas del diario.
 
 **Primera victoria · 44–52.** Sobrevivir una vez al fenómeno correspondiente según las reglas de participación. La recompensa principal ya es el conocimiento permanente y la primera aplicación I gratuita. Los últimos cuatro también entregan su reliquia. Vincular la ficha del evento y la de Logros al mismo registro para evitar un segundo cobro. La columna final es el premio adicional de una sola vez, expresado en niveles completos y unidades de lapislázuli.
 
@@ -473,7 +431,6 @@ Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificador
 | 48 | Una luz al fondo | Oscuridad profunda | Hilo de almas | 3 niveles + 8 lapis |
 | 49 | Después de la tormenta | La tormenta eterna | Cadena de tormenta | 6 niveles + 16 lapis |
 | 50 | Más allá del horizonte | La noche del horizonte | Dominio gravitatorio | 6 niveles + 16 lapis |
-| 51 | Bajo la luna rota | La luna rota | Filo lunar | 8 niveles + 24 lapis |
 | 52 | Todavía en pie | El colapso | Impacto sísmico | 8 niveles + 24 lapis |
 
 **Dominio · 53–56.** Cada reto admite el nivel I, requiere haber aprendido el poder y puede completarse en cualquier momento fuera del evento. Acreditar solo acciones del propio jugador contra hostiles válidos cuando corresponda. El premio de cada reto equivale a la mitad de su primera mejora. No exigir un nivel superior para ganar materiales destinados a subirlo.
@@ -485,11 +442,11 @@ Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificador
 | 55 | Tres de un tiro | Alcanzar a tres hostiles distintos con un disparo de Cadena de tormenta, contando el blanco inicial y dos saltos eléctricos. | 6 niveles + 24 lapis |
 | 56 | Abran paso | Empujar a tres hostiles distintos con una única onda de Impacto sísmico. No exige mazo ni bajas. | 9 niveles + 32 lapis |
 
-**57 · Cronista del fin.** Sobrevivir al menos una vez a cada uno de los nueve fenómenos habilitados y posibles. Mostrar el progreso por tipos distintos en la doble página del diario. No exigir secretos, retos de dominio, cobros ni repeticiones. Premio único de 20 niveles, 64 lapis y el certificado personal **Cronista del fin**. No otorgarlo con una lista vacía. Conservar el historial si cambia la configuración.
+**57 · Cronista del fin.** Sobrevivir al menos una vez a cada uno de los ocho fenómenos habilitados y posibles. Mostrar el progreso por tipos distintos en la doble página del diario. No exigir secretos, retos de dominio, cobros ni repeticiones. Premio único de 20 niveles, 64 lapis y el certificado personal **Cronista del fin**. No otorgarlo con una lista vacía. Conservar el historial si cambia la configuración.
 
-**Certificado de Cronista del fin.** Reconocimiento de la colección completa, independiente de las cuatro reliquias y del diploma de maestría de variantes. Colgable, con pergamino oscuro, marco de cobre y un sello de luna partida. En el centro, el nombre del jugador y «Sobrevivió a todos los fenómenos de este mundo». Alrededor, los emblemas de los fenómenos superados en el orden de sus primeras victorias. Los cuatro últimos tipos usan detalles de color del fenómeno. Al interactuar, mostrar la firma, el día de la primera y la última victoria, el recuento real (por ejemplo, 9/9) y la lista con sus fechas. Si hay eventos desactivados, conservar la lista exacta de la edición conseguida. Nunca simular un 9/9. Al completar la colección, una única animación reúne los emblemas sobre el sello en el diario. Permitir versión estática y reposición por pérdida sin repetir la experiencia ni los materiales.
+**Certificado de Cronista del fin.** Reconocimiento de la colección completa, independiente de las tres reliquias y del diploma de maestría de variantes. Colgable, con pergamino oscuro, marco de cobre y un sello de luna partida. En el centro, el nombre del jugador y «Sobrevivió a todos los fenómenos de este mundo». Alrededor, los emblemas de los fenómenos superados en el orden de sus primeras victorias. Los tres últimos tipos usan detalles de color del fenómeno. Al interactuar, mostrar la firma, el día de la primera y la última victoria, el recuento real (por ejemplo, 8/8) y la lista con sus fechas. Si hay eventos desactivados, conservar la lista exacta de la edición conseguida. Nunca simular un 8/8. Al completar la colección, una única animación reúne los emblemas sobre el sello en el diario. Permitir versión estática y reposición por pérdida sin repetir la experiencia ni los materiales.
 
-**Lectura en L.** Los siete eventos jugables tienen una pestaña Fenómenos separada del árbol original. Agrupar las cinco victorias normales en paralelo. Enlazar cada reto de dominio solo a su poder de origen. Mostrar las dos victorias legendarias como requisitos de El colapso. La luna rota pide dos victorias distintas, no una pareja fija. Reservar una fila para los secretos conseguidos. Usar el mismo criterio de visibilidad que el diario y suprimir objetivos imposibles sin borrar victorias anteriores.
+**Lectura en L.** Los siete eventos jugables tienen una pestaña Fenómenos separada del árbol original. Agrupar las cinco victorias normales en paralelo. Enlazar cada reto de dominio solo a su poder de origen. Mostrar las dos victorias legendarias como requisitos de El colapso. Reservar una fila para los secretos conseguidos. Usar el mismo criterio de visibilidad que el diario y suprimir objetivos imposibles sin borrar victorias anteriores.
 
 ### Secretos actuales y disco Punto de fuga
 
@@ -525,7 +482,7 @@ El servidor registra la acción durante el episodio y concede el logro al confir
 
 ### Cómo conseguirlos y mejorarlos
 
-**Exclusividad.** La primera supervivencia válida registra el conocimiento en el jugador de ese mundo y concede una aplicación gratuita de nivel I. No hay libro encantado físico ni que fabricar o consumir otro bestiario. Los nueve encantamientos quedan fuera de la mesa, aldeanos, cofres, pesca, botín de criaturas, equipo generado y cualquier otra fuente aleatoria. El yunque no los añade, transfiere ni sube de nivel. Puede reparar o renombrar la pieza base conservando su poder. Baluarte mantiene sus reglas anteriores.
+**Exclusividad.** La primera supervivencia válida registra el conocimiento en el jugador de ese mundo y concede una aplicación gratuita de nivel I. No hay libro encantado físico ni que fabricar o consumir otro bestiario. Los ocho encantamientos quedan fuera de la mesa, aldeanos, cofres, pesca, botín de criaturas, equipo generado y cualquier otra fuente aleatoria. El yunque no los añade, transfiere ni sube de nivel. Puede reparar o renombrar la pieza base conservando su poder. Baluarte mantiene sus reglas anteriores.
 
 1. Abrí el bestiario con clic derecho y entrá en **Fenómenos → evento sobrevivido → Encantar**. No hace falta llevar el objeto en la otra mano ni quitarte la armadura.
 2. Elegí una pieza de la lista de equipo puesto, barra rápida e inventario. Mostrá su nombre, icono, durabilidad, encantamientos y ubicación para distinguir objetos iguales. Si no hay piezas válidas, indicá cuál hace falta.
@@ -544,12 +501,11 @@ El servidor registra la acción durante el episodio y concede el logro al confir
 | Hilo de almas | Casco | 5 + 16 | 8 + 32 | 12 + 48 |
 | Cadena de tormenta | Arco o ballesta | 8 + 24 | 12 + 48 | 16 + 64 |
 | Dominio gravitatorio | Pechera | 8 + 24 | 12 + 48 | 16 + 64 |
-| Filo lunar | Espada | 10 + 32 | 18 + 64 | Máximo II |
 | Impacto sísmico | Botas | 10 + 32 | 18 + 64 | Máximo II |
 
 **Ejemplo.** Sobrevivís a Oscuridad profunda y aplicás Hilo de almas I gratis al casco. El nivel II cuesta 8 niveles y 32 lapislázulis. El III cuesta otros 12 niveles y 48 lapislázulis. En total gastás 20 niveles completos y 80 lapislázulis. Si perdés el casco, conservás el conocimiento. Podés empezar otro por 5 niveles y 16 lapislázulis o usar una aplicación gratuita ganada en otra victoria.
 
-**Compatibilidad en prueba.** Quitar el límite general de un poder por pieza. Ensayar Velo espectral con Dominio gravitatorio y Estela tóxica con Filo lunar. Solo el impacto directo de la hoja aplica la marca, nunca cada enemigo alcanzado por la onda. Mantener las mejoras habituales de Minecraft. Ajustar interacciones antes de prohibir parejas enteras.
+**Compatibilidad en prueba.** Quitar el límite general de un poder por pieza. Ensayar Velo espectral con Dominio gravitatorio. Mantener las mejoras habituales de Minecraft. Ajustar interacciones antes de prohibir parejas enteras.
 
 ### Cinco fenómenos normales
 
@@ -605,10 +561,6 @@ Mantener el alcance de ataque normal. Exigir línea de visión, permisos y espac
 
 ### Excepcionales
 
-**La luna rota · Filo lunar · espada · I–II**
-
-Con la onda disponible, un ataque completamente cargado lanza una media luna que atraviesa hasta 3 / 5 hostiles a lo largo de 8 / 12 bloques. Se puede lanzar al aire apuntando a un enemigo distante. Inflige el 50 / 65 % del daño base del golpe cargado, sin multiplicar críticos. Se detiene en bloques sólidos. Un objetivo alcanzado por la hoja o su barrido no recibe daño de la onda del mismo ataque. Cobrar una sola unidad de durabilidad por ataque que conecte. Recarga de 1,25 s tras lanzar la onda. El golpe de espada conserva su cadencia normal. Probar pasillos, grupos y enemigos voladores.
-
 **El colapso · Impacto sísmico · botas · I–II**
 
 Mantener sigilo durante los últimos 0,25 s de una caída de al menos 7 bloques para prepararla. Una grieta luminosa y un sonido confirman la carga. Al aterrizar sobre suelo firme absorber el daño de caída y emitir una onda que empuja a los enemigos. Sin rotura de bloques, fuego, mascotas ni daño a otros jugadores.
@@ -633,14 +585,13 @@ Comparar equipo sin premio, con nivel I y con nivel máximo. Recorrer una cueva 
 | Cambio del servidor | Comportamiento de partida propuesto |
 | --- | --- |
 | Falta un protagonista de una pareja normal | Para el primer ensayo exigir ambos para mantener la identidad del encuentro. Ocultar la ficha si uno está deshabilitado. Queda por validar si alguna pareja admite una versión de un solo protagonista. |
-| Se deshabilita Fantasma | Ocultar Visitantes y, con el criterio anterior, Oscuridad profunda. Eliminar el fragmento blanco de La luna rota. |
-| Se deshabilita Tempestad o Singularidad | Ocultar su legendario y El colapso. Si falta Tempestad quitar también el fragmento azul. El otro legendario conserva su partida independiente. |
+| Se deshabilita Fantasma | Ocultar Visitantes y, con el criterio anterior, Oscuridad profunda. |
+| Se deshabilita Tempestad o Singularidad | Ocultar su legendario y El colapso. El otro legendario conserva su partida independiente. |
 | Se apaga un legendario como evento | Si su prerrequisito para El colapso resulta imposible, excluir El colapso. No inventar una victoria ni exigir un evento inaccesible. |
-| Quedan menos de dos tipos de fragmento o menos de dos eventos previos posibles | Excluir La luna rota cuando resulte imposible cumplir sus requisitos. Evaluar dependencias sin contarla como prerrequisito de sí misma. |
-| Un evento activo pierde sus condiciones obligatorias | Cancelar de forma segura, quitar bonificaciones y restricciones temporales, avisar y conservar historial. En La luna rota recalcular antes las fases restantes. |
+| Un evento activo pierde sus condiciones obligatorias | Cancelar de forma segura, quitar bonificaciones y restricciones temporales, avisar y conservar historial. |
 | Se apaga todo el sistema | Detener sorteos, apariciones especiales y efectos ambientales. Mantener el resto del mod y los cambios base de las variantes según su configuración propia. |
 
-**Opciones del mundo.** La [configuración común](PERSONALIZACION.md#configuración-de-fenómenos) conserva los interruptores de los nueve fenómenos. El servidor controla la frecuencia, los requisitos de actividad, el presagio, la duración, los descansos, la selección, la participación, los refuerzos, las explosiones, el sueño y la economía del bestiario. Falta evaluar la protección de bloques por evento. Al completar El colapso, revisar el bloqueo del sueño previsto en el diseño.
+**Opciones del mundo.** La [configuración común](PERSONALIZACION.md#configuración-de-fenómenos) conserva los interruptores de los ocho fenómenos. El servidor controla la frecuencia, los requisitos de actividad, el presagio, la duración, los descansos, la selección, la participación, los refuerzos, las explosiones, el sueño y la economía del bestiario. Falta evaluar la protección de bloques por evento. Al completar El colapso, revisar el bloqueo del sueño previsto en el diseño.
 
 **Opciones locales.** Los siete eventos jugables comparten el [menú de imagen y sonido](PERSONALIZACION.md#imagen-y-sonido-de-los-fenómenos). Al sumar eventos, integrar sus efectos en `EventPreferences`. Mantener el modo de destello oscuro y volumen del Flashbang. Ofrecer información por forma y texto si falta color, sonido o cielo visible. Probar nubes rápidas, detalladas, apagadas y shaders del modpack. Evitar capas que se corten al mirar hacia arriba.
 
@@ -671,7 +622,7 @@ El servidor decide las tiradas, fases, daño, progreso y cobros. El cliente pres
 
 **Disponible hoy.** Ejecutar `.\gradlew.bat --offline check` para las verificaciones del mod y del [calendario con participantes simulados](../src/fuseCheck/java/ar/hardcorecreepers/core/EventCalendarCheck.java). Para jugar [Tormenta de arena y probar Vendaval](pruebas/2.2.0-fase-4.md), ejecutar `.\probar-fase-4.ps1` y pulsar K en el desierto. El comando `/hc5_events test sand` conserva la simulación de 35 segundos sin premios.
 
-**Selector de eventos.** Ejecutar `.\probar-eventos.ps1` para recorrer las pruebas disponibles en una sola partida. J abre el selector y K inicia el escenario elegido. Al terminar los nueve, probarlos todos en la misma partida y comprobar que las mejoras temporales del encuentro anterior desaparecen y las recompensas se conservan.
+**Selector de eventos.** Ejecutar `.\probar-eventos.ps1` para recorrer las pruebas disponibles en una sola partida. J abre el selector y K inicia el escenario elegido. Al terminar los ocho, probarlos todos en la misma partida y comprobar que las mejoras temporales del encuentro anterior desaparecen y las recompensas se conservan.
 
 **Combate global.** `.\probar-fase-4.ps1 -PglobalSmoke` abre una única partida aislada que prueba las dos explosiones, la atracción y las cinco fases. Ver el [recorrido de prueba](pruebas/2.2.0-fase-4.md#prueba-de-combate-global).
 
@@ -684,8 +635,8 @@ El servidor decide las tiradas, fases, daño, progreso y cobros. El cliente pres
 3. **Calendario, contexto y avisos.** Confirmar acumulación y persistencia, elección global, participación y finalización antes de añadir más escenarios.
 4. **Un evento normal completo.** Probar Tormenta de arena con cielo, nubes, apariciones de día, tornados por salto, humo por explosión y cierre. Obtener la evaluación del autor jugando antes de repetir el patrón en bosque, pantano, casa y cuevas.
 5. **Legendarios de a uno.** Validar el día eléctrico y la noche gravitatoria por separado, también bajo tierra. Ajustar densidad, daño y cobertura antes de introducir las interacciones.
-6. **Excepcionales.** Probar La luna rota con distintas selecciones de variantes. Dejar El colapso para cuando ambos legendarios funcionen bien. Comparar los aumentos de potencia por separado y luego juntos.
-7. **Diario y premios.** Validar Vendaval en botas equipadas y en inventario. Después probar la primera reliquia, su reposición y las cuatro miniaturas juntas en un estante.
+6. **El colapso.** Probar la interacción de ambos legendarios al final del recorrido. Comparar los aumentos de potencia por separado y luego juntos.
+7. **Diario y premios.** Validar Vendaval en botas equipadas y en inventario. Después probar la primera reliquia, su reposición y las tres miniaturas juntas en un estante.
 8. **Regresión final.** Ensayar el conjunto con el modpack completo, una copia del mundo y un servidor con varias personas. Probar el inicio natural sin intervención. Documentar resultados antes de preparar una publicación.
 
 ### Lista de aceptación
@@ -694,17 +645,17 @@ El servidor decide las tiradas, fases, daño, progreso y cobros. El cliente pres
 - [ ] **Después de cada evento o cambio jugable**, dejar al autor una copia de prueba con **K** para iniciar el escenario completo, con criaturas y mecánicas reales. Repetir K para detenerlo y volver a probar. Mantener este acceso aislado del entorno normal. La tecla K del laboratorio permite probar el evento elegido.
 - [ ] Distinguir claramente prueba forzada y evento natural. Los ensayos no consumen el calendario de la partida real ni conceden premios reales. Si se necesita probar el cobro, usar datos de la copia.
 - [ ] Comprobar 127, 128, 129, 144 y 145 bloques, dos camas, una aldea, mudanza, base compartida, mina bajo la casa, viaje sin cama, 500 + 500 bloques, 30 minutos repartidos, inactividad, sueño y reconexión.
-- [ ] Registrar varias secuencias naturales y comprobar la frecuencia de 5–10 días, la variedad de escenarios y la ausencia de tiradas duplicadas en multijugador. Revisar que las noches y los excepcionales tengan oportunidades reales.
+- [ ] Registrar varias secuencias naturales y comprobar la frecuencia de 5–10 días, la variedad de escenarios y la ausencia de tiradas duplicadas en multijugador. Revisar que las noches y El colapso tengan oportunidades reales.
 - [ ] Verificar de día y de noche el número de apariciones y la proporción de variantes. Revisar especialmente interiores, perímetros iluminados, zonas protegidas, límites por grupo y biomas del modpack.
 - [ ] Confirmar que el Corruptor se ve y suena distinto en cualquier encuentro sin romper los logros 21 y 35. Medir intentos y fallos del Cazador. Comparar rayos ordinarios y potenciados, incluso con otros mods de combate.
 - [ ] Comprobar que los Fantasmas de Visitantes no rompan bloques durante ni después del evento. Revisar Flashbang con efectos mínimos. Probar globales desde una cueva, una pradera, una montaña y una base.
-- [ ] Probar el día 29 y el 30, luna incorrecta, dos victorias iguales y dos diferentes. Para El colapso, comprobar los días 49 y 50, una sola victoria legendaria, victorias repartidas entre jugadores y ambas de una misma persona.
+- [ ] Para El colapso, comprobar los días 49 y 50, una sola victoria legendaria, victorias repartidas entre jugadores y ambas de una misma persona.
 - [ ] Validar bloqueo y liberación del sueño, cambio de dimensión, servidor vacío, reinicio a mitad de fase, tiempo detenido, muerte y desactivación durante el evento. Confirmar la limpieza de clima, audio, niebla, marcas, pesos y mejoras.
 - [ ] Desactivar y reactivar variantes y eventos. Verificar fichas, siluetas, requisitos adaptados, progreso y premios anteriores. Probar con solo Normal, sin especiales y con todas las variantes deshabilitadas.
 - [ ] Comprobar un premio pendiente, una reposición, inventario lleno, doble clic y reconexión. Verificar que la edición anterior deja de poder colocarse. Confirmar los textos en español e inglés.
-- [ ] Colocar y retirar las cuatro reliquias en un estante, con obstáculos y en un límite de sector. Verificar propiedad, una sola pieza recuperada y modo estático. Confirmar que los cinco normales no ofrecen decoración.
-- [ ] Comprobar que los nueve encantamientos solo se aplican y mejoran en el bestiario. Probar mesa, comercio, pesca, botín, yunque, préstamo de equipo, dos piezas idénticas, doble clic, materiales insuficientes y pérdida del bestiario. Confirmar que Baluarte mantiene sus fuentes.
+- [ ] Colocar y retirar las tres reliquias en un estante, con obstáculos y en un límite de sector. Verificar propiedad, una sola pieza recuperada y modo estático. Confirmar que los cinco normales no ofrecen decoración.
+- [ ] Comprobar que los ocho encantamientos solo se aplican y mejoran en el bestiario. Probar mesa, comercio, pesca, botín, yunque, préstamo de equipo, dos piezas idénticas, doble clic, materiales insuficientes y pérdida del bestiario. Confirmar que Baluarte mantiene sus fuentes.
 - [ ] Recorrer con Hilo de almas una ruta con bucles y dos pisos, agotar la distancia y volver. Verificar controles reasignados, pausa, reconexión y luz tenue sin modificar el nivel de luz del servidor.
 - [ ] **Antes de publicar**, comprobar que las teclas del laboratorio, sus traducciones y los asistentes de prueba queden fuera del producto final. Inspeccionar el JAR y confirmar que los eventos funcionan naturalmente sin el laboratorio. Actualizar wiki bilingüe, registro de cambios y notas de versión solo cuando se haya validado lo implementado.
 
-**Pendientes para decidir con las pruebas.** Frecuencias finales por categoría, duración y presupuesto de cada escena, reglas para parejas incompletas, participación mínima y sueño de La luna rota en servidor, potencia del olfato y de El colapso, posible extensión del gas, costes de mejora, alcance de la iluminación local y legibilidad de las cuatro miniaturas. La prioridad es que cada situación se entienda y valga la pena jugarla por sí misma.
+**Pendientes para decidir con las pruebas.** Frecuencias finales por categoría, duración y presupuesto de cada escena, reglas para parejas incompletas, participación mínima y sueño en servidor, potencia del olfato y de El colapso, posible extensión del gas, costes de mejora, alcance de la iluminación local y legibilidad de las tres miniaturas. La prioridad es que cada situación se entienda y valga la pena jugarla por sí misma.

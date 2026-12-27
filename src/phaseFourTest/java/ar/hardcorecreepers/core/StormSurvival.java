@@ -224,7 +224,7 @@ final class StormSurvival {
         SandLab.command(server,"gamerule doDaylightCycle true");
         p.resetLastActionTime();
         var host=new EventCalendar.Visitor(p.getUUID(),p.getBlockX(),p.getBlockY(),p.getBlockZ(),null);
-        var window=new EventCalendar.Window(Progression.day(server.getScoreboard()),dawn,true,false,EnumSet.of(WorldEvent.STORM));
+        var window=new EventCalendar.Window(Progression.day(server.getScoreboard()),dawn,true,EnumSet.of(WorldEvent.STORM));
         WorldEvents.send(server,clock.natural.begin(WorldEvent.STORM,host,window,List.of(host)),false);
         SurvivalMenu.started();
         clock.setDirty();

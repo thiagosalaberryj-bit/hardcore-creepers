@@ -93,13 +93,12 @@ public final class BookLab {
             case 80 -> press(screen,"hc5core.book.event.upgrade", Component.translatable("enchantment.level.2"));
             case 97 -> capture(mc,"rank2");
             case 102 -> screen.keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0);
-            case 110, 115, 120, 125, 135, 145, 155 -> screen.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
+            case 110, 115, 120, 125, 135, 145 -> screen.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
             case 113 -> capture(mc,"forest");
             case 118 -> capture(mc,"mist");
             case 123 -> capture(mc,"visitors");
             case 128 -> capture(mc,"depths");
             case 140 -> capture(mc,"horizon");
-            case 150 -> capture(mc,"moon");
             case 160 -> capture(mc,"collapse");
             case 170 -> server.execute(() -> verify(server.getPlayerList().getPlayers().getFirst()));
             case 175 -> toggle(mc, server);

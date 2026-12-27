@@ -22,7 +22,7 @@ import ar.hardcorecreepers.core.EventCalendar.Window;
 public final class PhaseTwoRestart {
     private static boolean checked;
     private static Window window(int sec) {
-        return new Window(20, 456000L + 20L * sec, true, false, EnumSet.of(WorldEvent.FOREST));
+        return new Window(20, 456000L + 20L * sec, true, EnumSet.of(WorldEvent.FOREST));
     }
 
     private static void beds(ServerLevel level) {
@@ -51,7 +51,7 @@ public final class PhaseTwoRestart {
     }
 
     private static Window night(int sec) {
-        return new Window(27, 636000L + 20L * sec, true, false, EnumSet.of(WorldEvent.HORIZON));
+        return new Window(27, 636000L + 20L * sec, true, EnumSet.of(WorldEvent.HORIZON));
     }
 
     private static void horizon(ServerLevel level, EventCalendar clock, List<Visitor> players) {
@@ -73,7 +73,7 @@ public final class PhaseTwoRestart {
         EventCalendar.Notice end=null;
         for(int s=271;s<=600;s++) {
             var w=night(s);
-            end=clock.step(new Window(w.day(),w.solarTicks()+7,true,false,w.available()),players);
+            end=clock.step(new Window(w.day(),w.solarTicks()+7,true,w.available()),players);
             if(clock.horizonWave(0)) waves++;
         }
         if (waves!=2 || end==null || !end.winners().equals(Set.of(a.id())) || clock.blocksSleep(0,60,0)
@@ -128,7 +128,7 @@ public final class PhaseTwoRestart {
                 horizon(server.overworld(),clock,players);
             } else if (clock.current() == null && clock.due() == 0) {
                 beds(server.overworld());
-                clock.step(new Window(1, 0, true, false, EnumSet.noneOf(WorldEvent.class)), players);
+                clock.step(new Window(1, 0, true, EnumSet.noneOf(WorldEvent.class)), players);
                 for (int s = 0; s <= 100; s++) clock.step(window(s), players);
                 clock.died(two.id());
                 if (!clock.reinforcementDue(8) || clock.reinforcementDue(8))

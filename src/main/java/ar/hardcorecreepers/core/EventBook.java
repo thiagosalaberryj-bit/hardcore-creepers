@@ -191,9 +191,9 @@ final class EventBook {
     }
 
     static boolean submit(ServerPlayer p, VariantProfiles profiles, int event, int slot, int revision, int rank) {
-        if (event < 0 || event >= WorldEvent.values().length || !p.isAlive() || p.isSpectator()
+        var e = WorldEvent.fromPacket(event);
+        if (e == null || !p.isAlive() || p.isSpectator()
             || !p.isHolding(Bestiary.BOOK.get())) return false;
-        var e = WorldEvent.values()[event];
         if (!profiles.events.available(Integer.MAX_VALUE, profiles).contains(e)) return false;
         var options = profiles.events.forEvent(e);
         var world = WorldEvents.get(p.server);

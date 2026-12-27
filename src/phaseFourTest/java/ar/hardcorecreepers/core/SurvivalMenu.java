@@ -37,7 +37,7 @@ final class SurvivalMenu extends Screen {
     private static final boolean SCORE=Boolean.getBoolean("hc5core.scoreCheck");
     private static final WorldEvent[] checks=SCORE ? new WorldEvent[]{FOREST,FOREST,SAND,MIST,VISITORS,DEPTHS} : Boolean.getBoolean("hc5core.regionalCheck")
         ? new WorldEvent[]{MIST,DEPTHS} : new WorldEvent[]{SAND,SAND,SAND,FOREST,FOREST,FOREST,FOREST,MIST,MIST,MIST,VISITORS,DEPTHS,
-        STORM,HORIZON,MOON,COLLAPSE};
+        STORM,HORIZON,COLLAPSE};
     private static volatile int testStep;
     private static int nextCheck;
     private static int leaving;
@@ -113,7 +113,6 @@ final class SurvivalMenu extends Screen {
         p.setRespawnPosition(Level.OVERWORLD,site,0,true,false);
         p.resetLastActionTime();
         long day=switch(event) {
-            case MOON -> 32;
             case COLLAPSE -> 49;
             default -> 26;
         };
@@ -125,7 +124,7 @@ final class SurvivalMenu extends Screen {
         Core.write(server.getScoreboard(),"#calendar_day",calendar);
         Core.write(server.getScoreboard(),"#progress_ticks",Math.max(Core.read(server.getScoreboard(),"#progress_ticks",0),(calendar-1)*WorldDays.LENGTH));
         var host=new EventCalendar.Visitor(p.getUUID(),site.getX(),site.getY(),site.getZ(),event,anchor.getX(),anchor.getY(),anchor.getZ());
-        var window=new EventCalendar.Window(calendar,time,true,level.getMoonPhase()==0,EnumSet.of(event));
+        var window=new EventCalendar.Window(calendar,time,true,EnumSet.of(event));
         var notice=state.natural.begin(event,host,window,List.of(host));
         state.data.getCompound("episode").putBoolean("manualEncounter",true);
         WorldEvents.send(server,notice,false);
@@ -197,7 +196,6 @@ final class SurvivalMenu extends Screen {
             case DEPTHS -> "Cueva";
             case STORM -> "Amanecer";
             case HORIZON -> "Atardecer";
-            case MOON -> "Solo calendario";
             case COLLAPSE -> "Solo combate";
         };
     }
@@ -230,7 +228,7 @@ final class SurvivalMenu extends Screen {
         for (var e:WorldEvent.values()) {
             int row=top()+e.ordinal()*19+5;
             if (e==selected) g.drawString(font,"▶",cx-153,row,0xffffca67);
-            if (!choices.containsKey(e)) g.drawString(font,region(e),cx+43,row,e==MOON||e==COLLAPSE?0xffffca67:0xffa9e4ff);
+            if (!choices.containsKey(e)) g.drawString(font,region(e),cx+43,row,e==COLLAPSE?0xffffca67:0xffa9e4ff);
         }
         g.drawCenteredString(font,"› Cambiar bioma     K Repetir     O Ajustes     Esc Volver",cx,top()+177,0xffeeeeee);
     }

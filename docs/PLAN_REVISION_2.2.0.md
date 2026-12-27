@@ -2,7 +2,7 @@
 
 Rama `codex/world-events` · Punto de partida `3fdc077` · Minecraft 1.21.1 · NeoForge 21.1.265 · Java 21
 
-**Próxima revisión técnica · Etapa 4, bestiario y economía.** Mantener las pruebas de calendario en cada compilación. La valoración en partida de los siete eventos sigue abierta.
+**Próxima revisión técnica · Etapa 5, El colapso como final de la 2.2.** Mantener las pruebas de calendario en cada compilación. La valoración en partida de los siete eventos sigue abierta.
 
 [Continuidad](CONTINUIDAD_2.2.0.md) · [Diseño y decisiones pendientes](EVENTOS_2.2.0.md) · [Catálogo de premios](LOGROS_Y_RECOMPENSAS.md) · [Configuración](PERSONALIZACION.md)
 
@@ -15,13 +15,14 @@ Rama `codex/world-events` · Punto de partida `3fdc077` · Minecraft 1.21.1 · N
 | 2 | Maniobras de combate | 53, 58, 54, 59 y 55 pasan casos válidos e inválidos | Verificación técnica completa en cliente integrado. Pendientes el contraste en red y la valoración manual. |
 | 3 | Siete encuentros y balance | Cada uno se puede iniciar, entender, terminar y repetir sin efectos residuales | [Pruebas en cliente integrado y balance](pruebas/etapa-3-encuentros.md). Pendientes la valoración manual y el multijugador. |
 | 4 | Bestiario y economía | Un mismo premio se cobra una vez y el historial sobrevive a la actualización | [Verificación técnica y migración](pruebas/etapa-4-bestiario.md). Falta contraste manual en partida y en red. |
-| 5 | La luna rota | Diseño aprobado, ciclo completo jugado, logro 51 y recompensas verificados | Pendiente. |
-| 6 | El colapso | Interacción eléctrica y gravitatoria comprobada, logros 52, 56 y 60 verificados | Parcial en código |
-| 7 | Conjunto y distribución | Logro 57, nueve encuentros jugados por el autor, servidor, migración y JAR final revisados | Pendiente |
+| 5 | El colapso | Interacción eléctrica y gravitatoria comprobada, logros 52, 56 y 60 verificados | Parcial en código |
+| 6 | Conjunto y distribución | Logro 57, ocho encuentros jugados por el autor, servidor, migración y JAR final revisados | Pendiente |
 
 Si falla una prueba, registrar el caso y seguir con los independientes. Detener las pruebas sobre la copia afectada si hay pérdida de datos, duplicación de objetos o daño persistente al terreno. Retomar desde una copia intacta. Repetir las etapas afectadas por cada arreglo.
 
 ## 0. Qué quedó comprobado
+
+**Revisión del 27 de diciembre · ocho fenómenos.** El selector de supervivencia pasó los 15 destinos con `-PeventLab -PselectorCheck`. El bestiario en español mostró El colapso en la página 8 de 8 con datos de prueba. `-PbookSmoke` verificó cobros y el pago compartido del logro 50. El envío antiguo de la ficha retirada se rechaza para preservar el identificador de El colapso. El JAR contiene ocho paisajes. Los resultados previos reflejan el catálogo anterior.
 
 En la raíz del proyecto, con el árbol de trabajo limpio, se ejecutó lo siguiente.
 
@@ -48,7 +49,7 @@ En el JAR de desarrollo se encontraron 13 sprites de la entrega, 13 archivos de 
 
 | Caso | Ensayo | Resultado esperado |
 |---|---|---|
-| C1 | Habilitar Luna o Colapso por separado. Reproducir la selección con requisitos cumplidos en el motor, incluido un sorteo reservado para la noche. Comparar `wins`, `firstWin`, `learned_*`, cuadros y cobros al terminar. | Ambos quedan fuera del sorteo natural. Mantener fichas, pruebas manuales y registros existentes. |
+| C1 | Habilitar El colapso en pruebas. Reproducir la selección con requisitos cumplidos en el motor, incluido un sorteo reservado para la noche. Comparar `wins`, `firstWin`, `learned_*`, cuadros y cobros al terminar. | Ambos quedan fuera del sorteo natural. Mantener fichas, pruebas manuales y registros existentes. |
 | C2 | Comparar mundo nuevo y migrado. Probar dos camas, distancias 127/128/129 y 144/145, viaje en dos tramos de 500, inactividad, teletransporte, sueño y reconexión. | La actividad útil persiste. La inactividad y los saltos de tiempo no cuentan como exploración. Solo hay un episodio activo. |
 | C3 | En un regional de 180 s con participación al 50 %, comparar 89 y 90 s, presente al cierre. Repetir con muerte, salida, reingreso, cambio de dimensión y cancelación durante el aviso. | Con 90 s válidos y vivo al cierre se gana sin exigir bajas. Con 89 s, muerte o cancelación no hay victoria. Distinguir cuadro por encuentro de premio por ganar. |
 | C4 | Ejecutar dos veces la [prueba de reinicio](pruebas/2.2.0-fase-2.md) con el mismo nombre de mundo nuevo. Repetir una interrupción en un legendario en una copia separada. | Misma próxima oportunidad y episodio restaurado. En el servidor de prueba buscar `PHASE_TWO RELOADED` y `winners=1 deaths=1 OK`. Sin pagos duplicados ni bloqueo de sueño al terminar. |
@@ -85,7 +86,7 @@ Los dominios 53–55 requieren el poder aprendido. Los secretos 58 y 59 se confi
 
 El [informe de la etapa 3](pruebas/etapa-3-encuentros.md) registra mediciones y correcciones. Después de las pruebas cortas ejecutá `.\probar-eventos.ps1 -PgasCheck` para la visibilidad del Corruptor y `.\probar-eventos.ps1 -PstageThree` para los ciclos completos y las interrupciones de Horizonte. Se mantuvo la dificultad de los siete encuentros.
 
-Primero ejecutar `.\probar-eventos.ps1 -PselectorCheck` para los 16 destinos. Después ejecutar `.\probar-eventos.ps1 -PselectorCheck -PscoreCheck` para las cinco pistas regionales y los cruces de río. Buscar `RIVER OK` y `EVENT SCORE streaming`. El segundo recorrido usa una selección reducida.
+Primero ejecutar `.\probar-eventos.ps1 -PselectorCheck` para los 15 destinos. Después ejecutar `.\probar-eventos.ps1 -PselectorCheck -PscoreCheck` para las cinco pistas regionales y los cruces de río. Buscar `RIVER OK` y `EVENT SCORE streaming`. El segundo recorrido usa una selección reducida.
 
 Para cada fila, revisar el registro del ensayo corto y después jugar la duración original. Los argumentos solos se agregan a `.\probar-eventos.ps1`.
 
@@ -113,18 +114,18 @@ Para cada fila, revisar el registro del ensayo corto y después jugar la duraci�
 
 El [informe de la etapa 4](pruebas/etapa-4-bestiario.md) detalla la cobertura de los dos puntos abiertos, incluida la migración de una partida creada con 2.1.0, y distingue las comprobaciones automáticas de las que faltan en partida.
 
-## 5 y 6. Incorporar los excepcionales
+## 5. El colapso como octavo y último encuentro
 
-**Antes de añadir logros**, extender las pruebas de catálogo. Revisar en conjunto `EventGoal.victory/secret/sync`, la raíz `events/root`, las filas de `GoalTree`, iconos, traducciones, avances y `checkGoalIcons`. La fila 7 de secretos coincide con la futura fila de Luna. Reservar sitio al 57 y mantener números, rutas y protocolo. Repetir la revisión del libro con eventos desactivados.
+**Antes de añadir logros**, extender las pruebas de catálogo. Revisar en conjunto `EventGoal.victory/secret/sync`, la raíz `events/root`, las filas de `GoalTree`, iconos, traducciones, avances y `checkGoalIcons`. La fila 7 de secretos coincide con la futura fila de El colapso. Reservar sitio al 57 y mantener números, rutas y protocolo. Repetir la revisión del libro con eventos desactivados.
 
-1. **Luna.** Pendiente de diseño y revisión.
+1. **Diseño del cierre.** Presentar una muestra a escala de juego antes de implementar la versión definitiva. Probar cómo los rayos de Tempestad se curvan hacia el núcleo de Singularidad y anticipan una descarga conjunta. Comprobar la lectura desde el suelo y desde una cueva. Conservar la dificultad hasta revisar el balance.
 2. **Colapso.** Registrar primero el comportamiento parcial con `.\probar-fase-4.ps1 -PglobalSmoke` y `GLOBALLAB ... pass=true`. Probar día 49/50, victorias legendarias repartidas y ambas de una misma persona. Revisar `GlobalCombat`, `Singularity` y `CreeperMixin` antes de añadir multiplicadores. Medir radio, daño bruto y daño recibido por separado. Probar rayo dentro y fuera, carga única, mecha interrumpida y protecciones aplicadas una vez. Para el 60 basta la presencia del Tempestad en el campo al iniciar la mecha, sin exigir rayo. Probar Impacto sísmico con mazo, Caída de pluma, carga agotada, reliquia, 52 y 56.
-3. **En ambos**, completar ajustes de imagen y audio, calendario, laboratorio, premios y pruebas de cancelación. Habilitar el sorteo natural de cada uno al validar su ciclo completo. Repetir los siete anteriores tras modificar lógica compartida.
+3. **Integración.** Completar ajustes de imagen y audio, calendario, laboratorio, premios y pruebas de cancelación. Habilitar el sorteo natural de El colapso al validar su ciclo completo. Repetir los siete anteriores tras modificar lógica compartida.
 
-## 7. Cierre de la versión
+## 6. Cierre de la versión
 
-- [ ] Verificar 60 logros con todo activo. Probar 57 con nueve tipos, conjunto reducido y lista vacía. El certificado debe reflejar la colección real y conservar fechas sin repetir pagos.
-- [ ] Jugar los nueve en una misma partida de laboratorio. Entre eventos revisar cielo, sonido, clima, IA, sueño, atributos, refuerzos y terreno. Probar aparte el ciclo natural sin selector ni equipo concedido.
+- [ ] Mantener el 51 libre y comprobar los demás identificadores sin renumerar. Probar 57 con ocho tipos, conjunto reducido y lista vacía. El certificado debe reflejar la colección real y conservar fechas sin repetir pagos.
+- [ ] Jugar los ocho en una misma partida de laboratorio. Entre eventos revisar cielo, sonido, clima, IA, sueño, atributos, refuerzos y terreno. Probar aparte el ciclo natural sin selector ni equipo concedido.
 - [ ] Servidor dedicado con jugadores juntos y separados. Ensayar muerte de uno, reconexión, premios independientes y cupos. Registrar la carga realmente probada. El cálculo para 30 jugadores sigue pendiente de validación real.
 - [ ] Comparar con 2.1.0 en el mismo equipo y modpack. Registrar FPS, tiempo por tick del servidor, entidades y memoria antes, durante el pico y tras el cierre. Investigar caídas sostenidas o acumulación entre repeticiones. Revisar gráficos mínimos, nubes, shaders, audio y ambos idiomas.
 - [ ] Resolver protección de bloques y activación predeterminada del calendario. Repetir el build sin scripts de laboratorio, inspeccionar el JAR y probarlo en cliente y servidor. Revisar que no incluya asistentes ni teclas o traducciones exclusivas de prueba. Actualizar documentación, wiki y notas tras la validación del autor.
@@ -137,8 +138,8 @@ Al cerrar cada etapa, actualizar la tabla de seguimiento y dejar un resumen cort
 |---|---|---|
 | Tras los cinco logros | Intento fallido y válido de cada maniobra, cobros e indicaciones del libro | Si el texto describe lo que realmente exige el juego |
 | Tras los siete eventos | Saltos de Vendaval, persecución en pantano y una noche completa de Horizonte | Qué ajustes conservar y cómo tratar las victorias repetidas |
-| Antes y después de cada excepcional | Primero la propuesta de mecánica y señales. Después una partida completa con K | Aprobar el diseño y comprobar si se entiende sin instrucciones externas |
-| Antes de publicar | Nueve eventos, certificado, pruebas de migración y límites reales de multijugador | Si la versión está lista y con qué valores predeterminados |
+| Antes y después de El colapso | Primero la propuesta de mecánica y señales. Después una partida completa con K | Aprobar el diseño y comprobar si se entiende sin instrucciones externas |
+| Antes de publicar | Ocho eventos, certificado, pruebas de migración y límites reales de multijugador | Si la versión está lista y con qué valores predeterminados |
 
 ## Registro de correcciones
 
@@ -158,6 +159,6 @@ Abrir una fila por fallo o decisión. Separar errores reproducibles de ajustes d
 | Cueva 59 | Corregido | Se aceptaba el efecto sin explosión y se rechazaba un Fantasma visible bajo un arco fino. | Contrastar dos observadores a ambos lados del límite del evento. |
 | Flashbang | Corregido | El libro ofrecía un secreto imposible con el radio o la duración en cero. El apagón de un jugador afectaba la renovación del destello de otros fuera del encuentro. | Mantener pruebas de configuración y contrastar el límite de zona en red. |
 | Créditos de Horizonte | Regla por decidir | Diseño y prueba automática difieren sobre victorias repetidas. | Comparar saldo tras dos victorias y dos piezas. |
-| Árbol de avances | Cambio previo al 51 | La fila 7 ya contiene los secretos. | Probar posiciones únicas y filtros al ampliar el catálogo. |
+| Árbol de avances | Cambio previo al 52 | La fila 7 ya contiene los secretos. | Probar posiciones únicas y filtros al ampliar el catálogo. |
 
 Por cada arreglo, registrar commit, mundo, perfil, pasos, resultado esperado y observado, evidencia, archivos tocados y repetición posterior. Reproducir primero, añadir una prueba que detecte el fallo cuando sea posible, corregir la causa y repetir el caso válido, su control negativo y el build. Un ajuste jugable queda pendiente de revisión del autor hasta probarlo en supervivencia.

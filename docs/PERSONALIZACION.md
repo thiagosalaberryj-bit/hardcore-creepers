@@ -4,7 +4,7 @@
 
 En **Mods → Hardcore Creepers → Configuración**, abrí la configuración del servidor y elegí **Fenómenos**. En un servidor dedicado editá `hardcore-creepers-server.toml` con el servidor apagado. Si ya existe una sección, cambiá sus valores sin repetir el encabezado.
 
-En la 2.2.0 de desarrollo el calendario natural viene apagado. Al habilitarlo, participan los siete fenómenos jugables. La luna rota y El colapso conservan sus fichas y ajustes, pero quedan fuera del sorteo hasta completar sus mecánicas. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
+En la 2.2.0 de desarrollo el calendario natural viene apagado. Al habilitarlo, participan los siete fenómenos jugables. El colapso conserva su ficha y sus ajustes, pero queda fuera del sorteo hasta completar sus mecánicas. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
 
 ```toml
 [events]
@@ -54,13 +54,13 @@ rank3Lapis = 48
 | Ajuste | Efecto |
 | --- | --- |
 | `eventWeight` y `eventRadius` | Solo regionales. Peso relativo en el sorteo y radio horizontal en bloques. El historial también influye. |
-| `chancePercent` | Solo globales. Probabilidad en una ventana válida. De fábrica, 5 % por legendario, 8 % para La luna rota y 1 % para El colapso. |
+| `chancePercent` | Solo globales. Probabilidad en una ventana válida. De fábrica, 5 % por legendario y 1 % para El colapso. |
 | `warningSeconds` y `durationSeconds` | Duración del presagio y del combate en segundos. En globales, 0 para el combate usa el resto de la franja solar. Un valor positivo la acorta como máximo a ese tiempo. Visitantes termina a más tardar al amanecer. |
 | `restDays` | Descanso individual desde el inicio del combate. Los legendarios respetan además el descanso compartido. |
 | `participationPercent` y `blockSleep` | Presencia mínima para ganar y bloqueo del sueño en la zona durante el presagio y el combate. Para ganar hay que seguir vivo y presente al cierre. |
 | `eventBlastDamage` | Multiplica el daño de las explosiones de las variantes protagonistas dentro del encuentro. 1 conserva el perfil. Los rayos, el gas y el terreno mantienen sus propias reglas. |
 | `reinforcementRules` | `extraSpawns` permite refuerzos. El intervalo entre intentos y el cupo se ajustan por separado. 0 conserva el cálculo original de cada uno. El cupo manual de Tormenta Eterna es por participante de superficie. |
-| `eventRewards` | Premio único de victoria y costos por nivel en niveles de experiencia y lapislázuli. Los créditos gratuitos se usan antes de pagar I. Los excepcionales tienen dos niveles. |
+| `eventRewards` | Premio único de victoria y costos por nivel en niveles de experiencia y lapislázuli. Los créditos gratuitos se usan antes de pagar I. El colapso tiene dos niveles. |
 
 En Tormenta de arena, Bosque de sombras y Niebla tóxica, el radio acompaña a cada participante por biomas de la misma familia. La arena cubre desiertos, sabanas y badlands. El bosque incluye taigas, cerezos y bosques azotados por el viento. La niebla alcanza selvas, pantanos y manglares. Los ríos normales y congelados mantienen el encuentro activo al cruzarlos, incluida la música. Por sí solos no inician eventos. Al salir de la región se deja de acumular tiempo. Podés volver en menos de 30 segundos. Si nadie vuelve, el evento se cancela. Visitantes conserva el centro en la cama y Oscuridad profunda requiere permanecer en la cueva.
 

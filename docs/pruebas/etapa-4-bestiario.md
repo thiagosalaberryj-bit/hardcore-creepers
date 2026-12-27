@@ -17,7 +17,7 @@ Desde la raíz en PowerShell, ejecutar de a una.
 .\gradlew.bat --offline build
 ```
 
-El cliente termina solo. Cada corrida comienza con un resultado incompleto para detectar cierres prematuros. Las capturas quedan en `build/phase-three-client/screenshots` y `build/phase-three-english/screenshots`. La galería contiene datos preparados para mostrar las nueve ilustraciones. Luna y Colapso siguen en vista previa.
+El cliente termina solo. Cada corrida comienza con un resultado incompleto para detectar cierres prematuros. Las capturas quedan en `build/phase-three-client/screenshots` y `build/phase-three-english/screenshots`. La galería contiene datos preparados para mostrar las ocho ilustraciones. El colapso sigue en vista previa.
 
 ### Economía · 130 comprobaciones en servidor integrado
 

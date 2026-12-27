@@ -83,7 +83,7 @@ public final class StageThree {
         var history=state.natural.player(p.getUUID());
         if (type==VISITORS) history.putInt("home",600);
         if (type==DEPTHS) history.putInt("cave",300);
-        var window=new EventCalendar.Window(Progression.day(s.getScoreboard()),level.getDayTime(),type.global(),false,EnumSet.of(type));
+        var window=new EventCalendar.Window(Progression.day(s.getScoreboard()),level.getDayTime(),type.global(),EnumSet.of(type));
         WorldEvents.send(s,state.natural.begin(type,host,window,List.of(host)),false);
         state.setDirty();
         check(state.natural.blocksSleep(p.getBlockX(),p.getBlockY(),p.getBlockZ())==type.legendary(),type+" warning sleep");

@@ -13,7 +13,7 @@ Ejecutá `.\probar-eventos.ps1` desde la raíz. El laboratorio usa un mundo plan
 
 ## Selector de encuentros
 
-**J** abre los nueve escenarios y **K** inicia o repite el seleccionado. Cambiar de escenario durante el encuentro lo cancela sin entregar premios. El inventario y los poderes aprendidos se conservan.
+**J** abre los ocho escenarios y **K** inicia o repite el seleccionado. Cambiar de escenario durante el encuentro lo cancela sin entregar premios. El inventario y los poderes aprendidos se conservan.
 
 Consultá los [escenarios jugables y sus recompensas](2.2.0-fase-4.md#calendario).
 

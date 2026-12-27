@@ -187,7 +187,7 @@ def checkCollectibles = tasks.register('checkCollectibles') {
         def landscapes = json.parse(paintings)
         def scenes = fileTree(new File(assets, 'textures/gui/events')).matching { include '*.png' }
         def source = json.parse(atlas).sources.find { it.source == 'gui/events' }
-        if (landscapes.replace || !landscapes.values.isEmpty() || scenes.files.size() != 9 ||
+        if (landscapes.replace || !landscapes.values.isEmpty() || scenes.files.size() != 8 ||
             source?.type != 'directory' || source.prefix != 'events/')
             throw new GradleException('Invalid landscape painting atlas or placement tag')
         def languages = ['es_ar', 'en_us'].collect { json.parse(new File(assets, "lang/${it}.json")) }

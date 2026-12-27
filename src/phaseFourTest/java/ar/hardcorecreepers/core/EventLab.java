@@ -236,7 +236,7 @@ final class EventLab {
             int duration = HorizonLab.check ? 16 : 60;
             var rules = new EventSettings.Timing(5, duration, 0, 100, 128, 50, true);
             var schedule = new EventSettings.Schedule(5,10,10,15,java.util.Map.of(selected, rules));
-            var night = new EventCalendar.Window(61, level.getDayTime(), true, false, EnumSet.of(selected), schedule);
+            var night = new EventCalendar.Window(61, level.getDayTime(), true, EnumSet.of(selected), schedule);
             state.natural.begin(selected,host,night,List.of(host));
         } else if (selected.global()) {
             var ep=new net.minecraft.nbt.CompoundTag();
@@ -262,7 +262,7 @@ final class EventLab {
             int day=Progression.day(s.getScoreboard());
             state.data.putInt("due",day);
             for (String k : List.of("checked","reservedSlot","last_"+selected.id())) state.data.remove(k);
-            var notice=state.natural.step(new EventCalendar.Window(day,level.getDayTime(),false,false,EnumSet.of(selected)),List.of(host));
+            var notice=state.natural.step(new EventCalendar.Window(day,level.getDayTime(),false,EnumSet.of(selected)),List.of(host));
             if (notice==null) {
                 p.sendSystemMessage(Component.literal("No se pudo iniciar el evento. Volvé a elegirlo con J."));
                 return;

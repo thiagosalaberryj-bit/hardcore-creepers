@@ -368,19 +368,14 @@ final class EventPages {
     private void relic(GuiGraphics g, int x, int y) {
         g.fill(x, y+10, x+14, y+12, 0xff493343);
         g.fill(x+1, y+9, x+13, y+10, 0xffad7141);
-        if (current == WorldEvent.MOON) {
-            for (int j=0; j<8; j++) for (int i=0; i<8; i++) if ((BookRibbon.Section.EVENTS.icon[j] & (128>>i)) != 0)
-                g.fill(x+i+3, y+j, x+i+4, y+j+1, j<5 ? 0xfff7efff : 0xffae82da);
-        } else {
-            int glow = current == WorldEvent.HORIZON ? 0xffb26aff : 0xff43e6fe;
-            g.fill(x+2, y+1, x+12, y+9, 0xff39305d);
-            g.fill(x+3, y, x+11, y+9, 0xff39305d);
-            g.fill(x+4, y+1, x+10, y+8, current == WorldEvent.STORM ? 0xff3e89b3 : 0xff100d23);
-            if (current != WorldEvent.STORM)
-                for (int i=0; i<14; i++) g.fill(x+i, y+6-i/3, x+i+1, y+7-i/3, glow);
-            if (current != WorldEvent.HORIZON)
-                for (int j=0; j<9; j++) g.fill(x+7-j%5, y+j, x+9-j%5, y+j+1, glow);
-        }
+        int glow = current == WorldEvent.HORIZON ? 0xffb26aff : 0xff43e6fe;
+        g.fill(x+2, y+1, x+12, y+9, 0xff39305d);
+        g.fill(x+3, y, x+11, y+9, 0xff39305d);
+        g.fill(x+4, y+1, x+10, y+8, current == WorldEvent.STORM ? 0xff3e89b3 : 0xff100d23);
+        if (current != WorldEvent.STORM)
+            for (int i=0; i<14; i++) g.fill(x+i, y+6-i/3, x+i+1, y+7-i/3, glow);
+        if (current != WorldEvent.HORIZON)
+            for (int j=0; j<9; j++) g.fill(x+7-j%5, y+j, x+9-j%5, y+j+1, glow);
     }
 
     private void cycle(int step) {

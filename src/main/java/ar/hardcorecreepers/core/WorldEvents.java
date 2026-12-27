@@ -64,6 +64,7 @@ final class WorldEvents extends SavedData {
 
     private WorldEvents(CompoundTag data) {
         this.data = data;
+        if (EventCalendar.migrate(data)) setDirty();
         natural = new EventCalendar(data, new Random(), false);
     }
 
@@ -173,7 +174,7 @@ final class WorldEvents extends SavedData {
         var level = server.overworld();
         int day = Core.read(server.getScoreboard(), "#calendar_day", 1);
         return new Window(day, level.getDayTime(), level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT),
-            level.getMoonPhase() == 0, profiles.events.available(day, profiles), profiles.events.schedule());
+            profiles.events.available(day, profiles), profiles.events.schedule());
     }
 
     private static boolean enabled(MinecraftServer server, VariantProfiles profiles) {

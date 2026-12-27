@@ -120,8 +120,7 @@ final class HorizonSurvival {
         p.resetLastActionTime();
         var host = new EventCalendar.Visitor(p.getUUID(),p.getBlockX(),p.getBlockY(),p.getBlockZ(),null);
         // Use the production defaults, including the full warning, without rewriting the user's TOML.
-        var night = new EventCalendar.Window(Progression.day(server.getScoreboard()),dusk,true,
-            level.getMoonPhase()==0,EnumSet.of(HORIZON));
+        var night = new EventCalendar.Window(Progression.day(server.getScoreboard()),dusk,true,EnumSet.of(HORIZON));
         WorldEvents.send(server,state.natural.begin(HORIZON,host,night,List.of(host)),false);
         SurvivalMenu.started();
         state.setDirty();

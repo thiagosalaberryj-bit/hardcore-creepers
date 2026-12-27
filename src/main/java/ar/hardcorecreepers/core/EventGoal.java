@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import static ar.hardcorecreepers.core.WorldEvent.*;
 
-/** Stable journal numbers, including gaps reserved for Moon and Collapse. */
+/** Stable journal numbers, keep reserved numbers free across upgrades. */
 public enum EventGoal {
     SAND_WIN(44, SAND, "sand"),
     FOREST_WIN(45, FOREST, "forest"),

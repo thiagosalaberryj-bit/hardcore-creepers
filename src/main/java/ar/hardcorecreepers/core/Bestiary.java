@@ -109,7 +109,7 @@ public final class Bestiary extends Item {
     }
 
     public static void eventAction(WorldEvent event, int slot, int revision, int rank) {
-        PacketDistributor.sendToServer(new EventAction(event.ordinal(), slot, revision, rank));
+        PacketDistributor.sendToServer(new EventAction(event.packetId(), slot, revision, rank));
     }
 
     private static void network(RegisterPayloadHandlersEvent event) {

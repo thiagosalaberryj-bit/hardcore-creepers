@@ -71,7 +71,7 @@ final class EconomyLab {
     private static int blue(ServerPlayer p) { return p.getInventory().countItem(Items.LAPIS_LAZULI); }
     private static int revision(ServerPlayer p) { return EventBook.snapshot(p, settings(), 61).getInt("revision"); }
     private static boolean send(ServerPlayer p, WorldEvent e, int slot, int rev, int rank) {
-        return EventBook.submit(p, settings(), e.ordinal(), slot, rev, rank);
+        return EventBook.submit(p, settings(), e.packetId(), slot, rev, rank);
     }
     private static void reset(ServerPlayer p) {
         var inv = p.getInventory();
@@ -86,11 +86,11 @@ final class EconomyLab {
         var people = List.of(host);
         var events = EnumSet.of(e);
         long start = 1440000L + (e.nightOnly() ? 12000 : 0);
-        clock.begin(e, host, new EventCalendar.Window(61, start, true, false, events), people);
+        clock.begin(e, host, new EventCalendar.Window(61, start, true, events), people);
         EventCalendar.Notice notice = null;
         for (int i = 1; i <= 720 && clock.current() != null; i++) {
             long time = start + 20L*i;
-            notice = clock.step(new EventCalendar.Window(1 + (int)(time / WorldDays.LENGTH), time, true, false, events), people);
+            notice = clock.step(new EventCalendar.Window(1 + (int)(time / WorldDays.LENGTH), time, true, events), people);
             if (die && i == 50) clock.died(p.getUUID());
         }
         check(notice != null && notice.phase().equals("end") && notice.winners().contains(p.getUUID()) != die,
@@ -167,7 +167,8 @@ final class EconomyLab {
         check(send(p, MIST, -1, 0, 0) && !BestiaryGoals.claim(p, 46, false)
             && EventBook.snapshot(p, settings(), 61).getCompound("mist").getBoolean("claimed"), "old win shared payment");
         h.putInt("learned_mist", 1);
-        for (var preview : List.of(MOON, COLLAPSE)) {
+        {
+            var preview = COLLAPSE;
             h.getCompound("wins").putInt(preview.id(), 1);
             check(!send(p, preview, -1, 0, 0)
                 && !EventBook.snapshot(p, settings(), 61).getCompound(preview.id()).contains("claimed"),

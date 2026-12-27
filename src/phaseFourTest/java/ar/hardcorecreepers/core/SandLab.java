@@ -260,7 +260,7 @@ public final class SandLab {
         state.data.putInt("due",day);
         state.data.remove("checked");
         state.data.remove("last_sand");
-        var notice = state.natural.step(new EventCalendar.Window(day,level.getDayTime(),false,false,EnumSet.of(WorldEvent.SAND)), List.of(host));
+        var notice = state.natural.step(new EventCalendar.Window(day,level.getDayTime(),false,EnumSet.of(WorldEvent.SAND)), List.of(host));
         if (notice == null) throw new IllegalStateException("Sandstorm could not start: "+day+" "+level.getDayTime());
         var ep = state.data.getCompound("episode");
         ep.putInt("elapsed",-5);

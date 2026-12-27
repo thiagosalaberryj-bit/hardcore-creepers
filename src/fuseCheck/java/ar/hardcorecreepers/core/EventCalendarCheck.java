@@ -36,7 +36,7 @@ final class EventCalendarCheck {
         visitors();
         depths();
         globalCombat();
-        System.out.println("Event engine: NBT reload, two participants, single winner, 9 isolated scenarios OK");
+        System.out.println("Event engine: NBT reload, two participants, single winner, 8 isolated scenarios OK");
     }
 
     private static void paintings() throws IOException {
@@ -249,13 +249,13 @@ final class EventCalendarCheck {
 
         var data = ready();
         var clock = new EventCalendar(data, new Random(4), false);
-        var window = new Window(11, 240000, true, false, EnumSet.of(FOREST), schedule);
+        var window = new Window(11, 240000, true, EnumSet.of(FOREST), schedule);
         check(clock.step(window, BOTH).phase().equals("warning") && clock.remaining() == 6, "custom clock");
         check(clock.blocksSleep(20,60,0) && !clock.blocksSleep(21,60,0), "local sleep radius");
         clock = new EventCalendar(reload(data), new Random(4), false);
         EventCalendar.Notice end = null;
         for (int i=1;i<=6;i++) {
-            var tick = new Window(11,240000 + 20*i,true,false,EnumSet.of(FOREST),schedule);
+            var tick = new Window(11,240000 + 20*i,true,EnumSet.of(FOREST),schedule);
             end = clock.step(tick, i < 5 ? List.of(HOST) : BOTH);
             if (i == 2) check(clock.localAt(20,60,0) == FOREST && clock.localAt(21,60,0) == null,
                 "custom area after reload");
@@ -263,10 +263,10 @@ final class EventCalendarCheck {
         check(end != null && end.winners().equals(Set.of(A)) && clock.due() == 23
             && !clock.blocksSleep(0,60,0), "75 percent participation, next date, sleep cleanup");
         clock = new EventCalendar(ready(), new Random(9), false);
-        var day = new Window(60, 1440000, true, false, EnumSet.of(STORM), schedule);
+        var day = new Window(60, 1440000, true, EnumSet.of(STORM), schedule);
         check(clock.step(day,BOTH).event() == STORM && clock.remaining() == 90, "global chance and duration cap");
         check(clock.blocksSleep(900,60,0), "global sleep");
-        check(clock.step(new Window(60,1440020,true,false,EnumSet.noneOf(WorldEvent.class),schedule),BOTH)
+        check(clock.step(new Window(60,1440020,true,EnumSet.noneOf(WorldEvent.class),schedule),BOTH)
             .phase().equals("cancel") && !clock.blocksSleep(0,60,0), "disable event while active");
         var legacy = ready();
         clock = new EventCalendar(legacy, new Random(5), false);
@@ -279,7 +279,7 @@ final class EventCalendarCheck {
             if (i == 2) check(clock.localAt(128,60,0)==FOREST, "legacy radius");
         }
         check(end.winners().equals(Set.of(A,B)), "legacy 50 percent participation");
-        System.out.println("Event configuration: legacy TOML, 9 rule sets, custom timing, rewards and reload OK");
+        System.out.println("Event configuration: legacy TOML, 8 rule sets, custom timing, rewards and reload OK");
     }
 
     private static void depths() throws IOException {
@@ -287,7 +287,7 @@ final class EventCalendarCheck {
         var clock=new EventCalendar(data,new Random(4),false);
         var people=List.of(new Visitor(A,0,60,0,DEPTHS),GUEST);
         for (int t=0;t<=195;t++) {
-            clock.step(new Window(18,409000L+20L*t,true,false,EnumSet.of(DEPTHS)),people);
+            clock.step(new Window(18,409000L+20L*t,true,EnumSet.of(DEPTHS)),people);
             if (t==60) {
                 clock.markSecret(A, EventGoal.LIGHT);
                 clock.markSecret(B, EventGoal.LIGHT);
@@ -377,7 +377,7 @@ final class EventCalendarCheck {
         var data=ready();
         var clock=new EventCalendar(data,new Random(4),false);
         for (int t=0;t<=195;t++) {
-            clock.step(new Window(18,421600L+20L*t,true,false,EnumSet.of(VISITORS)),people);
+            clock.step(new Window(18,421600L+20L*t,true,EnumSet.of(VISITORS)),people);
             if (t==60) {
                 clock.died(B);
                 clock=new EventCalendar(reload(data),new Random(4),false);
@@ -388,8 +388,8 @@ final class EventCalendarCheck {
         check(clock.player(A).getInt("learned_visitors")==1 && clock.player(B).getInt("learned_visitors")==0,
             "Veil is earned once per survivor");
         clock=new EventCalendar(ready(),new Random(4),false);
-        for (int t=0;t<=35;t++) clock.step(new Window(18,421600L+20L*t,true,false,EnumSet.of(VISITORS)),people);
-        check(clock.step(new Window(19,432000L,true,false,EnumSet.of(VISITORS)),people).phase().equals("cancel")
+        for (int t=0;t<=35;t++) clock.step(new Window(18,421600L+20L*t,true,EnumSet.of(VISITORS)),people);
+        check(clock.step(new Window(19,432000L,true,EnumSet.of(VISITORS)),people).phase().equals("cancel")
             && !clock.player(A).contains("learned_visitors"),"sleep skips the reward");
         double[] odds={.55,.25,0,0,0,0,.20};
         WorldDays.visitors(odds,.09);
@@ -404,7 +404,7 @@ final class EventCalendarCheck {
         var clock=new EventCalendar(data,new Random(4),false);
         var visitors=List.of(new Visitor(A,0,60,0,MIST), GUEST);
         for (int t=0;t<=195;t++) {
-            clock.step(new Window(15,337000L+20L*t,true,false,EnumSet.of(MIST)),visitors);
+            clock.step(new Window(15,337000L+20L*t,true,EnumSet.of(MIST)),visitors);
             if (t==60) {
                 clock.died(B);
                 clock=new EventCalendar(reload(data),new Random(4),false);
@@ -467,7 +467,7 @@ final class EventCalendarCheck {
         var clock = new EventCalendar(data, new Random(4), false);
         var visitors = List.of(new Visitor(A, 0, 60, 0, SAND), GUEST);
         for (int t=0; t<=195; t++) {
-            var window = new Window(11, 240000L + 20L*t, true, false, EnumSet.of(SAND));
+            var window = new Window(11, 240000L + 20L*t, true, EnumSet.of(SAND));
             clock.step(window, visitors);
             if (t<195) check(clock.regionalOffset()==t,"regional score alignment after reload "+t);
             if (t==14 || t==195) check(clock.sandReinforcement(true,true)==null, "no off-event reinforcement");
@@ -504,7 +504,7 @@ final class EventCalendarCheck {
     }
 
     private static Window morning(int seconds) {
-        return new Window(11, 240000L + 20L * seconds, true, false, EnumSet.of(FOREST));
+        return new Window(11, 240000L + 20L * seconds, true, EnumSet.of(FOREST));
     }
 
     private static CompoundTag ready() {
@@ -559,14 +559,15 @@ final class EventCalendarCheck {
     private static void calendarRegressions() throws IOException {
         var failures = new ArrayList<String>();
         var lucky = new Random(1) { @Override public int nextInt(int max) { return 0; } };
-        for (var e : List.of(MOON, COLLAPSE)) {
+        {
+            var e = COLLAPSE;
             var data = ready();
             var clock = new EventCalendar(data, lucky, false);
             var wins = EventCalendar.section(clock.player(A), "wins");
             wins.putInt("storm", 1);
             wins.putInt("horizon", 1);
             var previous = clock.player(A).copy();
-            var night = new Window(51, 1212000, true, true, EnumSet.of(e));
+            var night = new Window(51, 1212000, true, EnumSet.of(e));
             if (clock.step(night, BOTH) != null) failures.add("natural " + e);
             clock.cancel();
             data.putLong("reservedSlot", night.slot());
@@ -580,7 +581,7 @@ final class EventCalendarCheck {
             data = reload(data);
             clock = new EventCalendar(data, lucky, false);
             for (int t = 1; t <= 599 && clock.current() != null; t++)
-                clock.step(new Window(51, 1212000 + t*20, true, true, night.available()), BOTH);
+                clock.step(new Window(51, 1212000 + t*20, true, night.available()), BOTH);
             if (clock.current() != null || !previous.equals(clock.player(A)) || clock.due() != 11)
                 failures.add("legacy episode " + e);
         }
@@ -590,9 +591,9 @@ final class EventCalendarCheck {
             @Override public int nextInt(int bound) { return attempts++ == 0 ? 99 : 0; }
         };
         var clock = new EventCalendar(data, rolls, false);
-        clock.step(new Window(51,1200000,true,false,EnumSet.of(HORIZON)), BOTH);
+        clock.step(new Window(51,1200000,true,EnumSet.of(HORIZON)), BOTH);
         clock = new EventCalendar(reload(data), rolls, false);
-        clock.step(new Window(51,1212000,true,false,EnumSet.of(HORIZON)), BOTH);
+        clock.step(new Window(51,1212000,true,EnumSet.of(HORIZON)), BOTH);
         if (rolls.attempts != 1 || clock.current() != null) failures.add("night rerolled after reload");
         var cancelled = new Random(1) {
             int attempts;
@@ -601,11 +602,11 @@ final class EventCalendarCheck {
         data=ready();
         clock=new EventCalendar(data,cancelled,false);
         var available=EnumSet.of(HORIZON,FOREST);
-        clock.step(new Window(51,1200000,true,false,available), BOTH);
+        clock.step(new Window(51,1200000,true,available), BOTH);
         check(clock.current()==FOREST,"local fallback after failed night roll");
         clock.cancel();
         clock=new EventCalendar(reload(data),cancelled,false);
-        clock.step(new Window(51,1212000,true,false,available), BOTH);
+        clock.step(new Window(51,1212000,true,available), BOTH);
         check(cancelled.attempts==1 && clock.current()==FOREST,"no reroll after cancelled local warning");
 
         data = ready();
@@ -664,16 +665,17 @@ final class EventCalendarCheck {
         clock.cancel();
         check(!clock.player(A).contains("wins"), "administrative cancellation");
 
-        for (var e : List.of(MOON,COLLAPSE)) {
+        {
+            var e = COLLAPSE;
             data=ready();
             clock=new EventCalendar(data,new Random(4),false);
-            clock.begin(e,HOST,new Window(51,1212000,true,true,EnumSet.of(e)),BOTH);
+            clock.begin(e,HOST,new Window(51,1212000,true,EnumSet.of(e)),BOTH);
             data.getCompound("episode").putBoolean("manualEncounter",true);
             EventCalendar.Notice end=null;
             for (int t=1;t<=599;t++) {
-                end=clock.step(new Window(51,1212000+t*20,true,t<600,EnumSet.of(e)),BOTH);
+                end=clock.step(new Window(51,1212000+t*20,true,EnumSet.of(e)),BOTH);
                 if(t==25) {
-                    check(clock.current()==e && (clock.combat()==COLLAPSE)==(e==COLLAPSE),"lab available "+e);
+                    check(clock.current()==e && clock.combat()==COLLAPSE,"lab available "+e);
                     clock.died(B);
                 }
             }
@@ -701,7 +703,7 @@ final class EventCalendarCheck {
         clock = new EventCalendar(reload(data), new Random(15), false);
         clock.step(morning(1), BOTH);
         check(clock.due() == due && clock.current() == null, "stable schedule");
-        var win = new Window(51, 1200000, true, true, EnumSet.of(COLLAPSE, MOON, FOREST));
+        var win = new Window(51, 1200000, true, EnumSet.of(COLLAPSE, FOREST));
         var lucky = new Random(1) { @Override public int nextInt(int max) { return 0; } };
         var rare = ready();
         clock = new EventCalendar(rare, lucky, false);
@@ -718,19 +720,19 @@ final class EventCalendarCheck {
         wins.putInt("storm", 1);
         wins.putInt("horizon", 1);
         check(EventCalendar.qualified(COLLAPSE,wins), "both legendary wins on one player");
-        var playable = EnumSet.of(COLLAPSE, MOON, HORIZON, FOREST);
-        check(clock.step(new Window(51,1200000,true,true,playable), BOTH) == null
+        var playable = EnumSet.of(COLLAPSE, HORIZON, FOREST);
+        check(clock.step(new Window(51,1200000,true,playable), BOTH) == null
             && rare.getString("reserved").equals("horizon"), "reserve playable dusk");
         clock = new EventCalendar(reload(rare), new Random(36), false);
-        check(clock.step(new Window(51,1212000,true,true,playable), BOTH).event() == HORIZON,
+        check(clock.step(new Window(51,1212000,true,playable), BOTH).event() == HORIZON,
             "reserved night survives reload");
-        check(clock.step(new Window(51, 1212020, true, true, EnumSet.noneOf(WorldEvent.class)), BOTH)
+        check(clock.step(new Window(51, 1212020, true, EnumSet.noneOf(WorldEvent.class)), BOTH)
             .phase().equals("cancel"), "disabled while active");
-        var day24 = new Window(24, 552000, true, false, EnumSet.of(STORM));
+        var day24 = new Window(24, 552000, true, EnumSet.of(STORM));
         clock = new EventCalendar(ready(), lucky, false);
         check(clock.step(day24, BOTH).event() == STORM, "eligible storm");
         for(int second=1;second<=599;second++) {
-            var notice=clock.step(new Window(24,552000+20L*second,true,false,EnumSet.of(STORM)),BOTH);
+            var notice=clock.step(new Window(24,552000+20L*second,true,EnumSet.of(STORM)),BOTH);
             if(second<15) check(clock.combat()==null,"no storm during warning");
             if(second==15) check(clock.stormPhase()==1 && clock.remaining()==584,"storm starts after 15 s");
             if(second<599) {
@@ -745,7 +747,7 @@ final class EventCalendarCheck {
             "only surviving participants learn Storm Chain");
         check(clock.combat()==null && clock.stormPhase()==0,"no lingering storm");
         long dusk = 26*24000L + 12000;
-        var horizonNight = new Window(27, dusk, true, false, EnumSet.of(HORIZON));
+        var horizonNight = new Window(27, dusk, true, EnumSet.of(HORIZON));
         check(HorizonTimeline.TRAVEL_TICKS==40 && HorizonTimeline.WARNING==100,"independent travel and suction");
         check(!HorizonTimeline.crush(19) && HorizonTimeline.crush(20) && !HorizonTimeline.crush(21)
             && HorizonTimeline.crush(35),"core grace and damage cadence");
@@ -761,7 +763,7 @@ final class EventCalendarCheck {
         check(clock.step(horizonNight, BOTH).event() == HORIZON && clock.blocksSleep(900,0,0), "global sleep lock");
         int waves = 0;
         for (int second=1; second<=600; second++) {
-            var notice = clock.step(new Window(27, dusk + second*20, true, false, EnumSet.of(HORIZON)), BOTH);
+            var notice = clock.step(new Window(27, dusk + second*20, true, EnumSet.of(HORIZON)), BOTH);
             if (second < 600) {
                 int length = second<120 ? 120 : second<300 ? 180 : second<540 ? 240 : 60;
                 int start = second<120 ? 0 : second<300 ? 120 : second<540 ? 300 : 540;
@@ -818,20 +820,28 @@ final class EventCalendarCheck {
         cooling.putInt("legendAfter", 31);
         clock = new EventCalendar(cooling, lucky, false);
         check(clock.step(day24, BOTH) == null, "shared legendary rest");
-        var moon = new Window(33, 780000, true, true, EnumSet.of(MOON));
-        clock = new EventCalendar(ready(), lucky, false);
-        var lunarWins = EventCalendar.section(clock.player(A), "wins");
-        lunarWins.putInt("forest", 1);
-        lunarWins.putInt("sand", 1);
-        check(EventCalendar.qualified(MOON,lunarWins) && clock.step(moon, BOTH)==null,
-            "two distinct wins do not activate a preview");
-        lunarWins.putInt("sand",0);
-        lunarWins.putInt("unknown",1);
-        check(!EventCalendar.qualified(MOON,lunarWins), "only valid positive wins count");
+        check(WorldEvent.values().length == 8 && WorldEvent.find("moon") == null, "eight events");
+        check(WorldEvent.fromPacket(7) == null && WorldEvent.fromPacket(8) == COLLAPSE, "legacy book packets");
+        var legacy = ready();
+        EventCalendar.section(legacy, "episode").putString("type", "moon");
+        legacy.putString("reserved", "moon");
+        legacy.putLong("reservedSlot", 101);
+        var history = clock.player(A).copy();
+        history.putInt("learned_sand", 2);
+        EventCalendar.section(legacy, "players").put(A.toString(), history.copy());
+        legacy = reload(legacy);
+        check(EventCalendar.migrate(legacy), "mark migrated calendar dirty");
+        legacy = reload(legacy);
+        check(!EventCalendar.migrate(legacy), "retired preview migration is idempotent");
+        clock = new EventCalendar(legacy, lucky, false);
+        check(!legacy.contains("episode") && !legacy.contains("reserved") && !legacy.contains("reservedSlot")
+            && clock.due() == 11 && history.equals(legacy.getCompound("players").getCompound(A.toString())), "retired preview migration");
+        check(clock.step(new Window(51, 1212000, true, EnumSet.of(HORIZON)), BOTH) != null && clock.current() == HORIZON,
+            "retired preview does not block next night");
         var home = new Visitor(A, 128, 65, 0, VISITORS, 0, 64, 0);
         var beyond = new Visitor(B, 129, 65, 0, null);
         clock = new EventCalendar(ready(), lucky, false);
-        var visitorNight = new Window(18, 420000, true, false, EnumSet.of(VISITORS));
+        var visitorNight = new Window(18, 420000, true, EnumSet.of(VISITORS));
         check(clock.step(visitorNight, List.of(home, beyond)).audience().equals(Set.of(A)), "bed centered bounds");
     }
 
@@ -893,9 +903,9 @@ final class EventCalendarCheck {
             && clock.player(B).getInt("walked")==50000,"crossing a river only consumes the host trip");
         clock = new EventCalendar(ready(), new Random(123), false);
         var cave = new Visitor(A,0,60,0,DEPTHS);
-        clock.begin(DEPTHS,cave,new Window(20,456000,true,false,EnumSet.of(DEPTHS)),List.of(cave));
-        for(int i=1;i<15;i++) clock.step(new Window(20,456000+i*20,true,false,EnumSet.of(DEPTHS)),List.of());
-        check(clock.step(new Window(20,456300,true,false,EnumSet.of(DEPTHS)),List.of()).phase().equals("cancel"),
+        clock.begin(DEPTHS,cave,new Window(20,456000,true,EnumSet.of(DEPTHS)),List.of(cave));
+        for(int i=1;i<15;i++) clock.step(new Window(20,456000+i*20,true,EnumSet.of(DEPTHS)),List.of());
+        check(clock.step(new Window(20,456300,true,EnumSet.of(DEPTHS)),List.of()).phase().equals("cancel"),
             "empty fixed area");
         clock = new EventCalendar(ready(), new Random(123), false);
         for (int i = 0; i < 195; i++) clock.step(morning(i), i < 106 ? List.of(HOST) : BOTH);

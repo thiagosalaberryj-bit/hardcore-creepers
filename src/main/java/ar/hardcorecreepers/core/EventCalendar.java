@@ -18,10 +18,10 @@ final class EventCalendar {
             this(id, x, y, z, opportunity, x, y, z);
         }
     }
-    record Window(int day, long solarTicks, boolean cycle, boolean fullMoon, EnumSet<WorldEvent> available,
+    record Window(int day, long solarTicks, boolean cycle, EnumSet<WorldEvent> available,
                   EventSettings.Schedule schedule) {
-        Window(int day, long solarTicks, boolean cycle, boolean fullMoon, EnumSet<WorldEvent> available) {
-            this(day, solarTicks, cycle, fullMoon, available, EventSettings.Schedule.DEFAULT);
+        Window(int day, long solarTicks, boolean cycle, EnumSet<WorldEvent> available) {
+            this(day, solarTicks, cycle, available, EventSettings.Schedule.DEFAULT);
         }
         boolean night() { return solarTicks % 24000 >= 12000; }
         long slot() { return solarTicks / 12000; }
@@ -37,6 +37,18 @@ final class EventCalendar {
         this.data = data;
         this.rng = rng;
         this.test = test;
+    }
+
+    // Discard retired previews once at load. Keep the due day and all player history.
+    static boolean migrate(CompoundTag data) {
+        boolean episode = "moon".equals(data.getCompound("episode").getString("type"));
+        if (episode) data.remove("episode");
+        if ("moon".equals(data.getString("reserved"))) {
+            data.remove("reserved");
+            data.remove("reservedSlot");
+            return true;
+        }
+        return episode;
     }
 
     static CompoundTag section(CompoundTag parent, String key) {
@@ -171,12 +183,7 @@ final class EventCalendar {
     CompoundTag player(UUID id) { return section(section(data, "players"), id.toString()); }
 
     static boolean qualified(WorldEvent event, CompoundTag wins) {
-        if (event == COLLAPSE) return wins.getInt(STORM.id()) > 0 && wins.getInt(HORIZON.id()) > 0;
-        if (event != MOON) return true;
-        int distinct = 0;
-        for (var e : values())
-            if (e != MOON && e.playable() && wins.getInt(e.id()) > 0 && ++distinct == 2) return true;
-        return false;
+        return event != COLLAPSE || wins.getInt(STORM.id()) > 0 && wins.getInt(HORIZON.id()) > 0;
     }
 
     private boolean qualified(WorldEvent event, List<Visitor> visitors) {
@@ -190,10 +197,9 @@ final class EventCalendar {
             && (!data.contains(key) || w.day - data.getInt(key) >= w.schedule.rule(event).rest());
     }
 
-    private WorldEvent rare(Window w, List<Visitor> visitors, boolean night, boolean fullMoon) {
+    private WorldEvent rare(Window w, List<Visitor> visitors, boolean night) {
         if (!w.cycle) return null;
         if (night && eligible(w, COLLAPSE) && qualified(COLLAPSE, visitors) && rng.nextInt(100) < w.schedule.rule(COLLAPSE).selection()) return COLLAPSE;
-        if (night && fullMoon && eligible(w, MOON) && qualified(MOON, visitors) && rng.nextInt(100) < w.schedule.rule(MOON).selection()) return MOON;
         var legend = night ? HORIZON : STORM;
         if (eligible(w, legend) && rng.nextInt(100) < w.schedule.rule(legend).selection()) return legend;
         return null;
@@ -232,15 +238,15 @@ final class EventCalendar {
         if (reserved) {
             var e = WorldEvent.find(data.getString("reserved"));
             if (e != null && !e.playable()) reserved = false; // Old preview reservation.
-            else if (e != null && e.nightOnly() && eligible(w, e) && w.cycle && (e != MOON || w.fullMoon)
+            else if (e != null && e.nightOnly() && eligible(w, e) && w.cycle
                 && (e.legendary() || qualified(e, visitors))) selected = e;
         }
         data.remove("reserved");
         data.remove("reservedSlot");
-        if (!reserved) selected = rare(w, visitors, w.night(), w.fullMoon);
+        if (!reserved) selected = rare(w, visitors, w.night());
         if (selected == null && !w.night() && w.cycle) {
             // Roll the coming night once, before the morning's local candidates can consume the date.
-            WorldEvent evening = rare(w, visitors, true, w.fullMoon);
+            WorldEvent evening = rare(w, visitors, true);
             boolean home = eligible(w, VISITORS) && visitors.stream().anyMatch(v -> v.opportunity == VISITORS);
             if (evening != null || home && rng.nextBoolean()) {
                 data.putLong("reservedSlot", w.slot() + 1);
@@ -427,7 +433,7 @@ final class EventCalendar {
                 // Only the development world's manual selector can skip the entry requirements.
                 if (!ep.getBoolean("manualEncounter")) {
                     if (!e.global() && !ep.contains("regions") && visitors.stream().noneMatch(v -> present.contains(v.id) && v.opportunity == e)) return cancel();
-                    if ((e == MOON || e == COLLAPSE) && !qualified(e, visitors)) return cancel();
+                    if (e == COLLAPSE && !qualified(e, visitors)) return cancel();
                 }
                 data.putInt("due", w.schedule.nextDay(w.day, rng));
                 if (e.legendary()) data.putInt("legendAfter", w.day + w.schedule.legendaryRest());

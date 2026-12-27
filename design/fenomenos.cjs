@@ -12,8 +12,8 @@ function save(id,c){
 }
 function landscape(id,sky){
   if(process.argv.length>2&&!process.argv.slice(2).includes(id))return
-  const c=new Canvas(W,H),moon=id==='moon',storm=id==='collapse'
-  let seed=moon?172:storm?11:267
+  const c=new Canvas(W,H),storm=id==='collapse'
+  let seed=storm?11:267
   const rand=m=>floor((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296*m)
   const dot=(x,y,k)=>c.put(x,y,typeof k==='string'?parseInt(k,16):sky[k])
   const box=(x,y,w,h,k)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)dot(x+i,y+j,k)}
@@ -42,63 +42,7 @@ function landscape(id,sky){
     box(x,y,w,1+rand(3),k);box(x+4,y-2,w>>1,3,k)
     box(x+2,y+1,w-4,1,k+2)
   }
-  if(moon){
-    // A square moon in five offset plates. Edge lighting follows each broken face.
-    const rock=['63446f','82698c','a28db4','cfb6cb','fbd8cf','fff0d3','fffccf']
-    const cut=[19,19,18,18,17,15,15,15,14,13,13,12,16,17,17,18,20,19,19,18,17,17,15,14,15,15,13,12,12,11,11,10]
-    const plate=(x,y)=>{
-      if(x<0||x>31||y<0||y>31)return -1
-      if(x<cut[y]){
-        if(y>24-x*.72+(x%5<2?1:0))return 3
-        if(y<5-x*.7)return 4
-        return 0
-      }
-      return y>floor(x*.54)+5+(x%5<2?1:0)?2:1
-    }
-    // Ripples run out from the beacon. Falling fragments take the colors of the five phases.
-    for(let i=0;i<4;i++)for(let x=0;x<W;x++){
-      let r=27+i*12,d=(x-79)/r
-      if(abs(d)>1)continue
-      let y=27+Math.sqrt(1-d*d)*r*.48
-      if(rand(5)>0)dot(x,y,7-i)
-      if(rand(4)===0)dot(x,y-2,8-i)
-    }
-    for(let j=0;j<98;j++){
-      let a=rand(628)/100, d=22+rand(33)
-      let x=80+cos(a)*d*1.55,y=25+sin(a)*d*.61
-      if(y<0||y>51)continue
-      let l=rand(11)+2
-      if(j%3===0)line(round(x),round(y),round(x+l*cos(a)),round(y+l*.6*sin(a)),4+rand(3))
-      dot(x,y,6+rand(5))
-    }
-    const offset=[[61,8],[65,7],[68,10],[60,11],[58,6]]
-    const plates=[]
-    for(let y=0;y<32;y++)for(let x=0;x<32;x++){
-      let id=plate(x,y),X=x+offset[id][0],Y=y+offset[id][1]
-      let k=5-(x+y>39||x<3||y<2?1:0)
-      for(let [u,v,w] of [[4,6,7],[9,9,5],[21,4,4],[17,10,3],[25,14,6],[7,16,4],[23,23,5],[2,25,4],[13,27,3]]){
-        if(x>=u&&x<u+w&&y>=v&&y<v+w)k=x===u||y===v?2:x===u+w-1||y===v+w-1?4:3
-      }
-      let high=plate(x,y-1)!==id||plate(x-1,y)!==id
-      let low=plate(x,y+1)!==id||plate(x+1,y)!==id
-      if(high||low)k=high?6:4
-      plates.push([X,Y,k])
-      if(low){box(X+1,Y+1,1,2,'4b284b');dot(X,Y+1,'a46171')}
-      if(high)dot(X,Y-1,y==0?'ffb074':'f7a381')
-    }
-    for(let [X,Y,k] of plates)dot(X,Y,rock[k])
-    for(let [x,y,a,b] of [[73,19,68,18],[68,18,66,15],[82,30,86,33],[86,33,85,36],[92,19,94,15],[63,35,66,33]])
-      line(x,y,a,b,3)
-    for(let [x,y,sz,dx,dy,tint] of [[38,35,4,19,-13,'d49bff'],[107,35,5,-15,-10,'77dfff'],
-      [53,41,3,12,-10,'ff856f'],[90,49,3,-4,-7,'ffd34a'],[124,32,3,-13,-7,'77f8df'],
-      [49,17,3,9,1,'ffceb6'],[105,8,3,-6,5,'ffe2db'],[69,44,2,3,-5,'ffd694']]){
-      for(let i=0;i<3;i++)line(x,y+i,x+round(dx*(1-i*.32)),y+round(dy*(1-i*.32))+i,8-i)
-      box(x,y,sz,sz,tint);box(x,y,sz,1,'fffbf3');box(x,y+sz,sz,1,4);box(x+sz,y+1,1,sz,5)
-    }
-    for(let [x,y] of [[55,27],[102,19],[76,46],[116,11],[27,19],[43,46],[137,28],[80,21]]){
-      box(x-2,y,5,1,8);box(x,y-2,1,5,8);dot(x,y,10)
-    }
-  }else{
+  {
     const cx=storm?83:89,cy=storm?28:31,R=storm?12:16
     // In the storm, staggered cold fronts wind into an open eye.
     if(storm){
@@ -212,38 +156,6 @@ function landscape(id,sky){
       box(x,y,w,1,bright?5+rand(6):1+rand(4));x+=w
     }
   }
-  if(moon){
-    // Village roofs and a bell tower pick up the rose light from the sky.
-    function house(x,y,w,h){
-      box(x,y,w,h,1)
-      box(x+1,y,w-2,h-1,3)
-      for(let i=1;i<w-2;i+=4){
-        box(x+i,y+2,3,4,1)
-        box(x+i+1,y+3,1,2,rand(3)>0?9:6)
-      }
-      for(let j=0;j<w/2+1;j++){
-        box(x+j-2,y-j,w+4-2*j,1,j%2?2:1)
-        box(x+(x<80?w-j:j-2),y-j,2,1,6)
-      }
-      box(x+2,y-6,2,5,1)
-    }
-    for(let x=23;x<140;x+=9)house(x,63+rand(4),8,7)
-    box(98,53,8,17,1);box(99,54,6,12,3)
-    box(101,55,2,4,9)
-    for(let j=0;j<6;j++)box(96+j,53-j,12-2*j,1,1)
-    box(101,45,1,4,1);box(102,45,4,2,7)
-    for(let x=0;x<W;x++)box(x,69,1,19,rand(2))
-    for(let y=69;y<88;y++)for(let x=26;x<133;x++){
-      let center=80+sin((y-70)*.29)*((y-65)*.45)
-      let road=abs(x-center)<(y-66)*.58
-      if(road)dot(x,y,3+rand(4))
-      else if(rand(8)===1)box(x,y-2,1,2,3+rand(3))
-    }
-    for(let [x,y,w,h] of [[39,66,13,7],[54,64,16,10],[91,65,12,8],[105,62,17,12]])house(x,y,w,h)
-    for(let [x,y] of [[64,79],[92,76],[83,71],[47,82],[112,83]]){
-      box(x,y-5,1,6,0);box(x-1,y-6,3,2,7);dot(x,y-5,10);box(x-1,y-7,3,1,1)
-    }
-  }
   if(storm){
     for(let y=64;y<88;y++) for(let x=0;x<W;x++){
       let d=abs(x-82),k=d<y-60?6:1
@@ -271,5 +183,4 @@ function landscape(id,sky){
   save(id,c)
 }
 landscape('horizon',[0x090919,0x120e27,0x21173b,0x332152,0x432c6b,0x61418d,0x8056a9,0xa176ce,0xbe97ee,0xdebaff,0xfff2ff])
-landscape('moon',[0x100e20,0x21122e,0x301939,0x4a234c,0x6b315c,0x97476a,0xbe6479,0xdf8383,0xf9a486,0xffddad,0xfff7da])
 landscape('collapse',[0x060c20,0x0b1330,0x141e48,0x223267,0x384687,0x4a58a2,0x5656db,0x557ff1,0x59cbff,0x9df8ff,0xfbffff])

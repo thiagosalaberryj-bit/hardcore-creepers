@@ -19,8 +19,6 @@ final class EventSettings {
         static Timing defaults(WorldEvent event) {
             int selection = switch (event) {
                 case STORM, HORIZON -> 5;
-                case MOON -> 8;
-                case COLLAPSE -> 1;
                 default -> 1;
             };
             return new Timing(event == HORIZON ? 120 : 15, event.global() ? 0 : 180, event.global() ? 0 : 3,

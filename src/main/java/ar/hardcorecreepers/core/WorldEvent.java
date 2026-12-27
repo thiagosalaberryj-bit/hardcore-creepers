@@ -13,19 +13,23 @@ public enum WorldEvent {
     DEPTHS("flashbang", "fantasma"),
     STORM("tempestad"),
     HORIZON("singularidad"),
-    MOON(),
     COLLAPSE("tempestad", "singularidad");
 
     private final String[] variants;
     WorldEvent(String... variants) { this.variants = variants; }
     public String id() { return name().toLowerCase(Locale.ROOT); }
+    // Book packets used slot 7 for the retired preview. Never apply that request to Collapse.
+    int packetId() { return this == COLLAPSE ? 8 : ordinal(); }
+    static WorldEvent fromPacket(int id) {
+        for (var event : values()) if (event.packetId() == id) return event;
+        return null;
+    }
     public boolean legendary() { return this == STORM || this == HORIZON; }
-    // Keep previews in the book and lab, but never spend a natural slot on them.
-    boolean playable() { return this != MOON && this != COLLAPSE; }
-    public boolean global() { return legendary() || this == MOON || this == COLLAPSE; }
+    // Collapse stays in the book and lab until its encounter is complete.
+    boolean playable() { return this != COLLAPSE; }
+    public boolean global() { return legendary() || this == COLLAPSE; }
     public java.util.List<String> variants() {
-        return this == MOON ? java.util.List.of("tempestad", "corruptor", "cazador", "fantasma", "kamikaze")
-            : java.util.List.of(variants);
+        return java.util.List.of(variants);
     }
     public String power() {
         return switch (this) {
@@ -36,13 +40,12 @@ public enum WorldEvent {
             case DEPTHS -> "hilo_de_almas";
             case STORM -> "cadena_de_tormenta";
             case HORIZON -> "dominio_gravitatorio";
-            case MOON -> "filo_lunar";
             case COLLAPSE -> "impacto_sismico";
         };
     }
     boolean followsBiome() { return this == SAND || this == FOREST || this == MIST; }
 
-    boolean nightOnly() { return this == VISITORS || this == HORIZON || this == MOON || this == COLLAPSE; }
+    boolean nightOnly() { return this == VISITORS || this == HORIZON || this == COLLAPSE; }
     boolean fits(boolean night) {
         if (nightOnly()) return night;
         return !night || this != SAND && this != STORM;
@@ -62,13 +65,6 @@ public enum WorldEvent {
             }
         }
         if (day < 50 || !result.contains(STORM) || !result.contains(HORIZON)) result.remove(COLLAPSE);
-        int colors = 0;
-        for (var v : new String[]{"tempestad", "corruptor", "cazador", "fantasma", "kamikaze"}) {
-            int first = unlock.applyAsInt(v);
-            if (first > 0 && day >= first) colors++;
-        }
-        result.remove(MOON);
-        if (allowed.contains(MOON) && day >= 30 && colors >= 2 && result.size() >= 2) result.add(MOON);
         return result;
     }
 }
