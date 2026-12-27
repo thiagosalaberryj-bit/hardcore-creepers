@@ -1,0 +1,38 @@
+// Run only with -I src/moonStudy/client.gradle. Keep the study out of release resources.
+gradle.beforeProject { p ->
+    p.pluginManager.withPlugin('net.neoforged.moddev') {
+        p.neoForge.runs.configureEach {
+            if (name == "client") {
+                gameDirectory.set(p.layout.projectDirectory.dir("build/moon-study"))
+                programArguments.addAll("--width","720","--height","960")
+                if (p.hasProperty("filmEncoder"))
+                    systemProperty("hc5core.studyEncoder",p.file(p.property("filmEncoder")).absolutePath)
+            }
+        }
+    }
+}
+gradle.projectsEvaluated {
+    def p = rootProject
+    p.sourceSets.main.java.srcDir("src/moonStudy/java")
+    p.sourceSets.main.resources.srcDir("src/moonStudy/resources")
+    p.tasks.named('processResources').configure {
+        inputs.property('lunarStudy',true)
+        filesMatching('hc5core.mixins.json') {
+            filter { line -> line.replace('"SandCloudMixin",','"SandCloudMixin", "LunarStudyMixin",') }
+        }
+    }
+    p.tasks.named('jar').configure { enabled = false }
+    p.tasks.named('runClient').configure {
+        def folder=p.file('build/moon-study')
+        def done=new File(folder,'study.result')
+        doFirst {
+            folder.mkdirs()
+            done.text='incomplete'
+            def options=new File(folder,'options.txt')
+            if (!options.exists()) options.text='onboardAccessibility:false\nfullscreen:false\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:9\nsimulationDistance:5\nrenderClouds:"false"\nsoundCategory_master:0.0\nguiScale:2\n'
+        }
+        doLast {
+            if (done.text!='ok') throw new GradleException('Incomplete moon study')
+        }
+    }
+}
