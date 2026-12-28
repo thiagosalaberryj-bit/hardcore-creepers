@@ -47,7 +47,7 @@ public final class EventFilm {
     static boolean enabled() { return encoder!=null; }
 
     @SubscribeEvent public static void sound(PlaySoundSourceEvent e) {
-        if (!enabled() || HorizonFilm.enabled() || frame<0 || work==null) return;
+        if (!enabled() || HorizonFilm.enabled() || Boolean.getBoolean("hc5core.cloudStudy") || frame<0 || work==null) return;
         var sound=e.getSound();
         if (sound.getSound()==null) return;
         var id=sound.getSound().getPath();
@@ -63,6 +63,10 @@ public final class EventFilm {
     }
 
     private static void captureFrame(Minecraft mc,int t) throws Exception {
+        captureFrame(mc,t,storm ? "storm.mkv" : depths ? "depths.mkv" : visit ? "visitors.mkv" : "regional.mkv");
+    }
+
+    static void captureFrame(Minecraft mc,int t,String file) throws Exception {
         var image=mc.getMainRenderTarget();
         if (t==0) {
             work=mc.gameDirectory.toPath().resolve("footage").toAbsolutePath();
@@ -70,7 +74,7 @@ public final class EventFilm {
             movie=new ProcessBuilder(encoder,"-hide_banner","-loglevel","warning","-y","-f","rawvideo",
                 "-pixel_format","rgba","-video_size",image.width+"x"+image.height,"-framerate","20","-i","pipe:0",
                 "-vf","vflip","-c:v","libx264","-threads","4","-preset","ultrafast","-crf","14","-pix_fmt","yuv420p",
-                work.resolve(storm ? "storm.mkv" : depths ? "depths.mkv" : visit ? "visitors.mkv" : "regional.mkv").toString()).redirectError(work.resolve("encoder.log").toFile()).start();
+                work.resolve(file).toString()).redirectError(work.resolve("encoder.log").toFile()).start();
             stream=movie.getOutputStream();
             bytes=new byte[image.width*image.height*4];
             pixels=BufferUtils.createByteBuffer(bytes.length);
@@ -88,6 +92,11 @@ public final class EventFilm {
             System.out.println("CAVE sync "+t+" "+(Files.exists(wave)?Files.size(wave):0));
         }
         if (t%100==0) System.out.println("FILM frame "+t);
+    }
+
+    static int finishRecording() throws Exception {
+        stream.close();
+        return movie.waitFor();
     }
 
     private static void look(Minecraft mc,float yaw,float pitch) {
@@ -109,8 +118,7 @@ public final class EventFilm {
         if (t==1424 || t==1457) System.out.println("FILM stride "+t+" ground="+mc.player.onGround()+" sprint="+mc.player.isSprinting());
         try {
             if (t==(storm ? 1640 : depths ? 1410 : visit ? 1020 : 1498)) {
-                stream.close();
-                System.out.println("FILM exit "+movie.waitFor());
+                System.out.println("FILM exit "+finishRecording());
                 mc.stop();
                 return;
             }

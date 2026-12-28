@@ -32,13 +32,11 @@ final class CombatSettings {
         });
         shieldBlock = builder.comment("Percentage of a frontal blast blocked before armor, without Bulwark.")
             .defineInRange("shieldBlock", switch (id) {
-                case "acechador" -> 65;
-                case "emboscador", "fantasma" -> 50;
-                case "demoledor" -> 5;
+                case "acechador", "emboscador", "fantasma" -> 50;
+                case "demoledor", "tempestad" -> 10;
                 case "kamikaze" -> 40;
                 case "cazador" -> 35;
                 case "corruptor" -> 30;
-                case "tempestad" -> 10;
                 case "singularidad" -> 15;
                 default -> 100;
             }, 0, 100);

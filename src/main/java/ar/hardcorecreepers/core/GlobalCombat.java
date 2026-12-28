@@ -1,8 +1,11 @@
 package ar.hardcorecreepers.core;
 
 import java.util.Arrays;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.EntityBasedExplosionDamageCalculator;
 import net.minecraft.world.level.Explosion;
@@ -68,18 +71,37 @@ public final class GlobalCombat {
         return Math.min(64, charged ? Math.max(24, normal * 3) : normal * 1.5f);
     }
 
-    static float damage(float ordinary) { return 3 * ordinary; }
+    static float environmentalDamage(float ordinary) { return 3 * ordinary; }
+    static float creeperDamage(float ordinary) { return 1.5f * ordinary; }
+
+    // Shared by every managed creeper, including the charged Collapse burst.
+    static double blastArmorFactor(int levels) {
+        return 1 - .04 * Math.clamp(levels,0,16);
+    }
+
+    public static int blastLevels(ServerPlayer player) {
+        var protection=player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+            .getOrThrow(Enchantments.BLAST_PROTECTION);
+        int levels=0;
+        for (var piece:player.getArmorSlots())
+            levels+=Math.clamp(piece.getEnchantmentLevel(protection),0,4);
+        return levels;
+    }
 
     // Vanilla damage = 1 + power * exposure curve. Preserve the larger footprint but
-    // evaluate that curve at ordinary power before tripling a single pre-armor hit.
-    static float triple(float raw, float normal, float power) {
-        return raw <= 0 || power <= 0 ? 0 : damage(1 + (raw - 1) * normal / power);
+    // evaluate that curve at ordinary power before applying the event multiplier.
+    static float blastDamage(float raw, float normal, float power) {
+        return raw <= 0 || power <= 0 ? 0 : creeperDamage(1 + (raw - 1) * normal / power);
     }
 
     public static EntityBasedExplosionDamageCalculator collapseBlast(Creeper source, float normal) {
         return new EntityBasedExplosionDamageCalculator(source) {
             @Override public float getEntityDamageAmount(Explosion explosion, Entity victim) {
-                return triple(super.getEntityDamageAmount(explosion, victim), normal, explosion.radius());
+                float raw = super.getEntityDamageAmount(explosion, victim);
+                if (victim instanceof ServerPlayer && GlobalCombat.collapse(source))
+                    return Core.playerBlast(source, explosion.radius(), victim.position().distanceTo(explosion.center()),
+                        raw, normal);
+                return blastDamage(raw, normal, explosion.radius());
             }
         };
     }

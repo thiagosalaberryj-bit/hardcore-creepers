@@ -26,8 +26,8 @@ final class WellDust extends TextureSheetParticle {
         var quality=mc.options.particles().get();
         int budget=switch (quality) { case MINIMAL -> 5; case DECREASED -> 10; default -> 17; };
         boolean outward=age>=RELEASE;
-        double radius=wellRadius(active(),age);
-        double scale=(.55+.45*Math.min(1,age/18.))*radius/6.;
+        double radius=wellRadius(age);
+        double scale=(.55+.45*Math.min(1,age/18.))*radius/RADIUS;
         int beat=age%100;
         if (age>=WARNING && beat<16) scale+=.14*Math.sin(Math.PI*beat/16);
         double spin=EVENTS.stillSky.get()?0:age*.047+Math.max(0,age-WARNING)*.036;
@@ -46,7 +46,7 @@ final class WellDust extends TextureSheetParticle {
             boolean glint=!dark && rng.nextInt(17)==0;
             int arm=(age+i)%2;
             double angle=center.x+spin+arm*3.38+rng.nextGaussian()*.055;
-            double reach=radius*(arm==0?1:.89)*(.94+.10*rng.nextDouble());
+            double reach=radius*(arm==0?1:.89)*(.92+.08*rng.nextDouble());
             double rise=.11+rng.nextDouble()*.18;
             if (i%7==2) {
                 reach*=.48;

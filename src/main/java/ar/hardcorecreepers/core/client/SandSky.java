@@ -64,11 +64,12 @@ public final class SandSky {
         RenderSystem.defaultBlendFunc();
         try {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            var view=EventSkyView.stable(event.getModelViewMatrix(),event.getCamera());
             if (horizon>0) {
-                HorizonSky.draw(event.getModelViewMatrix(),horizon*clear);
+                HorizonSky.draw(view,horizon*clear);
                 return;
             }
-            var dome = new SandSky(event.getModelViewMatrix(), opacity,
+            var dome = new SandSky(view, opacity,
                 EVENTS.stillSky.get() ? 0 : (player.tickCount + event.getPartialTick().getGameTimeDeltaPartialTick(false)) / 20.0);
             if (night>0) dome.haunted();
             else if (mist>0) dome.marsh(Minecraft.getInstance().level.getSkyDarken(event.getPartialTick().getGameTimeDeltaPartialTick(false)));

@@ -19,6 +19,7 @@ final class GravityWells {
         final Vec3 center;
         final long born;
         final Map<UUID,Integer> contact=new HashMap<>();
+        final Map<UUID,Long> escaped=new HashMap<>();
         UUID traveler;
         final boolean collapse;
         Well(Vec3 center,long born,boolean collapse) {
@@ -60,31 +61,26 @@ final class GravityWells {
 
     private Vec3 site(ServerLevel level,ServerPlayer p,int slot) {
         var move=p.getKnownMovement().multiply(1,0,1);
-        var forward=move.horizontalDistanceSqr()>.01 ? move.normalize() : Vec3.directionFromRotation(0,p.getYRot());
-        double bearing=switch(slot) {
-            case 2 -> 1.36;
-            case 3 -> -1.36;
-            default -> 0;
-        };
-        bearing+=level.random.nextDouble()*.64-.32;
-        int preferred=slot==1 ? 4+level.random.nextInt(3) : 10+level.random.nextInt(3);
+        // Sample the current heading once. No velocity extrapolation or tracking.
+        boolean moving=move.horizontalDistanceSqr()>.0025;
+        var forward=moving ? move.normalize() : Vec3.directionFromRotation(0,level.random.nextFloat()*360);
+        double bearing=slot==1 ? 0 : (slot==2 ? 1 : -1)*(1.15+level.random.nextDouble()*1.3);
+        double flank=level.random.nextBoolean()?3:-3;
         Vec3 best=null;
         double score=Double.NEGATIVE_INFINITY;
-        for (int j=0;j<13;j++) {
-            double angle=bearing+(j%2==0 ? 1 : -1)*((j+1)/2)*.24;
-            var dir=forward.yRot((float)angle);
-            for (int k=0;k<7;k++) {
-                int radius=preferred+(k%2==0 ? 1 : -1)*((k+1)/2);
-                if (radius<3 || slot==2 && radius<9) continue;
-                var point=BlockPos.containing(p.position().add(dir.scale(radius)));
+        for (int j=0;j<8;j++) {
+            var dir=forward.yRot((float)(j<2 ? bearing : level.random.nextDouble()*Math.TAU));
+            var side=new Vec3(-dir.z,0,dir.x).scale(j%2==0 ? flank : -flank);
+            for (int k=0;k<3;k++) {
+                var point=BlockPos.containing(p.position().add(dir.scale(10+k)).add(side));
                 if (!level.hasChunksAt(point.offset(-1,0,-1),point.offset(1,0,1))) continue;
                 var top=level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,point);
                 var center=Vec3.atBottomCenterOf(top).add(0,.12,0);
                 double dy=Math.abs(center.y-p.getY());
                 if (dy>8 || !level.getWorldBorder().isWithinBounds(top) || !level.getFluidState(top.below()).isEmpty()
                     || !level.canSeeSky(top) || !level.getBlockState(top.below()).isSolidRender(level,top.below())
-                    || active.stream().anyMatch(w -> w.center.subtract(center).horizontalDistanceSqr()<49)
-                    || level.players().stream().anyMatch(other -> other.distanceToSqr(center)<9)) continue;
+                    || active.stream().anyMatch(w -> w.center.subtract(center).horizontalDistanceSqr()<SEPARATION*SEPARATION)
+                    || level.players().stream().anyMatch(other -> other.position().subtract(center).horizontalDistanceSqr()<49)) continue;
                 int flat=0;
                 for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++)
                     if (level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,top.offset(x,0,z)).getY()==top.getY()) flat++;
@@ -172,9 +168,25 @@ final class GravityWells {
             net.minecraft.world.effect.MobEffects.GLOWING,36,0,false,false,false));
     }
 
+    boolean escape(ServerPlayer player) {
+        if (!HorizonField.eligible(player)) return false;
+        long now=player.level().getGameTime();
+        for (var w:active) {
+            if (now-w.born>=RELEASE || player.distanceToSqr(w.center)>CORE*CORE
+                || w.escaped.getOrDefault(player.getUUID(),0L)>now) continue;
+            w.contact.remove(player.getUUID());
+            w.escaped.put(player.getUUID(),now+30);
+            var launch=Vec3.directionFromRotation(0,player.getYRot()).scale(1.04).add(0,.53,0);
+            player.setDeltaMovement(launch);
+            player.hurtMarked=true;
+            return true;
+        }
+        return false;
+    }
+
     static void crushHit(LivingEntity living) {
         boolean collapse=living.level() instanceof ServerLevel l && GlobalCombat.event(l)==WorldEvent.COLLAPSE;
-        living.hurt(new EventImpact(living.damageSources().magic(),6f),collapse ? GlobalCombat.damage(6f) : 6f);
+        living.hurt(new EventImpact(living.damageSources().magic(),6f),collapse ? GlobalCombat.environmentalDamage(6f) : 6f);
     }
 
     void tick(ServerLevel level,long now) {
@@ -187,25 +199,25 @@ final class GravityWells {
             if (age%5==0) HorizonField.signal(level,Wind.GRAVITY_WELL,age,center);
             if (w.traveler!=null) travel(level,w,age);
             if (age>RELEASE) continue;
-            double radius=wellRadius(w.collapse,age);
+            double radius=wellRadius(age);
 
             Set<UUID> inside=new HashSet<>();
             for (var e:level.getEntities((Entity)null,new AABB(center,center).inflate(radius),HorizonField::eligible)) {
-                if (singularity(e) || e.distanceToSqr(center)>radius*radius) continue;
+                if (singularity(e) || e.distanceToSqr(center)>radius*radius || w.escaped.getOrDefault(e.getUUID(),0L)>now) continue;
                 var diff=center.subtract(e.position());
-                if (age<RELEASE && e instanceof LivingEntity living) GForce.apply(living);
-                if (age>=WARNING && age<RELEASE && e instanceof LivingEntity living && (living instanceof ServerPlayer
-                    || living instanceof net.minecraft.world.entity.monster.Enemy) && diff.lengthSqr()<=CORE*CORE
-                    && Math.abs(e.getY()-center.y)<1.25) {
+                boolean core=diff.lengthSqr()<=CORE*CORE;
+                if (age<RELEASE && !core && e instanceof LivingEntity living) GForce.rim(living);
+                if (core && age<RELEASE && e instanceof LivingEntity living && (living instanceof ServerPlayer
+                    || living instanceof net.minecraft.world.entity.monster.Enemy)) {
                     inside.add(e.getUUID());
                     int ticks=w.contact.merge(e.getUUID(),1,Integer::sum);
                     if (ticks==1 && e instanceof ServerPlayer p)
                         p.displayClientMessage(Component.translatable("hc5core.events.wellEscape"),true);
-                    if (crush(ticks)) crushHit(living);
+                    if (age>=WARNING && crush(ticks)) crushHit(living);
                 }
                 if (diff.lengthSqr()<.04 && age<RELEASE) continue;
                 var direction=diff.lengthSqr()<.0001 ? Vec3.directionFromRotation(0,e.getYRot()) : diff.normalize();
-                double strength=diff.lengthSqr()<CORE*CORE ? .042 : .098;
+                double strength=core ? .042 : .098;
                 if (Math.abs(diff.y)<.5) direction=direction.multiply(1,0,1);
                 else if (diff.y>0 && e.getDeltaMovement().y<.25) direction=direction.add(0,.95,0);
                 if(w.collapse) strength*=.65+.35*Math.min(1,age/20.);

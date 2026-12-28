@@ -133,7 +133,7 @@ public final class EternalStorm {
             int cooldown=p.invulnerableTime;
             try {
                 p.invulnerableTime=0;
-                p.hurt(level.damageSources().lightningBolt(),patch.collapse ? GlobalCombat.damage(2f) : 2f);
+                p.hurt(level.damageSources().lightningBolt(),patch.collapse ? GlobalCombat.environmentalDamage(2f) : 2f);
             } finally {
                 p.invulnerableTime=cooldown;
             }
@@ -326,7 +326,7 @@ public final class EternalStorm {
 
     void skyHit(LivingEntity target,int stage,boolean collapse) {
         float amount=10f+Math.min(4,stage)*1.5f;
-        if(collapse) amount=GlobalCombat.damage(amount);
+        if(collapse) amount=GlobalCombat.environmentalDamage(amount);
         var bolt=target.damageSources().lightningBolt();
         if (target instanceof ServerPlayer p) strike(p,new EventImpact(bolt,StormRules.strikeFloor(stage)),amount);
         else target.hurt(bolt,amount);

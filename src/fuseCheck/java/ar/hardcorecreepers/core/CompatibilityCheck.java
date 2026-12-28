@@ -60,7 +60,93 @@ public final class CompatibilityCheck {
         check(normal == 40 && secrets == 3, "visible goals and secrets");
     }
 
+    private static void checkBlasts() {
+        for (WorldEvent e : WorldEvent.values()) {
+            int[] values = switch(e) {
+                case SAND -> new int[]{110,115,125};
+                case FOREST -> new int[]{105,110,120};
+                case MIST, VISITORS, DEPTHS -> new int[]{105,110,115};
+                case STORM, COLLAPSE -> new int[]{110,115,120};
+                case HORIZON -> new int[]{110,120,130};
+            };
+            for (var m : Balance.values()) for (var v : Variant.values()) {
+                double ordinary = BlastCurves.bonus(m,v,null);
+                double expected = e.variants().contains(v.getSerializedName()) && m!=Balance.CUSTOM
+                    ? values[m.ordinal()]/100. : ordinary;
+                check(Math.abs(BlastCurves.bonus(m,v,e)-expected)<1e-7, "event bonus "+e+" "+m+" "+v);
+                if (m!=Balance.HARDCORE) check(ordinary==1, "ordinary "+m);
+            }
+        }
+        var profiles = new VariantProfiles();
+        for (Balance mode : new Balance[]{Balance.HARDCORE, Balance.ADVANCED, Balance.VANILLA}) {
+            profiles.balance = mode;
+            for (Variant variant : Variant.values()) {
+                if (variant == Variant.FLASHBANG) continue;
+                int base = profiles.defaultPower(variant.getSerializedName()) * (variant == Variant.TEMPESTAD ? 2 : 1);
+                for (int day = WorldDays.unlock(variant.getSerializedName()); day <= 150; day++) {
+                    float previous = Float.MAX_VALUE;
+                    for (int d = 1; d <= 2 * base + 1; d++) {
+                        float open = BestiaryStats.openAir(base, d);
+                        float raw = BlastCurves.damage(profiles, variant, day, base, d, open, false, false);
+                        check(raw >= 0 && raw <= previous && (raw > 0) == (open > 0), "blast falloff " + variant);
+                        check(BlastCurves.damage(profiles, variant, day, base, d, open / 2, false, false)
+                            == raw / 2, "cover " + variant);
+                        previous = raw;
+                    }
+                }
+            }
+            double scale = mode == Balance.HARDCORE ? 1 : mode == Balance.ADVANCED ? .78 : .55;
+            // One level of specialized protection replaces one level of ordinary protection.
+            for (int n = 0; n <= 16; n++)
+                check(Math.abs(GlobalCombat.blastArmorFactor(n) - (1 - n * .04)) < .00001, "blast levels");
+            for (boolean charged : new boolean[]{false, true}) {
+                float power = GlobalCombat.power(profiles.defaultPower("singularidad"), true, charged);
+                float raw = BlastCurves.damage(profiles, Variant.SINGULARIDAD, 100, power, 5,
+                    BestiaryStats.openAir((int)(power * 2), 10) * .5f + .5f, true, charged);
+                int percent = (int)Math.round(280 * mode.damage("singularidad"));
+                double progress = Growth.fraction(Growth.points(100, mode.rate, mode.cap), 24, mode.rate, mode.cap);
+                var stats = mode.growth.apply(new Growth.Stats(54, percent, .29, 100), "singularidad", progress, true);
+                boolean specialist = charged && mode==Balance.HARDCORE;
+                double hp = raw * 1.5 * (specialist ? .60 : 1);
+                double hearts = hp * (1 - Math.max(4, 20 - hp / 5) / 25) * .36 * stats.damagePercent() / 200;
+                if (specialist) {
+                    double target = 19 * (.30 + .70 * stats.damagePercent()/294.);
+                    check(Math.abs(hearts * .36 * 1.20 - target) < .001, "charged Hardcore");
+                } else check(Math.abs(hearts - (charged ? 64 : 48) * scale) < .001, "collapse damage " + mode);
+            }
+        }
+        check(BlastCurves.finalHit(29.999996) == 30 && BlastCurves.finalHit(29.99) < 30, "lethal rounding");
+    }
+
+    private static void checkShieldPresets() {
+        for (int[] values : new int[][]{{50, 10}, {65, 5}, {43, 23}}) {
+            var profiles = new VariantProfiles();
+            var config = CommentedConfig.inMemory();
+            if (values[0] != 50) {
+                config.set("acechador.abilities.shieldBlock", values[0]);
+                config.set("demoledor.abilities.shieldBlock", values[1]);
+            }
+            net.neoforged.fml.config.InMemoryConfig.load(profiles.spec, config);
+            for (var preset : Balance.values()) {
+                profiles.balance = preset;
+                int stalker = profiles.shieldBlock(Variant.ACECHADOR);
+                int demolisher = profiles.shieldBlock(Variant.DEMOLEDOR);
+                boolean upgrade = preset != Balance.CUSTOM && values[0] == 65;
+                check(stalker == (upgrade ? 50 : values[0]) && demolisher == (upgrade ? 10 : values[1]),
+                    "shield defaults and overrides " + preset);
+                if (preset != Balance.CUSTOM && values[0] != 43) {
+                    check(100 - Bulwark.percent(stalker, 5) == 25 && 100 - Bulwark.percent(demolisher, 5) == 65,
+                        "Bulwark V penetration " + preset);
+                }
+            }
+            check(config.<Integer>get("acechador.abilities.shieldBlock") == values[0]
+                && config.<Integer>get("demoledor.abilities.shieldBlock") == values[1], "preserve shield config");
+        }
+    }
+
     public static void main(String[] args) throws IOException {
+        checkShieldPresets();
+        checkBlasts();
         checkTreeVisibility();
         EventCalendarCheck.run();
         var placed = new java.util.HashSet<Integer>();

@@ -20,4 +20,12 @@ public final class GForce {
         if (current==null || current.getDuration()<=3)
             e.addEffect(new MobEffectInstance(EFFECT,8,0,false,false,true));
     }
+
+    // A shorter lease expires on entry to a well's core without removing a
+    // simultaneous Singularity fuse's stronger restriction.
+    static void rim(LivingEntity e) {
+        var current=e.getEffect(EFFECT);
+        if (current==null || current.getDuration()<=1)
+            e.addEffect(new MobEffectInstance(EFFECT,3,0,false,false,true));
+    }
 }

@@ -185,7 +185,7 @@ Para jugar en un mundo de práctica separado ejecutá `.\jugar-colapso.ps1`. Ele
 
 ### Pulsos y daño por distancia
 
-Usá el mismo codificador que en la prueba de música. El ensayo de 94 segundos abarca 30 de presagio, dos pulsos separados por 30 segundos y el cierre. Comprueba dos alturas del jugador y una criatura durante la suspensión, cuenta islas reales y mide el desplazamiento de dos objetos a 7,5 y 8,5 bloques del primer pozo recién abierto. Los primeros dos segundos de `horizon/pulse3.ogg` forman `collapse/pulse_lead.ogg`. El resto forma `collapse/pulse.ogg`, disparado al recibir la onda. Se miden ambos impactos contra la imagen y la pista continua de música. La grabación y las mediciones de audio se exportan a `build/muestras/colapso-pulsos`.
+Usá el mismo codificador que en la prueba de música. El ensayo de 94 segundos abarca 30 de presagio, dos pulsos separados por 30 segundos y el cierre. Comprueba dos alturas del jugador y una criatura durante la suspensión, cuenta islas reales y mide el desplazamiento de dos objetos a 4,75 y 5,1 bloques del primer pozo al alcanzar su radio máximo. Los primeros dos segundos de `horizon/pulse3.ogg` forman `collapse/pulse_lead.ogg`. El resto forma `collapse/pulse.ogg`, disparado al recibir la onda. Se miden ambos impactos contra la imagen y la pista continua de música. La grabación y las mediciones de audio se exportan a `build/muestras/colapso-pulsos`.
 
 ```powershell
 .\gradlew.bat --offline -I src/collapseStudy/client.gradle runClient "-PfilmEncoder=$encoder" -Pdusk -PpulseStudy -Pscore

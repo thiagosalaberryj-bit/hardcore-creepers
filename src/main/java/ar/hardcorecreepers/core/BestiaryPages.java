@@ -100,10 +100,10 @@ final class BestiaryPages {
                     for (String biome : profiles.preferredBiomes(id)) biomes.add(StringTag.valueOf(biome));
                     page.put("biomes", biomes);
                     page.put("effects", published.getCompound("abilities").getCompound(id).copy());
-                    page.put("preview", profiles.preview(id));
+                    page.put("preview", profiles.preview(variant));
                     combatPage(page, variant, stats, profiles);
                     if (defense == null) defense = new Defense(player);
-                    defense.preview(page);
+                    defense.preview(page, profiles, variant, data.getBoolean("scaleDamage") ? day : 1);
                 }
             }
             if (stage == 3) page.put("history", history.copy());
@@ -141,7 +141,7 @@ final class BestiaryPages {
         var combat = profiles.combat(variant);
         page.putBoolean("tactics", profiles.enhancedAI.get() && combat.variantAI.get()
             && (variant != Variant.DEMOLEDOR || !combat.cancelable()));
-        page.putInt("block", combat.shieldBlock.get());
+        page.putInt("block", profiles.shieldBlock(variant));
         page.putBoolean("cancel", combat.cancelable());
         page.putDouble("penetration", combat.penetration() * profiles.balance.penetration);
         if (combat.chargeIntervalSeconds != null) page.putInt("interval", combat.chargeIntervalSeconds.get());
@@ -150,7 +150,7 @@ final class BestiaryPages {
             page.putInt("scentRange", HunterTrail.RANGE);
             page.putInt("scentChance", HunterTrail.CHANCE_PERCENT);
         }
-        page.putDouble("damage", stats.getInt("damagePercent") / 100.0);
+        page.putDouble("damage", stats.getInt("damagePercent") / 100.0 * BlastCurves.bonus(profiles.balance, variant, null));
     }
 
     private static void attributes(CompoundTag page, Variant variant, CompoundTag stats) {
@@ -166,6 +166,7 @@ final class BestiaryPages {
         private final ServerPlayer player;
         private final DamageSource source;
         private final float armor, toughness, protection;
+        private final double blastFactor;
         private final int resistance, shieldLevel;
 
         Defense(ServerPlayer player) {
@@ -176,24 +177,30 @@ final class BestiaryPages {
             source = player.damageSources().source(DamageTypes.PLAYER_EXPLOSION);
             armor = player.getArmorValue();
             toughness = (float) player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-            protection = EnchantmentHelper.getDamageProtection(player.serverLevel(), player, source);
+            // The preview source has no creeper, so apply the same EPF adjustment explicitly.
+            int levels = GlobalCombat.blastLevels(player);
+            protection = Math.max(0, EnchantmentHelper.getDamageProtection(player.serverLevel(), player, source) - levels);
+            blastFactor = GlobalCombat.blastArmorFactor(levels);
             var effect = player.getEffect(MobEffects.DAMAGE_RESISTANCE);
             resistance = effect == null ? 0 : effect.getAmplifier() + 1;
         }
 
-        void preview(CompoundTag page) {
+        void preview(CompoundTag page, VariantProfiles profiles, Variant variant, int day) {
             double multiplier = page.getDouble("damage");
             int blocked = shieldLevel < 0 ? 0 : Bulwark.percent(page.getInt("block"), shieldLevel);
             if (shieldLevel >= 0) page.putInt("shield", blocked);
             for (int distance : BestiaryStats.DISTANCES) {
-                float raw = BestiaryStats.openAir(page.getInt("power"), distance);
+                int power = page.getInt("power");
+                float raw = BestiaryStats.openAir(power, distance);
+                if (profiles.balance != Balance.CUSTOM && variant != Variant.FLASHBANG)
+                    raw = BlastCurves.damage(profiles, variant, day, power, distance, raw, false, false);
                 float scaled = source.type().scaling().getScalingFunction()
                     .scaleDamage(source, player, raw, player.level().getDifficulty());
-                page.putFloat("bare" + distance, (float) (mitigate(scaled, 0) * multiplier));
+                page.putFloat("bare" + distance, BlastCurves.finalHit(mitigate(scaled, 0) * multiplier));
                 scaled -= scaled * (blocked / 100f);
                 float equipped = CombatRules.getDamageAfterAbsorb(player, scaled, source, armor, toughness);
                 // Core.damage scales the hit after mitigation and before absorption.
-                page.putFloat("hit" + distance, (float) (mitigate(equipped, protection) * multiplier));
+                page.putFloat("hit" + distance, BlastCurves.finalHit(mitigate(equipped, protection) * multiplier * blastFactor));
             }
         }
 

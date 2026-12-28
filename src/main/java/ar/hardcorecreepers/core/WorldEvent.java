@@ -30,6 +30,19 @@ public enum WorldEvent {
     public java.util.List<String> variants() {
         return java.util.List.of(variants);
     }
+    double blastMultiplier(Balance mode) {
+        if (mode == Balance.CUSTOM) return 1;
+        return switch (this) {
+            case SAND -> bonus(mode, 10, 15, 25);
+            case FOREST -> bonus(mode, 5, 10, 20);
+            case MIST, VISITORS, DEPTHS -> bonus(mode, 5, 10, 15);
+            case STORM, COLLAPSE -> bonus(mode, 10, 15, 20);
+            case HORIZON -> bonus(mode, 10, 20, 30);
+        };
+    }
+    private static double bonus(Balance mode, int vanilla, int advanced, int hardcore) {
+        return 1 + (mode == Balance.VANILLA ? vanilla : mode == Balance.ADVANCED ? advanced : hardcore) / 100.;
+    }
     public String power() {
         return switch (this) {
             case SAND -> "vendaval";

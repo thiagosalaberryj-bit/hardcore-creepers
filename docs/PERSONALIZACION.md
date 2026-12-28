@@ -47,7 +47,7 @@ rank3Lapis = 48
 
 - **Frecuencia y descansos** usa días de Minecraft. Cada nueva fecha se sortea entre `minDays` y `maxDays`, ambos incluidos. Si el máximo es menor, se usa el mínimo. El intervalo inicial es de 5 a 10 días. Una oportunidad puede quedar pendiente hasta que haya candidatos válidos. Se conserva la fecha ya sorteada y el descanso legendario en curso.
 - **Casa, viaje y cuevas** corresponde a `[events.eventActivity]`. Los valores iniciales son 128 bloques desde la cama (`homeRadius`), 600 segundos en casa (`homeSeconds`) y 300 en cuevas (`caveSeconds`). Para viajar se requieren 1800 segundos (`travelSeconds`) o 1000 bloques a pie (`travelBlocks`), además de 120 segundos en el bioma (`biomeSeconds`) y dos sectores distintos.
-- **Reglas por fenómeno** se aplica a `sand`, `forest`, `mist`, `visitors`, `depths`, `storm`, `horizon`, `moon` y `collapse`. Las opciones de combate y de premios solo tienen efecto al implementarse la mecánica correspondiente. Consultá el [estado de los encuentros](CONTINUIDAD_2.2.0.md).
+- **Reglas por fenómeno** permite ajustar por separado los ocho encuentros en `sand`, `forest`, `mist`, `visitors`, `depths`, `storm`, `horizon` y `collapse`. Consultá el [estado de los encuentros](CONTINUIDAD_2.2.0.md).
 
 ### Reglas por fenómeno
 
@@ -78,7 +78,37 @@ En esa misma sección, `ordinaryMonsterLimit` limita los demás monstruos desde 
 
 Con **Dominio gravitatorio** en la pechera, usá **Bestiario → Fenómenos → La noche del horizonte → Encantar** para apagar o activar el imán. El alcance adicional para bloques se mantiene.
 
+## Daño directo de los eventos
+
+Cada encuentro aplica el multiplicador de su fila a la explosión de sus variantes contra jugadores. El ajuste del servidor `eventBlastDamage` multiplica ese resultado. Los valores de la tabla dejan intactos los ataques secundarios, el terreno y la penetración del escudo.
+
+| Evento | Variantes | Vanilla | Avanzado | Hardcore |
+|---|---|---:|---:|---:|
+| Tormenta de arena | Demoledor y Kamikaze | ×1,10 | ×1,15 | ×1,25 |
+| Bosque de sombras | Acechador y Emboscador | ×1,05 | ×1,10 | ×1,20 |
+| Niebla tóxica | Corruptor y Cazador | ×1,05 | ×1,10 | ×1,15 |
+| Visitantes | Fantasma | ×1,05 | ×1,10 | ×1,15 |
+| Oscuridad profunda | Flashbang y Fantasma | ×1,05 | ×1,10 | ×1,15 |
+| La Tormenta Eterna | Tempestad | ×1,10 | ×1,15 | ×1,20 |
+| La noche del horizonte | Singularidad | ×1,10 | ×1,20 | ×1,30 |
+| El Colapso | Tempestad y Singularidad | ×1,10 | ×1,15 | ×1,20 |
+
+Fuera de su evento, en Hardcore se aplica un 5 % extra a Emboscador, Kamikaze y Fantasma, un 10 % a Demoledor, Cazador y Tempestad y un 15 % a Singularidad. Cuando la variante protagoniza un evento, el factor de la tabla reemplaza ese extra. El perfil Personalizado conserva sus ajustes.
+
+La Tormenta Eterna mantiene su aumento de potencia del 10 %, que también amplía el alcance. El Colapso tiene curvas propias por distancia y carga. Como referencia, con los ajustes predeterminados de Hardcore en Difícil, el Singularidad cargado a un bloque quita 26 corazones el día 50 y unos 29,47 el día 150 con netherita, cuatro piezas antiexplosiones IV y Baluarte V levantado. Es el daño de una explosión frontal sin cobertura.
+
+### Protección contra explosiones
+
+Para las explosiones de las once variantes, cada nivel de Protección contra explosiones aporta 4 puntos porcentuales de reducción adicional, con un máximo del 64 %. Si reemplazás piezas de Protección IV por piezas de Protección contra explosiones IV, el daño que recibís con el mismo escudo y la misma cobertura cambia así.
+
+| Piezas antiexplosiones IV | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| Reducción adicional | 0 % | 16 % | 32 % | 48 % | 64 % |
+| Daño restante si antes perdías 10 corazones | 10 | 8,4 | 6,8 | 5,2 | 3,6 |
+
 ## Bloqueo frontal
+
+Con los valores predeterminados, un escudo levantado de frente deja pasar el 50 % del daño del Acechador y el 90 % del Demoledor. Con Baluarte V pasa el 25 % y el 65 % del daño, respectivamente. Si el archivo conserva los antiguos valores de `shieldBlock` (65 para Acechador y 5 para Demoledor), los tres perfiles predefinidos usan 50 y 10 al jugar. Personalizado conserva los valores del archivo.
 
 En `hardcore-creepers-server.toml`, cada variante admite `shieldBlock` entre 0 y 100 en su sección de habilidades. Se aplica en todos los perfiles. Por ejemplo, con el siguiente ajuste el Corruptor conserva un 70 % de daño antes de la armadura frente a un escudo normal y un 45 % frente a Baluarte V.
 
@@ -154,8 +184,9 @@ La sección `[progression]` controla el modo automático. Los niveles manuales d
 | `appearanceCap` | 500 | Limita la frecuencia base de especiales según el día equivalente de la curva de dificultad. El calendario sigue avanzando. Una vez habilitadas las especiales, la curva de referencia comienza en el 7 %. |
 | `progressionRate` | 1.0 | Velocidad entre 0 y 100, con precisión de milésimas. 0 pausa, 0.5 avanza a la mitad y 2 duplica la velocidad. Solo afecta al avance futuro. |
 | `minimumNormal` | 9.0 | Porcentaje mínimo de normales donde sean elegibles. |
-| `newVariantWeight` | 2.0 | Multiplicador del peso relativo de cada nueva especial. 1 desactiva la bonificación. |
-| `bonusDays` | 2 | Días de bonificación contando el día de desbloqueo. 0 la desactiva. |
+| `debutDay` | true | Favorece a las variantes el día del estreno. Con `false` se usa el multiplicador durante el plazo configurado. |
+| `newVariantWeight` | 2.0 | Multiplicador del peso relativo en el modo anterior. 1 desactiva la bonificación en ambos modos. |
+| `bonusDays` | 2 | Días de bonificación en el modo anterior, contando el desbloqueo. 0 la desactiva en ambos modos. |
 | `studyKills` | 3 | Bajas totales para estudiar cada variante, de 2 a 1000. Se aplica a los contadores existentes. |
 | `notifications` | true | Avisos de desbloqueo, descubrimiento y maestría. |
 
@@ -269,6 +300,8 @@ En **Ajustes del mundo → Variante**, desactivá **Aparición natural**. La fic
 El descubrimiento, los objetivos de grupo y el museo se adaptan automáticamente. Volvé a habilitar la variante para recuperar su ficha y sus logros. El servidor conserva las bajas, los premios pendientes y las marcas de cobro. Ya no se usa el interruptor de maestría de la 2.0.1. NeoForge puede retirar esa clave al actualizar la configuración.
 
 ## Imagen y sonido locales
+
+En `hardcore-creepers-client.toml`, con `stormClouds = true`, la opción `stormCloudDepth` permite comparar las tres capas de nubes de La Tormenta Eterna con el cielo anterior. Usá `true` para las nubes con volumen o `false` para las texturas planas. El Colapso conserva su propia apertura.
 
 En **Esc → Mods → Hardcore Creepers → Configurar → Imagen y sonido locales → Flashbang**, activá **Destello oscuro del Flashbang** y ajustá **Volumen del zumbido** entre 0 y 1. Podés hacerlo sin editar archivos.
 

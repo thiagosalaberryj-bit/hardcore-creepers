@@ -339,9 +339,9 @@ public final class BestiaryScreen extends Screen {
         link(right + span / 2 + 1, 179, span / 2 - 1, tr("summary"), false, () -> turn(page, 0, 0));
     }
 
-    private String[] growthValues(Growth.Stats stats) {
+    private String[] growthValues(Growth.Stats stats, double blastBonus) {
         return new String[]{number(Math.round(stats.health() * 100) / 100.0),
-            "×" + number(stats.damagePercent() / 100.0),
+            "×" + number(stats.damagePercent() / 100.0 * blastBonus),
             number(Math.round(stats.blocksPerSecond() * 10) / 10.0), number(stats.fuseTicks() / 20.0) + "s"};
     }
 
@@ -354,8 +354,9 @@ public final class BestiaryScreen extends Screen {
             p.getDouble("movementSpeed"), p.getInt("fuseTicks"));
         var limits = new Growth(p.getDouble("hpGain"), p.getDouble("damageGain"),
             p.getDouble("speedGain"), p.getDouble("fuseCut"));
-        String[] initial = growthValues(base);
-        String[] current = growthValues(limits.apply(base, id(), portion, data.getBoolean("scaleDamage")));
+        double bonus = p.contains("blastBonus") ? p.getDouble("blastBonus") : 1;
+        String[] initial = growthValues(base, bonus);
+        String[] current = growthValues(limits.apply(base, id(), portion, data.getBoolean("scaleDamage")), bonus);
         center(g, tr("simDay", previewDay), right + span / 2, top + 77, INK);
         int first = right + span - 60, last = right + span - 19;
         center(g, tr("base"), first, top + 95, FADED);

@@ -35,10 +35,11 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = "hc5core", value = Dist.CLIENT)
 public final class SandLab {
+    private static final boolean range = Boolean.getBoolean("hc5core.blastLab");
     private static final boolean horizon = Boolean.getBoolean("hc5core.horizonSurvival");
     private static final boolean survival = horizon || Boolean.getBoolean("hc5core.stormSurvival");
     private static final String NAME = System.getProperty("hc5core.resumeStorm",
-        (Boolean.getBoolean("hc5core.eventSurvival") ? "Fenómenos - " : horizon ? "Horizonte - " : survival ? "Tormenta eterna - " : "Fase 4 - ") + System.currentTimeMillis());
+        (range ? "Orbital - " : Boolean.getBoolean("hc5core.eventSurvival") ? "Fenómenos - " : horizon ? "Horizonte - " : survival ? "Tormenta eterna - " : "Fase 4 - ") + System.currentTimeMillis());
     private static final boolean smoke = Boolean.getBoolean("hc5core.sandSmoke");
     private static final boolean events = Boolean.getBoolean("hc5core.eventLab");
     private static final KeyMapping START = new KeyMapping("Tormenta de arena", GLFW.GLFW_KEY_K, "Hardcore Creepers");
@@ -114,7 +115,8 @@ public final class SandLab {
     }
 
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent event) {
-        if (survival) SurvivalMenu.keys(event);
+        if (range) BlastLab.keys(event);
+        else if (survival) SurvivalMenu.keys(event);
         else if (events) EventLab.keys(event);
         else event.register(START);
     }
@@ -147,7 +149,7 @@ public final class SandLab {
                 mc.createWorldOpenFlows().openWorld(NAME,()->mc.setScreen(title));
                 return;
             }
-            var settings = new LevelSettings(NAME, GameType.SURVIVAL, false, survival ? Difficulty.HARD : Difficulty.NORMAL,
+            var settings = new LevelSettings(NAME, GameType.SURVIVAL, false, survival || range ? Difficulty.HARD : Difficulty.NORMAL,
                 true, new GameRules(), WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(NAME, settings, new WorldOptions(1234L, survival, false),
                 r -> r.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(survival ? WorldPresets.NORMAL : WorldPresets.FLAT).createWorldDimensions(), mc.screen);
@@ -156,6 +158,14 @@ public final class SandLab {
         var server = mc.getSingleplayerServer();
         if (server == null || !NAME.equals(server.getWorldData().getLevelName()) || mc.player == null || mc.level == null) return;
         if (mc.screen instanceof ProfileScreen && ticks < 60) mc.setScreen(null);
+        if (Boolean.getBoolean("hc5core.cloudStudy")) {
+            CloudStudy.tick(mc,server,++ticks);
+            return;
+        }
+        if (range) {
+            BlastLab.client(mc,server,++ticks);
+            return;
+        }
         if (survival) {
             if (horizon) HorizonSurvival.tick(mc,server,++ticks);
             else StormSurvival.tick(mc,server,++ticks);

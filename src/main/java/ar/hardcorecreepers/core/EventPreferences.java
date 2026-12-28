@@ -7,7 +7,7 @@ import static ar.hardcorecreepers.core.WorldEvent.*;
 
 /** Personal presentation. The server never reads these settings. */
 public final class EventPreferences {
-    public final BooleanValue timers, softerFlashes, stillSky, silhouettes, caveEyes, stormClouds;
+    public final BooleanValue timers, softerFlashes, stillSky, silhouettes, caveEyes, stormClouds, stormCloudDepth;
     private final IntValue master, rain;
     public final Options sand, forest, mist, visitors, depths, storm, horizon, collapse;
 
@@ -31,6 +31,8 @@ public final class EventPreferences {
         b.pop();
         storm = new Options(b, STORM);
         stormClouds = b.define("stormClouds", true);
+        stormCloudDepth = b.comment("Layered overcast. Disable to use the original flat storm clouds.")
+            .define("stormCloudDepth", true);
         rain = percent(b, "stormRain");
         b.pop();
         horizon = new Options(b, HORIZON);

@@ -41,6 +41,13 @@ import org.joml.Matrix4f;
 @EventBusSubscriber(modid="hc5core",value=Dist.CLIENT)
 public final class StormSky {
     private static final ResourceLocation CLOUDS=ResourceLocation.parse("hc5core:textures/environment/supercell.png");
+    private static final ResourceLocation COLUMNS=ResourceLocation.parse("hc5core:textures/environment/collapse_clouds.png");
+    private static net.minecraft.client.renderer.ShaderInstance overcast;
+
+    @SubscribeEvent public static void register(RegisterShadersEvent e) throws java.io.IOException {
+        e.registerShader(new net.minecraft.client.renderer.ShaderInstance(e.getResourceProvider(),
+            ResourceLocation.parse("hc5core:storm_cover"),DefaultVertexFormat.POSITION),s -> overcast=s);
+    }
     private static final ResourceLocation RAIN_BANK=ResourceLocation.parse("hc5core:textures/environment/rain_bank.png");
     private static final int SIDES=120;
     private static final double[] X=new double[SIDES+1],Y=new double[SIDES+1];
@@ -354,9 +361,11 @@ public final class StormSky {
     private final double time, drift;
     private final int cloudTint=palette(TINT);
     private BufferBuilder mesh;
+
     private StormSky(RenderLevelStageEvent event) {
         // The particle stage already has camera rotation on RenderSystem's model view stack.
-        view=event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY ? event.getModelViewMatrix() : new Matrix4f();
+        view=event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY
+            ? EventSkyView.stable(event.getModelViewMatrix(),event.getCamera()) : new Matrix4f();
         time=EVENTS.stillSky.get() ? 0 : (age+event.getPartialTick().getGameTimeDeltaPartialTick(false))/20.;
         drift=EVENTS.stillSky.get() ? windTime : windTime+windSpeed()*event.getPartialTick().getGameTimeDeltaPartialTick(false)/20;
     }
@@ -412,15 +421,18 @@ public final class StormSky {
         }
         flush();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0,CLOUDS);
-        mesh=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_TEX_COLOR);
         double height=Mth.clamp(206-eye.y-80*intensity,46,170);
-        if (EVENTS.stormClouds.get()) {
+        if (EVENTS.stormClouds.get() && EVENTS.stormCloudDepth.get() && overcast!=null) {
+            ceiling(eye,height,horizon,base,top);
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        } else if (EVENTS.stormClouds.get()) {
+            RenderSystem.setShaderTexture(0,CLOUDS);
+            mesh=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_TEX_COLOR);
             clouds(eye,height+54,710,424,2.2,.33+.60*intensity);
             clouds(eye,height,515,312,3.6,.13+.78*intensity);
             clouds(eye,height*.64,358,201,5.0,.64*intensity*intensity);
+            flush();
         }
-        flush();
         if (EVENTS.rain()>0) rainBanks(eye,height);
         colors();
         if(aurora>0) {
@@ -436,6 +448,39 @@ public final class StormSky {
         }
         if(phase>0 && boltAge<20) lightning(eye,height);
         flush();
+    }
+
+    private static void tint(String uniform,int rgb) {
+        overcast.safeGetUniform(uniform).set((rgb>>16&255)/255f,(rgb>>8&255)/255f,(rgb&255)/255f);
+    }
+
+    private void ceiling(Vec3 eye,double height,int horizon,int base,int top) {
+        int old0=RenderSystem.getShaderTexture(0), old1=RenderSystem.getShaderTexture(1);
+        boolean reduced=EVENTS.softerFlashes.get() || Minecraft.getInstance().options.hideLightningFlash().get();
+        float flash=phase==0 || reduced ? 0 : Math.max(0,1-boltAge/9f);
+        overcast.safeGetUniform("SkyView").set(view);
+        overcast.safeGetUniform("Front").set((float)drift,intensity,strength(),flash);
+        tint("FogTint",horizon);
+        tint("BaseTint",base);
+        tint("TopTint",top);
+        tint("CloudTint",cloudTint);
+        // Periodic 256-cell field, eight blocks per cell. Wrap before converting to float.
+        overcast.safeGetUniform("Eye").set((float)(eye.x/8%256),(float)(height/8),(float)(eye.z/8%256));
+        try {
+            RenderSystem.setShaderTexture(0,COLUMNS);
+            RenderSystem.setShaderTexture(1,CLOUDS);
+            RenderSystem.setShader(()->overcast);
+            mesh=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);
+            for (int d:new int[]{-16,16}) {
+                mesh.addVertex(d,0,-16); mesh.addVertex(d,16,-16); mesh.addVertex(d,16,16); mesh.addVertex(d,0,16);
+                mesh.addVertex(-16,0,d); mesh.addVertex(16,0,d); mesh.addVertex(16,16,d); mesh.addVertex(-16,16,d);
+            }
+            mesh.addVertex(-16,16,-16); mesh.addVertex(16,16,-16); mesh.addVertex(16,16,16); mesh.addVertex(-16,16,16);
+            flush();
+        } finally {
+            RenderSystem.setShaderTexture(0,old0);
+            RenderSystem.setShaderTexture(1,old1);
+        }
     }
 
     private void background(int i,double a,double b,int bottom,int top) {

@@ -225,7 +225,7 @@ public final class Bestiary extends Item {
                 var bolt=new StormHit(storm,StormRules.strikeFloor(state.natural.stormPhase()));
                 hit=state.storm.strike(victim,bolt,newCharge ? 10f : 6.9f);
             } else {
-                hit=victim.hurt(new StormHit(storm,0),GlobalCombat.collapse(storm) ? GlobalCombat.damage(6f) : 6f);
+                hit=victim.hurt(new StormHit(storm,0),GlobalCombat.collapse(storm) ? GlobalCombat.creeperDamage(6f) : 6f);
             }
             if (hit && newCharge) SurvivalChallenges.struck(victim, storm);
         } finally {

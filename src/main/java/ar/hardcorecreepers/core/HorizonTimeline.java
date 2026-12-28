@@ -41,12 +41,12 @@ public final class HorizonTimeline {
 
     static final int TRAVEL_TICKS=8;
     public static final int WARNING=100, RELEASE=430, END=460;
-    public static final double RADIUS=6, CORE=1.25;
-    public static final double COLLAPSE_RADIUS=8;
+    public static final double RADIUS=5, CORE=1;
+    static final double SEPARATION=2*RADIUS+2;
 
-    public static double wellRadius(boolean collapse,int age) {
-        double t=Math.clamp(age/120.,0,1);
-        return (collapse?COLLAPSE_RADIUS:RADIUS)+6*t*t*(3-2*t);
+    public static double wellRadius(int age) {
+        double t=Math.clamp(age/40.,0,1);
+        return 3+(RADIUS-3)*t*t*(3-2*t);
     }
 
     // Stagger the front and flanks by two seconds. Leave time for every well to close.

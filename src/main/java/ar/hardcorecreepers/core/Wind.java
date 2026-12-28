@@ -191,6 +191,7 @@ public final class Wind {
     private static void jump(LivingEvent.LivingJumpEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !p.onGround() || !eligible(p)) return;
         if (p.hasEffect(GForce.EFFECT)) return;
+        if (p.serverLevel()==p.server.overworld() && WorldEvents.get(p.server).horizon.wells.escape(p)) return;
         int rank = rank(p);
         if (rank > 0) jumps.put(p, new Jump(p, rank));
     }

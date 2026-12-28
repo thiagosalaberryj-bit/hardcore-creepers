@@ -79,6 +79,18 @@ final class VariantProfiles {
         return profiles.get(variant.getSerializedName()).combat;
     }
 
+    int shieldBlock(CreeperBlast.Variant variant) {
+        var setting = combat(variant).shieldBlock;
+        int value = setting.get();
+        // Existing server TOMLs still contain the old defaults. As with gas range,
+        // upgrade only those values in presets, leaving the custom profile intact.
+        if (balance != Balance.CUSTOM && ((variant == CreeperBlast.Variant.ACECHADOR && value == 65)
+                || (variant == CreeperBlast.Variant.DEMOLEDOR && value == 5))) {
+            return setting.getDefault();
+        }
+        return value;
+    }
+
     double scale(CreeperBlast.Variant variant) {
         return profiles.get(variant.getSerializedName()).scale.get();
     }
@@ -96,6 +108,14 @@ final class VariantProfiles {
 
     int unlock(String id) {
         return profiles.get(id).unlockDay.get();
+    }
+
+    int defaultDamagePercent(String id) {
+        return (int)Math.round(profiles.get(id).damageMultiplier.getDefault() * 100);
+    }
+
+    int defaultPower(String id) {
+        return balance.power(id, profiles.get(id).baseExplosionPower.getDefault());
     }
 
     String weather(String id) {
@@ -119,13 +139,15 @@ final class VariantProfiles {
     }
 
     // Only send base attributes for defeated variants.
-    CompoundTag preview(String id) {
+    CompoundTag preview(CreeperBlast.Variant variant) {
+        String id = variant.getSerializedName();
         var result = new CompoundTag();
         for (Balance preset : Balance.values()) {
             var stats = base(id, preset, new CompoundTag());
             var limits = growth(preset);
             stats.putDouble("hpGain", limits.health());
             stats.putDouble("damageGain", limits.damage());
+            stats.putDouble("blastBonus", BlastCurves.bonus(preset, variant, null));
             stats.putDouble("speedGain", limits.speed());
             stats.putDouble("fuseCut", limits.fuse());
             result.put(preset.id(), stats);

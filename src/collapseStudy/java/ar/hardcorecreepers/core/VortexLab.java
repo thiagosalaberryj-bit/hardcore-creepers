@@ -70,7 +70,7 @@ public final class VortexLab {
         double impact=(1-p.distanceTo(c)/(2*expected(c)))*Explosion.getSeenPercent(c.position(),p);
         double ordinary=c==mob?7:10;
         double base=EVENTS[scene]==COLLAPSE?ordinary:expected(c);
-        double want=(1+7*base*(impact*impact+impact))*(EVENTS[scene]==COLLAPSE?3:1);
+        double want=(1+7*base*(impact*impact+impact))*(EVENTS[scene]==COLLAPSE?1.5:1);
         System.out.println("VORTEX scene="+scene+" raw="+e.getAmount()+" expected="+want);
         check(Math.abs(e.getAmount()-want)<.02,"damage");
         checked++;
@@ -83,9 +83,9 @@ public final class VortexLab {
         command("effect give @p minecraft:resistance 4 0 true");
         float hp=p.getHealth();
         Bestiary.stormHit(p,c,false);
-        check(lastBolt==18,"direct "+lastBolt);
+        check(lastBolt==9,"direct "+lastBolt);
         float loss=hp-p.getHealth();
-        check(Math.abs(loss-14.4)<.01,"resistance "+loss);
+        check(Math.abs(loss-7.2)<.01,"resistance "+loss);
         command("effect give @p minecraft:resistance infinite 4 true");
         p.setHealth(hp);
         p.invulnerableTime=0;

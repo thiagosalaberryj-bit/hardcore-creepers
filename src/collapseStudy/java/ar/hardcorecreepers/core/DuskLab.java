@@ -139,15 +139,15 @@ public final class DuskLab {
                 check(p.getY()-baseY>3.35 && passenger.getY()-baseY>3.35,"suspension");
                 if(t==663) passenger.discard();
             }
-            if(t==681) {
+            if(t==725) {
                 well=state.horizon.activeWells().getFirst();
-                near=probe(l,7.5);
-                far=probe(l,-8.5);
+                near=probe(l,4.75);
+                far=probe(l,-5.1);
             }
-            if(t==687) {
-                double pulled=well.x+7.5-near.getX();
-                System.out.println("DUSK well at 7.5 moved="+pulled+" outside="+(far.getX()-well.x));
-                check(pulled>.1 && Math.abs(far.getX()-well.x+8.5)<.01,"early well range");
+            if(t==731) {
+                double pulled=well.x+4.75-near.getX();
+                System.out.println("DUSK well at 4.75 moved="+pulled+" outside="+(far.getX()-well.x));
+                check(pulled>.1 && Math.abs(far.getX()-well.x+5.1)<.01,"maximum well range");
                 near.discard(); far.discard();
             }
             if(t==560 || t==690 || t==1130 || t==1280 || t==1780 || t==1850) {

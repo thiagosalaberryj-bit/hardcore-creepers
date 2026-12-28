@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class GlobalLab {
     private static MinecraftServer server;
     private static int ticks, phases, hits;
-    private static boolean pulled, tripled;
+    private static boolean pulled, damageChecked;
     private static Creeper field;
     static volatile boolean done;
 
@@ -64,8 +64,8 @@ public final class GlobalLab {
         double exposed = net.minecraft.world.level.Explosion.getSeenPercent(field.position(),p);
         double impact = (1 - p.distanceTo(field)/48.0) * exposed;
         double normal = 1 + (impact*impact+impact)*49;
-        System.out.println("GLOBALLAB raw="+e.getAmount()+" expected="+normal*3);
-        tripled = Math.abs(e.getAmount()-normal*3)<.01;
+        System.out.println("GLOBALLAB raw="+e.getAmount()+" expected="+normal*1.5);
+        damageChecked = Math.abs(e.getAmount()-normal*1.5)<.01;
     }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post e) {
@@ -104,7 +104,7 @@ public final class GlobalLab {
                 spawn("tempestad",4,0,false);
             }
             case 1140 -> {
-                boolean pass = phases==31 && hits==2 && pulled && tripled && clock.combat()==null;
+                boolean pass = phases==31 && hits==2 && pulled && damageChecked && clock.combat()==null;
                 System.out.println("GLOBALLAB phases="+phases+" blasts="+hits+" end="+clock.combat()+" pass="+pass);
                 if(!pass) throw new AssertionError("Global combat regression");
                 done = true;

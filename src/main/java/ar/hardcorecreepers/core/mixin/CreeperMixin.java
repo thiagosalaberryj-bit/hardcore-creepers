@@ -154,11 +154,12 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
     @Unique private int hc5$flashbangLastSeen;
     @Unique private int hc5$lastFlashbangWarning;
 
-    // Keep PRIME_FUSE and the fuse timer intact. The directional cue replaces only the hiss.
+    // The directional cue and the Singularity charge have their own sound.
     @WrapWithCondition(method="tick", at=@At(value="INVOKE",
         target="Lnet/minecraft/world/entity/monster/Creeper;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"))
     private boolean hc5$playFuse(Creeper creeper, SoundEvent sound, float volume, float pitch) {
-        return sound != SoundEvents.CREEPER_PRIMED || !creeper.getTags().contains("hc4_flashbang");
+        return sound != SoundEvents.CREEPER_PRIMED || !(creeper.getTags().contains("hc4_flashbang")
+            || creeper.getTags().contains("hc4_singularidad"));
     }
 
     @Inject(method="registerGoals", at=@At("TAIL"))

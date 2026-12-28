@@ -118,6 +118,10 @@ public final class Core {
         return profiles.combat(CreeperBlast.fromTags(creeper.getTags(), 1).variant());
     }
 
+    static int shieldBlock(Creeper creeper) {
+        return profiles.shieldBlock(CreeperBlast.Variant.of(creeper.getTags()));
+    }
+
     public static boolean cancelable(Creeper creeper) {
         return combat(creeper).cancelable();
     }
@@ -345,6 +349,18 @@ public final class Core {
         return null;
     }
 
+    public static float playerBlast(Creeper c, float power, double distance, float raw, float collapseBase) {
+        var variant = CreeperBlast.Variant.of(c.getTags());
+        boolean collapse = collapseBase > 0;
+        if (profiles.balance == Balance.CUSTOM || variant == CreeperBlast.Variant.FLASHBANG
+                || !c.getTags().contains("hc4_managed")) {
+            return collapse ? GlobalCombat.blastDamage(raw, collapseBase, power) : raw;
+        }
+        var board = c.getServer().getScoreboard();
+        int day = read(board, "#growth_damage", 1) == 1 ? Progression.day(board) : 1;
+        return BlastCurves.damage(profiles, variant, day, power, distance, raw, collapse, power > collapseBase * 1.5f);
+    }
+
     private void damage(LivingDamageEvent.Pre event) {
         Creeper creeper = managedExplosion(event.getSource());
         if (creeper == null || creeper.getServer() == null) return;
@@ -352,14 +368,22 @@ public final class Core {
         int fallback = creeper.getTags().contains("hc4_normal") ? 150 : 100;
         int base = read(board, creeper, "hc5.base", fallback);
         double multiplier = base / 100.0;
+        var variant = CreeperBlast.Variant.of(creeper.getTags());
+        WorldEvent encounter = null;
+        if (event.getEntity() instanceof ServerPlayer player)
+            multiplier *= GlobalCombat.blastArmorFactor(GlobalCombat.blastLevels(player));
         if (creeper.level() instanceof net.minecraft.server.level.ServerLevel level
             && !creeper.getTags().contains("hc4_test") && !creeper.getTags().contains("hc5_ai_demo")) {
-            var encounter = GlobalCombat.event(level);
+            encounter = GlobalCombat.event(level);
             if (encounter == null) encounter = WorldEvents.localAt(level, creeper.blockPosition());
-            if (encounter != null && encounter.variants().contains(CreeperBlast.Variant.of(creeper.getTags()).getSerializedName()))
+            if (encounter != null && encounter.variants().contains(variant.getSerializedName())) {
                 multiplier *= profiles.events.forEvent(encounter).blastDamage.get();
+            }
         }
-        event.setNewDamage((float) (event.getNewDamage() * multiplier));
+        if (event.getEntity() instanceof ServerPlayer)
+            multiplier *= BlastCurves.bonus(profiles.balance, variant, encounter);
+        double damage = event.getNewDamage() * multiplier;
+        event.setNewDamage(event.getEntity() instanceof ServerPlayer ? BlastCurves.finalHit(damage) : (float)damage);
     }
 
     private void mount(EntityMountEvent event) {

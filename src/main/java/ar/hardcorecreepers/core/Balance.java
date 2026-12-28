@@ -89,6 +89,16 @@ public enum Balance {
         return base == 0 ? 0 : Math.max(1, (int)Math.round(base * duration));
     }
 
+    int power(String id, int base) {
+        if (this == HARDCORE || this == CUSTOM) return base;
+        double factor = switch (id) {
+            case "demoledor" -> this == VANILLA ? .58 : .83;
+            case "singularidad", "tempestad", "kamikaze", "corruptor", "cazador" -> this == VANILLA ? .75 : .90;
+            default -> 1;
+        };
+        return Math.max(1, (int)Math.round(base * factor));
+    }
+
     void tune(String id, CompoundTag stats, CompoundTag abilities) {
         if (this == CUSTOM) return;
         // Migrate previous defaults only in preset worlds.
@@ -102,13 +112,7 @@ public enum Balance {
         stats.putDouble("maxHealth", Math.max(1, Math.round(stats.getDouble("maxHealth") * hp(id) * 100) / 100.0));
         stats.putInt("damagePercent", (int)Math.round(stats.getInt("damagePercent") * damage(id)));
         if (this != HARDCORE) {
-            int power = stats.getInt("baseExplosionPower");
-            double factor = switch (id) {
-                case "demoledor" -> this == VANILLA ? .58 : .83;
-                case "singularidad", "tempestad", "kamikaze", "corruptor", "cazador" -> this == VANILLA ? .75 : .90;
-                default -> 1;
-            };
-            stats.putInt("baseExplosionPower", Math.max(1, (int)Math.round(power * factor)));
+            stats.putInt("baseExplosionPower", power(id, stats.getInt("baseExplosionPower")));
             for (String key : abilities.getAllKeys()) {
                 if (key.endsWith("Seconds") || key.equals("duration")) abilities.putInt(key, time(abilities.getInt(key)));
             }

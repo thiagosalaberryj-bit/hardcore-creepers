@@ -6,7 +6,12 @@ gradle.beforeProject { project ->
                 boolean filmingHorizon = project.hasProperty("filmEncoder") && project.hasProperty("horizonSurvival")
                 systemProperty("hc5core.collapseFirst",project.hasProperty("collapseFirst").toString())
                 def practice=project.findProperty("practicePulses")?.toBoolean() ? "build/jugar-tres-eventos-pulsos" : "build/jugar-tres-eventos"
-                gameDirectory.set(project.layout.projectDirectory.dir(project.hasProperty("collapseFirst") ? practice : filmingHorizon ? "build/horizon-film" : "build/phase-four-client"))
+                systemProperty("hc5core.blastLab",project.hasProperty("blastLab").toString())
+                systemProperty("hc5core.cloudStudy",project.hasProperty("cloudStudy").toString())
+                systemProperty("hc5core.cloudWalk",project.hasProperty("cloudWalk").toString())
+                systemProperty("hc5core.blastCheck",project.hasProperty("blastCheck").toString())
+                def range=project.hasProperty("blastCheck") ? "build/blast-check" : project.hasProperty("blastComparison") ? "build/blast-comparison" : "build/blast-lab"
+                gameDirectory.set(project.layout.projectDirectory.dir(project.hasProperty("cloudStudy") ? "build/cloud-study" : project.hasProperty("blastLab") ? range : project.hasProperty("collapseFirst") ? practice : filmingHorizon ? "build/horizon-film" : "build/phase-four-client"))
                 programArguments.addAll("--width", "1280", "--height", "720")
                 systemProperty("hc5core.sandSmoke", project.hasProperty("sandSmoke").toString())
                 systemProperty("hc5core.stageThree", project.hasProperty("stageThree").toString())

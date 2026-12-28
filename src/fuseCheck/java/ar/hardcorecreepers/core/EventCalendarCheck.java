@@ -377,19 +377,24 @@ final class EventCalendarCheck {
         check(GlobalCombat.radius(COLLAPSE,16,-.1)==16 && GlobalCombat.radius(COLLAPSE,16,1.1)==32,"collapse limits");
         check(GlobalCombat.power(10,false,false)==12.5 && GlobalCombat.power(8,true,false)==12, "collapse radius");
         check(GlobalCombat.power(8,true,true)==24 && GlobalCombat.power(32,true,true)==64, "largest blast and cap");
-        check(GlobalCombat.damage(6)==18 && GlobalCombat.damage(16)==48 && GlobalCombat.damage(2)==6,"electric damage");
+        check(GlobalCombat.creeperDamage(6)==9 && GlobalCombat.environmentalDamage(16)==48
+            && GlobalCombat.environmentalDamage(2)==6,"direct and environmental electricity");
+        check(GlobalCombat.blastArmorFactor(-1)==1 && GlobalCombat.blastArmorFactor(0)==1
+            && Math.abs(GlobalCombat.blastArmorFactor(4)-.84)<.001
+            && Math.abs(GlobalCombat.blastArmorFactor(16)-.36)<.001
+            && GlobalCombat.blastArmorFactor(100)==GlobalCombat.blastArmorFactor(16),"specialized armor limits");
         for(float normal : new float[]{7,8,10,32}) for(int type=0;type<3;type++) {
             float boosted=GlobalCombat.power(normal,type!=0,type==2);
             for(float impact : new float[]{0,.1f,.5f,1}) {
                 float factor=7*(impact*impact+impact);
-                check(Math.abs(GlobalCombat.triple(1+factor*boosted,normal,boosted)-3*(1+factor*normal))<.001,
+                check(Math.abs(GlobalCombat.blastDamage(1+factor*boosted,normal,boosted)-1.5*(1+factor*normal))<.001,
                     "normalize explosion before mitigation");
             }
         }
         check(GlobalCombat.turn(.6,.5)==0 && GlobalCombat.turn(4,.5)>1.2 && GlobalCombat.turn(4,.5)<Math.PI/2
             && GlobalCombat.turn(4,1)<.7,"spiral then contract");
         check(GlobalCombat.chargeInterval(80)==64, "25 percent more frequent");
-        check(GlobalCombat.triple(281,8,20)==339 && GlobalCombat.triple(0,8,20)==0, "3x ordinary damage exactly once");
+        check(GlobalCombat.blastDamage(281,8,20)==169.5 && GlobalCombat.blastDamage(0,8,20)==0, "1.5x ordinary damage exactly once");
         for (var event : List.of(STORM,HORIZON,COLLAPSE)) {
             double[] weights = new double[11];
             java.util.Arrays.fill(weights,1);
@@ -828,9 +833,11 @@ final class EventCalendarCheck {
         long dusk = 26*24000L + 12000;
         var horizonNight = new Window(27, dusk, true, EnumSet.of(HORIZON));
         check(HorizonTimeline.TRAVEL_TICKS==8 && HorizonTimeline.WARNING==100,"independent travel and suction");
-        for(int age=0;age<=HorizonTimeline.END;age++) for(boolean blue:new boolean[]{false,true}) {
-            double radius=HorizonTimeline.wellRadius(blue,age);
-            check(radius>=(blue?8:6) && radius<=(blue?14:12) && radius>=HorizonTimeline.wellRadius(blue,age-1),"well growth");
+        check(HorizonTimeline.SEPARATION>=12 && HorizonTimeline.CORE==1,"clear gap and core");
+        for(int age=0;age<=HorizonTimeline.END;age++) {
+            double radius=HorizonTimeline.wellRadius(age);
+            check(radius>=3 && radius<=5 && radius>=HorizonTimeline.wellRadius(age-1),"well growth");
+            if(age>=40) check(radius==5,"maximum well radius");
         }
         check(!HorizonTimeline.crush(19) && HorizonTimeline.crush(20) && !HorizonTimeline.crush(21)
             && HorizonTimeline.crush(35),"core grace and damage cadence");

@@ -35,6 +35,7 @@ public final class HorizonRift {
             mc.player.hasEffect(MobEffects.BLINDNESS) || mc.player.hasEffect(MobEffects.DARKNESS)) return vanilla;
         alpha*=1-Math.min(1f,GasMist.inside(camera)/.75f);
         clouds.safeGetUniform("Rift").set((float)HorizonSky.opening(),alpha);
+        clouds.safeGetUniform("StepCorrection").set(EventSkyView.inverseStep(camera));
         return clouds;
     }
 
