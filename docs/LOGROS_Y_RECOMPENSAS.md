@@ -1,6 +1,6 @@
-# Hardcore Creepers · 55 logros y recompensas
+# Hardcore Creepers · 58 logros y recompensas
 
-El [bestiario](BESTIARIO.md) usa los valores predeterminados de `GoalSettings` y `GoalRewards`. En la 2.2.0 en desarrollo, con los siete fenómenos jugables y todas las variantes habilitadas hay 50 logros públicos y 5 secretos. Cada jugador cobra los niveles y materiales una vez por mundo. El servidor puede personalizar los premios.
+El [bestiario](BESTIARIO.md) usa los valores predeterminados de `GoalSettings` y `GoalRewards`. En la 2.2.0 en desarrollo, con los ocho fenómenos y todas las variantes habilitadas hay 52 logros públicos y 6 secretos. Cada jugador cobra los niveles y materiales una vez por mundo. El servidor puede personalizar los premios.
 
 Desde la página del logro podés reponer el diploma, el cuadro, el disco o cada trofeo, incluido el dorado. Cada pieza tiene su propia espera de **7 días del mundo** desde el cobro o la última reposición. Dormir adelanta la cuenta. En partidas antiguas se toma el día del logro si falta la fecha de cobro. Necesitás espacio y no llevar la pieza encima. Guardarla en un cofre o colocarla en el mundo no detiene la cuenta. La reposición es manual y nunca vuelve a dar experiencia ni materiales.
 
@@ -82,7 +82,7 @@ Estudiá primero la variante correspondiente. La baja que completa el estudio to
 - El Corruptor deja la nube después de explotar. El reloj de Antídoto comienza al recibir el primer efecto de esa nube. No hace falta un segundo Corruptor. Hay que comprobar que la leche quite al menos un efecto atribuible a esa nube.
 - Si la configuración desactiva la táctica de los logros 29, 30, 32 o 33, el destello del 19 o 37, la oscuridad del 20 o todos los efectos de la nube del 35, el libro pide cinco bajas de la variante correspondiente. El 21 aplica la misma alternativa cuando la duración efectiva queda por debajo de 202 ticks.
 
-## 5. Secretos · 5
+## 5. Secretos · 6
 
 Ocultar título, condición y premio hasta conseguirlos. Mostrar una casilla con interrogaciones por secreto habilitado. Al abrir cada casilla, la pista aparece desde el principio.
 
@@ -93,6 +93,7 @@ Ocultar título, condición y premio hasta conseguirlos. Mostrar una casilla con
 | 40 | Museo de la pólvora | Reclamá tus once trofeos, colocá uno de cada tipo a 8 bloques o menos de vos y abrí el bestiario en medio de la colección. | +20 niveles, un Tempestad dorado y una estrella del Nether | En la sala de los recuerdos ya no queda un solo pedestal vacío. |
 | 58 | Ojo del remolino | Cruzá el remolino de despegue, esquivá la caída del mismo Kamikaze y sobreviví a Tormenta de arena. | +6 niveles y 4 cargas de viento | El viento guarda la huella de quien acaba de saltar. |
 | 59 | Luz prestada | Derrotá a un Fantasma que veas a 16 bloques o menos bajo el destello de un Flashbang y sobreviví a Oscuridad profunda. | +6 niveles y 2 pociones de visión nocturna de 8 minutos | En lo profundo, a veces conviene que te deslumbren. |
+| 60 | A contratiempo | Activá por proximidad una Singularidad con un Tempestad a 16 bloques o menos de ella. Salí del radio o buscá cobertura antes de la explosión y sobreviví a El colapso. | +10 niveles y el disco Después del trueno | Dos amenazas, una mecha y un instante para salir. |
 
 El disco se suma al botín habitual. Para el secreto 38, gana el jugador perseguido al morir el creeper. El 40 exige los once desafíos propios y once trofeos distintos colocados. Mover un trofeo no elimina un logro ya obtenido.
 
@@ -100,9 +101,9 @@ El disco se suma al botín habitual. Para el secreto 38, gana el jugador persegu
 
 Los logros 41, 42 y 43 conservan los identificadores del servidor. Aparecen en Desafíos, Supervivencia y Combate respectivamente. Si el servidor desactiva su táctica, se aplica la alternativa de cinco bajas. El trofeo requiere completar primero el estudio.
 
-### Fenómenos · 10
+### Fenómenos · 12
 
-El [plan de progresión](EVENTOS_2.2.0.md#propuesta-de-progresión-de-43-a-60-logros) conserva los números reservados a futuros eventos. Con los premios predeterminados, los siete triunfos, tres retos y dos secretos nuevos suman 53 niveles, para un total de 511.
+El [plan de progresión](EVENTOS_2.2.0.md#progresión-de-logros) conserva los números reservados a futuros eventos. Con los premios predeterminados, las ocho victorias, cuatro retos y tres secretos de evento suman 80 niveles, para un total de 538.
 
 | Nº | Logro | Objetivo | Premio de una vez |
 |---:|---|---|---|
@@ -113,9 +114,11 @@ El [plan de progresión](EVENTOS_2.2.0.md#propuesta-de-progresión-de-43-a-60-lo
 | 48 | Una luz al fondo | Sobreviví a Oscuridad profunda. | 3 niveles y 8 lapislázulis |
 | 49 | Después de la tormenta | Sobreviví a La tormenta eterna. | 6 niveles y 16 lapislázulis |
 | 50 | Más allá del horizonte | Sobreviví a La noche del horizonte. | 6 niveles y 16 lapislázulis |
+| 52 | Todavía en pie | Sobreviví a El colapso. | 8 niveles y 24 lapislázulis |
 | 53 | Tiro en suspensión | Tras el doble salto de Vendaval dispará una flecha antes de tocar el suelo. Acertá a un hostil a 10 bloques o más del punto de disparo. La flecha puede llegar después de aterrizar. | 4 niveles y 16 lapislázulis |
 | 54 | El hilo de vuelta | Registrá 256 bloques útiles con Hilo de almas, activá la guía y volvé a pie a la marca original sin teletransportarte. | 4 niveles y 16 lapislázulis |
 | 55 | Tres de un tiro | Dañá a tres hostiles distintos con un solo disparo de Cadena de tormenta a plena carga. El blanco inicial cuenta. | 6 niveles y 24 lapislázulis |
+| 56 | Abran paso | Empujá a tres hostiles distintos con una sola onda de Impacto sísmico. | 9 niveles y 32 lapislázulis |
 
 Las victorias usan el premio de la ficha del evento. El juego conserva las victorias registradas y los cobros anteriores, incluso el pago automático antiguo de Tres de un tiro. Los retos de dominio admiten el nivel I y pueden completarse fuera del evento.
 
@@ -123,7 +126,7 @@ Las victorias usan el premio de la ficha del evento. El juego conserva las victo
 
 ### Libro con portada fija
 
-La portada de 16 × 16 píxeles muestra de frente la tapa verde bosque y la cara de creeper verde lima. Conserva el lomo de cuero marrón, el papel crema y la cinta lima. La portada se conserva del 0 al 100 %. Los iconos de logro usan modelos propios solo para la interfaz. Los 12 logros de fenómenos y su pestaña tienen sprites planos de 16 × 16 píxeles. Cada dibujo se comparte entre el libro y los avances. Los dos secretos muestran un candado mientras estén ocultos.
+La portada de 16 × 16 píxeles muestra de frente la tapa verde bosque y la cara de creeper verde lima. Conserva el lomo de cuero marrón, el papel crema y la cinta lima. La portada se conserva del 0 al 100 %. Las seis categorías del libro llevan solo texto y contador. Los 15 logros de fenómenos y la pestaña de avances de Minecraft usan sprites planos de 16 × 16 píxeles. El disco Después del trueno comparte la textura del logro 60 y conserva el vinilo de Punto de fuga con la etiqueta central en celeste. Los dos discos tienen un marco oscuro cerrado y los ojos del mismo tono. Su música dura 160 segundos. Cada dibujo se comparte entre el libro y los avances. Los tres secretos de evento muestran un candado mientras estén ocultos.
 
 ### Atributos y daño estimado
 

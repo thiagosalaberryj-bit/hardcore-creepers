@@ -46,6 +46,7 @@ public final class Wind {
 
     static void register(IEventBus mod, IEventBus game) {
         mod.addListener(Wind::network);
+        Seismic.register(game);
         game.addListener(Wind::jump);
         game.addListener(Wind::land);
         game.addListener(Wind::tick);
@@ -87,7 +88,10 @@ public final class Wind {
     public static final int VISITORS = 7, VEIL = 8;
     public static final int DEPTHS = 9, BLACKOUT = 10, THREAD = 12;
     public static final int SUPERCELL = 13, ARC = 14, RESIDUAL = 15, SURGE = 16, STATIC_CHARGE = 17, HORIZON = 18,
-        GRAVITY_WELL = 19, ORBIT = 20, REGIONAL_SCORE = 21, LIFT = 22, WELL_PATH = 23, WELL_BLINK = 24;
+        GRAVITY_WELL = 19, ORBIT = 20, REGIONAL_SCORE = 21, LIFT = 22, WELL_PATH = 23, WELL_BLINK = 24,
+        COLLAPSE_ZONE = 25, COLLAPSE_FIELD = 26, COLLAPSE_SKY = 27, SEISMIC = 28, SHOCK = 29;
+    // COLLAPSE_FIELD values: positive radius bits, zero to clear, -1 for a lightning patch.
+    public static final int BOLT_PATCH = -1;
 
     // Reuse the weather IDs so adding another enum value cannot reorder the protocol.
     static void regionalScore(ServerPlayer p, WorldEvent event, int offset, long serial) {
@@ -126,7 +130,7 @@ public final class Wind {
         effect(level,pos,kind,0);
     }
 
-    private static void effect(ServerLevel level, Vec3 pos, int kind, int owner) {
+    static void effect(ServerLevel level, Vec3 pos, int kind, int owner) {
         var puff = new Signal(kind, owner, pos.x, pos.y, pos.z);
         for (var p : level.players()) if (p.distanceToSqr(pos) < 80*80) PacketDistributor.sendToPlayer(p, puff);
     }
@@ -186,14 +190,14 @@ public final class Wind {
 
     private static void jump(LivingEvent.LivingJumpEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !p.onGround() || !eligible(p)) return;
-        if (p.serverLevel()==p.server.overworld()) WorldEvents.get(p.server).horizon.wells.escape(p);
+        if (p.hasEffect(GForce.EFFECT)) return;
         int rank = rank(p);
         if (rank > 0) jumps.put(p, new Jump(p, rank));
     }
 
     private static void input(ServerPlayer p, Key key) {
         var jump = jumps.get(p);
-        if (jump == null || jump.launched || !jump.valid(p)) return;
+        if (p.hasEffect(GForce.EFFECT) || jump == null || jump.launched || !jump.valid(p)) return;
         if (!key.pressed) {
             jump.released = true;
             return;
@@ -206,25 +210,32 @@ public final class Wind {
         p.level().playSound(null, p.blockPosition(), SoundEvents.BREEZE_WHIRL, SoundSource.PLAYERS, .85f, 1.55f);
     }
 
+    static float lift(ServerPlayer p) {
+        var jump = jumps.get(p);
+        if (jump == null || !jump.launched || !jump.valid(p)) return 0;
+        return (float)Math.min(jump.peak - jump.ground, 3.2 + .5*(jump.rank-1));
+    }
+
     private static void land(LivingFallEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
-        var jump = jumps.remove(p);
-        if (jump == null || !jump.launched || !jump.valid(p)) return;
-        // Discount only the ascent above the original floor, never a drop already in progress.
-        double lift = Math.min(jump.peak - jump.ground, 3.2 + .5*(jump.rank-1));
-        event.setDistance((float)Math.max(0, event.getDistance() - lift));
+        float lift = lift(p);
+        jumps.remove(p);
+        if (Seismic.land(p, event, lift)) event.setDistance(0);
+        else if (lift > 0) event.setDistance(Math.max(0, event.getDistance() - lift));
     }
 
     private static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         var jump = jumps.get(p);
         if (jump == null) return;
-        // PlayerTick.Post can see the collision one tick before the landing packet fires LivingFallEvent.
-        if (!jump.valid(p) || jump.grounded || !jump.launched && p.onGround() && p.tickCount > jump.start) {
+        // Collision can precede the final landing packet by several server ticks.
+        // Keep the lift until LivingFallEvent consumes it or the fall is reset.
+        if (!jump.valid(p) || (jump.grounded && p.fallDistance<=0)
+            || (!jump.launched && p.onGround() && p.tickCount > jump.start)) {
             jumps.remove(p);
             return;
         }
-        jump.grounded = jump.launched && p.onGround();
+        jump.grounded |= jump.launched && p.onGround();
         jump.peak = Math.max(jump.peak, p.getY());
     }
 }

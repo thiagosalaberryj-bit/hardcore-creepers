@@ -4,7 +4,9 @@ gradle.beforeProject { project ->
         project.neoForge.runs.configureEach {
             if (name == "client") {
                 boolean filmingHorizon = project.hasProperty("filmEncoder") && project.hasProperty("horizonSurvival")
-                gameDirectory.set(project.layout.projectDirectory.dir(filmingHorizon ? "build/horizon-film" : "build/phase-four-client"))
+                systemProperty("hc5core.collapseFirst",project.hasProperty("collapseFirst").toString())
+                def practice=project.findProperty("practicePulses")?.toBoolean() ? "build/jugar-colapso-pulsos" : "build/jugar-colapso"
+                gameDirectory.set(project.layout.projectDirectory.dir(project.hasProperty("collapseFirst") ? practice : filmingHorizon ? "build/horizon-film" : "build/phase-four-client"))
                 programArguments.addAll("--width", "1280", "--height", "720")
                 systemProperty("hc5core.sandSmoke", project.hasProperty("sandSmoke").toString())
                 systemProperty("hc5core.stageThree", project.hasProperty("stageThree").toString())

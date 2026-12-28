@@ -21,8 +21,8 @@ final class EventSettings {
                 case STORM, HORIZON -> 5;
                 default -> 1;
             };
-            return new Timing(event == HORIZON ? 120 : 15, event.global() ? 0 : 180, event.global() ? 0 : 3,
-                selection, 128, 50, event.legendary());
+            return new Timing(event == HORIZON ? 45 : event == COLLAPSE ? 30 : 15, event.global() ? 0 : 180, event.global() ? 0 : 3,
+                selection, 128, 50, event.global());
         }
 
         int durationFor(WorldEvent event, int left) {

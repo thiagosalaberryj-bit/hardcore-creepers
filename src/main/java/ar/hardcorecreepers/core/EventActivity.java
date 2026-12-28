@@ -21,7 +21,7 @@ final class EventActivity {
     private int idle;
     private BlockPos previous;
 
-    private static long walking(ServerPlayer p) {
+    static long walking(ServerPlayer p) {
         var stats = p.getStats();
         return (long)stats.getValue(Stats.CUSTOM.get(Stats.WALK_ONE_CM))
             + stats.getValue(Stats.CUSTOM.get(Stats.SPRINT_ONE_CM))

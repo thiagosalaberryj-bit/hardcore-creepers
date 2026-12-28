@@ -47,7 +47,7 @@ public final class EternalStorm {
     private final List<Arc> arcs = new ArrayList<>();
     private record Secondary(Vec3 pos,long due) {}
     private final List<Secondary> secondary=new ArrayList<>();
-    private record Aftershock(Vec3 center, double radius, long end) {}
+    record Aftershock(Vec3 center, double radius, long end, int duration, boolean collapse) {}
     private final List<Aftershock> patches = new ArrayList<>();
     private static final ResourceLocation RANGE = ResourceLocation.parse("hc5core:eternal_range");
     private final Set<UUID> charged = new HashSet<>();
@@ -111,28 +111,29 @@ public final class EternalStorm {
         var storm=WorldEvents.get(level.getServer()).storm;
         // The vanilla entity damage query extends to twice the final blast power.
         double radius=2.0*power;
-        storm.patches.add(new Aftershock(origin,radius,level.getGameTime()+StormRules.FIELD_TICKS));
+        storm.patches.add(new Aftershock(origin,radius,level.getGameTime()+StormRules.FIELD_TICKS,StormRules.FIELD_TICKS,false));
         for(var p:level.players()) if(p.distanceToSqr(origin)<(radius+64)*(radius+64))
             Wind.signal(p,Wind.RESIDUAL,Float.floatToIntBits((float)radius),origin);
     }
 
-    private static boolean fade(ServerLevel level,Aftershock patch) {
+    static boolean fade(ServerLevel level,Aftershock patch,Set<ServerPlayer> shocked) {
         long left=patch.end-level.getGameTime();
         if(left<0 || !level.hasChunkAt(BlockPos.containing(patch.center))) return true;
         if(left%StormRules.PULSE!=0) return false;
         Vec3 center=patch.center;
-        double radius=StormRules.fieldRadius(patch.radius,left);
-        if(left<StormRules.FIELD_TICKS) for(var p:level.players()){
+        double radius=StormRules.fieldRadius(patch.radius,left,patch.duration);
+        if(left<patch.duration) for(var p:level.players()){
             var foot=p.position();
             if(!eligible(p) || !p.onGround() || foot.y-center.y>1.5 || center.y-foot.y>patch.radius ||
                 Math.hypot(foot.x-center.x,foot.z-center.z)>radius) continue;
             if(level.clip(new ClipContext(center.add(0,.5,0),p.getEyePosition(),ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE,p)).getType()!=HitResult.Type.MISS) continue;
+            if(shocked!=null && !shocked.add(p)) continue;
             // Minecraft's ordinary hurt immunity would swallow two of every three pulses.
             int cooldown=p.invulnerableTime;
             try {
                 p.invulnerableTime=0;
-                p.hurt(level.damageSources().lightningBolt(),2f);
+                p.hurt(level.damageSources().lightningBolt(),patch.collapse ? GlobalCombat.damage(2f) : 2f);
             } finally {
                 p.invulnerableTime=cooldown;
             }
@@ -150,15 +151,17 @@ public final class EternalStorm {
     }
 
     void tick(ServerLevel level, EventCalendar clock) {
-        int next = clock.stormPhase();
+        boolean collapse=clock.collapseLive() && clock.combat()==WorldEvent.COLLAPSE;
+        int next = collapse ? 4 : clock.stormPhase();
         if (clock.current()==WorldEvent.STORM && next==0) {
             if (announced!=clock.serial()) {
                 announced=clock.serial();
                 presageTicks=0;
             }
-            if (presageTicks++%90==0) for(var p:level.players()) {
-                p.playNotifySound(ROLL,SoundSource.WEATHER,.88f,.85f);
-                Wind.signal(p,Wind.SUPERCELL,-1,new Vec3(0,0,clock.stormPhaseElapsed()));
+            int before=presageTicks++;
+            if (before%90==0 || before%20==0) for(var p:level.players()) {
+                if(before%90==0) p.playNotifySound(ROLL,SoundSource.WEATHER,.88f,.85f);
+                Wind.signal(p,Wind.SUPERCELL,-1,new Vec3(before%90==0?1:0,-clock.elapsed(),clock.stormPhaseElapsed()));
             }
         } else if (announced!=-1) {
             if (next==0) for (var p:level.players()) Wind.signal(p,Wind.SUPERCELL,0,Vec3.ZERO);
@@ -166,6 +169,7 @@ public final class EternalStorm {
         }
         if (next == 0 && phase == 0) return;
         if (next == 0 || episode != clock.serial()) {
+            for(var mark:marks) charge(level,mark.pos,0);
             marks.clear();
             secondary.clear();
             patches.clear();
@@ -182,9 +186,21 @@ public final class EternalStorm {
             ticks = 0;
             phase = next;
         }
-        int interval=phase==1 ? 130 : 120-14*phase;
+        int interval=collapse ? 100 : phase==1 ? 130 : 120-14*phase;
         boolean start = ticks>=20 && (ticks-20)%interval==0;
         for (var p : level.players()) {
+            if(collapse) {
+                if(start && eligible(p) && !EventActivity.cave(level,p.blockPosition())) {
+                    int volley=(ticks-20)/interval;
+                    int left=clock.remaining()*20-ticks%20;
+                    int impact=StormRules.impactAge(phase,false);
+                    // One projected strike and staggered flanks. Each has its own warning.
+                    if(left>impact) mark(level,p,false,volley,0);
+                    if(left>impact+12) mark(level,p,false,-1,12);
+                    if(volley%2==1 && left>impact+26) mark(level,p,false,-1,26);
+                }
+                continue;
+            }
             if(ticks%20==0 || !notified.containsKey(p.getUUID()))
                 Wind.signal(p,Wind.SUPERCELL,phase,new Vec3(clock.remaining(),clock.stormPhaseRemaining(),clock.stormPhaseElapsed()));
             if (!eligible(p)) continue;
@@ -207,13 +223,13 @@ public final class EternalStorm {
             if (phase == 4 && ticks % 200 == 0) connect(level, p);
         }
         for (int i = marks.size()-1; i >= 0; i--) {
-            var mark = advance(level, marks.get(i));
+            var mark = advance(level, marks.get(i),collapse);
             if (mark == null) marks.remove(i);
             else marks.set(i, mark);
         }
         arcs.removeIf(a -> discharge(level, a));
         secondary.removeIf(s -> discharge(level,s));
-        patches.removeIf(patch -> fade(level,patch));
+        patches.removeIf(patch -> fade(level,patch,null));
         ticks++;
     }
 
@@ -246,7 +262,7 @@ public final class EternalStorm {
             Wind.signal(viewer,Wind.STATIC_CHARGE,duration,center);
     }
 
-    private Mark advance(ServerLevel level, Mark mark) {
+    private Mark advance(ServerLevel level, Mark mark,boolean collapse) {
         int age = mark.age;
         Vec3 center = mark.pos;
         BlockPos pos = BlockPos.containing(center);
@@ -275,15 +291,19 @@ public final class EternalStorm {
         if (age < duration) return mark.next();
         for(var viewer:level.players()) if(viewer.distanceToSqr(center)<96*96)
             Wind.signal(viewer,Wind.ARC,-10,center);
-        level.playSound(null, pos, GROUND, SoundSource.WEATHER, 1.65f, 1f);
+        level.playSound(null, pos, GROUND, SoundSource.WEATHER, collapse?.68f:1.65f, 1f);
         for (int y=0; y<10; y++)
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y+y, center.z, 10, .3, .5, .3, .08);
         if (mark.practice) return null;
+        // Ambient strikes are dangerous but only a Tempestad can charge a Singularity.
+        if (collapse) WorldEvents.get(level.getServer()).lightning.ground(level,center);
         for (var e : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(radius))) {
             if (!e.isAlive() || e.distanceToSqr(center) > radius*radius || !level.canSeeSky(e.blockPosition())) continue;
             if (level.clip(new ClipContext(center.add(0,1,0), e.getEyePosition(), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, e)).getType() != HitResult.Type.MISS) continue;
-            if (tempest(e)) {
+            if (collapse) {
+                if(e instanceof ServerPlayer player && eligible(player)) skyHit(player,mark.phase,true);
+            } else if (tempest(e)) {
                 if (mark.phase >= 3) charged.add(e.getUUID());
             } else if (e instanceof ServerPlayer player && eligible(player) || mark.phase >= 3 && e instanceof Monster)
                 skyHit(e,mark.phase);
@@ -301,7 +321,12 @@ public final class EternalStorm {
     }
 
     void skyHit(LivingEntity target,int stage) {
+        skyHit(target,stage,false);
+    }
+
+    void skyHit(LivingEntity target,int stage,boolean collapse) {
         float amount=10f+Math.min(4,stage)*1.5f;
+        if(collapse) amount=GlobalCombat.damage(amount);
         var bolt=target.damageSources().lightningBolt();
         if (target instanceof ServerPlayer p) strike(p,new EventImpact(bolt,StormRules.strikeFloor(stage)),amount);
         else target.hurt(bolt,amount);

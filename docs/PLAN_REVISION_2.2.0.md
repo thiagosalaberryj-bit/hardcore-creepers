@@ -2,7 +2,7 @@
 
 Rama `codex/world-events` · Punto de partida `3fdc077` · Minecraft 1.21.1 · NeoForge 21.1.265 · Java 21
 
-**Próxima revisión técnica · Etapa 5, El colapso como final de la 2.2.** Mantener las pruebas de calendario en cada compilación. La valoración en partida de los siete eventos sigue abierta.
+**Etapa 5.8 · El colapso.** El octavo encuentro entra en el calendario natural. Se verificaron la aparición, las victorias individuales, los pozos, el salto, las descargas y el cierre. Impacto sísmico y el Núcleo del colapso están habilitados en el bestiario. Los logros 52, 56 y 60 se suman a los 55 anteriores. El evento y el disco tienen música original. Las tres reliquias usan un sprite animado por pieza, soportes tridimensionales y una placa de supervivencia. Mantener las pruebas de calendario en cada compilación. La valoración en partida de los siete eventos sigue abierta.
 
 [Continuidad](CONTINUIDAD_2.2.0.md) · [Diseño y decisiones pendientes](EVENTOS_2.2.0.md) · [Catálogo de premios](LOGROS_Y_RECOMPENSAS.md) · [Configuración](PERSONALIZACION.md)
 
@@ -15,7 +15,7 @@ Rama `codex/world-events` · Punto de partida `3fdc077` · Minecraft 1.21.1 · N
 | 2 | Maniobras de combate | 53, 58, 54, 59 y 55 pasan casos válidos e inválidos | Verificación técnica completa en cliente integrado. Pendientes el contraste en red y la valoración manual. |
 | 3 | Siete encuentros y balance | Cada uno se puede iniciar, entender, terminar y repetir sin efectos residuales | [Pruebas en cliente integrado y balance](pruebas/etapa-3-encuentros.md). Pendientes la valoración manual y el multijugador. |
 | 4 | Bestiario y economía | Un mismo premio se cobra una vez y el historial sobrevive a la actualización | [Verificación técnica y migración](pruebas/etapa-4-bestiario.md). Falta contraste manual en partida y en red. |
-| 5 | El colapso | Interacción eléctrica y gravitatoria comprobada, logros 52, 56 y 60 verificados | Parcial en código |
+| 5 | El colapso | Interacción eléctrica y gravitatoria comprobada, logros 52, 56 y 60 verificados | Pruebas locales, música y reliquias integradas |
 | 6 | Conjunto y distribución | Logro 57, ocho encuentros jugados por el autor, servidor, migración y JAR final revisados | Pendiente |
 
 Si falla una prueba, registrar el caso y seguir con los independientes. Detener las pruebas sobre la copia afectada si hay pérdida de datos, duplicación de objetos o daño persistente al terreno. Retomar desde una copia intacta. Repetir las etapas afectadas por cada arreglo.
@@ -49,7 +49,7 @@ En el JAR de desarrollo se encontraron 13 sprites de la entrega, 13 archivos de 
 
 | Caso | Ensayo | Resultado esperado |
 |---|---|---|
-| C1 | Habilitar El colapso en pruebas. Reproducir la selección con requisitos cumplidos en el motor, incluido un sorteo reservado para la noche. Comparar `wins`, `firstWin`, `learned_*`, cuadros y cobros al terminar. | Ambos quedan fuera del sorteo natural. Mantener fichas, pruebas manuales y registros existentes. |
+| C1 | Habilitar El colapso en pruebas. Reproducir la selección con requisitos cumplidos en el motor, incluido un sorteo reservado para la noche. Comparar `wins`, `firstWin`, `learned_*`, cuadros y cobros al terminar. | El sorteo natural acredita historia y un crédito de nivel I por victoria. Los ensayos manuales de El colapso conservan su aislamiento. |
 | C2 | Comparar mundo nuevo y migrado. Probar dos camas, distancias 127/128/129 y 144/145, viaje en dos tramos de 500, inactividad, teletransporte, sueño y reconexión. | La actividad útil persiste. La inactividad y los saltos de tiempo no cuentan como exploración. Solo hay un episodio activo. |
 | C3 | En un regional de 180 s con participación al 50 %, comparar 89 y 90 s, presente al cierre. Repetir con muerte, salida, reingreso, cambio de dimensión y cancelación durante el aviso. | Con 90 s válidos y vivo al cierre se gana sin exigir bajas. Con 89 s, muerte o cancelación no hay victoria. Distinguir cuadro por encuentro de premio por ganar. |
 | C4 | Ejecutar dos veces la [prueba de reinicio](pruebas/2.2.0-fase-2.md) con el mismo nombre de mundo nuevo. Repetir una interrupción en un legendario en una copia separada. | Misma próxima oportunidad y episodio restaurado. En el servidor de prueba buscar `PHASE_TWO RELOADED` y `winners=1 deaths=1 OK`. Sin pagos duplicados ni bloqueo de sueño al terminar. |
@@ -159,6 +159,6 @@ Abrir una fila por fallo o decisión. Separar errores reproducibles de ajustes d
 | Cueva 59 | Corregido | Se aceptaba el efecto sin explosión y se rechazaba un Fantasma visible bajo un arco fino. | Contrastar dos observadores a ambos lados del límite del evento. |
 | Flashbang | Corregido | El libro ofrecía un secreto imposible con el radio o la duración en cero. El apagón de un jugador afectaba la renovación del destello de otros fuera del encuentro. | Mantener pruebas de configuración y contrastar el límite de zona en red. |
 | Créditos de Horizonte | Regla por decidir | Diseño y prueba automática difieren sobre victorias repetidas. | Comparar saldo tras dos victorias y dos piezas. |
-| Árbol de avances | Cambio previo al 52 | La fila 7 ya contiene los secretos. | Probar posiciones únicas y filtros al ampliar el catálogo. |
+| Árbol de avances | Corregido | La fila de secretos se desplazó debajo de la octava victoria. | EconomyLab comprueba que las 15 posiciones sean únicas. |
 
 Por cada arreglo, registrar commit, mundo, perfil, pasos, resultado esperado y observado, evidencia, archivos tocados y repetición posterior. Reproducir primero, añadir una prueba que detecte el fallo cuando sea posible, corregir la causa y repetir el caso válido, su control negativo y el build. Un ajuste jugable queda pendiente de revisión del autor hasta probarlo en supervivencia.

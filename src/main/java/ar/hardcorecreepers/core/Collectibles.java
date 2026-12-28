@@ -25,6 +25,10 @@ public final class Collectibles {
         ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.parse("hc5core:ultimo_siseo"));
     public static final DeferredItem<Item> DISC = ITEMS.register("ultimo_siseo", () -> new Item(
         new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(SONG)));
+    public static final ResourceKey<net.minecraft.world.item.JukeboxSong> THUNDER_SONG =
+        ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.parse("hc5core:despues_del_trueno"));
+    public static final DeferredItem<Item> THUNDER_DISC = ITEMS.register("despues_del_trueno", () -> new Item(
+        new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).jukeboxPlayable(THUNDER_SONG)));
     private static final DeferredItem<Item> ART = ITEMS.register("family", () -> new Item(
         new Item.Properties().stacksTo(1).rarity(Rarity.RARE)) {
         @Override
@@ -76,6 +80,7 @@ public final class Collectibles {
 
     static void register(IEventBus bus) {
         SOUNDS.register("music.ultimo_siseo", SoundEvent::createVariableRangeEvent);
+        SOUNDS.register("music.despues_del_trueno", SoundEvent::createVariableRangeEvent);
         SOUNDS.register(bus);
         ITEMS.register(bus);
     }

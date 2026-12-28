@@ -19,11 +19,27 @@ import static ar.hardcorecreepers.core.BlastPreferences.EVENTS;
 @EventBusSubscriber(modid="hc5core",value=Dist.CLIENT)
 public final class HorizonEffects {
     private static final Map<Vec3,Long> wells=new HashMap<>();
+    // A travelling Singularity can ignite right inside an active blue well.
+    // Only that well inherits the fuse colour, through contraction and release.
+    private static final Map<Vec3,Long> violetUntil=new HashMap<>();
+    static void matchWell(Vec3 core,boolean electric) {
+        long end=Minecraft.getInstance().level.getGameTime()+50;
+        for (Vec3 center:wells.keySet()) {
+            if (core.distanceToSqr(center)>HorizonTimeline.RADIUS*HorizonTimeline.RADIUS) continue;
+            if (electric) violetUntil.remove(center);
+            else violetUntil.put(center,end);
+        }
+    }
+    static boolean blueWell(Vec3 center) {
+        return ar.hardcorecreepers.core.CollapseAtmosphere.active() && !violetUntil.containsKey(center);
+    }
     private static boolean doubleWave,release;
     private static long nextWellSound;
     private static final Map<Integer,Long> shields = new HashMap<>();
     private static final DustParticleOptions LIGHT = new DustParticleOptions(new Vector3f(.84f,.63f,1f),1.1f);
     private static final DustParticleOptions DARK = new DustParticleOptions(new Vector3f(.38f,.14f,.68f),1.4f);
+    private static final DustParticleOptions CYAN=new DustParticleOptions(new Vector3f(.21f,.91f,1),1.4f);
+    private static final DustParticleOptions BLUE=new DustParticleOptions(new Vector3f(.12f,.66f,1),1.55f);
     private static int age=99;
     private static Vec3 origin;
 
@@ -50,21 +66,22 @@ public final class HorizonEffects {
         p.setDeltaMovement(p.getDeltaMovement().with(net.minecraft.core.Direction.Axis.Y,lift.velocity(++liftAge,p.getY())));
     }
 
-    static void clear() {
+    public static void clear() {
         lift=null;
         lifted=null;
         wells.clear();
+        violetUntil.clear();
         nextWellSound=0;
         shields.clear();
         age=160;
     }
 
-    static void pulse(ClientLevel level,boolean twin,boolean outward) {
+    public static void pulse(ClientLevel level,boolean twin,boolean outward) {
         var p=Minecraft.getInstance().player;
         origin=p.position();
         doubleWave=twin;
         release=outward;
-        age=level.canSeeSky(BlockPos.containing(p.getEyePosition())) ? 0 : 160;
+        age=ar.hardcorecreepers.core.CollapseAtmosphere.active() || level.canSeeSky(BlockPos.containing(p.getEyePosition())) ? 0 : 160;
     }
 
     static void dawn() {
@@ -85,13 +102,16 @@ public final class HorizonEffects {
             shields.put(value,level.getGameTime()+7);
             return;
         }
+        boolean blue=ar.hardcorecreepers.core.CollapseAtmosphere.active();
+        var light=blue?CYAN:LIGHT;
+        var dark=blue?BLUE:DARK;
         if (kind==Wind.WELL_BLINK) {
             for (int i=0;i<68;i++) {
                 if (!EVENTS.horizon.emit(level.random)) continue;
                 double angle=level.random.nextDouble()*Math.TAU;
                 double r=.22+level.random.nextDouble()*.75;
                 double speed=value==0 ? -.14 : .16;
-                level.addParticle(i%3==0?DARK:LIGHT,pos.x+r*Math.cos(angle),pos.y+level.random.nextDouble()*1.8,
+                level.addParticle(i%3==0?dark:light,pos.x+r*Math.cos(angle),pos.y+level.random.nextDouble()*1.8,
                     pos.z+r*Math.sin(angle),speed*Math.cos(angle),.06,speed*Math.sin(angle));
             }
             return;
@@ -106,7 +126,7 @@ public final class HorizonEffects {
                 double u=(i+level.random.nextDouble())/steps;
                 double arc=4*u*(1-u);
                 var point=start.lerp(pos,u).add(0,arc*2.4+.13*Math.sin(u*21),0);
-                level.addParticle(Math.floorMod(i-level.getGameTime()/2,9)<3 ? LIGHT : DARK,point.x,point.y,point.z,0,.01,0);
+                level.addParticle(Math.floorMod(i-level.getGameTime()/2,9)<3 ? light : dark,point.x,point.y,point.z,0,.01,0);
             }
             return;
         }
@@ -119,6 +139,7 @@ public final class HorizonEffects {
 
     static void tick(ClientLevel level) {
         shields.values().removeIf(end -> end<=level.getGameTime());
+        violetUntil.values().removeIf(end -> end<=level.getGameTime());
         wells.values().removeIf(start -> level.getGameTime()-start>=HorizonTimeline.END);
         wells.forEach((center,start)->WellDust.emit(level,center,(int)(level.getGameTime()-start)));
         for (int id:shields.keySet()) {
@@ -136,15 +157,17 @@ public final class HorizonEffects {
         if (age>=(doubleWave ? 150 : 75) || origin==null) return;
         double r=(++age%75)*.435;
         if (r==0) return;
+        boolean blue=ar.hardcorecreepers.core.CollapseAtmosphere.active();
         for (int i=0;i<56;i++) {
-            if (!EVENTS.horizon.emit(level.random)) continue;
+            if (!(blue?EVENTS.collapse:EVENTS.horizon).emit(level.random)) continue;
             double a=(i+level.random.nextFloat())*Math.TAU/56;
             if (Math.sin(7*a+age*.14)<-.6) continue;
             double reach=r+.38*Math.sin(5*a)+level.random.nextGaussian()*.32;
             double x=origin.x+reach*Math.cos(a),z=origin.z+reach*Math.sin(a);
             var ground=BlockPos.containing(x,origin.y+2,z);
             for (int n=0;n<6 && !level.getBlockState(ground).blocksMotion();n++) ground=ground.below();
-            level.addParticle(release || i%3==0 ? LIGHT : DARK,x,ground.getY()+1.16,z,0,.06,0);
+            var color=blue ? (i%3==0 ? CYAN : BLUE) : (release || i%3==0 ? LIGHT : DARK);
+            level.addParticle(color,x,ground.getY()+1.16,z,0,.06,0);
         }
     }
 }

@@ -70,7 +70,7 @@ final class EventBook {
         var result = new CompoundTag();
         var ready = profiles.events.available(day, profiles);
         var wins = history.getCompound("wins");
-        ready.removeIf(e -> !e.playable() || !EventCalendar.qualified(e, wins));
+        ready.removeIf(e -> !EventCalendar.qualified(e, wins));
         var inv = player.getInventory();
         var items = new ArrayList<ItemStack>();
         for (int i = 0; i < inv.getContainerSize(); i++) items.add(inv.getItem(i));
@@ -105,7 +105,7 @@ final class EventBook {
             var options = profiles.events.forEvent(e);
             // A recorded victory can predate the power. Share its payout with EventGoal
             // without teaching an enchantment or granting a relic from an old record.
-            if (e.playable() && wins.getInt(id) > 0) {
+            if (wins.getInt(id) > 0) {
                 var reward = options.reward();
                 page.putBoolean("claimed", history.getBoolean("claimed_" + id));
                 page.putInt("bonusXp", reward.xp());
@@ -116,7 +116,7 @@ final class EventBook {
             if (history.getInt("learned_" + id) <= 0) continue;
             page.putBoolean("learned", true);
             if (e == WorldEvent.HORIZON) page.putBoolean("magnetOff", history.getBoolean("magnetOff"));
-            if (e.legendary()) {
+            if (e.global()) {
                 page.putInt("edition",history.getInt(StormCore.edition(e)));
                 page.putString("coreSite",history.getString(StormCore.site(e)));
                 page.putBoolean("coreRoom",inv.getFreeSlot()>=0);
@@ -178,7 +178,7 @@ final class EventBook {
     static boolean claimVictory(ServerPlayer p, VariantProfiles profiles, WorldEvent e) {
         var world = WorldEvents.get(p.server);
         var history = world.natural.player(p.getUUID());
-        if (!e.playable() || history.getBoolean("claimed_" + e.id()) || history.getCompound("wins").getInt(e.id()) <= 0) return false;
+        if (history.getBoolean("claimed_" + e.id()) || history.getCompound("wins").getInt(e.id()) <= 0) return false;
         var reward = profiles.events.forEvent(e).reward();
         if (lapisSpace(p) < reward.lapis()) return false;
         history.putBoolean("claimed_" + e.id(), true);
@@ -211,7 +211,7 @@ final class EventBook {
         } else if (history.getInt("learned_" + e.id()) <= 0) return false;
         else if (slot == -4 && e == WorldEvent.HORIZON) {
             history.putBoolean("magnetOff", rank == 0);
-        } else if (slot == -3 && e.legendary()) {
+        } else if (slot == -3 && e.global()) {
             if (!StormCore.claim(p,history,revision,e)) return false;
         } else {
             var quote = quotes.get(p);

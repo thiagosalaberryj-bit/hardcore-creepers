@@ -4,13 +4,11 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -38,17 +36,19 @@ public final class StormCore extends Block implements EntityBlock {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"hc5core");
     static final java.util.function.Supplier<StormCore> CORE=BLOCKS.register("storm_core",()->new StormCore(WorldEvent.STORM));
     static final java.util.function.Supplier<StormCore> HORIZON=BLOCKS.register("contained_singularity",()->new StormCore(WorldEvent.HORIZON));
+    static final java.util.function.Supplier<StormCore> COLLAPSE=BLOCKS.register("collapse_core",()->new StormCore(WorldEvent.COLLAPSE));
     private final WorldEvent event;
 
-    static String edition(WorldEvent e) { return e == WorldEvent.HORIZON ? "horizonEdition" : "coreEdition"; }
-    static String site(WorldEvent e) { return e == WorldEvent.HORIZON ? "horizonSite" : "coreSite"; }
-    private static final java.util.function.Supplier<BlockEntityType<Pedestal>> TYPE=ENTITIES.register("storm_core",
-        ()->BlockEntityType.Builder.of(Pedestal::new,CORE.get(),HORIZON.get()).build(null));
+    static String edition(WorldEvent e) { return e == WorldEvent.COLLAPSE ? "collapseEdition" : e == WorldEvent.HORIZON ? "horizonEdition" : "coreEdition"; }
+    static String site(WorldEvent e) { return e == WorldEvent.COLLAPSE ? "collapseSite" : e == WorldEvent.HORIZON ? "horizonSite" : "coreSite"; }
+    static final java.util.function.Supplier<BlockEntityType<Pedestal>> TYPE=ENTITIES.register("storm_core",
+        ()->BlockEntityType.Builder.of(Pedestal::new,CORE.get(),HORIZON.get(),COLLAPSE.get()).build(null));
 
     static void register(IEventBus bus){
         RisingBlock.register(BLOCKS,bus);
         ITEMS.register("storm_core",()->new BlockItem(CORE.get(),new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
         ITEMS.register("contained_singularity",()->new BlockItem(HORIZON.get(),new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+        ITEMS.register("collapse_core",()->new BlockItem(COLLAPSE.get(),new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
@@ -73,7 +73,7 @@ public final class StormCore extends Block implements EntityBlock {
     }
 
     private static ItemStack item(CompoundTag tag,WorldEvent event){
-        var stack=new ItemStack(event == WorldEvent.HORIZON ? HORIZON.get() : CORE.get());
+        var stack=new ItemStack(event == WorldEvent.COLLAPSE ? COLLAPSE.get() : event == WorldEvent.HORIZON ? HORIZON.get() : CORE.get());
         stack.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));
         return stack;
     }
@@ -97,7 +97,9 @@ public final class StormCore extends Block implements EntityBlock {
     @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack){
         if(level instanceof ServerLevel world && world.getBlockEntity(pos) instanceof Pedestal be){
             be.info=data(stack);
+            be.facing=placer==null ? 180 : (int)placer.getDirection().getOpposite().toYRot();
             be.setChanged();
+            world.sendBlockUpdated(pos,state,state,Block.UPDATE_CLIENTS);
             if(!be.info.hasUUID("author"))return;
             var w=WorldEvents.get(world.getServer());
             var h=w.natural.player(be.info.getUUID("author"));
@@ -124,27 +126,8 @@ public final class StormCore extends Block implements EntityBlock {
 
     @Override protected InteractionResult useWithoutItem(BlockState s,Level world,BlockPos pos,Player p,BlockHitResult hit){
         if(!world.isClientSide && world.getBlockEntity(pos) instanceof Pedestal b)
-            p.displayClientMessage(Component.translatable("hc5core.events.coreInfo",b.info.getString("name"),b.info.getInt("day")),true);
+            p.displayClientMessage(Component.translatable("hc5core.events.coreInfo",getName(),b.info.getString("name"),b.info.getInt("day")),true);
         return InteractionResult.sidedSuccess(world.isClientSide);
-    }
-
-    @Override public void animateTick(BlockState state,Level l,BlockPos p,RandomSource r){
-        if (event == WorldEvent.HORIZON) {
-            double t = (l.getGameTime() % 60) / 60.0;
-            for (int i=0; i<5; i++) {
-                double angle = (t-i*.015)*Math.TAU, d = .46*(1-t)+i*.014;
-                l.addParticle(i==0 ? ParticleTypes.END_ROD : ParticleTypes.WITCH,
-                    p.getX()+.5+d*Math.cos(angle),p.getY()+.56+.4*d*Math.cos(angle),
-                    p.getZ()+.5+d*Math.sin(angle),0,0,0);
-            }
-            return;
-        }
-        if(!r.nextBoolean())return;
-        for(int i=0;i<4;i++) {
-            double a=i*Math.PI/2+r.nextDouble()*.5;
-            l.addParticle(ParticleTypes.ELECTRIC_SPARK,p.getX()+.5+.12*Math.cos(a),
-                p.getY()+.22,p.getZ()+.5+.12*Math.sin(a),.025*Math.cos(a),.045,.025*Math.sin(a));
-        }
     }
 
     @Override protected VoxelShape getShape(BlockState state,BlockGetter world,BlockPos pos,CollisionContext ctx){
@@ -155,14 +138,32 @@ public final class StormCore extends Block implements EntityBlock {
 
     static final class Pedestal extends BlockEntity {
         CompoundTag info=new CompoundTag();
+        int facing=180;
+
+        @Override public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+            // Only the inscription and its orientation are visible to other players.
+            var label=new CompoundTag();
+            label.putString("name",info.getString("name"));
+            label.putInt("day",info.getInt("day"));
+            var tag=new CompoundTag();
+            tag.put("victory",label);
+            tag.putInt("facing",facing);
+            return tag;
+        }
+
+        @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
+            return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+        }
         Pedestal(BlockPos p,BlockState s){super(TYPE.get(),p,s);}
         @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider provider){
             super.loadAdditional(tag,provider);
             info=tag.getCompound("victory");
+            facing=tag.contains("facing") ? tag.getInt("facing") : 180;
         }
         @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider provider){
             super.saveAdditional(tag,provider);
             tag.put("victory",info.copy());
+            tag.putInt("facing",facing);
         }
     }
 }

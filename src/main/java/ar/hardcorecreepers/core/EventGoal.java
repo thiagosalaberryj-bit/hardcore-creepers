@@ -17,11 +17,14 @@ public enum EventGoal {
     DEPTHS_WIN(48, DEPTHS, "depths"),
     STORM_WIN(49, STORM, "storm"),
     HORIZON_WIN(50, HORIZON, "horizon"),
+    COLLAPSE_WIN(52, COLLAPSE, "collapse"),
     AIR_SHOT(53, SAND, "air_shot"),
     RETURN(54, DEPTHS, "return"),
     CHAIN(55, STORM, "three_targets"),
+    MAKE_WAY(56, COLLAPSE, "make_way"),
     VORTEX(58, SAND, "vortex"),
-    LIGHT(59, DEPTHS, "borrowed_light");
+    LIGHT(59, DEPTHS, "borrowed_light"),
+    OFFBEAT(60, COLLAPSE, "offbeat");
 
     public final int id;
     final WorldEvent event;
@@ -43,8 +46,8 @@ public enum EventGoal {
         return null;
     }
 
-    boolean victory() { return id <= 50; }
-    public boolean secret() { return this == VORTEX || this == LIGHT; }
+    boolean victory() { return id <= 50 || this == COLLAPSE_WIN; }
+    public boolean secret() { return this == VORTEX || this == LIGHT || this == OFFBEAT; }
     int bit() { return 1 << (id - 44); }
 
     // Locked secrets still have a slot, even though their entry is absent from the snapshot.
@@ -102,7 +105,7 @@ public enum EventGoal {
         var history = WorldEvents.get(p.server).natural.player(p.getUUID());
         var enabled = available(profiles);
         boolean opened = profiles.events.enabled.get() && BestiaryGoals.ledger(p).contains("1")
-            && enabled.stream().anyMatch(WorldEvent::playable);
+            && !enabled.isEmpty();
         if (opened) grant(p, "root");
         for (var goal : values()) {
             if (!enabled.contains(goal.event) || goal.day(history) == 0) continue;
@@ -124,13 +127,18 @@ public enum EventGoal {
             tag.putInt("levels", bonus.xp());
             tag.putInt("lapis", bonus.lapis());
         } else {
-            tag.putInt("levels", this == CHAIN || this == VORTEX || this == LIGHT ? 6 : 4);
+            tag.putInt("levels", switch (this) {
+                case MAKE_WAY -> 9;
+                case OFFBEAT -> 10;
+                case CHAIN, VORTEX, LIGHT -> 6;
+                default -> 4;
+            });
             tag.putBoolean("items", profiles.goals.items.get());
         }
         return tag;
     }
 
-    static void append(CompoundTag history, VariantProfiles profiles, CompoundTag result) {
+    static int bookMask(CompoundTag history, VariantProfiles profiles) {
         var enabled = available(profiles);
         int mask = 0;
         for (var goal : values()) {
@@ -139,6 +147,15 @@ public enum EventGoal {
             if (!profiles.events.enabled.get() && day == 0) continue;
             if (goal == LIGHT && day == 0 && !profiles.combat(CreeperBlast.Variant.FLASHBANG).flashEnabled()) continue;
             mask |= goal.bit();
+        }
+        return mask;
+    }
+
+    static void append(CompoundTag history, VariantProfiles profiles, CompoundTag result) {
+        int mask = bookMask(history, profiles);
+        for (var goal : values()) {
+            if ((mask & goal.bit()) == 0) continue;
+            int day = goal.day(history);
             if (goal.secret() && day == 0) continue;
             var entry = goal.entry(history, profiles);
             result.put(Integer.toString(goal.id), entry);

@@ -14,7 +14,7 @@ final class HorizonLab {
     private static BlockPos recovery;
     private static final int FORCED_X = 96;
     private static BlockPos border;
-    private static boolean moved,restored;
+    private static boolean moved,restored,small;
     private static int phases, spawns;
     private static double attack, reach, initialY, highestY;
 
@@ -80,6 +80,16 @@ final class HorizonLab {
             if (!ticking || !paused || !rocks.isEmpty() || !level.getBlockState(border).is(Blocks.ANDESITE))
                 throw new AssertionError("Terrain left reserved at simulation border");
         }
+        if (clock.horizonPhase()==2 && !small) {
+            var islands=s.overworld().getEntitiesOfClass(PulseIsland.class,p.getBoundingBox().inflate(38));
+            if (!islands.isEmpty()) {
+                if (islands.stream().anyMatch(i->i.height>9 || i.hold>160 ||
+                    i.originals().keySet().stream().anyMatch(cell->!RisingBlock.reserved(s.overworld(),cell))))
+                    throw new AssertionError("Invalid small island");
+                small=true;
+                System.out.println("HORIZON small islands="+islands.size());
+            }
+        }
         if (clock.horizonPhase()==2) highestY=Math.max(highestY,p.getY());
         if (clock.horizonPhase() > 0) {
             phases |= 1 << clock.horizonPhase();
@@ -109,7 +119,8 @@ final class HorizonLab {
             var goals = BestiaryGoals.snapshot(p);
             var advancement = s.getAdvancements().get(net.minecraft.resources.ResourceLocation.parse("hc5core:events/horizon"));
             if (!goals.getCompound("50").contains("day") || goals.getCompound("50").getBoolean("paid")
-                || goals.contains("58") || goals.contains("59") || Integer.bitCount(goals.getInt("eventMask")) != 12
+                || goals.contains("58") || goals.contains("59") || goals.contains("60")
+                || Integer.bitCount(goals.getInt("eventMask")) != EventGoal.values().length
                 || advancement == null || !p.getAdvancements().getOrStartProgress(advancement).isDone())
                 throw new AssertionError("Missing event goals or secret disclosure");
             Bestiary.BOOK.get().use(p.serverLevel(),p,net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -154,6 +165,28 @@ final class HorizonLab {
             Singularity.tick(probe,p.serverLevel(),0,100);
             boolean inside=probe.getSwellDir()>0;
             System.out.println("HORIZON CHECK proximity 8.1="+outside+" 8="+inside+" event="+clock.current());
+            if (!small) throw new AssertionError("Missing Horizon islands");
+            if (!p.hasEffect(GForce.EFFECT)) throw new AssertionError("No G-force");
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            p.jumpFromGround();
+            if (p.getDeltaMovement().y>0) throw new AssertionError("Jump during G-force");
+            var wall=p.blockPosition().offset(2,1,0);
+            var original=p.serverLevel().getBlockState(wall);
+            p.serverLevel().setBlockAndUpdate(wall,Blocks.STONE.defaultBlockState());
+            probe.moveTo(p.getX()+4,p.getY()+.5,p.getZ(),90,0);
+            probe.ignite();
+            if (probe.hasLineOfSight(p)) throw new AssertionError("Invalid cover fixture");
+            Singularity.tick(probe,p.serverLevel(),40,100);
+            if (p.getDeltaMovement().x<=0) throw new AssertionError("No force through cover");
+            p.serverLevel().setBlockAndUpdate(wall,original);
+            probe.moveTo(p.getX(),p.getY()+4,p.getZ(),90,0);
+            Singularity.tick(probe,p.serverLevel(),41,100);
+            if (p.getDeltaMovement().y<=0) throw new AssertionError("No vertical attraction");
+            p.removeEffect(GForce.EFFECT);
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            p.jumpFromGround();
+            if (p.getDeltaMovement().y<=0) throw new AssertionError("Jump not restored");
+            System.out.println("HORIZON G-force, wall and vertical attraction OK");
             probe.discard();
             if (outside || !inside) throw new AssertionError("Singularidad proximity threshold");
             boolean collected = p.getInventory().countItem(net.minecraft.world.item.Items.EMERALD) == 1;

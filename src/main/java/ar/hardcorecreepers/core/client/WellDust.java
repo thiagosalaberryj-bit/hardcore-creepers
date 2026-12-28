@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.world.phys.Vec3;
 
 import static ar.hardcorecreepers.core.BlastPreferences.EVENTS;
+import static ar.hardcorecreepers.core.CollapseAtmosphere.active;
 
 /** Free particles in world space. Only the grains and glints of the original blast are used. */
 final class WellDust extends TextureSheetParticle {
@@ -25,12 +26,13 @@ final class WellDust extends TextureSheetParticle {
         var quality=mc.options.particles().get();
         int budget=switch (quality) { case MINIMAL -> 5; case DECREASED -> 10; default -> 17; };
         boolean outward=age>=RELEASE;
-        double scale=Math.min(1,.26+age/115.);
+        double radius=wellRadius(active(),age);
+        double scale=(.55+.45*Math.min(1,age/18.))*radius/6.;
         int beat=age%100;
         if (age>=WARNING && beat<16) scale+=.14*Math.sin(Math.PI*beat/16);
         double spin=EVENTS.stillSky.get()?0:age*.047+Math.max(0,age-WARNING)*.036;
         var rng=level.random;
-        int count=Math.round(budget*EVENTS.horizon.particles());
+        int count=Math.round(budget*(active()?EVENTS.collapse:EVENTS.horizon).particles());
         if (!outward && count>0) {
             double tilt=.32+.24*Math.sin(spin*.25)+center.z*.29;
             int points=count+count/2;
@@ -44,7 +46,7 @@ final class WellDust extends TextureSheetParticle {
             boolean glint=!dark && rng.nextInt(17)==0;
             int arm=(age+i)%2;
             double angle=center.x+spin+arm*3.38+rng.nextGaussian()*.055;
-            double reach=scale*(arm==0?4.6:4.1)*(.94+.14*rng.nextDouble());
+            double reach=radius*(arm==0?1:.89)*(.94+.10*rng.nextDouble());
             double rise=.11+rng.nextDouble()*.18;
             if (i%7==2) {
                 reach*=.48;
@@ -80,7 +82,7 @@ final class WellDust extends TextureSheetParticle {
             this.span=1.12+random.nextDouble()*.69;
             hasPhysics=false;
             lifetime=9;
-            setSprite(grains.get(EventHorizon.GRAIN,EventHorizon.GRAIN));
+            setSprite(grains.get(EventHorizon.GRAIN,EventHorizon.LAST));
             quadSize=(float)((.049+.034*random.nextFloat())*Math.sqrt(scale));
             positionInLens();
             xo=x; yo=y; zo=z;
@@ -95,7 +97,8 @@ final class WellDust extends TextureSheetParticle {
             double cos=Math.cos(axis),sin=Math.sin(axis);
             setPos(center.x+scale*(cos*x-sin*z),center.y+scale*h,center.z+scale*(sin*x+cos*z));
             float l=(float)Math.clamp(1.8-span+.16*Math.sin(3*a),0,1);
-            setColor(.51f+.49f*l,.27f+.73f*l,1);
+            if(HorizonEffects.blueWell(center)) setColor(.13f+.65f*l,.64f+.36f*l,1);
+            else setColor(.51f+.49f*l,.27f+.73f*l,1);
             setAlpha(Math.min(1,(lifetime-age)*.38f));
         }
 
@@ -121,7 +124,7 @@ final class WellDust extends TextureSheetParticle {
         offset=random.nextDouble();
         lifetime=outward?13:dark?16:24;
         hasPhysics=false;
-        setSprite(grains.get(glint ? EventHorizon.STAR : EventHorizon.GRAIN,EventHorizon.GRAIN));
+        setSprite(grains.get(glint ? EventHorizon.STAR : EventHorizon.GRAIN,EventHorizon.LAST));
         quadSize=dark ? .105f+random.nextFloat()*.075f : glint ? .16f : .042f+.052f*random.nextFloat();
         orbit();
         xo=x; yo=y; zo=z;
@@ -137,8 +140,10 @@ final class WellDust extends TextureSheetParticle {
         setPos(center.x+r*Math.cos(a),center.y+h,center.z+r*Math.sin(a));
         if (dark) {
             float edge=(float)(r*r);
-            setColor(.08f+.68f*edge,.025f+.29f*edge,.19f+1.35f*edge);
+            if(HorizonEffects.blueWell(center)) setColor(.01f+.3f*edge,.08f+1.08f*edge,.23f+1.35f*edge);
+            else setColor(.08f+.68f*edge,.025f+.29f*edge,.19f+1.35f*edge);
         }
+        else if(HorizonEffects.blueWell(center)) setColor((float)(.12+.56*u),(float)(.61+.39*u),1);
         else setColor((float)(.46+.54*u),(float)(.18+.74*u*u),1);
         setAlpha((float)Math.min(1,Math.min(t*6,(1-t)*8)));
     }

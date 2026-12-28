@@ -10,7 +10,7 @@ const palette = {
   u: '34235e', p: '7244bb', v: 'b684fc', j: 'ed9cff', x: 'eadcff',
   V: 'c76bfb', J: 'ed85ff', Z: '9c40d0', P: '48187d', z: '351354', D: '080617',
   E: 'ff233b', R: '90243e', T: 'ffdf95', H: 'fc7432', Y: 'ffa62b',
-  B: '333560', Q: '8cf6fb', C: '2475d0'
+  N: '252442', B: '333560', Q: '8cf6fb', C: '2475d0'
 }
 function uint(value) {
   const out = Buffer.alloc(4)
@@ -268,7 +268,49 @@ sprite(59, `
 ...kgggoooook...
 ....kkkkkkkk....`)
 
-// Phenomena tab (outside the range reserved for achievements)
+// Collapse · a bright horizon pierced by lightning
+sprite(52, `
+..........kk....
+.........kyk....
+......kkkhgkk...
+....kktiygctik..
+...kctkkgkkktck.
+..kctkkhykk.kik.
+..ktkkhyyyk.kik.
+..kikkyygkkktikk
+..kikkkgkktiwctk
+.kcitttwikCDkck.
+ktiwttcikDDkck..
+kttCkkhikkctk...
+.kkkkyytttkk....
+....kgkkkk......
+...kkk..........
+................`)
+
+// Make way · boot and radiating shock
+sprite(56, `
+.....kkkkkk.....
+.....kitcck.....
+.....ktcCCk.....
+.....ktcbCkkk...
+.....ktdCCcitk..
+.....kCCbCCCCk..
+..y..kbbbbbbbk..
+k..g..kkkkkkk..k
+sk..y..h.w..g.ks
+alk..gywwwyg.kla
+kskkyhwwwwwhykak
+..ghyygggggyyhg.
+.gokkskk.kkkskog
+..kslk..k..klsk.
+...kk..klk..kk..
+........k.......`)
+
+// Offbeat · same pressing as Punto de fuga, with an electric sky label.
+const record = {x:'k', N:'N', m:'a', L:'t', G:'c', E:'C'}
+sprite(60, require('./vinilo.cjs').map(row => row.replace(/[^.]/g,key=>record[key])).join('\n'))
+
+// Minecraft advancement tab only. The category list in the book is text only.
 sprite(100, `
 ................
 ......kkkk......

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.monster.Monster;
 import ar.hardcorecreepers.core.Singularity;
 import ar.hardcorecreepers.core.GlobalCombat;
 import ar.hardcorecreepers.core.EternalStorm;
+import ar.hardcorecreepers.core.CollapseLightning;
 import ar.hardcorecreepers.core.StormBlink;
 import ar.hardcorecreepers.core.StormFuse;
 import ar.hardcorecreepers.core.StormFuseSync;
@@ -429,12 +430,15 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         }
         Creeper c = (Creeper) source;
         boolean collapse = GlobalCombat.collapse(c);
-        boolean charged = collapse && Singularity.charged(c);
-        var calculator = charged ? GlobalCombat.chargedBlast(c, power) : null;
-        if (collapse) power = GlobalCombat.power(power, charged);
+        var variant = CreeperBlast.Variant.of(c.getTags());
+        boolean singularity = variant == CreeperBlast.Variant.SINGULARIDAD;
+        boolean charged = collapse && singularity && Singularity.charged(c);
+        var calculator = collapse ? GlobalCombat.collapseBlast(c, power) : null;
+        if (collapse) power = GlobalCombat.power(power, singularity, charged);
         boolean eternal = EternalStorm.active(c);
         if (eternal) power *= 1.10f;
-        CreeperBlast blast = CreeperBlast.fromTags(source.getTags(), power);
+        CreeperBlast blast = new CreeperBlast(variant, power, charged ? CreeperBlast.ELECTRIC_BURST
+            : collapse && singularity ? CreeperBlast.BLUE_BURST : CreeperBlast.NORMAL_BURST);
         boolean lab = source.getTags().contains("hc4_blast");
         java.util.List<ServerPlayer> struck = java.util.List.of();
         if (!lab && blast.variant() == CreeperBlast.Variant.TEMPESTAD) {
@@ -450,6 +454,8 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
             power, false, interaction, blast, blast, sound);
         for (var player : struck) if (player.isAlive()) Bestiary.stormHit(player, (Creeper) source, false);
         if (eternal && hc52$chargeCount(c)>=5) EternalStorm.residual(server,c.position(),power);
+        if (collapse && blast.variant()==CreeperBlast.Variant.TEMPESTAD)
+            CollapseLightning.afterBlast(server,c.position(),power);
         return explosion;
     }
 
@@ -519,7 +525,7 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
 
     @Unique
     private boolean hc52$visualBolt(ServerLevel level, Vec3 pos, boolean showImpact) {
-        if (!EternalStorm.visualBolt(level,pos,!showImpact || EternalStorm.active((Creeper)(Object)this))) return false;
+        if (!EternalStorm.visualBolt(level,pos,!showImpact || EternalStorm.active((Creeper)(Object)this) || GlobalCombat.collapse((Creeper)(Object)this))) return false;
         if (showImpact) {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK,pos.x,pos.y+1.5,pos.z,24,.4,1.3,.4,.04);
             level.sendParticles(ParticleTypes.FLASH,pos.x,pos.y+1.5,pos.z,1,0,0,0,0);
@@ -529,8 +535,9 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
 
     @Unique
     private void hc51$sound(ServerLevel level, Vec3 pos, Creeper c, boolean eternal) {
-        if (eternal) {
+        if (eternal || GlobalCombat.collapse(c)) {
             float gain=c.tickCount-hc52$lastThunder<6?.46f:1.35f;
+            if (!eternal) gain*=.48f;
             hc52$lastThunder = c.tickCount;
             level.playSound(null, pos.x, pos.y, pos.z, EternalStorm.TEMPEST, SoundSource.HOSTILE, gain, 1.18f);
             return;

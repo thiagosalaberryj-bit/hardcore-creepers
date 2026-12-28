@@ -41,6 +41,7 @@ final class WorldEvents extends SavedData {
     final CompoundTag data;
     final HorizonField horizon = new HorizonField();
     final EternalStorm storm = new EternalStorm();
+    final CollapseLightning lightning = new CollapseLightning();
     private final EventReinforcements reinforcements = new EventReinforcements();
     private final Map<ServerPlayer, Vec3> pulls = new HashMap<>();
 
@@ -51,7 +52,7 @@ final class WorldEvents extends SavedData {
     private void applyPulls() {
         pulls.forEach((player, velocity) -> {
             if (player.isAlive() && player.level().dimension() == Level.OVERWORLD && !player.isRemoved()) {
-                player.push(velocity.x, 0, velocity.z);
+                player.push(velocity.x, velocity.y, velocity.z);
                 player.hurtMarked = true;
             }
         });
@@ -79,7 +80,7 @@ final class WorldEvents extends SavedData {
         var event = state.natural.current();
         if (event == null) return;
         var ep=state.data.getCompound("episode");
-        if (!event.playable() && !ep.getBoolean("manualEncounter")) {
+        if (event == WorldEvent.COLLAPSE && state.natural.records() && !state.natural.collapseLive()) {
             state.natural.cancel();
             state.setDirty();
             return;
@@ -187,6 +188,7 @@ final class WorldEvents extends SavedData {
         var state = get(server);
         state.sand.gusts(server.overworld(), state.natural);
         state.storm.tick(server.overworld(), state.natural);
+        state.lightning.tick(server.overworld(), state.natural);
         state.horizon.tick(server.overworld(), state.natural);
         if (server.getTickCount() % 20 != 0) return;
         if (state.lab != null) {
@@ -199,6 +201,7 @@ final class WorldEvents extends SavedData {
             state.samples.clear();
             if (state.natural.current() != null) {
                 send(server, state.natural.cancel(), false);
+                state.collapseSky(server);
                 state.stopLocal(server);
                 state.setDirty();
             }
@@ -226,17 +229,30 @@ final class WorldEvents extends SavedData {
             state.natural.followBiome(visitors);
         }
         send(server, state.natural.step(window(server, profiles), visitors), false);
+        state.collapseSky(server);
         state.horizonSky(server);
         state.localWeather(server);
         state.reinforcements.tick(server, state.natural, profiles, visitors);
         state.setDirty();
     }
 
+    private boolean showingCollapse;
+    private void collapseSky(MinecraftServer server) {
+        boolean active=natural.collapseLive();
+        if(!active && !showingCollapse) return;
+        showingCollapse=active;
+        var timing=active ? new Vec3(natural.elapsed(),natural.warning(),natural.remaining()) : Vec3.ZERO;
+        for(var p:server.overworld().players()) Wind.signal(p,Wind.COLLAPSE_SKY,active ? 1 : 0,timing);
+    }
+
     private boolean showingHorizon;
 
     private void horizonSky(MinecraftServer server) {
         int phase = natural.horizonPhase();
-        if (phase == 0 && !showingHorizon) return;
+        if (phase == 0 && !showingHorizon) {
+            if (natural.collapseLive() && natural.combat()!=null) horizon.collapse(server.overworld(),natural);
+            return;
+        }
         showingHorizon = phase != 0;
         int left = natural.horizonPhaseRemaining();
         int length = natural.horizonPhaseLength();
@@ -258,6 +274,7 @@ final class WorldEvents extends SavedData {
 
     void stopLocal(MinecraftServer server) {
         if (showingHorizon && natural.current() == null) horizonSky(server);
+        if (showingCollapse && natural.current() == null) collapseSky(server);
         sand.stop();
         audience.forEach((id, e) -> {
             var p = server.getPlayerList().getPlayer(id);
@@ -299,7 +316,9 @@ final class WorldEvents extends SavedData {
             var message = text(action, text(result.event().id()));
             p.sendSystemMessage(test ? text("test", message) : message);
             if (!test && action.equals("won")) EventGoal.sync(p, BestiaryGoals.settings());
-            if (!test && result.event().playable() && action.equals("start")) p.sendSystemMessage(text("painting"));
+            if (!test && get(server).natural.records() && action.equals("start")) p.sendSystemMessage(text("painting"));
+            if (!test && result.event()==WorldEvent.COLLAPSE && action.equals("warning"))
+                p.sendSystemMessage(text("collapseTip"));
             if (!test && result.event() == WorldEvent.HORIZON) {
                 if (action.equals("warning")) p.sendSystemMessage(text("horizonTip"));
                 if (action.equals("won")) {

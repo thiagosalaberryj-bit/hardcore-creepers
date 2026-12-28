@@ -41,6 +41,8 @@ public final class BookLab {
     private static boolean held;
     private static volatile boolean verified;
     private static boolean missing;
+    private static boolean readyForSecrets;
+    private static int pendingTicks;
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
@@ -75,6 +77,7 @@ public final class BookLab {
         boolean down = com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_J);
         if (down && !held) toggle(mc, server);
         held = down;
+        if (open==289 && !readyForSecrets && pendingTicks++<120) return;
         if (++open == 6) {
             press(screen, "hc5core.book.events");
             System.out.println("BOOKLAB open " + screen.children().size() + " widgets");
@@ -119,7 +122,7 @@ public final class BookLab {
                 long hidden = screen.children().stream()
                     .filter(child -> child instanceof Button b && b.getMessage().getString().startsWith("?????")).count();
                 System.out.println("BOOKLAB hidden=" + hidden + " language=" + mc.getLanguageManager().getSelected());
-                if (hidden != 5) missing = true;
+                if (hidden != 6) missing = true;
             }
             case 270 -> server.execute(() -> {
                 var p = server.getPlayerList().getPlayers().getFirst();
@@ -129,7 +132,25 @@ public final class BookLab {
                     && p.experienceLevel == 201 && p.getInventory().countItem(Items.LAPIS_LAZULI) == 1016;
                 System.out.println("BOOKLAB 50 shared payment " + (verified ? "PASS" : "FAIL"));
             });
-            case 280 -> finish(mc, verified && !missing);
+            case 280 -> server.execute(() -> {
+                var p = server.getPlayerList().getPlayers().getFirst();
+                var history = WorldEvents.get(server).natural.player(p.getUUID());
+                EventGoal.MAKE_WAY.record(history, 76);
+                EventGoal.OFFBEAT.record(history, 74);
+                var snapshot = Bestiary.snapshot(p);
+                mc.execute(() -> {
+                    BestiaryScreen.receive(snapshot);
+                    readyForSecrets = true;
+                });
+            });
+            case 290 -> press(screen, "hc5core.book.goal.60.name");
+            case 298 -> capture(mc, "goal60");
+            case 305, 325 -> press(screen, "hc5core.book.category.5");
+            case 310 -> press(screen, "hc5core.book.goal.52.name");
+            case 318 -> capture(mc, "goal52");
+            case 330 -> press(screen, "hc5core.book.goal.56.name");
+            case 338 -> capture(mc, "goal56");
+            case 345 -> finish(mc, verified && !missing);
         }
     }
 
@@ -167,7 +188,8 @@ public final class BookLab {
             missing = true;
             System.out.println("BOOKLAB untranslated " + key);
         }
-        for (var child : screen.children()) if (child instanceof Button b && b.getMessage().getString().startsWith(text)) {
+        for (var child : screen.children()) if (child instanceof Button b && b.getMessage().getString().startsWith(text)
+                && (!key.equals("hc5core.book.category.5") || b.getWidth()>40)) {
             b.onPress();
             return;
         }

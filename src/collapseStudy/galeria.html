@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Colapso · Estudio de cielo 5.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#060a13;color:#f2f6ff;font:15px system-ui,sans-serif}
+main{margin:auto;max-width:1920px;padding:0 clamp(12px,3vw,58px)}
+header,footer,nav{display:flex;gap:12px;align-items:center}
+header{justify-content:space-between;padding:16px 0}
+h1{margin:0;font-size:22px;letter-spacing:-.02em}
+small,time,output{color:#85d6ff;font:13px ui-monospace,monospace}
+small{letter-spacing:.13em;text-transform:uppercase}
+img{width:100%;height:calc(100dvh - 182px);min-height:240px;object-fit:contain;display:block;background:#020409}
+img:fullscreen{height:100%;cursor:zoom-out}
+button{border:1px solid #2a3b59;color:inherit;background:#111b30;border-radius:7px;padding:9px 14px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible{background:#193255;border-color:#74cfff}
+input{display:block;accent-color:#67c7ff;width:100%;cursor:pointer;margin:14px 0}
+footer{padding:0 0 16px;flex-wrap:wrap}
+nav{margin-left:auto}
+#label{font-size:18px;font-weight:600}
+@media(max-width:720px){small{display:none}img{height:55dvh}nav{margin:0}footer{gap:8px}}
+</style>
+<main>
+<header><h1>El Colapso</h1><small>5.1 &nbsp; / &nbsp; Cielo y tormenta &nbsp; · &nbsp; 1920 × 1080</small>
+<button id="expand">Pantalla completa</button></header>
+<img id="still" alt="" title="Doble clic para ampliar">
+<input type="range" id="index" min="0" step="1" aria-label="Elegir una captura">
+<footer>
+<output id="count"></output>
+<span id="label" aria-live="polite"></span>
+<time id="stamp"></time>
+<nav>
+<button id="back" aria-label="Captura anterior">← Anterior</button>
+<button id="next" aria-label="Captura siguiente">Siguiente →</button>
+</nav>
+</footer>
+</main>
+<script>
+const frames=__FRAMES__;
+const el=id=>document.getElementById(id);
+const slider=el("index"), still=el("still");
+slider.max=frames.length-1;
+function show(n){
+  n=(n+frames.length)%frames.length;
+  const {title,src,stamp}=frames[n];
+  slider.value=n;
+  el("label").textContent=still.alt=title;
+  el("count").textContent=String(n+1).padStart(2,"0")+" / "+frames.length;
+  el("stamp").textContent=stamp;
+  still.src=src;
+}
+const step=delta=>show(Number(slider.value)+delta);
+slider.oninput=()=>show(Number(slider.value));
+el("back").onclick=()=>step(-1);
+el("next").onclick=()=>step(1);
+el("expand").onclick=still.ondblclick=()=>document.fullscreenElement ? document.exitFullscreen() : still.requestFullscreen();
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+    e.preventDefault();
+    step(e.key==="ArrowRight"?1:-1);
+  }
+});
+show(0);
+</script>
+</html>

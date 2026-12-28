@@ -1,12 +1,14 @@
 # Hardcore Creepers 2.2.0 · The Unpredictable Update
 
+**Evolución visual.** La grieta y el disco quedan detrás de tres bancos de nubes con altura, sombra y movimiento propios. Los claros dejan ver el borde de la grieta y las nubes filtran su luz. El reloj de fases guía la transición del azul de Fractura al violeta de Gravedad. Durante Tormenta eléctrica crecen los bancos bajos y la luz vira al celeste. En Colapso final se abren los claros, aparecen estelas hacia el disco y la luz se vuelve cálida al amanecer.
+
 **Para retomar en otra sesión** · [Estado, decisiones y próximos pasos](CONTINUIDAD_2.2.0.md). La noche del horizonte está en prueba jugable.
 
 **Diseño en revisión** · Título provisional · Base publicada 2.1.0 · Rama de trabajo `codex/world-events` · Minecraft 1.21.1 · NeoForge
 
 El jugador debería poder reconocer un peligro por el entorno, aprender a sobrevivir y llevarse una habilidad inspirada en lo que acaba de superar. Se mantienen el creeper normal y las diez variantes especiales.
 
-**Estado real.** El calendario de fase 2 registra encuentros. La [fase 3](pruebas/2.2.0-fase-3.md) agrega las ocho fichas ilustradas, el historial y la aplicación de encantamientos desde el libro. La [fase 4](pruebas/2.2.0-fase-4.md) incluye Tormenta de arena con Vendaval, [Bosque de sombras con Zancada](pruebas/bosque-de-sombras.md), [Niebla tóxica con Estela tóxica](pruebas/niebla-toxica.md), [Visitantes con Velo espectral](pruebas/visitantes.md), [Oscuridad profunda con Hilo de almas](pruebas/oscuridad-profunda.md) y [La tormenta eterna con Cadena de tormenta](pruebas/tormenta-eterna.md). [La noche del horizonte](pruebas/noche-del-horizonte.md) incorpora Dominio gravitatorio y la Singularidad contenida. Falta completar El colapso con su encantamiento y reliquia. Las simulaciones del calendario no habilitan premios.
+**Estado real.** El calendario de fase 2 registra encuentros. La [fase 3](pruebas/2.2.0-fase-3.md) agrega las ocho fichas ilustradas, el historial y la aplicación de encantamientos desde el libro. La [fase 4](pruebas/2.2.0-fase-4.md) incluye Tormenta de arena con Vendaval, [Bosque de sombras con Zancada](pruebas/bosque-de-sombras.md), [Niebla tóxica con Estela tóxica](pruebas/niebla-toxica.md), [Visitantes con Velo espectral](pruebas/visitantes.md), [Oscuridad profunda con Hilo de almas](pruebas/oscuridad-profunda.md) y [La tormenta eterna con Cadena de tormenta](pruebas/tormenta-eterna.md). [La noche del horizonte](pruebas/noche-del-horizonte.md) incorpora Dominio gravitatorio y la Singularidad contenida. La etapa 5.6 habilita El colapso en el calendario natural. La etapa 5.7 habilita Impacto sísmico y el Núcleo del colapso en el bestiario. Las simulaciones del calendario no habilitan premios.
 
 **Fase 1 implementada en desarrollo.** Avisos, probabilidad de estreno, contornos y árbol de avances. Consultar la [prueba local](pruebas/2.2.0-fase-1.md). El gas del Corruptor y el rastro del Cazador ya estaban en 2.1.0.
 
@@ -287,27 +289,27 @@ Cada tanda intenta colocar una marca bajo el jugador quieto o tres bloques por d
 
 **Cierre.** Antes del atardecer una aurora breve disipa la tormenta. Cancelar marcas y descargas pendientes. Impedir que el sueño permitido durante una tormenta saltee el evento. Restaurar las reglas y el clima que correspondan al mundo.
 
-**Reliquia · Núcleo de tormenta.** Un rayo escalonado baja de una pequeña nube a la base de cobre, rodeado por cuatro conductores. Del punto de impacto saltan pequeñas chispas. El núcleo emite luz de nivel 7.
+**Reliquia · Núcleo de tormenta.** Una nube en capas gira y descarga rayos sobre un cristal suspendido entre cuatro pararrayos de cobre. El núcleo emite luz de nivel 7.
 
 ### 7. La noche del horizonte · The Event Horizon
 
-> Las estrellas se están apagando. Esta noche no podés dormir. Buscá cobertura sólida.
+> Las estrellas se apagan. Equipá perlas de ender y alejate de tu base.
 
 **Condiciones.** Atardecer, Singularidad disponible desde hace tres días, día 27 con los valores originales. Ciclo de tiempo activo y al menos una persona en supervivencia. La noche dura hasta el amanecer y **no se puede saltear**.
 
-**Presagio y cielo.** El aviso «Mirá el cielo» señala el sur. Los crujidos se alargan hasta que el cielo se rompe a los 13 segundos. Las nubes siguen visibles fuera de la grieta. Una banda tenue de polvo violeta atraviesa el cielo estrellado. El disco violeta crece hasta medianoche y se cierra al alba. En los cambios de fase, la música cede el lugar al pulso que eleva entidades a cielo abierto. Los pulsos elevan bloques del terreno y los devuelven a su posición original. Un techo evita la elevación.
+**Presagio y cielo.** El presagio dura 45 segundos por defecto. A los 15 y 30 segundos hay pulsos que levantan hasta seis islas pequeñas por grupo. El aviso «Mirá el cielo» señala el sur. Los crujidos se alargan hasta que el cielo se rompe a los 13 segundos. Las nubes siguen visibles fuera de la grieta. Una banda tenue de polvo violeta atraviesa el cielo estrellado. El disco violeta crece hasta medianoche y se cierra al alba. En los cambios de fase, la música cede el lugar al pulso que eleva entidades a cielo abierto. Los pulsos elevan bloques del terreno y los devuelven a su posición original. Un techo evita la elevación.
 
-A los 3 min 30 s, hasta dos Singularidades visibles por participante pueden recibir un escudo orbital de 12 segundos. Reduce el daño un 45 % y una flecha lo rompe. Puede repetirse en la última oleada. A los 5 min 40 s, 7 min y 8 min 30 s, los pozos marcan su ubicación con una columna violeta durante cinco segundos. Atraen durante diez y sueltan al cerrarse. Un muro interrumpe el tirón.
+A los 2 min 52 s, hasta dos Singularidades visibles por participante pueden recibir un escudo orbital de 12 segundos. Reduce el daño un 45 % y una flecha lo rompe. Puede repetirse en la última oleada. A partir de 1:05, cada tanda puede abrir tres pozos. El intervalo se acorta de 13 a 10 y luego a 8 segundos. Cada pozo atrae desde el principio y crece de 6 a 12 bloques de radio en seis segundos. Tras 21,5 segundos suelta y a los 23 desaparece.
 
 **Solo Singularidad** entre las nuevas apariciones gestionadas. Buscar una cantidad notoria sin sumar tirones inevitables. Probar oleadas al anochecer, a medianoche y antes del alba. Hasta cuatro intentos adicionales por grupo a 32–64 bloques, con un tope de ocho Singularidades vivas en 96 bloques. Si hay seis, solo caben dos. Ajustar a la geometría de la cueva y a los límites globales.
 
-**Horizonte creciente.** El círculo de cada Singularidad crece con su propia mecha desde el radio configurado hasta 24 bloques (16 → 20 → 24 con el perfil original). El rango de encendido se conserva. El tirón aumenta con el tiempo y es más rápido en el borde que junto al centro. La primera atracción da un pulso y el campo curva los proyectiles en movimiento. Se respeta la línea de visión y se aplica un único empuje por jugador y tick. El radio especial de esta noche es independiente del de El colapso.
+**Horizonte creciente.** El círculo de cada Singularidad crece con su propia mecha desde el radio configurado hasta 24 bloques (16 → 20 → 24 con el perfil original). El rango de encendido se conserva. El tirón aumenta con el tiempo y es más rápido en el borde que junto al centro. La primera atracción da un pulso y el campo curva los proyectiles salvo las perlas de ender. El encendido por proximidad requiere visión. Una vez activo, el campo alcanza detrás de paredes y a otra altura. Se aplica el tirón más fuerte por jugador y tick. El radio especial de esta noche es independiente del de El colapso.
 
-**Decisión.** Buscar paredes sólidas que corten la atracción y conservar una ruta lateral. Ensayar por jugador y tick solo el tirón más fuerte con visión válida. Las otras mechas siguen su curso. Conservar el control de la cámara. Los sonidos de gravedad y el estado del libro permiten seguir la fase bajo tierra.
+**Fuerza G.** Los pozos y las Singularidades impiden saltar dentro del campo. Escapá con una perla. Paso del vacío tarda 0,4 segundos y admite Singularidades de cualquier zona cargada. Las otras mechas siguen su curso. Conservar el control de la cámara. Los sonidos de gravedad y el estado del libro permiten seguir la fase bajo tierra.
 
 **Cierre.** Al amanecer el núcleo se contrae y una onda devuelve la luz. Liberar el sueño incluso con un solo durmiente suficiente para adelantar el servidor. Permitir fijar reaparición. Si se desactiva el evento, se congela la hora o falla el ciclo, cancelar limpiamente. Probar un límite de seguridad de 12 minutos jugados. Los cierres de emergencia no conceden victoria.
 
-**Reliquia · Singularidad contenida.** Replicar en miniatura el centro negro y disco inclinado del fenómeno con la paleta violeta y lila de EventHorizon. Una estrella se estira y desaparece al acercarse al centro. La referencia histórica sirve solo para la composición.
+**Reliquia · Singularidad contenida.** Dos aros giran en sentidos opuestos alrededor del disco violeta de Singularidad. La lente comparte los cuadros de la explosión y tres pequeños satélites la orbitan.
 
 ## Excepcionales
 
@@ -319,6 +321,8 @@ A los 3 min 30 s, hasta dos Singularidades visibles por participante pueden reci
 
 **Entorno.** La tormenta empieza al atardecer. Entre las nubes se forma un agujero negro. Las nubes giran, los relámpagos se curvan al acercarse al centro y el disco de acreción se ilumina en azul y violeta. Las estrellas se absorben progresivamente. Las descargas iluminan brevemente el paisaje. En cuevas usar truenos, resonancia de gravedad e indicadores de fase. Mantener una alternativa sin destellos intensos.
 
+**Activación natural · 5.6.** La primera oportunidad válida de la noche tiene un 1 % de probabilidad. La reserva diurna y el sorteo nocturno comparten una sola tirada. Al inicio del combate se vuelven a verificar las victorias personales. Las partidas con calendario habilitado reciben 30 s de presagio y bloqueo global del sueño por defecto hasta el amanecer. Los pozos y el salto toman los celestes del cielo. Desde 5.7, el remolino, el disco y el estallido de Singularidad se mantienen violetas hasta que la carga Tempestad. Las descargas ambientales dejan campos eléctricos sin cargar al creeper. La carga de Tempestad se identifica por el celeste y los arcos del estallido.
+
 **Propuesta de cierre para probar.** Al atardecer se ve primero la tormenta. Un rayo que se desvía hacia el núcleo anuncia el cambio de fase. En la culminación, el disco arrastra la nube más baja, el trueno se corta y una única descarga ilumina el terreno. La luz vuelve por sectores mientras amanece. Dar la misma señal bajo tierra con sonido y ofrecer una versión sin destellos. Comprobar que se distingan la carga peligrosa de una Singularidad cercana y el final ambiental del evento.
 
 **Encuentro.** Solo Tempestades y Singularidades, en proporciones similares. La atracción obliga a interrumpir la línea de visión mientras el Tempestad busca un flanco. Las descargas pueden cruzar el campo de atracción. Compartir el límite de enemigos, mantener rutas de escape y evitar sumar dos calendarios de oleadas. No se puede adelantar la noche. Se aplican las mismas garantías de sueño y recuperación que en La noche del horizonte.
@@ -327,20 +331,25 @@ A los 3 min 30 s, hasta dos Singularidades visibles por participante pueden reci
 
 | Parámetro | Primer ensayo durante El colapso |
 | --- | --- |
-| Radio de explosión de ambos | +25 % sobre el valor efectivo de cada uno. Comprobar cuánto cambia el daño con el radio antes de añadir daño directo. |
-| Daño explosivo de ambos | Conservar el cálculo habitual salvo la descarga electromagnética. Respetar las protecciones del mundo. |
-| Rayos del Tempestad | +40 % sobre la base revisada. La descarga actual pasa de 6 a 8,4 puntos antes de mitigación. |
+| Potencia explosiva · 5.5 | Tempestad usa ×1,25. Singularidad usa ×1,5 sin carga y ×3 con carga electromagnética, con un mínimo de 24 para la cargada y tope de 64. |
+| Daño explosivo de ambos · 5.5 | Triple del daño bruto de la variante ordinaria a igual exposición y distancia proporcional. Una sola onda por creeper. |
+| Electricidad · 5.5 | Rayo directo de 6 a 18 puntos, descarga anunciada de 16 a 48 y suelo electrificado de 2 a 6 por pulso. Dos campos superpuestos aplican un solo pulso al jugador en el mismo tick. |
 | Alcance eléctrico y cargas | +35 % de alcance. Un 25 % más de frecuencia de carga durante la persecución (80 → 64 ticks). Mantener una ventana para esquivar. |
-| Alcance de atracción | +50 % sobre el alcance configurado. Con 16 bloques, probar 24. Distinguir el alcance del campo de la distancia que enciende la mecha. |
-| Fuerza y tamaño de Singularidad | Probar +25 % de fuerza y +75 % de tamaño visual del agujero. Conservar cobertura sólida y limitar la suma de tirones. |
+| Persecución de Singularidad · 5.4 | La IA enciende la mecha a 5 bloques con línea de visión. El atributo de velocidad aumenta un 6 % durante el evento. |
+| Alcance de atracción · 5.4 | La mecha amplía el radio de 16 a 32 bloques. A mitad de carga llega a 24. La atracción y la absorción de rayos usan el mismo radio. |
+| Descargas de Tempestad · 5.4 | Las tres zonas quedan fuera del alcance de la explosión, con dos bloques libres como mínimo entre los bordes. El centro de cada zona permanece fijo hasta la descarga. |
+| Islas | Cada 30 s de combate, hasta 18 por grupo en alturas de 7 a 19 bloques. Flotan de 18 a 22 s. Un tercio de los intentos en tierra firme prioriza el suelo bajo el jugador. Cada bloque tiene colisión y el aplastamiento inflige 20 puntos de daño base por isla. El pulso mantiene a jugadores y criaturas expuestos a cuatro bloques durante cuatro segundos. |
+| Pozos | El radio aumenta de 8 a 14 bloques. La atracción y Fuerza G se aplican desde la apertura. El daño conserva la espera de 5 s. |
+| Rayos del cielo | Cada 5 s se intenta anticipar la trayectoria de cada jugador expuesto. Una o dos marcas adicionales caen en los flancos con aviso propio. |
+| Fuerza y tamaño de Singularidad · 5.5 | Se conservan el 25 % extra de fuerza y el 75 % extra de tamaño del agujero. El destello y la onda final crecen solo en El colapso. Todas las Singularidades con atracción hacen girar al jugador y cierran la espiral al final de la mecha. |
 
 **Colapso electromagnético.** Un impacto de Tempestad dentro de un campo activo carga esa Singularidad una sola vez. Se excluyen los rayos de adorno. Las chispas azules, el trueno y el aviso anuncian el estallido. Se conserva la espera de contracción del núcleo. La carga caduca al cancelarse la mecha o terminar el evento.
 
-En Hardcore, la potencia explosiva de Singularidad pasa de 8 a 10 y, si absorbe un rayo, a 20. Supera al Demoledor (12) y a Tempestad durante el evento (12,5). En Avanzado pasa de 7 a 8,75 y llega a 20 con la carga. Como regla de prueba se duplica la potencia del evento, con mínimo 20 y máximo 64. La única onda inflige **tres veces el daño bruto normal de Singularidad** con la misma exposición y distancia proporcional al centro. Se corrige la contribución adicional del radio al daño antes de aplicar el triple. La armadura y el multiplicador del perfil se procesan una vez.
+En Avanzado, Singularidad pasa de potencia 7 a 10,5 y alcanza 24 con carga. En Hardcore pasa de 8 a 12 y alcanza 24 con carga. La onda amplía el alcance sin volver a multiplicar el daño. La armadura y los multiplicadores configurados se procesan una vez. Las caídas ordinarias, los rayos naturales y los ataques del jugador mantienen sus reglas.
 
 **Cierre.** El disco se contrae, las nubes se abren y vuelve el amanecer. Retirar todas las mejoras del evento, incluso en criaturas supervivientes o descargadas que reaparezcan después. El daño ordinario de Tempestad conserva su mejora base. Una victoria alcanza para la reliquia.
 
-**Reliquia · Núcleo del colapso.** Una nube de Tempestad sobre el disco de Singularidad. Un rayo azul se curva hacia el núcleo violeta y se apaga cuando el disco se contrae, como en el cierre del evento.
+**Reliquia · Núcleo del colapso.** Cuatro pilares partidos enmarcan la nube y el disco. Cada cinco segundos las descargas cargan el núcleo, el disco pasa de violeta a celeste y los fragmentos caen hacia el centro durante la contracción.
 
 ## Diario y premios
 
@@ -416,11 +425,11 @@ Si el objeto se pierde en lava, al morir o al extraviarse un cofre, su dueño pu
 
 El servidor guarda una edición vigente. Si la pieza sigue colocada, la ficha indica dónde recuperarla y bloquea la reposición, incluso si la zona está descargada. Si está guardada en un cofre o la lleva otra persona, confirmar la reposición invalida la versión anterior. Si reaparece, ya no se puede colocar. El libro debe explicar esta consecuencia antes de confirmar. Solo el dueño puede reponerla. Otra persona puede colocar o retirar la pieza sin cambiar su autoría.
 
-### Propuesta de progresión de 43 a 60 logros
+### Progresión de logros
 
-Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificadores, progreso y cobros. El objetivo de 60 queda pendiente de definir el 51. Los otros 16 nuevos conservan su numeración. Ya funcionan 44–50, 53–55 y 58–59. Quedan 52, 56, 57 y 60. Los contadores de eventos presenciados, muertes y repeticiones quedan como estadísticas del diario.
+Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificadores, progreso y cobros. Se suman 15 logros de evento con los identificadores 44–50, 52–56 y 58–60. El 51 está libre y el 57 se reserva para Cronista del fin. Los contadores de eventos presenciados, muertes y repeticiones quedan como estadísticas del diario.
 
-**Primera victoria · 44–52.** Sobrevivir una vez al fenómeno correspondiente según las reglas de participación. La recompensa principal ya es el conocimiento permanente y la primera aplicación I gratuita. Los últimos cuatro también entregan su reliquia. Vincular la ficha del evento y la de Logros al mismo registro para evitar un segundo cobro. La columna final es el premio adicional de una sola vez, expresado en niveles completos y unidades de lapislázuli.
+**Primera victoria · 44–52.** Sobrevivir una vez al fenómeno correspondiente según las reglas de participación. La recompensa principal ya es el conocimiento permanente y la primera aplicación I gratuita. Los últimos tres también entregan su reliquia. Vincular la ficha del evento y la de Logros al mismo registro para evitar un segundo cobro. La columna final es el premio adicional de una sola vez, expresado en niveles completos y unidades de lapislázuli.
 
 | Nº | Logro | Sobrevivir a | Poder aprendido | Premio adicional |
 | --- | --- | --- | --- | --- |
@@ -446,11 +455,11 @@ Conservar los [43 logros existentes](LOGROS_Y_RECOMPENSAS.md), sus identificador
 
 **Certificado de Cronista del fin.** Reconocimiento de la colección completa, independiente de las tres reliquias y del diploma de maestría de variantes. Colgable, con pergamino oscuro, marco de cobre y un sello de luna partida. En el centro, el nombre del jugador y «Sobrevivió a todos los fenómenos de este mundo». Alrededor, los emblemas de los fenómenos superados en el orden de sus primeras victorias. Los tres últimos tipos usan detalles de color del fenómeno. Al interactuar, mostrar la firma, el día de la primera y la última victoria, el recuento real (por ejemplo, 8/8) y la lista con sus fechas. Si hay eventos desactivados, conservar la lista exacta de la edición conseguida. Nunca simular un 8/8. Al completar la colección, una única animación reúne los emblemas sobre el sello en el diario. Permitir versión estática y reposición por pérdida sin repetir la experiencia ni los materiales.
 
-**Lectura en L.** Los siete eventos jugables tienen una pestaña Fenómenos separada del árbol original. Agrupar las cinco victorias normales en paralelo. Enlazar cada reto de dominio solo a su poder de origen. Mostrar las dos victorias legendarias como requisitos de El colapso. Reservar una fila para los secretos conseguidos. Usar el mismo criterio de visibilidad que el diario y suprimir objetivos imposibles sin borrar victorias anteriores.
+**Lectura en L.** Los ocho eventos tienen una pestaña Fenómenos separada del árbol original. Agrupar las cinco victorias normales en paralelo. Enlazar cada reto de dominio solo a su poder de origen. Mostrar las dos victorias legendarias como requisitos de El colapso. Reservar una fila para los secretos conseguidos. Usar el mismo criterio de visibilidad que el diario y suprimir objetivos imposibles sin borrar victorias anteriores.
 
 ### Secretos actuales y disco Punto de fuga
 
-Con todas las variantes y los siete fenómenos jugables habilitados hay 55 logros, de los cuales 50 son públicos y 5 secretos. La tecla L muestra los públicos al desbloquear Primeras páginas y añade los secretos conseguidos. Las filas agrupan actividades. La mayoría de las tareas se pueden completar en paralelo. Para los once desafíos de trofeo, primero estudiá la variante. El bestiario muestra el progreso y permite cobrar.
+Con todas las variantes y los ocho fenómenos habilitados hay 58 logros, de los cuales 52 son públicos y 6 secretos. La tecla L muestra los públicos al desbloquear Primeras páginas y añade los secretos conseguidos. Las filas agrupan actividades. La mayoría de las tareas se pueden completar en paralelo. Para los once desafíos de trofeo, primero estudiá la variante. El bestiario muestra el progreso y permite cobrar.
 
 Con las opciones predeterminadas jugá en supervivencia, fuera del laboratorio. Abrí **Bestiario → Logros → Secretos** y cobrá el premio al lograrlo. Dejá espacio en el inventario.
 
@@ -460,9 +469,9 @@ Con las opciones predeterminadas jugá en supervivencia, fuera del laboratorio. 
 | 39 · Foto de familia | Sostené el bestiario con tres variantes especiales distintas a 12 bloques o menos durante cinco segundos seguidos. Deben mantenerse los mismos tres tipos. | Cuadro Foto de familia y 15 niveles |
 | 40 · Museo de la pólvora | Completá los once desafíos de variante, cobrá tus trofeos y colocalos a 8 bloques o menos de vos. Abrí el bestiario entre ellos. | Tempestad dorado, estrella del Nether y 20 niveles |
 
-### Propuesta para la 2.2.0 · tres secretos adicionales y otro disco
+### Secretos de fenómenos y disco Después del trueno
 
-Probar un disco nuevo, **Después del trueno**, con un motivo de tres notas que se escucha distorsionado durante El colapso y se resuelve cuando vuelve el amanecer. Reservarlo para el secreto de ese evento, sin sustituir Punto de fuga ni exigirlo para desbloquear Impacto sísmico.
+El logro secreto 60 entrega **Después del trueno** (2 min 40 s). Es un vals independiente con guitarra, clarinete, contrabajo y escobillas. Punto de fuga sigue siendo el premio de Lado B. Impacto sísmico se habilita con la victoria en El Colapso, independientemente del disco.
 
 | Nº · Secreto | Condición durante una supervivencia válida | Premio propuesto |
 | --- | --- | --- |
@@ -470,11 +479,11 @@ Probar un disco nuevo, **Después del trueno**, con un motivo de tres notas que 
 | 59 · Luz prestada | En Oscuridad profunda, derrotar un Fantasma mientras lo revela un Flashbang y sobrevivir al evento. | 6 niveles y 2 pociones de visión nocturna de 8 minutos |
 | 60 · A contratiempo | Durante El colapso, activá la mecha de una Singularidad con un Tempestad dentro de su campo de atracción. Escapá del tirón y sobreviví hasta el final del evento. | Disco Después del trueno y 10 niveles |
 
-**A contratiempo · cómo se acredita.** Al encenderse la mecha por proximidad, registrar al jugador que la activó si hay un Tempestad vivo dentro del radio efectivo de esa Singularidad. Usar el alcance de atracción del evento (24 bloques en el primer ensayo), no la distancia que enciende la mecha. Basta que el Tempestad esté dentro en ese momento. Puede alejarse después y no tiene que lanzar un rayo.
+**A contratiempo · cómo se acredita.** Al encenderse la mecha por proximidad, registrar al jugador que la activó si hay un Tempestad vivo dentro del radio inicial de atracción de esa Singularidad (16 bloques). Basta que el Tempestad esté dentro en ese momento. Puede alejarse después y no tiene que lanzar un rayo.
 
 Para escapar, salir del radio o cortar la línea de visión con cobertura antes de la detonación. Ambas alternativas admiten cualquier herramienta. Recibir daño no invalida la maniobra. Registrar el escape para ese jugador y episodio, incluso si vuelve al combate. Si falla, puede intentarlo con otra Singularidad en el mismo evento. Morir antes del cierre invalida la victoria. Probar también con dos jugadores para comprobar que el mérito corresponde a quien activó la mecha y escapó.
 
-El servidor registra la acción durante el episodio y concede el logro al confirmar la supervivencia. Cobrar el disco en **Bestiario → Logros → Secretos → A contratiempo**. Sobrevivir sin cumplir la maniobra permite conseguir Impacto sísmico y la reliquia, pero no el disco. No repetir el cobro por reconexión. Ocultar nombres y condiciones hasta conseguirlos. Los secretos 58 y 59 ya cuentan en los 55. El 60 queda reservado para El colapso.
+El servidor registra la acción durante el episodio y concede el logro al confirmar la supervivencia. Cobrar el disco en **Bestiario → Logros → Secretos → A contratiempo**. Sobrevivir sin cumplir la maniobra permite conseguir Impacto sísmico y la reliquia, pero no el disco. No repetir el cobro por reconexión. Ocultar nombres y condiciones hasta conseguirlos. Los secretos 58, 59 y 60 ya cuentan en el total de 58.
 
 ## Encantamientos de evento
 
@@ -563,9 +572,9 @@ Mantener el alcance de ataque normal. Exigir línea de visión, permisos y espac
 
 **El colapso · Impacto sísmico · botas · I–II**
 
-Mantener sigilo durante los últimos 0,25 s de una caída de al menos 7 bloques para prepararla. Una grieta luminosa y un sonido confirman la carga. Al aterrizar sobre suelo firme absorber el daño de caída y emitir una onda que empuja a los enemigos. Sin rotura de bloques, fuego, mascotas ni daño a otros jugadores.
+Mantener sigilo durante los últimos 0,25 s de una caída de al menos 7 bloques para prepararla. Una ráfaga corta y un sonido confirman la carga. Al aterrizar se abren grietas de luz ámbar y saltan fragmentos de la superficie. El terreno queda intacto. Al aterrizar sobre suelo firme absorber el daño de caída y emitir una onda que empuja a los enemigos. Sin rotura de bloques, fuego, mascotas ni daño a otros jugadores.
 
-- La onda convierte el 50 / 75 % del daño de caída potencial antes de Caída de pluma, con un tope central de 8 / 12 puntos. Aumentar el radio con la altura hasta 4 / 6 bloques y reducir el daño hasta cero en el borde. El empuje también crece con la caída.
+- La onda convierte el 50 / 75 % del daño de caída potencial antes de Caída de pluma, con un tope central de 8 / 12 puntos. El radio crece proporcionalmente a la altura hasta alcanzar 4 / 6 bloques a los 16 de caída. El daño disminuye linealmente hasta cero en el borde. El empuje también crece con la caída.
 - La primera carga está disponible al obtenerlo. Recuperarla al recorrer 16 bloques a pie sobre suelo firme o al acertar tres golpes cuerpo a cuerpo completamente cargados contra hostiles. Mostrar el progreso en las botas y en la barra rápida. Guardar la carga por jugador. Sin carga, el aterrizaje aplica las reglas normales de caída. Caída de pluma sigue funcionando.
 - Con un golpe descendente de mazo, conservar el golpe y emitir la onda contra los demás enemigos. Excluir al blanco principal y consumir la carga una sola vez. Probar primero sin rebote. Un eventual rebote nunca recarga el efecto.
 - Ensayar ambas habilidades en las mismas botas. Mantener sigilo al caer elige Impacto sísmico. Si se usó Vendaval en ese salto, descontar del cálculo de potencia la altura aportada por el tornado. El rebote no rearma el salto ni genera otra onda. Guardar el estado en el jugador para evitar reinicios por cambio de equipo.
@@ -591,7 +600,7 @@ Comparar equipo sin premio, con nivel I y con nivel máximo. Recorrer una cueva 
 | Un evento activo pierde sus condiciones obligatorias | Cancelar de forma segura, quitar bonificaciones y restricciones temporales, avisar y conservar historial. |
 | Se apaga todo el sistema | Detener sorteos, apariciones especiales y efectos ambientales. Mantener el resto del mod y los cambios base de las variantes según su configuración propia. |
 
-**Opciones del mundo.** La [configuración común](PERSONALIZACION.md#configuración-de-fenómenos) conserva los interruptores de los ocho fenómenos. El servidor controla la frecuencia, los requisitos de actividad, el presagio, la duración, los descansos, la selección, la participación, los refuerzos, las explosiones, el sueño y la economía del bestiario. Falta evaluar la protección de bloques por evento. Al completar El colapso, revisar el bloqueo del sueño previsto en el diseño.
+**Opciones del mundo.** La [configuración común](PERSONALIZACION.md#configuración-de-fenómenos) conserva los interruptores de los ocho fenómenos. El servidor controla la frecuencia, los requisitos de actividad, el presagio, la duración, los descansos, la selección, la participación, los refuerzos, las explosiones, el sueño y la economía del bestiario. Falta evaluar la protección de bloques por evento. El bloqueo del sueño se verifica desde el aviso de El colapso.
 
 **Opciones locales.** Los siete eventos jugables comparten el [menú de imagen y sonido](PERSONALIZACION.md#imagen-y-sonido-de-los-fenómenos). Al sumar eventos, integrar sus efectos en `EventPreferences`. Mantener el modo de destello oscuro y volumen del Flashbang. Ofrecer información por forma y texto si falta color, sonido o cielo visible. Probar nubes rápidas, detalladas, apagadas y shaders del modpack. Evitar capas que se corten al mirar hacia arriba.
 

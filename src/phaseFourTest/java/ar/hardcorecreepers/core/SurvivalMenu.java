@@ -25,7 +25,8 @@ final class SurvivalMenu extends Screen {
     private static final boolean CHECK = Boolean.getBoolean("hc5core.selectorCheck");
     private static final boolean PICKER = Boolean.getBoolean("hc5core.eventSurvival");
     private static final boolean SAND_FIRST = PICKER && Boolean.getBoolean("hc5core.sandFirst");
-    private static volatile WorldEvent selected = SAND_FIRST ? SAND
+    private static final boolean COLLAPSE_FIRST=PICKER && Boolean.getBoolean("hc5core.collapseFirst");
+    private static volatile WorldEvent selected = COLLAPSE_FIRST ? COLLAPSE : SAND_FIRST ? SAND
         : PICKER || !Boolean.getBoolean("hc5core.horizonSurvival") ? STORM : HORIZON;
     private static volatile boolean waiting = Boolean.getBoolean("hc5core.horizonSurvival");
     private static BlockPos origin;
@@ -107,7 +108,7 @@ final class SurvivalMenu extends Screen {
         selected=event;
         manual=true;
         p.stopRiding();
-        p.connection.teleport(site.getX()+.5,site.getY(),site.getZ()+.5,0,event==HORIZON ? -24 : event==STORM ? -12 : 0);
+        p.connection.teleport(site.getX()+.5,site.getY(),site.getZ()+.5,0,event==HORIZON || event==COLLAPSE ? -24 : event==STORM ? -12 : 0);
         p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         p.fallDistance=0;
         p.setRespawnPosition(Level.OVERWORLD,site,0,true,false);
@@ -196,7 +197,7 @@ final class SurvivalMenu extends Screen {
             case DEPTHS -> "Cueva";
             case STORM -> "Amanecer";
             case HORIZON -> "Atardecer";
-            case COLLAPSE -> "Solo combate";
+            case COLLAPSE -> "Noche · 10 min";
         };
     }
 
@@ -224,7 +225,8 @@ final class SurvivalMenu extends Screen {
         super.render(g,x,y,delta);
         int cx=width/2;
         g.drawCenteredString(font,title,cx,top()-30,0xffffca67);
-        g.drawCenteredString(font,"Elegir cancela el evento actual y te lleva al siguiente.",cx,top()-15,0xffffffff);
+        g.drawCenteredString(font,selected==COLLAPSE && waiting ? "El colapso · Noche completa de práctica, sin premios" :
+            "Elegir cancela el evento actual y te lleva al siguiente.",cx,top()-15,0xffffffff);
         for (var e:WorldEvent.values()) {
             int row=top()+e.ordinal()*19+5;
             if (e==selected) g.drawString(font,"▶",cx-153,row,0xffffca67);

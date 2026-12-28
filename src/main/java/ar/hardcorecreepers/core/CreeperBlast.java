@@ -18,7 +18,10 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Travels in the original explosion packet, even when block damage is disabled. */
-public record CreeperBlast(Variant variant, float power) implements ParticleOptions {
+public record CreeperBlast(Variant variant, float power, int burst) implements ParticleOptions {
+    public static final int NORMAL_BURST=0, BLUE_BURST=1, ELECTRIC_BURST=2;
+    public boolean collapseBurst() { return burst!=NORMAL_BURST; }
+    public boolean electric() { return burst==ELECTRIC_BURST; }
     public enum Variant implements StringRepresentable {
         NORMAL, ACECHADOR, EMBOSCADOR, DEMOLEDOR, CAZADOR, KAMIKAZE, FANTASMA, CORRUPTOR, TEMPESTAD, FLASHBANG, SINGULARIDAD;
 
@@ -39,11 +42,12 @@ public record CreeperBlast(Variant variant, float power) implements ParticleOpti
 
     private static final MapCodec<CreeperBlast> CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
         StringRepresentable.fromEnum(Variant::values).fieldOf("variant").forGetter(CreeperBlast::variant),
-        Codec.floatRange(1, 64).fieldOf("power").forGetter(CreeperBlast::power)
+        Codec.floatRange(1, 64).fieldOf("power").forGetter(CreeperBlast::power),
+        Codec.intRange(0,2).optionalFieldOf("burst", 0).forGetter(CreeperBlast::burst)
     ).apply(builder, CreeperBlast::new));
     private static final StreamCodec<RegistryFriendlyByteBuf, CreeperBlast> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.idMapper(i -> Variant.values()[i], Variant::ordinal), CreeperBlast::variant,
-        ByteBufCodecs.FLOAT, CreeperBlast::power, CreeperBlast::new);
+        ByteBufCodecs.FLOAT, CreeperBlast::power, ByteBufCodecs.VAR_INT, CreeperBlast::burst, CreeperBlast::new);
     private static final DeferredRegister<ParticleType<?>> TYPES = DeferredRegister.create(Registries.PARTICLE_TYPE, "hc5core");
     public static final Supplier<ParticleType<CreeperBlast>> TYPE = TYPES.register("creeper_blast",
         () -> new ParticleType<CreeperBlast>(true) {
@@ -66,7 +70,7 @@ public record CreeperBlast(Variant variant, float power) implements ParticleOpti
     }
 
     public static CreeperBlast fromTags(Set<String> tags, float power) {
-        return new CreeperBlast(Variant.of(tags), power);
+        return new CreeperBlast(Variant.of(tags), power, NORMAL_BURST);
     }
 
     @Override

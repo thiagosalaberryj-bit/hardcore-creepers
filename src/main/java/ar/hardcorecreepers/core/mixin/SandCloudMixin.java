@@ -40,6 +40,7 @@ abstract class SandCloudMixin {
     @Inject(method="renderClouds", at=@At("HEAD"), cancellable=true)
     private void hc5$supercell(CallbackInfo ci) {
         if (GasMist.hidesSky(Minecraft.getInstance().gameRenderer.getMainCamera())) { ci.cancel(); return; }
+        if (ar.hardcorecreepers.core.CollapseAtmosphere.coversClouds()) { ci.cancel(); return; }
         if (ar.hardcorecreepers.core.client.StormSky.strength()>.45f && ar.hardcorecreepers.core.BlastPreferences.EVENTS.stormClouds.get()) ci.cancel();
     }
 

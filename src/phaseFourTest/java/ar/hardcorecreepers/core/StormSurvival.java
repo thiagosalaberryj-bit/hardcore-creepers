@@ -118,6 +118,7 @@ final class StormSurvival {
         for(int i=0;i<gear.size();i++) {
             var piece=new ItemStack(gear.get(i));
             piece.enchant(ench.getOrThrow(Enchantments.PROTECTION),4);
+            piece.enchant(ench.getOrThrow(Enchantments.UNBREAKING),3);
             if(i==0) piece.enchant(ench.getOrThrow(Enchantments.FEATHER_FALLING),4);
             inv.setItem(36+i,piece);
         }

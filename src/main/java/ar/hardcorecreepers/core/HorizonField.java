@@ -66,6 +66,7 @@ final class HorizonField {
                         net.minecraft.world.effect.MobEffects.GLOWING,160,0,false,false,false));
         }
         if (wave) waveStart=level.getGameTime();
+        if (pulse>0 && pulse!=4) PulseIsland.horizon(level,clock);
         if (tremor || pulse>0) {
             var seen = new HashSet<UUID>();
             var groups = new ArrayList<Vec3>();
@@ -75,9 +76,8 @@ final class HorizonField {
                 if (pulse!=4 && groups.stream().noneMatch(g -> g.distanceToSqr(p.position())<20*20)) {
                     var center=p.position();
                     groups.add(center);
-                    terrain(level,center,phase,3,10,tremor?5:6+phase*3,hold);
-                    terrain(level,center,phase,10,20,tremor?8:8+phase*5,hold);
-                    terrain(level,center,phase,20,32,tremor?10:10+phase*7,hold);
+                    terrain(level,center,phase,3,10,4,hold);
+                    terrain(level,center,phase,20,32,8,hold);
                 }
                 for (var e:level.getEntities(p,p.getBoundingBox().inflate(12),HorizonField::eligible)) {
                     if (p.distanceToSqr(e)>144 || tremor && !(e instanceof ItemEntity ||
@@ -123,7 +123,8 @@ final class HorizonField {
     }
 
     private void lift(ServerLevel level,Entity e,int phase,Set<UUID> seen,int hold) {
-        if (!seen.add(e.getUUID()) || e.isNoGravity() || e.isInWaterOrBubble() || e.isInLava()
+        if (!seen.add(e.getUUID()) || e instanceof LivingEntity living && PulseIsland.aboard(living)
+            || e.isNoGravity() || e.isInWaterOrBubble() || e.isInLava()
             || !level.canSeeSky(BlockPos.containing(e.getEyePosition()))) return;
         var lift=new HorizonTimeline.Lift(e.getY(),1.25+.55*phase,hold);
         floating.put(e.getUUID(),new Suspension(e,level.getGameTime(),lift));
@@ -134,8 +135,12 @@ final class HorizonField {
     }
 
     private static void move(Entity e,HorizonTimeline.Lift lift,int age) {
-        e.setDeltaMovement(e.getDeltaMovement().with(net.minecraft.core.Direction.Axis.Y,lift.velocity(age,e.getY())));
-        e.hurtMarked=true;
+        // NoAI mobs ignore travel velocity. Move once through normal collision resolution
+        // and clear only the vertical component so gravity cannot accumulate in midair.
+        double dy=lift.velocity(age,e.getY());
+        e.move(net.minecraft.world.entity.MoverType.SELF,new Vec3(0,dy,0));
+        e.setDeltaMovement(e.getDeltaMovement().with(net.minecraft.core.Direction.Axis.Y,0));
+        e.hasImpulse=true;
     }
 
     private static boolean advance(ServerLevel level,Suspension suspension,long now) {
@@ -149,11 +154,33 @@ final class HorizonField {
         return true;
     }
 
+    void collapse(ServerLevel level, EventCalendar clock) {
+        if (serial!=clock.serial()) {
+            clear();
+            serial=clock.serial();
+        }
+        if (PulseIsland.due(clock.remaining())) {
+            PulseIsland.pulse(level,clock);
+            var seen=new HashSet<UUID>();
+            for (var p:level.players()) {
+                if (!eligible(p)) continue;
+                lift(level,p,5,seen,80);
+                for (var e:level.getEntities(p,p.getBoundingBox().inflate(32),HorizonField::eligible))
+                    if (p.distanceToSqr(e)<=32*32) lift(level,e,5,seen,80);
+            }
+        }
+        if (clock.remaining()*20<HorizonTimeline.END) return;
+        int beat=clock.elapsed()%30;
+        if (beat==4) wells.open(level,2);
+        if (beat==10 || beat==24) wells.open(level,3);
+        if (beat==14 || beat==28) wells.open(level,1);
+    }
+
     List<Vec3> activeWells() { return wells.positions(); }
 
     void tick(ServerLevel level, EventCalendar clock) {
         if (shields.isEmpty() && wells.isEmpty() && fronts.isEmpty() && floating.isEmpty()) return;
-        if (clock.horizonPhase()==0 || serial!=clock.serial()) { clear(); return; }
+        if (serial!=clock.serial() || clock.horizonPhase()==0 && !clock.collapseLive()) { clear(); return; }
         long now=level.getGameTime();
         floating.values().removeIf(s -> !advance(level,s,now));
         if (!fronts.isEmpty()) {
@@ -181,7 +208,9 @@ final class HorizonField {
     }
 
     static void hit(LivingIncomingDamageEvent e) {
-        if (!(e.getEntity() instanceof Creeper c) || GlobalCombat.event(c)!=WorldEvent.HORIZON) return;
+        if (!(e.getEntity() instanceof Creeper c)) return;
+        var event=GlobalCombat.event(c);
+        if (event!=WorldEvent.HORIZON && event!=WorldEvent.COLLAPSE) return;
         var field=WorldEvents.get(c.getServer()).horizon;
         field.wells.interrupt(c);
         var shield=field.shields;

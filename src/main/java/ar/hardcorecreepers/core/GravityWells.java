@@ -20,18 +20,20 @@ final class GravityWells {
         final long born;
         final Map<UUID,Integer> contact=new HashMap<>();
         UUID traveler;
-        Well(Vec3 center,long born) { this.center=center; this.born=born; }
+        final boolean collapse;
+        Well(Vec3 center,long born,boolean collapse) {
+            this.center=center; this.born=born; this.collapse=collapse;
+        }
     }
 
     private final List<Well> active=new ArrayList<>();
-    private final Map<UUID,Long> escaped=new HashMap<>(), cooldown=new HashMap<>();
+    private final Map<UUID,Long> cooldown=new HashMap<>();
     private final Set<UUID> warned=new HashSet<>(), explained=new HashSet<>();
 
     List<Vec3> positions() { return active.stream().map(w -> w.center).toList(); }
     boolean isEmpty() { return active.isEmpty(); }
     void clear() {
         active.clear();
-        escaped.clear();
         cooldown.clear();
         warned.clear();
         explained.clear();
@@ -40,18 +42,18 @@ final class GravityWells {
     void open(ServerLevel level,int slot) {
         var groups=new ArrayList<Vec3>();
         for (var p:level.players()) {
-            if (!HorizonField.eligible(p) || !level.canSeeSky(BlockPos.containing(p.getEyePosition()))
+            if (!HorizonField.eligible(p)
                 || groups.stream().anyMatch(pos -> p.distanceToSqr(pos)<20*20)) continue;
             groups.add(p.position());
-            if (active.stream().filter(w -> p.distanceToSqr(w.center)<24*24).count()>=4) continue;
+            if (active.stream().filter(w -> p.distanceToSqr(w.center)<24*24).count()>=7) continue;
             Vec3 center=site(level,p,slot);
             if (center==null) continue;
-            var well=new Well(center,level.getGameTime());
+            var well=new Well(center,level.getGameTime(),GlobalCombat.event(level)==WorldEvent.COLLAPSE);
             active.add(well);
             HorizonField.signal(level,Wind.GRAVITY_WELL,0,center);
             for (var nearby:level.players())
                 if (HorizonField.eligible(nearby) && nearby.distanceToSqr(center)<18*18 && warned.add(nearby.getUUID()))
-                    nearby.sendSystemMessage(Component.translatable("hc5core.events.well"));
+                    nearby.sendSystemMessage(Component.translatable(well.collapse?"hc5core.events.collapseWell":"hc5core.events.well"));
             if (slot==2) channel(level,p,well);
         }
     }
@@ -79,11 +81,10 @@ final class GravityWells {
                 var top=level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,point);
                 var center=Vec3.atBottomCenterOf(top).add(0,.12,0);
                 double dy=Math.abs(center.y-p.getY());
-                if (dy>4 || !level.getWorldBorder().isWithinBounds(top) || !level.getFluidState(top.below()).isEmpty()
+                if (dy>8 || !level.getWorldBorder().isWithinBounds(top) || !level.getFluidState(top.below()).isEmpty()
                     || !level.canSeeSky(top) || !level.getBlockState(top.below()).isSolidRender(level,top.below())
-                    || active.stream().anyMatch(w -> w.center.subtract(center).horizontalDistanceSqr()<100)
-                    || level.players().stream().anyMatch(other -> other.distanceToSqr(center)<9)
-                    || !HorizonField.clear(level,p,center)) continue;
+                    || active.stream().anyMatch(w -> w.center.subtract(center).horizontalDistanceSqr()<49)
+                    || level.players().stream().anyMatch(other -> other.distanceToSqr(center)<9)) continue;
                 int flat=0;
                 for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++)
                     if (level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,top.offset(x,0,z)).getY()==top.getY()) flat++;
@@ -99,22 +100,31 @@ final class GravityWells {
         return e instanceof Creeper && e.getTags().contains("hc4_singularidad");
     }
 
+    private static boolean supportsWells(WorldEvent event) {
+        return event==WorldEvent.HORIZON || event==WorldEvent.COLLAPSE;
+    }
+
     private static boolean canTravel(Creeper c) {
         return singularity(c) && c.isAlive() && !c.isPassenger() && !c.isVehicle() && !c.isLeashed()
             && !c.isIgnited() && c.getSwellDir()<=0 && !Singularity.collapsing(c)
-            && Core.tacticsEnabled(c) && GlobalCombat.event(c)==WorldEvent.HORIZON;
+            && Core.tacticsEnabled(c) && supportsWells(GlobalCombat.event(c));
     }
 
     private void channel(ServerLevel level,ServerPlayer p,Well w) {
         if (active.stream().anyMatch(other -> other.traveler!=null && other.center.distanceToSqr(w.center)<32*32)) return;
         // An unlit pursuer can take a shortcut, but never arrive inside ignition range.
-        var nearby=level.getEntitiesOfClass(Creeper.class,p.getBoundingBox().inflate(32),
-            c -> canTravel(c) && cooldown.getOrDefault(c.getUUID(),0L)<=w.born && p.hasLineOfSight(c)
-                && p.distanceToSqr(c)>p.distanceToSqr(w.center)+64 && c.distanceToSqr(w.center)<32*32
-                && level.canSeeSky(c.blockPosition()) && HorizonField.clear(level,c,w.center.add(0,.6,0)));
-        var mob=nearby.stream().min(Comparator.comparingDouble(c -> c.distanceToSqr(w.center))).orElse(null);
+        Creeper mob=null;
+        double best=Double.POSITIVE_INFINITY;
+        for (var entity:level.getAllEntities()) {
+            if (!(entity instanceof Creeper c) || !canTravel(c) || cooldown.getOrDefault(c.getUUID(),0L)>w.born
+                || p.distanceToSqr(c)<=p.distanceToSqr(w.center)+64 || channeling(c)) continue;
+            double distance=c.distanceToSqr(w.center);
+            if (distance<best) { best=distance; mob=c; }
+        }
         if (mob==null) return;
         w.traveler=mob.getUUID();
+        mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+            net.minecraft.world.effect.MobEffects.GLOWING,TRAVEL_TICKS,0,false,false,false));
         HorizonField.signal(level,Wind.WELL_PATH,mob.getId(),w.center);
         cooldown.put(w.traveler,w.born+600);
         if (explained.add(p.getUUID()))
@@ -133,8 +143,7 @@ final class GravityWells {
     }
 
     private void travel(ServerLevel level,Well w,int age) {
-        if (!(level.getEntity(w.traveler) instanceof Creeper c) || !canTravel(c)
-            || c.distanceToSqr(w.center)>32*32 || !HorizonField.clear(level,c,w.center.add(0,.6,0))) {
+        if (!(level.getEntity(w.traveler) instanceof Creeper c) || !canTravel(c)) {
             w.traveler=null;
             return;
         }
@@ -163,34 +172,12 @@ final class GravityWells {
             net.minecraft.world.effect.MobEffects.GLOWING,36,0,false,false,false));
     }
 
-    void escape(ServerPlayer p) {
-        if (active.isEmpty() || !HorizonField.eligible(p) || GlobalCombat.event(p.serverLevel())!=WorldEvent.HORIZON) return;
-        long now=p.serverLevel().getGameTime();
-        if (escaped.getOrDefault(p.getUUID(),0L)>now) return;
-        for (var w:active) {
-            long age=now-w.born;
-            if (age<WARNING || age>=RELEASE || !inRange(p,w.center)) continue;
-            var away=p.position().subtract(w.center).multiply(1,0,1);
-            var dir=away.lengthSqr()<.08 ? Vec3.directionFromRotation(0,p.getYRot()) : away.normalize();
-            escaped.put(p.getUUID(),now+30);
-            w.contact.remove(p.getUUID());
-            p.setDeltaMovement(dir.scale(.78).add(0,.48,0));
-            p.hurtMarked=true;
-            return;
-        }
-    }
-
-    private static boolean inRange(Entity e,Vec3 center) {
-        return Math.abs(e.getY()-center.y)<2 && e.position().subtract(center).horizontalDistanceSqr()<=RADIUS*RADIUS
-            && HorizonField.clear((ServerLevel)e.level(),e,center);
-    }
-
     static void crushHit(LivingEntity living) {
-        living.hurt(new EventImpact(living.damageSources().magic(),6f),6f);
+        boolean collapse=living.level() instanceof ServerLevel l && GlobalCombat.event(l)==WorldEvent.COLLAPSE;
+        living.hurt(new EventImpact(living.damageSources().magic(),6f),collapse ? GlobalCombat.damage(6f) : 6f);
     }
 
     void tick(ServerLevel level,long now) {
-        escaped.values().removeIf(until -> until<=now);
         cooldown.values().removeIf(until -> until<=now);
         active.removeIf(w -> now-w.born>=END);
         for (var w:active) {
@@ -199,13 +186,15 @@ final class GravityWells {
             if (!level.hasChunkAt(BlockPos.containing(center))) continue;
             if (age%5==0) HorizonField.signal(level,Wind.GRAVITY_WELL,age,center);
             if (w.traveler!=null) travel(level,w,age);
-            if (age<WARNING || age>RELEASE) continue;
+            if (age>RELEASE) continue;
+            double radius=wellRadius(w.collapse,age);
 
             Set<UUID> inside=new HashSet<>();
-            for (var e:level.getEntities((Entity)null,new AABB(center,center).inflate(RADIUS,2,RADIUS),HorizonField::eligible)) {
-                if (singularity(e) || escaped.containsKey(e.getUUID()) || !inRange(e,center)) continue;
-                var diff=center.subtract(e.position()).multiply(1,0,1);
-                if (age<RELEASE && e instanceof LivingEntity living && (living instanceof ServerPlayer
+            for (var e:level.getEntities((Entity)null,new AABB(center,center).inflate(radius),HorizonField::eligible)) {
+                if (singularity(e) || e.distanceToSqr(center)>radius*radius) continue;
+                var diff=center.subtract(e.position());
+                if (age<RELEASE && e instanceof LivingEntity living) GForce.apply(living);
+                if (age>=WARNING && age<RELEASE && e instanceof LivingEntity living && (living instanceof ServerPlayer
                     || living instanceof net.minecraft.world.entity.monster.Enemy) && diff.lengthSqr()<=CORE*CORE
                     && Math.abs(e.getY()-center.y)<1.25) {
                     inside.add(e.getUUID());
@@ -216,9 +205,13 @@ final class GravityWells {
                 }
                 if (diff.lengthSqr()<.04 && age<RELEASE) continue;
                 var direction=diff.lengthSqr()<.0001 ? Vec3.directionFromRotation(0,e.getYRot()) : diff.normalize();
-                Vec3 pull=direction.scale(age==RELEASE ? -.42 : diff.lengthSqr()<CORE*CORE ? .032 : .065);
+                double strength=diff.lengthSqr()<CORE*CORE ? .042 : .098;
+                if (Math.abs(diff.y)<.5) direction=direction.multiply(1,0,1);
+                else if (diff.y>0 && e.getDeltaMovement().y<.25) direction=direction.add(0,.95,0);
+                if(w.collapse) strength*=.65+.35*Math.min(1,age/20.);
+                Vec3 pull=direction.scale(age==RELEASE ? -.42 : strength);
                 if (e instanceof ServerPlayer p) WorldEvents.get(p.server).pull(p,pull);
-                else { e.push(pull.x,0,pull.z); e.hasImpulse=true; }
+                else { e.push(pull.x,pull.y,pull.z); e.hasImpulse=true; }
             }
             w.contact.keySet().retainAll(inside);
         }

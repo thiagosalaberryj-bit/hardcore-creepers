@@ -97,8 +97,9 @@ final class EventLab {
             if (t == 522) SandLab.press(mc, "hc5core.book.category.4");
             if (t == 524) {
                 if (mc.screen == null || mc.screen.children().stream()
-                    .filter(child -> child instanceof Button b && b.getMessage().getString().startsWith("?????")).count() != 5)
-                    throw new AssertionError("Expected five locked secrets");
+                    .filter(child -> child instanceof Button b && b.getMessage().getString().startsWith("?????")).count()
+                        != 3 + java.util.Arrays.stream(EventGoal.values()).filter(EventGoal::secret).count())
+                    throw new AssertionError("Expected all base and event secrets to be locked");
                 SandLab.capture(mc, "event-goals-secrets");
             }
             if (t == 525 && mc.screen instanceof ar.hardcorecreepers.core.client.BestiaryScreen book) book.onClose();
@@ -269,6 +270,11 @@ final class EventLab {
             }
         }
         var ep=state.data.getCompound("episode");
+        if(selected==COLLAPSE) {
+            ep.putBoolean("collapseLive",true);
+            ep.putBoolean("blockSleep",true);
+            ep.putInt("warning",5);
+        }
         ep.putInt("elapsed",-5);
         ep.putInt("duration",smoke || mistSmoke || HorizonLab.check ?16:60);
         state.setDirty();

@@ -202,12 +202,35 @@ function sprite(name,c){
     Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([n(size),n(size),Buffer.from([8,6,0,0,0])])),
       chunk('IDAT',z.deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]))
 }
+// Alternate charged palette. Keep the same animation and opacity as the violet frames.
+function electricSheet(name, frames, side, flash) {
+  const sky=[0x041438,0x0b3781,0x1464dc,0x199bff,0x36ccff,0x88edff,0xc1faff,0xf4ffff]
+  const stars=[0x1961c9,0x229bff,0x3bd6ff,0x9ef5ff,0xf4ffff]
+  const size=frames[0].w, width=side*size, stride=width*4+1
+  const pixels=Buffer.alloc(width*stride)
+  frames.forEach((frame,f)=>{
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const c=frame.buf.readUIntBE((y*size+x)*3,3)
+      if(!c)continue
+      const i=blockColors.indexOf(c)
+      const rgb=sky[i]??stars[blockStars.indexOf(c)]??ink
+      const opacity=flash?[0,62,123,181,223,255,255,255][i]:255
+      pixels.writeUInt32BE(rgb*256+opacity,(floor(f/side)*size+y)*stride+1+(f%side*size+x)*4)
+    }
+  })
+  textures.push('hc5core:'+name)
+  fs.writeFileSync(root+'textures/particle/'+name+'.png',
+    Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([n(width),n(width),Buffer.from([8,6,0,0,0])])),
+      chunk('IDAT',z.deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]))
+}
 // Keep order in sync with EventHorizon.
 module.exports={Canvas,n,chunk,blockDisk}
 if (require.main===module) {
+const disks=[],flashes=[]
 for(let frame=0;frame<40;frame++){
   const c=new Canvas(72,72)
   blockDisk(c,frame/40,36,36)
+  disks.push(c)
   sprite('horizon_'+frame,c)
 }
 for(let frame=0;frame<30;frame++){
@@ -222,6 +245,7 @@ for(let frame=0;frame<30;frame++){
     const index=min(7,round((peak*.75+sum*.0625)/2))
     if(index>0)small.put(x/2,y/2+(W-H)/4,blockColors[index])
   }
+  flashes.push(small)
   sprite('singularity_flash_'+frame,small)
 }
 const star=new Canvas(7,7)
@@ -233,5 +257,7 @@ sprite('singularity_star',star)
 const grain=new Canvas(2,2)
 grain.buf.fill(255)
 sprite('singularity_grain',grain)
+electricSheet('electric_disk',disks,7,false)
+electricSheet('electric_flash',flashes,6,true)
 fs.writeFileSync(root+'particles/event_horizon.json',JSON.stringify({textures},null,2)+'\n')
 }

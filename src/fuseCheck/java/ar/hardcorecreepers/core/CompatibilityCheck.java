@@ -105,6 +105,7 @@ public final class CompatibilityCheck {
         client.set(menu + "horizon.eventAtmosphere", 75);
         client.set(menu + "horizon.eventAmbience", 0);
         client.set(menu + "storm.eventMusic", 25);
+        client.set(menu + "collapse.eventMusic", 60);
         client.set(menu + "sand.eventMusic", 0);
         client.set(menu + "forest.eventMusic", 80);
         client.set(menu + "storm.stormRain", 0);
@@ -135,6 +136,8 @@ public final class CompatibilityCheck {
             && prefs.soundGain("event.horizon.orbit")==0 && prefs.soundGain("event.horizon.well")==0
             && prefs.soundGain("music.storm")==.125f && prefs.soundGain("music.storm6")==.125f,
             "legendary music volumes independent of ambience");
+        check(prefs.soundGain("music.collapse")==.3f && prefs.soundGain("music.despues_del_trueno")==1,
+            "collapse score has its own slider, the disc follows the jukebox channel");
         check(prefs.soundGain("storm.strike") == 1 && prefs.soundGain("flashbang.warning") == 1
             && BlastPreferences.darkFlash() && BlastPreferences.ringingVolume() == 0, "preserve unrelated audio");
         System.out.println("Client event preferences: TOML reload, graphics and audio isolation OK");

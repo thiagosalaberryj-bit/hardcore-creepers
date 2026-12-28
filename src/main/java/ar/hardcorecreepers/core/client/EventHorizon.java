@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.Mth;
 
 /** Full-bright, animated accretion disk. The orbiting debris lives in world space. */
-final class EventHorizon extends TextureSheetParticle {
+public final class EventHorizon extends TextureSheetParticle {
     private final SpriteSet frames;
     private final float radius;
     private final double rotation;
@@ -25,7 +25,9 @@ final class EventHorizon extends TextureSheetParticle {
     static EventHorizon create(ClientLevel level, double x, double y, double z, SpriteSet frames, double power, int ticks, double scale) {
         var prefs = BlastPreferences.of(CreeperBlast.Variant.SINGULARIDAD);
         if (prefs.amount() == 0) return null;
-        return new EventHorizon(level, x, y, z, frames, Mth.clamp(power, 1, 16), ticks, prefs, scale == 1.75 ? 1.75f : 1);
+        // The sign carries the charge bit. Both disks have exactly the same diameter.
+        return new EventHorizon(level, x, y, z, frames, Mth.clamp(power, 1, 16), ticks, prefs,
+            (float)Mth.clamp(Math.abs(scale), 1, 1.9), scale<0);
     }
 
     // SpriteSet order matches design/singularidad.cjs. Zero ticks selects the local impact flash.
@@ -33,15 +35,34 @@ final class EventHorizon extends TextureSheetParticle {
     static final int STAR = DISK_FRAMES + FLASH_FRAMES, GRAIN = STAR + 1;
     // Only the visual tail extends past impact. The disk must close on the server's hit tick.
     private static final int FLASH_PEAK = 7, AFTERGLOW = 39;
+    private static final int ELECTRIC_DISK=GRAIN+1;
+    static final int LAST=GRAIN+2;
     private final boolean burst;
+    private final int grid;
+    private int cell;
+
+    private void frame(int index) {
+        cell = grid==1 ? 0 : index;
+        int sprite = grid==1 ? (burst ? DISK_FRAMES : 0)+index : burst ? LAST : ELECTRIC_DISK;
+        setSprite(frames.get(sprite,LAST));
+    }
+
+    private float u(int x) { return Mth.lerp((cell%grid+x)/(float)grid,super.getU0(),super.getU1()); }
+    private float v(int y) { return Mth.lerp((cell/grid+y)/(float)grid,super.getV0(),super.getV1()); }
+    @Override protected float getU0() { return u(0); }
+    @Override protected float getU1() { return u(1); }
+    @Override protected float getV0() { return v(0); }
+    @Override protected float getV1() { return v(1); }
     private final int tint;
 
     private EventHorizon(ClientLevel level, double x, double y, double z, SpriteSet frames,
-                         double power, int ticks, BlastPreferences prefs, float scale) {
+                         double power, int ticks, BlastPreferences prefs, float scale, boolean electric) {
         super(level, x, y + .75, z);
         this.frames = frames;
         this.prefs = prefs;
-        tint = prefs.color();
+        if (scale>1) HorizonEffects.matchWell(new Vec3(x,y,z),electric);
+        tint = electric ? 0x99F4FF : prefs.color();
+        grid = electric ? (ticks == 0 ? 6 : 7) : 1;
         burst = ticks == 0;
         var setting = Minecraft.getInstance().options.particles().get();
         boolean minimal = setting == ParticleStatus.MINIMAL;
@@ -57,7 +78,7 @@ final class EventHorizon extends TextureSheetParticle {
         lifetime = burst ? Math.round((FLASH_PEAK + AFTERGLOW) * prefs.duration()) : Math.clamp(ticks, 2, 120);
         hasPhysics = false;
         quadSize = burst ? radius * 1.45f : radius;
-        setSprite(frames.get(burst ? DISK_FRAMES : 0, GRAIN));
+        frame(0);
     }
 
     @Override public float getQuadSize(float partialTick) {
@@ -78,7 +99,7 @@ final class EventHorizon extends TextureSheetParticle {
             float elapsed = age * (FLASH_PEAK + AFTERGLOW) / (float)lifetime;
             float tail = Math.max(0, (elapsed - FLASH_PEAK) / AFTERGLOW);
             int frame = (int)(Math.min(elapsed, FLASH_PEAK) + tail * (FLASH_FRAMES - FLASH_PEAK));
-            setSprite(frames.get(DISK_FRAMES + frame, GRAIN));
+            frame(frame);
             setAlpha(1 - tail * tail);
             if (age == 1 && points > 1) releaseDust();
             if (elapsed <= FLASH_PEAK) scatterStars();
@@ -87,7 +108,7 @@ final class EventHorizon extends TextureSheetParticle {
         float t = (float)age / lifetime;
         oRoll = roll;
         roll = .22f * t * t;
-        setSprite(frames.get(age * DISK_FRAMES / lifetime, GRAIN));
+        frame(age * DISK_FRAMES / lifetime);
         if (age >= lifetime - 1) return;
         // Seed the first arc so the pull is visible as soon as the disk opens.
         if (age == 1) {
@@ -146,7 +167,7 @@ final class EventHorizon extends TextureSheetParticle {
             lifetime = span;
             hasPhysics = false;
             boolean glint = random.nextInt(12) == 0;
-            setSprite(disk.frames.get(glint ? STAR : GRAIN, GRAIN));
+            setSprite(disk.frames.get(glint ? STAR : GRAIN, LAST));
             quadSize = (glint ? .15f : .045f + .05f * random.nextFloat()) * disk.prefs.size();
             if (stray) quadSize *= .72f;
             if (ground) quadSize *= .76f;
@@ -155,7 +176,7 @@ final class EventHorizon extends TextureSheetParticle {
         }
 
         private void trailSize(int index, float scale) {
-            setSprite(disk.frames.get(index == 0 ? STAR : GRAIN, GRAIN));
+            setSprite(disk.frames.get(index == 0 ? STAR : GRAIN, LAST));
             quadSize = (index == 0 ? .24f : .12f - .019f * index) * scale;
         }
 
@@ -219,7 +240,7 @@ final class EventHorizon extends TextureSheetParticle {
             if (ripple < -1.23 && random.nextBoolean()) continue;
             double reach = radius * (1.78 + .095 * ripple - random.nextDouble() * .115);
             boolean glint = random.nextInt(11) == 0;
-            var sprite = frames.get(glint ? STAR : GRAIN, GRAIN);
+            var sprite = frames.get(glint ? STAR : GRAIN, LAST);
             engine.add(new CosmicDust(level, center, sprite, glint, a, reach, ripple, size, duration, tint));
         }
     }
@@ -239,7 +260,7 @@ final class EventHorizon extends TextureSheetParticle {
     private static final class Stardust extends TextureSheetParticle {
         Stardust(ClientLevel level, double x, double y, double z, SpriteSet frames, BlastPreferences prefs, int tint) {
             super(level, x, y, z);
-            setSprite(frames.get(STAR, GRAIN));
+            setSprite(frames.get(STAR, LAST));
             quadSize = (.09f + random.nextFloat() * .23f) * prefs.size();
             lifetime = Math.round((18 + random.nextInt(27)) * prefs.duration());
             hasPhysics = false;

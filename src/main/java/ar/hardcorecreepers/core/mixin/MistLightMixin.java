@@ -10,6 +10,12 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Dim only the sky contribution. Block lights, night vision and server light levels stay vanilla. */
 @Mixin(LightTexture.class)
 abstract class MistLightMixin {
+    @ModifyExpressionValue(method="updateLightTexture",at=@At(value="INVOKE",ordinal=0,
+        target="Lorg/joml/Vector3f;lerp(Lorg/joml/Vector3fc;F)Lorg/joml/Vector3f;"))
+    private org.joml.Vector3f hc5$collapseLight(org.joml.Vector3f light) {
+        return ar.hardcorecreepers.core.CollapseAtmosphere.skylight(light);
+    }
+
     @ModifyExpressionValue(method="updateLightTexture", at=@At(value="INVOKE", ordinal=1,
         target="Lnet/minecraft/client/renderer/LightTexture;getBrightness(Lnet/minecraft/world/level/dimension/DimensionType;I)F"))
     private float hc5$blockLight(float brightness) {

@@ -16,12 +16,12 @@ Las partidas que ya registraban retiros sin guardar la fecha permiten la primera
 
 **Cada victoria te da una aplicación gratis de nivel I** del poder de ese evento, también en Horizonte. Las aplicaciones se acumulan hasta que las uses en una pieza compatible. Si ganaste dos veces, podés encantar dos piezas gratis en **Fenómenos → Encantar**. Subir a II o III cuesta niveles y lapislázuli. El premio adicional de la primera victoria se cobra una sola vez.
 
-En **Logros → Fenómenos** se consultan las siete victorias y los tres retos de dominio. También podés abrir la lista con **Logros de fenómenos** al pie del índice de Fenómenos. Los dos retos ocultos están en **Logros → Secretos**. Podés cobrar la victoria desde cualquiera de las dos fichas una sola vez. Los poderes, las reliquias y los cuadros se retiran desde el fenómeno. La tecla L abre los avances de Minecraft.
+En **Logros → Fenómenos** se consultan las ocho victorias y los cuatro retos de dominio. También podés abrir la lista con **Logros de fenómenos** al pie del índice de Fenómenos. Los tres retos ocultos están en **Logros → Secretos**. Podés cobrar la victoria desde cualquiera de las dos fichas una sola vez. Los poderes, las reliquias y los cuadros se retiran desde el fenómeno. La tecla L abre los avances de Minecraft.
 
 ## Marcadores
 
 - **Verde · Bestiario.** Vuelve a la ficha que estabas leyendo. La tecla Inicio y el botón inferior Bestiario vuelven al índice.
-- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Con todas las variantes y los siete eventos jugables habilitados hay 55 logros. Hay 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos, 10 de Fenómenos y 5 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
+- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Con todas las variantes y los ocho eventos habilitados hay 58 logros. Hay 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos, 12 de Fenómenos y 6 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
 - **Rojo · Estadísticas.** Muestra tus bajas, muertes, encuentros, la variante que más derrotaste y el progreso del libro. Los totales muestran las variantes habilitadas. El desglose de bajas y muertes de cada variante se revela al estudiarla. Pulsá una fila para abrir su ficha.
 
 Cada ficha muestra cuatro iconos en una sola fila. Al elegir Atributos, Habilidades, Hábitat o Diario se despliega su nombre y los otros tres quedan compactos. Las barras de dificultad y progreso usan los mismos segmentos que las de atributos.

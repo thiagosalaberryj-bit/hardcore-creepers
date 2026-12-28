@@ -60,9 +60,9 @@ public final class GoalTree {
             original.getBackground(), original.getType(), original.shouldShowToast(),
             original.shouldAnnounceChat(), original.isHidden());
         var parent = a.parent();
-        if (goal == null) info.setLocation(0, 3);
+        if (goal == null) info.setLocation(0, (WorldEvent.values().length - 1) * .5f);
         else if (goal.secret()) {
-            info.setLocation(1.25f * (goal.id - 57), 7);
+            info.setLocation(1.25f * (goal.id - 57), WorldEvent.values().length);
             parent = Optional.of(ResourceLocation.parse("hc5core:events/root"));
         } else info.setLocation(goal.victory() ? 1.25f : 2.5f, goal.event.ordinal());
         return new AdvancementHolder(h.id(), new Advancement(parent, Optional.of(info),

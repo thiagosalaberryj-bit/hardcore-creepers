@@ -53,7 +53,7 @@ public final class BlastEmitter extends NoRenderParticle {
     private final double rotation;
     private final float size;
     private final int spokes;
-    private final boolean minimal;
+    private final boolean minimal, electric;
     private final BlastPreferences preferences;
     private final int color;
 
@@ -75,11 +75,12 @@ public final class BlastEmitter extends NoRenderParticle {
         variant = blast.variant();
         preferences = BlastPreferences.of(variant);
         boolean darkFlash = variant == Variant.FLASHBANG && BlastPreferences.darkFlash();
-        color = darkFlash ? 0x394153 : preferences.color();
+        electric = blast.electric();
+        color = electric ? 0x9CEFFF : darkFlash ? 0x394153 : preferences.color();
         cloudSprites = sprites;
         // Visual footprint only. Bound the cost even at maximum charged power.
         double power = Mth.clamp(blast.power(), 1, 16);
-        radius = .45 + .66 * power;
+        radius = blast.collapseBurst() ? Math.min(24, blast.power()) * .96 : .45 + .66 * power;
         size = (float) (.68 + .13 * Math.sqrt(power));
         rotation = random.nextDouble() * Math.TAU;
         ParticleStatus setting = Minecraft.getInstance().options.particles().get();
@@ -107,7 +108,8 @@ public final class BlastEmitter extends NoRenderParticle {
         };
 
         if (variant == Variant.SINGULARIDAD) {
-            Minecraft.getInstance().particleEngine.createParticle(CreeperBlast.HORIZON.get(), x, y + 1.65, z, power, 0, 0);
+            double burst = blast.collapseBurst() ? Math.min(1.9, 1.25 + blast.power() / 36) : 1;
+            Minecraft.getInstance().particleEngine.createParticle(CreeperBlast.HORIZON.get(), x, y + 1.65, z, power, 0, electric ? -burst : burst);
             return;
         }
         if (variant == Variant.CORRUPTOR) {
@@ -183,6 +185,8 @@ public final class BlastEmitter extends NoRenderParticle {
     }
 
     private void singularityRing(double t) {
+        if(electric && !minimal && age==0)
+            StormSky.burst(new net.minecraft.world.phys.Vec3(x,y+2.4,z),rotation,Math.min(8,spokes),radius);
         // Broken, staggered fronts leave gaps for the stars and the terrain behind them.
         int n = minimal ? 3 : Math.min(40, spokes * 2);
         for (int wave = 0; wave < (minimal ? 1 : 3); wave++) {

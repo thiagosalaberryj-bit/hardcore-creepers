@@ -4,7 +4,7 @@
 
 En **Mods → Hardcore Creepers → Configuración**, abrí la configuración del servidor y elegí **Fenómenos**. En un servidor dedicado editá `hardcore-creepers-server.toml` con el servidor apagado. Si ya existe una sección, cambiá sus valores sin repetir el encabezado.
 
-En la 2.2.0 de desarrollo el calendario natural viene apagado. Al habilitarlo, participan los siete fenómenos jugables. El colapso conserva su ficha y sus ajustes, pero queda fuera del sorteo hasta completar sus mecánicas. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
+En la 2.2.0 de desarrollo el calendario natural viene apagado. Al habilitarlo, participan los ocho fenómenos. El colapso puede salir desde el día 50 si una misma persona presente sobrevivió a ambos legendarios. Deben estar habilitados ambos eventos y sus variantes. El bloqueo de sueño de El colapso viene activo en configuraciones nuevas. En archivos anteriores se respeta el valor guardado de `events.eventRules.collapse.blockSleep`. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
 
 ```toml
 [events]
@@ -70,7 +70,7 @@ Al empezar el presagio quedan fijados el radio, la duración, la participación 
 
 ### La noche del horizonte
 
-Con los valores iniciales, el presagio dura 120 segundos y se puede fijar la reaparición en una cama sin saltar la noche. En configuraciones existentes se respetan `warningSeconds` y `blockSleep` de `[events.eventRules.horizon]`. Usá 120 y `true` para adoptar estos valores en un mundo que ya tenía las reglas de prueba.
+Con los valores iniciales, el presagio dura 45 segundos y se puede fijar la reaparición en una cama sin saltar la noche. En configuraciones existentes se respetan `warningSeconds` y `blockSleep` de `[events.eventRules.horizon]`. Usá 45 y `true` para adoptar estos valores en un mundo que ya tenía las reglas de prueba.
 
 En `reinforcementRules`, un intervalo de 0 programa tres oleadas. Un intervalo positivo fija los segundos entre intentos. El límite automático es de ocho Singularidades cercanas por grupo. Cada oleada intenta incorporar hasta cuatro dentro del cupo disponible.
 

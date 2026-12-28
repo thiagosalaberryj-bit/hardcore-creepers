@@ -75,11 +75,11 @@ final class HorizonSurvival {
         }
         if (ticks == 900 || ticks==1100 || ticks==1300) {
             // Visit the first attack, wells and final shocks without changing production phase lengths.
-            int second=ticks==900 ? 117 : ticks==1100 ? 337 : 582;
+            int second=ticks==900 ? 42 : ticks==1100 ? 337 : 582;
             var ep = state.data.getCompound("episode");
             level.setDayTime(DUSK + second*20L);
             ep.putLong("clock",level.getDayTime());
-            ep.putInt("elapsed",second-120);
+            ep.putInt("elapsed",second-ep.getInt("warning"));
             SandLab.command(server,"effect give @a resistance 30 4 true");
             return;
         }

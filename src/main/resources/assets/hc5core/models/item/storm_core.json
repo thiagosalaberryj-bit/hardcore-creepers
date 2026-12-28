@@ -1,1 +1,1 @@
-{"parent":"hc5core:block/storm_core"}
+{"parent":"minecraft:item/generated","textures":{"layer0":"hc5core:item/storm_core"}}

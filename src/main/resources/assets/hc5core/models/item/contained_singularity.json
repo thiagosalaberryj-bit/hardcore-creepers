@@ -1,1 +1,1 @@
-{"parent":"hc5core:block/contained_singularity"}
+{"parent":"minecraft:item/generated","textures":{"layer0":"hc5core:item/contained_singularity"}}

@@ -39,20 +39,26 @@ public final class HorizonTimeline {
         return Math.round((float)second * length / duration(phase));
     }
 
-    static final int TRAVEL_TICKS=40;
-    public static final int WARNING=100, RELEASE=300, END=330;
-    public static final double RADIUS=4.5, CORE=1.25;
+    static final int TRAVEL_TICKS=8;
+    public static final int WARNING=100, RELEASE=430, END=460;
+    public static final double RADIUS=6, CORE=1.25;
+    public static final double COLLAPSE_RADIUS=8;
+
+    public static double wellRadius(boolean collapse,int age) {
+        double t=Math.clamp(age/120.,0,1);
+        return (collapse?COLLAPSE_RADIUS:RADIUS)+6*t*t*(3-2*t);
+    }
 
     // Stagger the front and flanks by two seconds. Leave time for every well to close.
     static int wellSlot(int phase,int length,int age) {
-        if (phase<2 || phase>4 || age<0 || age+17>length) return 0;
+        if (phase<2 || phase>4 || age<0 || age*20+END>length*20) return 0;
         int first=phase==2 ? 20 : phase==3 ? 10 : 2;
         if (age<first) return 0;
-        int interval=phase==2 ? 20 : phase==3 ? 10 : 7;
+        int interval=phase==2 ? 13 : phase==3 ? 10 : 8;
         int beat=(age-first)%interval;
         if (beat==0) return 1;
         if (beat==2) return 2;
-        return beat==4 && phase>=3 ? 3 : 0;
+        return beat==4 ? 3 : 0;
     }
 
     static boolean crush(int contactTicks) {
@@ -66,6 +72,7 @@ public final class HorizonTimeline {
         if (age == 0) return phase - 1;
         if (length < 40 || age > length) return 0;
         return switch (phase) {
+            case 1 -> age==length/3 || age==2*length/3 ? 1 : 0;
             case 2 -> age == time(phase,length,45) || age == time(phase,length,135) ? 1 : 0;
             case 3 -> age == time(phase,length,80) || age == time(phase,length,160) ? 2 : 0;
             case 4 -> age == length-5 ? 4 : age == length-10 || age == length-15

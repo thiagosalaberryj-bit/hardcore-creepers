@@ -4,11 +4,17 @@ package ar.hardcorecreepers.core;
 public final class StormRules {
     private StormRules() {}
     public static final int FIELD_TICKS = 80;
+    public static final int COLLAPSE_FIELD_TICKS = 140;
+    public static final double ZONE_RADIUS = 2.5;
     static final int PULSE = 4;
 
     public static double fieldRadius(double initial, long remaining) {
+        return fieldRadius(initial,remaining,FIELD_TICKS);
+    }
+
+    public static double fieldRadius(double initial, long remaining,int duration) {
         // The first damaging pulse reaches the perimeter. The last covers the center.
-        int span=FIELD_TICKS-PULSE;
+        int span=duration-PULSE;
         return 1 + (initial - 1) * Math.clamp(remaining, 0, span) / span;
     }
 

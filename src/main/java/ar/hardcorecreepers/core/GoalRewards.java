@@ -61,6 +61,8 @@ final class GoalRewards {
             case 27 -> List.of(new ItemStack(Items.EMERALD, 24));
             case 53, 54 -> List.of(new ItemStack(Items.LAPIS_LAZULI, 16));
             case 55 -> List.of(new ItemStack(Items.LAPIS_LAZULI, 24));
+            case 56 -> List.of(new ItemStack(Items.LAPIS_LAZULI, 32));
+            case 60 -> List.of(Collectibles.THUNDER_DISC.toStack());
             case 58 -> List.of(new ItemStack(Items.WIND_CHARGE, 4));
             case 59 -> {
                 var potion = net.minecraft.world.item.alchemy.PotionContents.createItemStack(

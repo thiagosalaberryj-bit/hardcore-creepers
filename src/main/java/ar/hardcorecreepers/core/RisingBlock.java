@@ -28,6 +28,9 @@ public final class RisingBlock extends Entity {
     public static final java.util.function.Supplier<EntityType<RisingBlock>> TYPE=TYPES.register("rising_block",
         () -> EntityType.Builder.<RisingBlock>of(RisingBlock::new,MobCategory.MISC).sized(.98f,.98f)
             .clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("hc5core:rising_block"));
+    public static final java.util.function.Supplier<EntityType<PulseIsland>> ISLAND=TYPES.register("pulse_island",
+        () -> EntityType.Builder.<PulseIsland>of(PulseIsland::new,MobCategory.MISC).sized(9f,5f)
+            .clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("hc5core:pulse_island"));
     private static java.util.function.Supplier<Source> source;
     private static final EntityDataAccessor<Integer> INDEX=SynchedEntityData.defineId(RisingBlock.class,EntityDataSerializers.INT);
     private BlockPos home;
@@ -50,6 +53,22 @@ public final class RisingBlock extends Entity {
     @Override protected void addAdditionalSaveData(CompoundTag tag) {}
     public BlockState material() { return MATERIALS.get(entityData.get(INDEX)).defaultBlockState(); }
 
+    static boolean terrain(BlockState state) {
+        return MATERIALS.contains(state.getBlock()) && state==state.getBlock().defaultBlockState();
+    }
+
+    static boolean reserve(ServerLevel level,BlockPos pos,BlockState expected) {
+        if (level.getBlockState(pos)!=expected || !terrain(expected)) return false;
+        var slot=source.get().defaultBlockState().setValue(MATERIAL,MATERIALS.indexOf(expected.getBlock()));
+        return level.setBlock(pos,slot,Block.UPDATE_ALL);
+    }
+
+    static boolean reserved(ServerLevel level,BlockPos pos) {
+        return level.getBlockState(pos).is(source.get());
+    }
+
+    static void restore(ServerLevel level,BlockPos pos) { Source.restore(level,pos); }
+
     static boolean raise(ServerLevel level,BlockPos pos,int phase,long serial,int hold) {
         var state=level.getBlockState(pos);
         int index=MATERIALS.indexOf(state.getBlock());
@@ -70,8 +89,7 @@ public final class RisingBlock extends Entity {
         rock.lift=new HorizonTimeline.Lift(pos.getY(),height,hold);
         rock.returnAt=level.getGameTime()+rock.lift.duration();
         rock.setPos(pos.getBottomCenter());
-        var slot=source.get().defaultBlockState().setValue(MATERIAL,index);
-        if (!level.setBlock(pos,slot,Block.UPDATE_ALL)) return false;
+        if (!reserve(level,pos,state)) return false;
         if (level.addFreshEntity(rock)) return true;
         Source.restore(level,pos);
         return false;
@@ -114,6 +132,12 @@ public final class RisingBlock extends Entity {
                     return;
                 }
                 rock.discard();
+            }
+            for (var island:l.getEntitiesOfClass(PulseIsland.class,new net.minecraft.world.phys.AABB(p).inflate(5,5,5).expandTowards(0,PulseIsland.MAX_HEIGHT,0))) {
+                if (island.owns(p)) {
+                    l.scheduleTick(p,this,40);
+                    return;
+                }
             }
             restore(l,p);
         }

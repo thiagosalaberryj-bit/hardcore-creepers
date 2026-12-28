@@ -24,12 +24,9 @@ public final class StormBlink {
 
         Vec3 direction = p.position().subtract(c.position()).multiply(1, 0, 1);
         if (direction.lengthSqr() < 16) return;
-        int side = ((c.getId() + attempt) & 1) == 0 ? 1 : -1;
-        Vec3 offset = new Vec3(-direction.z, 0, direction.x).normalize().scale(5 * side);
-        if (!clear(level, c, offset)) {
-            offset = offset.reverse();
-            if (!clear(level, c, offset)) return;
-        }
+        boolean collapse = GlobalCombat.collapse(c) && c.getTags().contains("hc4_tempestad");
+        Vec3 offset = destination(level,c,direction.normalize(),attempt,collapse);
+        if (offset==null) return;
 
         // The status effect expires on its own, even if the entity unloads mid-blink.
         if (!c.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 7, 0, false, false, false))) return;
@@ -40,6 +37,20 @@ public final class StormBlink {
         if (c.getTags().contains("hc5_ai_demo")) {
             p.displayClientMessage(Component.translatable("hc5core.ai.blink", charge), true);
         }
+    }
+
+    private static Vec3 destination(ServerLevel level,Creeper c,Vec3 forward,int attempt,boolean collapse) {
+        if(collapse && (attempt&1)==1) {
+            for(int distance=3;distance>0;distance--) {
+                var offset=forward.scale(distance);
+                if(clear(level,c,offset)) return offset;
+            }
+        }
+        int flank=collapse ? attempt/2 : attempt;
+        int side=((c.getId()+flank)&1)==0 ? 1 : -1;
+        var lateral=new Vec3(-forward.z,0,forward.x).scale(5*side);
+        if(clear(level,c,lateral)) return lateral;
+        return clear(level,c,lateral.reverse()) ? lateral.reverse() : null;
     }
 
     private static boolean clear(ServerLevel level, Creeper c, Vec3 offset) {

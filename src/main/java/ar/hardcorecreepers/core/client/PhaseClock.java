@@ -1,0 +1,75 @@
+package ar.hardcorecreepers.core.client;
+
+import ar.hardcorecreepers.core.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+
+/** Shared two-line display. Keep the vanilla action bar free for escape prompts. */
+@EventBusSubscriber(modid="hc5core",value=Dist.CLIENT)
+public final class PhaseClock {
+    private static ClientLevel world;
+    private static WorldEvent event;
+    private static Component name,timer;
+    private static long updated;
+    private static int seconds;
+
+    @SubscribeEvent public static void unload(net.neoforged.neoforge.event.level.LevelEvent.Unload e) {
+        if(e.getLevel()==world) clear(event);
+    }
+
+    public static void clear(WorldEvent owner) {
+        if(event==owner) { world=null; event=null; }
+    }
+
+    private static Component text(String key,Object... args) {
+        return Component.translatable("hc5core.events."+key,args);
+    }
+
+    static void show(WorldEvent owner,int phase,int count,Component title,int left,int pulse) {
+        var level=Minecraft.getInstance().level;
+        if(level==null || left<1) { clear(owner); return; }
+        world=level;
+        event=owner;
+        updated=level.getGameTime();
+        name=phase==0 ? title : text("phaseTitle",phase,count,title);
+        seconds=left;
+        String key=phase==0?"dangerIn":phase==count?"stormEnd":"stormNext";
+        var line=text(key,left/60,(left%60<10?"0":"")+left%60).copy();
+        if(pulse>=0) line.append("   ·   ").append(pulse==0?text("pulseNow"):text("pulseIn",pulse));
+        timer=line;
+    }
+
+    public static void collapse(int elapsed,int warning,int left) {
+        if(elapsed<0) {
+            show(WorldEvent.COLLAPSE,0,4,text("collapseOmen"),-elapsed,-1);
+            return;
+        }
+        // Align the four combat labels with the score, even on a shortened night.
+        int duration=elapsed+left;
+        int stage=1, end=duration;
+        for(int next=2;next<=4;next++) {
+            int boundary=CollapseSky.phaseStart(next,duration,warning);
+            if(elapsed<boundary) { end=boundary; break; }
+            stage++;
+        }
+        show(WorldEvent.COLLAPSE,stage,4,text("collapsePhase"+stage),end-elapsed,
+            left>=30 && left%30<=5 ? left%30 : -1);
+    }
+
+    @SubscribeEvent public static void draw(RenderGuiEvent.Post e) {
+        var mc=Minecraft.getInstance();
+        if(world==null || mc.level!=world || mc.player==null || !mc.player.isAlive() || mc.options.hideGui
+            || !BlastPreferences.EVENTS.timers.get() || world.getGameTime()-updated>=40) return;
+        var g=e.getGuiGraphics();
+        int x=g.guiWidth()/2, y=g.guiHeight()-112;
+        int w=Math.max(mc.font.width(name),mc.font.width(timer))/2+7;
+        g.fill(x-w,y-4,x+w,y+23,0x9009111d);
+        g.drawCenteredString(mc.font,name,x,y,0xffa7efff);
+        g.drawCenteredString(mc.font,timer,x,y+12,seconds<=10?0xffffcc63:0xffffffff);
+    }
+}

@@ -46,7 +46,7 @@ public final class HorizonFilm {
 
     private static int offset(double second) {
         if (TRIAL) return 338;
-        if (PULSES) return second<17 ? 250 : 321;
+        if (PULSES) return second<17 ? 231 : 321;
         if (!DETAILS) return 0;
         return second<30 ? 330 : second<60 ? 380 : 440;
     }
@@ -148,7 +148,7 @@ public final class HorizonFilm {
                 var dusk=26L*WorldDays.LENGTH+12000;
                 level.setDayTime(dusk+jump*20L);
                 episode.putLong("clock",level.getDayTime());
-                episode.putInt("elapsed",jump-120);
+                episode.putInt("elapsed",jump-episode.getInt("warning"));
                 well=null;
             }
             sec+=offset(sec);
@@ -165,7 +165,7 @@ public final class HorizonFilm {
             SandLab.command(server,"effect clear @a minecraft:resistance");
             SandLab.command(server,"effect clear @a minecraft:regeneration");
         }
-        if (PULSES && sec==250) actors(level,new int[][]{{-3,10}});
+        if (PULSES && sec==231) actors(level,new int[][]{{-3,10}});
         if (PULSES && sec==338) {
             actors(level,new int[0][]);
             // Place a few loose items inside the well's reach.
@@ -176,7 +176,7 @@ public final class HorizonFilm {
                 level.addFreshEntity(gem);
             }
         }
-        if (PULSES && sec<=266) {
+        if (PULSES && sec<=247) {
             var items=level.getEntitiesOfClass(ItemEntity.class,player.getBoundingBox().inflate(15));
             int blocks=level.getEntitiesOfClass(RisingBlock.class,player.getBoundingBox().inflate(40)).size();
             var mob=actors.getFirst();
@@ -197,13 +197,11 @@ public final class HorizonFilm {
                 player.setDeltaMovement(Vec3.ZERO);
             }
             if (sec==359) {
-                // Isolate an interruptible cast after the recorded escape.
+                // The cast only lasts eight ticks. Intervene before the next one-second sample.
                 player.connection.teleport(base.x,base.y,base.z,0,0);
                 state.horizon.wells.clear();
                 actors(level,new int[][]{{8,14},{3,16},{-3,15}});
                 state.horizon.wells.open(level,2);
-            }
-            if (sec==360) {
                 var caster=actors.stream().filter(state.horizon.wells::channeling).findFirst().orElseThrow();
                 caster.hurt(level.damageSources().playerAttack(player),2);
                 if (state.horizon.wells.channeling(caster)) throw new AssertionError("Cast survived hit");
@@ -316,9 +314,9 @@ public final class HorizonFilm {
         for(int i=1;i<6;i++) v[i]=a[i]+(b[i]-a[i])*u;
         var eye=base.add(v[1],v[2],v[3]);
         double yaw=v[4],pitch=v[5];
-        if (PULSES && s<267) {
-            eye=base.add(-2+(s-250)*.22,6.3,-5);
-            yaw=-(2-(s-250)*.22)*5;
+        if (PULSES && s<248) {
+            eye=base.add(-2+(s-231)*.22,6.3,-5);
+            yaw=-(2-(s-231)*.22)*5;
             pitch=19;
         }
         if (TRIAL) {

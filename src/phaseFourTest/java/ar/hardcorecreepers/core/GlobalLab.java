@@ -55,14 +55,14 @@ public final class GlobalLab {
         var blast = e.getExplosion();
         if (blast.getDirectSourceEntity() != field) return;
         System.out.println("GLOBALLAB power="+blast.radius()+" charged="+Singularity.charged(field));
-        if (blast.radius()==20 && Singularity.charged(field) || blast.radius()==7 && !Singularity.charged(field)) hits++;
+        if (blast.radius()==24 && Singularity.charged(field) || blast.radius()==7 && !Singularity.charged(field)) hits++;
     }
 
     @SubscribeEvent public static void damage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) {
         if (server == null || field == null || e.getSource().getEntity() != field || !Singularity.charged(field)
             || !(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)) return;
         double exposed = net.minecraft.world.level.Explosion.getSeenPercent(field.position(),p);
-        double impact = (1 - p.distanceTo(field)/40.0) * exposed;
+        double impact = (1 - p.distanceTo(field)/48.0) * exposed;
         double normal = 1 + (impact*impact+impact)*49;
         System.out.println("GLOBALLAB raw="+e.getAmount()+" expected="+normal*3);
         tripled = Math.abs(e.getAmount()-normal*3)<.01;
@@ -81,10 +81,19 @@ public final class GlobalLab {
             case 20 -> spawn("tempestad",23,12,true);
             case 165 -> {
                 episode(WorldEvent.HORIZON,30);
-                p.connection.teleport(.5,server.overworld().getMinBuildHeight()+4,.5,0,0);
+                int y=server.overworld().getMinBuildHeight()+4;
+                // The desert fixture generates random cacti beyond block 15.
+                for(int z=15;z<=25;z++) for(int dy=0;dy<3;dy++) {
+                    var pos=new net.minecraft.core.BlockPos(0,y+dy,z);
+                    if(server.overworld().getBlockState(pos).is(net.minecraft.world.level.block.Blocks.CACTUS))
+                        server.overworld().removeBlock(pos,false);
+                }
+                p.connection.teleport(.5,y,.5,0,0);
                 field = spawn("singularidad",0,24,true);
             }
-            case 240 -> {
+            // Radius reaches 24 only at the end of the 100-tick fuse. Sample
+            // inside the 38-tick collapse, before the explosion can move us.
+            case 285 -> {
                 pulled = p.getZ() > 1;
                 System.out.println("GLOBALLAB horizon player Z="+p.getZ());
             }
@@ -97,6 +106,7 @@ public final class GlobalLab {
             case 1140 -> {
                 boolean pass = phases==31 && hits==2 && pulled && tripled && clock.combat()==null;
                 System.out.println("GLOBALLAB phases="+phases+" blasts="+hits+" end="+clock.combat()+" pass="+pass);
+                if(!pass) throw new AssertionError("Global combat regression");
                 done = true;
                 server = null;
                 return;

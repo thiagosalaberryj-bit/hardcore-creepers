@@ -2,6 +2,8 @@ package ar.hardcorecreepers.core.client;
 
 import ar.hardcorecreepers.core.Bestiary;
 import ar.hardcorecreepers.core.Collectibles;
+import ar.hardcorecreepers.core.EventGoal;
+import java.util.Arrays;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.component.DataComponents;
@@ -10,8 +12,8 @@ import net.minecraft.world.item.component.CustomModelData;
 
 /** UI-only stacks. All secrets share the same lock. */
 final class GoalIcons {
-    static final int PHENOMENA = 100;
-    private static final ItemStack[] CACHE = new ItemStack[PHENOMENA + 1];
+    private static final int LAST_ID = Arrays.stream(EventGoal.values()).mapToInt(g -> g.id).max().orElse(43);
+    private static final ItemStack[] CACHE = new ItemStack[LAST_ID + 1];
 
     static ItemStack at(int goal) {
         int id = goal >= 0 && goal < CACHE.length ? goal : 0;

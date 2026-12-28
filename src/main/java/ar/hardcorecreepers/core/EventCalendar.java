@@ -192,7 +192,7 @@ final class EventCalendar {
 
     private boolean eligible(Window w, WorldEvent event) {
         String key = "last_" + event.id();
-        return event.playable() && w.available.contains(event)
+        return w.available.contains(event)
             && (!event.legendary() || w.day >= data.getInt("legendAfter"))
             && (!data.contains(key) || w.day - data.getInt(key) >= w.schedule.rule(event).rest());
     }
@@ -237,8 +237,7 @@ final class EventCalendar {
         boolean reserved = w.night() && data.getLong("reservedSlot") == w.slot();
         if (reserved) {
             var e = WorldEvent.find(data.getString("reserved"));
-            if (e != null && !e.playable()) reserved = false; // Old preview reservation.
-            else if (e != null && e.nightOnly() && eligible(w, e) && w.cycle
+            if (e != null && e.nightOnly() && eligible(w, e) && w.cycle
                 && (e.legendary() || qualified(e, visitors))) selected = e;
         }
         data.remove("reserved");
@@ -254,7 +253,7 @@ final class EventCalendar {
                 return null;
             }
             // Preserve a missed roll even if the morning's local warning is cancelled.
-            if (eligible(w, HORIZON))
+            if (eligible(w, HORIZON) || eligible(w, COLLAPSE) && qualified(COLLAPSE, visitors))
                 data.putLong("reservedSlot", w.slot() + 1);
         }
         if (selected != null) return begin(selected, visitors.getFirst(), w, visitors);
@@ -278,7 +277,8 @@ final class EventCalendar {
         if (event == MIST && !test) ep.putBoolean("toxicMist", true);
         if (event == DEPTHS && !test) ep.putBoolean("depths", true);
         if (event == VISITORS && !test) ep.putBoolean("haunted", true);
-        if (!test && (event.legendary() || event == COLLAPSE)) ep.putBoolean("globalCombat", true);
+        if (!test && event.global()) ep.putBoolean("globalCombat", true);
+        if (!test && event == COLLAPSE) ep.putBoolean("collapseLive", true);
         ep.putInt("x", host.anchorX);
         ep.putInt("y", host.anchorY);
         ep.putInt("z", host.anchorZ);
@@ -287,7 +287,7 @@ final class EventCalendar {
         ep.putInt("elapsed", test ? -5 : -timing.warning());
         ep.putInt("duration", test ? 30 : timing.durationFor(event, w.left()));
         if (event == STORM && !test) ep.putInt("warning",timing.warning());
-        if (event == HORIZON && !test) {
+        if ((event == HORIZON || event == COLLAPSE) && !test) {
             int night = (int)Math.ceilDiv(24000 - w.solarTicks % 24000, 20L) - timing.warning();
             int duration = timing.duration() == 0 ? night : Math.min(timing.duration(), night);
             int peak = duration == night ? Math.max(1, night - 300) : duration / 2;
@@ -372,23 +372,35 @@ final class EventCalendar {
         var event = current();
         if (test || event == null) return false;
         var ep = data.getCompound("episode");
-        boolean blocked = ep.contains("blockSleep") ? ep.getBoolean("blockSleep") : event.legendary();
+        boolean blocked = ep.contains("blockSleep") ? ep.getBoolean("blockSleep") : event.global();
         return blocked && inside(event, ep, x, y, z);
     }
 
     // Partial secret objectives belong to the current episode. Cancellation discards them.
     void markSecret(UUID id, EventGoal goal) {
         var ep = data.getCompound("episode");
-        if (!test && goal.secret() && current() == goal.event && liveLocal(ep) && ep.getInt("elapsed") >= 0
+        boolean live = goal == EventGoal.OFFBEAT ? collapseLive() && combat() == COLLAPSE : liveLocal(ep);
+        if (records() && goal.secret() && current() == goal.event && live && ep.getInt("elapsed") >= 0
             && participating(id) && !ep.getCompound("dead").getBoolean(id.toString()))
             section(ep, "secret").putBoolean(id.toString(), true);
     }
+
+    boolean records() {
+        return !test && current()!=null && (current()!=COLLAPSE || !data.getCompound("episode").getBoolean("manualEncounter"));
+    }
+
+    boolean collapseLive() {
+        return !test && current()==COLLAPSE && data.getCompound("episode").getBoolean("collapseLive");
+    }
+
+    int elapsed() { return data.getCompound("episode").getInt("elapsed"); }
+    int warning() { return data.getCompound("episode").getInt("warning"); }
 
     void died(UUID id) {
         var ep = data.getCompound("episode");
         var e = current();
         if (e == null || !participating(id) || ep.getCompound("dead").contains(id.toString())) return;
-        if (!test && e.playable()) increment(player(id), "deaths", e);
+        if (records()) increment(player(id), "deaths", e);
         section(ep, "dead").putBoolean(id.toString(), true);
     }
 
@@ -405,12 +417,12 @@ final class EventCalendar {
     private Notice advance(Window w, List<Visitor> visitors) {
         var e = current();
         var ep = data.getCompound("episode");
-        if (!test && !e.playable() && !ep.getBoolean("manualEncounter")) return cancel();
-        boolean record = !test && e.playable();
+        if (e == COLLAPSE && records() && !collapseLive()) return cancel();
+        boolean record = records();
         long delta = w.solarTicks - ep.getLong("clock");
         if (!test && e == VISITORS && !w.night()) return cancel();
         if (!test && (!w.available.contains(e) || delta < 0 || delta > 20 || e.global() && !w.cycle)) return cancel();
-        if (!test && e == HORIZON) {
+        if (!test && (e == HORIZON || collapseLive())) {
             int played = ep.getInt("played") + 1;
             if (played > 720 || !w.night() && !ep.getBoolean("untilDawn")) return cancel();
             ep.putInt("played", played);
@@ -462,7 +474,7 @@ final class EventCalendar {
             seen.putInt(key, seen.getInt(key) + (elapsed == 0 ? 0 : 1));
         }
         int duration = ep.getInt("duration");
-        boolean waitForDawn = !test && e == HORIZON && ep.getBoolean("untilDawn");
+        boolean waitForDawn = !test && (e == HORIZON || collapseLive()) && ep.getBoolean("untilDawn");
         if (waitForDawn ? w.night() : elapsed < duration)
             return newcomers.isEmpty() ? null : new Notice(e, "start", newcomers, Set.of());
         int required = ep.contains("participation") ? ep.getInt("participation") : 50;
@@ -478,8 +490,9 @@ final class EventCalendar {
                     if (ep.getCompound("secret").getBoolean(key)) {
                         if (e == SAND) EventGoal.VORTEX.record(player(id), w.day);
                         if (e == DEPTHS) EventGoal.LIGHT.record(player(id), w.day);
+                        if (e == COLLAPSE) EventGoal.OFFBEAT.record(player(id), w.day);
                     }
-                    if (liveLocal(ep) || e.legendary() && ep.getBoolean("globalCombat")) EventBook.award(player(id), e);
+                    if (liveLocal(ep) || e.global() && ep.getBoolean("globalCombat")) EventBook.award(player(id), e);
                     section(player(id), "lastWin").putInt(e.id(), w.day);
                     var first = section(player(id), "firstWin");
                     if (!first.contains(e.id())) first.putInt(e.id(), w.day);

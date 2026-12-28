@@ -10,6 +10,7 @@ let seed=417, W,H,buf
 function rand(n){ seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n) }
 function canvas(w,h){W=w;H=h;buf=Buffer.alloc((w*4+1)*h)}
 function save(name,folder=root) {
+  if(process.argv.includes('--disc') && name!=='item/ultimo_siseo')return
   const f=folder+name+'.png'
   fs.mkdirSync(path.dirname(f),{recursive:true})
   fs.writeFileSync(f,Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
@@ -332,24 +333,8 @@ trophy(41, [
  '..BBBBAAAA......'
 ])
 // Punto de fuga · indigo vinyl
-badge('ultimo_siseo', [
- '.....xxxxxx.....',
- '...xxNmmNNNxx...',
- '..xNmmNNNNNNNx..',
- '.xNmNNNNNNNNNNx.',
- '.xmNxxLLLLxxNNx.',
- 'xNmxxLLLLLGxxNNx',
- 'xNNxLxxLLxxGxNNx',
- 'xNNxLxxLLxxGxNNx',
- 'xNNxLGGxxGGExNNx',
- 'xNNxGGxxxxGExNNx',
- 'xNNxxGxGGxExxNNx',
- '.xNNxxEEEExxNNx.',
- '.xNNNNNNNNNNNNx.',
- '..xNNNNNNNNNNx..',
- '...xxNNNNNNxx...',
- '.....xxxxxx.....'
-])
+badge('ultimo_siseo', require('./vinilo.cjs'))
+if(process.argv.includes('--disc'))return
 // Secret achievement lock
 badge(38,[
  '.....xxxxxx.....',

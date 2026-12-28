@@ -113,9 +113,9 @@ final class EventPages {
             if (page.getBoolean("learned")) {
                 if (current == WorldEvent.DEPTHS)
                     screen.link(right, 137, span, t("route"), false, () -> ThreadGuide.menu(screen));
-                if (current.legendary() && page.getString("coreSite").isEmpty() && page.getBoolean("coreRoom")) {
+                if (current.global() && page.getString("coreSite").isEmpty() && page.getBoolean("coreRoom")) {
                     int edition=page.getInt("edition");
-                    screen.link(right,137,span,t(edition==0 ? current==WorldEvent.HORIZON ? "relic.horizon" : "core" : replaceCore?"invalidate":"replaceCore"),false,()->{
+                    screen.link(right,137,span,t(edition==0 ? current==WorldEvent.STORM ? "core" : "relic."+current.id() : replaceCore?"invalidate":"replaceCore"),false,()->{
                         if(edition>0 && !replaceCore) { replaceCore=true; refresh.run(); return; }
                         replaceCore=false;
                         Bestiary.eventAction(current,-3,edition,0);
@@ -339,13 +339,10 @@ final class EventPages {
         line(g, power().copy().append("  I–").append(numeral(current.global() && !current.legendary() ? 2 : 3)),
             right+18, 107, span-18, RED, false);
         paragraph(g, t("skill." + current.id()), right, 120, 20, INK);
-        if (current.legendary()) {
+        if (current.global()) {
             var site=page.getString("coreSite");
             if(!site.isEmpty()) line(g,str(site),right,143,span,FADED,false);
             else if(!page.getBoolean("coreRoom")) center(g,t("full"),right,143,RED);
-        } else if (current.global()) {
-            relic(g, right+2, top+141);
-            line(g, t("relic."+current.id()), right+19, 143, span-19, FADED, false);
         }
         drawBonus(g);
     }
@@ -363,19 +360,6 @@ final class EventPages {
         } else if (!page.getBoolean("claimAllowed")) center(g, tr("pausedGoals"), right, 161, RED);
         else if (!page.getBoolean("space")) center(g, t("full"), right, 161, RED);
         else center(g, t("bonus", page.getInt("bonusXp"), page.getInt("bonusLapis")), right, 161, GREEN);
-    }
-
-    private void relic(GuiGraphics g, int x, int y) {
-        g.fill(x, y+10, x+14, y+12, 0xff493343);
-        g.fill(x+1, y+9, x+13, y+10, 0xffad7141);
-        int glow = current == WorldEvent.HORIZON ? 0xffb26aff : 0xff43e6fe;
-        g.fill(x+2, y+1, x+12, y+9, 0xff39305d);
-        g.fill(x+3, y, x+11, y+9, 0xff39305d);
-        g.fill(x+4, y+1, x+10, y+8, current == WorldEvent.STORM ? 0xff3e89b3 : 0xff100d23);
-        if (current != WorldEvent.STORM)
-            for (int i=0; i<14; i++) g.fill(x+i, y+6-i/3, x+i+1, y+7-i/3, glow);
-        if (current != WorldEvent.HORIZON)
-            for (int j=0; j<9; j++) g.fill(x+7-j%5, y+j, x+9-j%5, y+j+1, glow);
     }
 
     private void cycle(int step) {
@@ -462,6 +446,7 @@ final class EventPages {
 
     private Component effect(int n) {
         return switch (current) {
+            case COLLAPSE -> t("seismic",n==1?8:12,n==1?4:6);
             case HORIZON -> t("gravity", n, 2+2*n);
             case SAND -> t("gale"+n);
             case FOREST -> t("stride", Stride.bonusPercent(n));
@@ -483,7 +468,7 @@ final class EventPages {
             int n = 1 + (mx-right)*page.getInt("maxRank")/span;
             int rank = piece().getInt("rank");
             var tip = n <= rank ? t("obtained", numeral(n)) : n == rank+1 ? t("step", numeral(n)) : t("prior", numeral(n-1));
-            if (!current.global())
+            if (!current.global() || current==WorldEvent.COLLAPSE)
                 tip = tip.copy().append("\n").append(effect(n));
             g.renderTooltip(font, font.split(tip, span), mx, my);
         }
@@ -496,11 +481,10 @@ final class EventPages {
                     case MIST -> "trailControls";
                     case VISITORS -> "veilControls";
                     case DEPTHS -> "threadControls";
+                    case COLLAPSE -> "seismicControls";
                     default -> "previewPower";
                 }, ThreadGuide.key())).withStyle(ChatFormatting.GRAY));
             g.renderTooltip(font, font.split(text, Math.min(180, mc.getWindow().getGuiScaledWidth()/2)), mx, my);
         }
-        if (!gear && current.global() && page.getBoolean("learned") && y >= 140 && y < 155)
-            g.renderTooltip(font, t("preview"), mx, my);
     }
 }

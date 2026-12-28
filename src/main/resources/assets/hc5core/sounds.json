@@ -1,4 +1,6 @@
 {
+  "collapse.island": {"sounds":[{"name":"hc5core:impact_island","attenuation_distance":32}]},
+  "music.collapse": {"sounds":[{"name":"hc5core:music/collapse","stream":true}]},
   "music.sand": {"sounds":[{"name":"hc5core:music/sand","stream":true}]},
   "music.forest": {"sounds":[{"name":"hc5core:music/forest","stream":true}]},
   "music.mist": {"sounds":[{"name":"hc5core:music/mist","stream":true}]},
@@ -20,6 +22,11 @@
   "music.storm6": {"sounds":[{"name":"hc5core:music/storm6","stream":true}]},
   "music.storm": {
     "sounds": [{"name":"hc5core:music/storm","stream":true}]
+  },
+  "event.collapse.pulse": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/pulse3"]},
+  "event.collapse.rift": {
+    "subtitle": "subtitles.hc5core.horizon.drone",
+    "sounds": [{"name":"hc5core:collapse/rift","stream":true}]
   },
   "event.horizon.drone": {
     "subtitle": "subtitles.hc5core.horizon.drone",
@@ -102,6 +109,9 @@
   "corruptor.hiss": {
     "subtitle": "subtitles.hc5core.corruptor.hiss",
     "sounds": [{"name": "hc5core:corruptor/hiss", "attenuation_distance": 30}]
+  },
+  "music.despues_del_trueno": {
+    "sounds": [{"name": "hc5core:music/despues_del_trueno", "stream": true}]
   },
   "music.ultimo_siseo": {
     "sounds": [{"name": "hc5core:music/ultimo_siseo", "stream": true}]

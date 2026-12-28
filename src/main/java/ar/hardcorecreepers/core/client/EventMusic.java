@@ -55,6 +55,16 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         update(event,1,offset<0 ? 0 : 1,offset,serial);
     }
 
+    /** A single continuous master starts on the first second of the omen.
+     *  With a shortened encounter fade the cue under the last sky transition. */
+    public static void collapse(int age, int remaining) {
+        update(WorldEvent.COLLAPSE,1,age<0 || age>=600 ? 0 : 1,Math.max(0,age),0);
+        if (age>=0 && age<600 && current!=null && current.event==WorldEvent.COLLAPSE)
+            current.target=(age>=3 && age<15 && BlastPreferences.EVENTS.collapse.ambient()>0
+                && Minecraft.getInstance().options.getSoundSourceVolume(SoundSource.AMBIENT)>0 ? .46f : .84f)
+                *Math.clamp(remaining/3f,0f,1f);
+    }
+
     private static void update(WorldEvent event,int segment,int phase,int elapsed,long serial) {
         var mc = Minecraft.getInstance();
         var manager = mc.getSoundManager();
@@ -71,7 +81,7 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         }
         if (current == null || current.event != event || current.segment!=segment || current.level != mc.level
                 || current.serial!=serial || !manager.isActive(current)
-                || (event==WorldEvent.HORIZON || !event.global()) && (elapsed<current.lastOffset || elapsed>current.lastOffset+2)) {
+                || event!=WorldEvent.STORM && (elapsed<current.lastOffset || elapsed>current.lastOffset+2)) {
             reset();
             mc.getMusicManager().stopPlaying();
             current = new EventMusic(event,mc.level,segment,elapsed);

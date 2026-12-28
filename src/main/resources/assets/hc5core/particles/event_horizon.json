@@ -71,6 +71,8 @@
     "hc5core:singularity_flash_28",
     "hc5core:singularity_flash_29",
     "hc5core:singularity_star",
-    "hc5core:singularity_grain"
+    "hc5core:singularity_grain",
+    "hc5core:electric_disk",
+    "hc5core:electric_flash"
   ]
 }

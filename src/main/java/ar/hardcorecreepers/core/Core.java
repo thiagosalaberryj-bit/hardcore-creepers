@@ -74,6 +74,7 @@ public final class Core {
         Diploma.register(modBus);
         Collectibles.register(modBus);
         Flashbang.register(modBus);
+        GForce.EFFECTS.register(modBus);
         CorruptorGas.registerContent(modBus);
         Singularity.SOUNDS.register(modBus);
         modBus.addListener(HunterAlert::register);

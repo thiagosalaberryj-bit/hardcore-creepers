@@ -42,7 +42,7 @@ def checkLanguage = tasks.register('checkLanguage') {
         def en = parse('en_us')
         def es = parse('es_ar')
         def placeholders = { text -> (text =~ /%s/).count }
-        ((1..50) + [53,54,55,58,59]).each { index ->
+        ((1..50) + [52,53,54,55,56,58,59,60]).each { index ->
             ['name', 'task', 'reward'].each { field ->
                 if (!en["hc5core.book.goal.${index}.${field}"]) {
                     throw new GradleException("Missing achievement ${index} ${field}")
@@ -106,7 +106,7 @@ def checkGoalIcons = tasks.register('checkGoalIcons') {
     doLast {
         def json = new groovy.json.JsonSlurper()
         def models = json.parse(new File(root,'models/item/bestiary.json')).overrides
-        def sprites = (1..38) + (41..50) + [53,54,55,58,59,100]
+        def sprites = (1..38) + (41..50) + [52,53,54,55,56,58,59,60,100]
         if (models.collect { it.predicate.custom_model_data } != sprites)
             throw new GradleException('Bestiary sprite overrides must be unique and in order')
         sprites.eachWithIndex { id, index ->
@@ -184,6 +184,43 @@ def checkCollectibles = tasks.register('checkCollectibles') {
             animation.width != 2 * animation.height || canvas.width != animation.width ||
             animation.frametime < 1 || canvas.height < animation.height * 2 || canvas.height % animation.height != 0)
             throw new GradleException('Invalid collectible assets')
+        def sounds = json.parse(new File(assets, 'sounds.json'))
+        def thunder = json.parse(new File(data, 'jukebox_song/despues_del_trueno.json'))
+        if (thunder.sound_event != 'hc5core:music.despues_del_trueno' || thunder.length_in_seconds != 160 ||
+            thunder.comparator_output != 13)
+            throw new GradleException('Invalid After the Thunder jukebox entry')
+        ['collapse','despues_del_trueno'].each { id ->
+            def stream = sounds["music.${id}"].sounds
+            if (stream.size()!=1 || !stream[0].stream || stream[0].name!="hc5core:music/${id}" ||
+                !new File(assets,"sounds/music/${id}.ogg").isFile())
+                throw new GradleException("Missing or aliased music stream: ${id}")
+        }
+        def first = javax.imageio.ImageIO.read(new File(assets,'textures/item/ultimo_siseo.png'))
+        def second = javax.imageio.ImageIO.read(new File(assets,'textures/item/goals/60.png'))
+        for(int y=0;y<16;y++) for(int x=0;x<16;x++) {
+            boolean label = x>=4 && x<12 && y>=4 && y<12
+            if (!label && first.getRGB(x,y)!=second.getRGB(x,y))
+                throw new GradleException('Record grooves must match outside the center label')
+            boolean edge = (y==3 || y==12) && x>=6 && x<=9
+            boolean eyes = (y==6 || y==7) && (x in [5,6,9,10])
+            boolean corner = (y==4 || y==11) && (x in [4,5,10,11])
+            if ((edge || eyes || corner) && (first.getRGB(x,y)!=first.getRGB(7,0) ||
+                second.getRGB(x,y)!=second.getRGB(7,0)))
+                throw new GradleException('Expected the original face with a closed ink outline')
+        }
+        ['contained_singularity','storm_core','collapse_core'].each { id ->
+            def sprite = javax.imageio.ImageIO.read(new File(assets,"textures/item/${id}.png"))
+            if (sprite.width!=32 || sprite.height!=32 || !sprite.colorModel.hasAlpha() ||
+                json.parse(new File(assets,"models/item/${id}.json")).textures.layer0!="hc5core:item/${id}")
+                throw new GradleException("Invalid relic sprite: ${id}")
+        }
+        ['contained_singularity','storm_core','collapse_core'].each { id ->
+            def sheet=javax.imageio.ImageIO.read(new File(assets,"textures/relic/${id}.png"))
+            if(sheet.width!=32 || sheet.height!=32*32 || !sheet.colorModel.hasAlpha())
+                throw new GradleException("Expected one illustrated sprite per frame: ${id}")
+        }
+        def plaque=javax.imageio.ImageIO.read(new File(assets,'textures/relic/plaque.png'))
+        if(plaque.width!=32 || plaque.height!=8) throw new GradleException('Invalid plaque')
         def landscapes = json.parse(paintings)
         def scenes = fileTree(new File(assets, 'textures/gui/events')).matching { include '*.png' }
         def source = json.parse(atlas).sources.find { it.source == 'gui/events' }

@@ -1,0 +1,18 @@
+{
+  "vertex": "hc5core:horizon_sky",
+  "fragment": "hc5core:collapse_sky",
+  "samplers": [{"name":"Sampler0"},{"name":"Sampler1"}],
+  "uniforms": [
+    {"name":"ModelViewMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"ProjMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"SkyView","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"PulseAge","type":"float","count":1,"values":[100]},
+    {"name":"Weather","type":"float","count":3,"values":[0,0,0]},
+    {"name":"Eye","type":"float","count":3,"values":[0,0,0]},
+    {"name":"Flow","type":"float","count":2,"values":[0,1]},
+    {"name":"Rift","type":"float","count":2,"values":[0,0]},
+    {"name":"Clock","type":"float","count":4,"values":[0,0,0,0]},
+    {"name":"Strike","type":"float","count":4,"values":[0,0,0,0]},
+    {"name":"Peak","type":"float","count":4,"values":[0,0,0,0]}
+  ]
+}

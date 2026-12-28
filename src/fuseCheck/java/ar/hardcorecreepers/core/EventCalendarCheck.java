@@ -36,6 +36,10 @@ final class EventCalendarCheck {
         visitors();
         depths();
         globalCombat();
+        check(Seismic.damage(1,4,0)==2 && Seismic.damage(2,4,0)==3,"seismic conversion");
+        check(Seismic.damage(1,50,0)==8 && Seismic.damage(2,50,0)==12,"seismic caps");
+        check(Seismic.damage(1,50,.5)==4 && Seismic.damage(2,50,.5)==6 && Seismic.damage(2,50,1)==0,"linear falloff");
+        check(Seismic.radius(1,8)==2 && Seismic.radius(2,8)==3 && Seismic.radius(1,30)==4 && Seismic.radius(2,30)==6,"seismic radii");
         System.out.println("Event engine: NBT reload, two participants, single winner, 8 isolated scenarios OK");
     }
 
@@ -74,10 +78,10 @@ final class EventCalendarCheck {
         var book = new CompoundTag();
         EventGoal.append(history, profiles, book);
         int mask = book.getInt("eventMask");
-        check(Arrays.equals(EventGoal.bookIds(mask, false).toArray(), new int[]{44,45,46,47,48,49,50,53,54,55}),
-            "seven victories and three mastery goals in the book");
-        check(Arrays.equals(EventGoal.bookIds(mask, true).toArray(), new int[]{58,59})
-            && !book.contains("58") && !book.contains("59"), "locked secrets only expose their slots");
+        check(Arrays.equals(EventGoal.bookIds(mask, false).toArray(), new int[]{44,45,46,47,48,49,50,52,53,54,55,56}),
+            "eight victories and four mastery goals in the book");
+        check(Arrays.equals(EventGoal.bookIds(mask, true).toArray(), new int[]{58,59,60})
+            && !book.contains("58") && !book.contains("59") && !book.contains("60"), "locked secrets only expose their slots");
         for (var goal : EventGoal.values()) {
             if (goal.victory()) EventCalendar.section(history, "wins").putInt(goal.event.id(), 1);
             else goal.record(history, 27);
@@ -89,7 +93,19 @@ final class EventCalendarCheck {
         book.putInt("completed", 43);
         book.putInt("pending", 1);
         EventGoal.append(reload(history), profiles, book);
-        check(book.getInt("completed") == 55 && book.getInt("pending") == 10, "combined bestiary counts");
+        check(book.getInt("completed") == 58 && book.getInt("pending") == 13, "combined bestiary counts");
+        check(book.getCompound("52").getInt("levels")==8 && book.getCompound("52").getInt("lapis")==24
+            && book.getCompound("56").getInt("levels")==9 && book.getCompound("60").getInt("levels")==10,
+            "collapse defaults");
+        var reduced = new VariantProfiles();
+        var disabled = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        disabled.set("events.worldEvents", true);
+        disabled.set("events.collapse", false);
+        net.neoforged.fml.config.InMemoryConfig.load(reduced.spec, disabled);
+        int without = EventGoal.bookMask(history,reduced);
+        check(Integer.bitCount(without)==12 && (mask ^ without)==(EventGoal.COLLAPSE_WIN.bit()
+            | EventGoal.MAKE_WAY.bit() | EventGoal.OFFBEAT.bit()),"disabled collapse hides exactly three entries");
+        check(EventGoal.bookMask(reload(history),profiles)==mask,"restoring the event preserves earned entries");
         for (var goal : EventGoal.values()) {
             var entry = book.getCompound(Integer.toString(goal.id));
             check(entry.contains("day") && entry.getInt("progress") == 1
@@ -127,7 +143,7 @@ final class EventCalendarCheck {
         check(!EventGoal.available(profiles).contains(MIST), "disabled phenomenon");
         var book = new CompoundTag();
         EventGoal.append(new CompoundTag(), profiles, book);
-        check(!book.contains("46") && EventGoal.bookIds(book.getInt("eventMask"), false).count() == 9,
+        check(!book.contains("46") && EventGoal.bookIds(book.getInt("eventMask"), false).count() == 11,
             "disabled phenomenon omitted from the book");
         for (var goal : EventGoal.values()) {
             check(goals.add(goal.id) && EventGoal.find(goal.id) == goal, "unique event goal");
@@ -152,7 +168,7 @@ final class EventCalendarCheck {
             if (goal.victory()) {
                 EventCalendar.section(h, "wins").putInt(goal.event.id(), 2);
                 EventCalendar.section(h, "firstWin").putInt(goal.event.id(), 27);
-                check(goal.entry(h, profiles).getInt("lapis") == (goal.event.legendary() ? 16 : 8), "victory cost");
+                check(goal.entry(h, profiles).getInt("lapis") == (goal.event == COLLAPSE ? 24 : goal.event.legendary() ? 16 : 8), "victory cost");
             } else {
                 goal.record(h, 27);
                 goal.record(h, 29);
@@ -161,7 +177,7 @@ final class EventCalendarCheck {
             h.putBoolean(goal.victory() ? "claimed_" + goal.event.id() : "paid_" + goal.path, true);
             check(goal.entry(reload(h), profiles).getBoolean("paid"), "one claim across pages after reload");
         }
-        check(goals.equals(Set.of(44,45,46,47,48,49,50,53,54,55,58,59)), "seven events only");
+        check(goals.equals(Set.of(44,45,46,47,48,49,50,52,53,54,55,56,58,59,60)), "eight events, stable journal IDs");
         var h = new CompoundTag();
         h.putBoolean("chainMaster", true);
         check(EventGoal.CHAIN.paid(h) && EventGoal.CHAIN.day(h) > 0, "old automatic chain payout");
@@ -188,7 +204,7 @@ final class EventCalendarCheck {
         loop.toggleGuide();
         loop.toggleGuide();
         check(loop.returning && loop.length==256,"exactly 256 after trimming a diagonal detour: "+loop.length);
-        System.out.println("Event achievements: 12 entries, legacy rewards, secrets, routes and painting cooldowns OK");
+        System.out.println("Event achievements: " + goals.size() + " entries, legacy rewards, secrets, routes and painting cooldowns OK");
     }
 
     private static void configuration() throws IOException {
@@ -354,10 +370,24 @@ final class EventCalendarCheck {
             check(r == 16 + (int)Math.floor(8*t) && r<=24, "growing horizon");
             check(GlobalCombat.radius(HORIZON,40,t)==24, "cap above configured base");
             check(GlobalCombat.pullFactor(HORIZON, r, r, t) > GlobalCombat.pullFactor(HORIZON, 2, r, t), "faster at rim");
-            check(GlobalCombat.radius(COLLAPSE,16,t)==24 && GlobalCombat.radius(null,16,t)==16, "distinct fields");
+            int expected=16+(int)Math.round(16*t);
+            check(GlobalCombat.radius(COLLAPSE,16,t)==expected && GlobalCombat.radius(COLLAPSE,40,t)==expected, "collapse growth");
+            check(GlobalCombat.radius(null,16,t)==16 && GlobalCombat.radius(STORM,20,t)==20, "distinct fields");
         }
-        check(GlobalCombat.power(10,false)==12.5 && GlobalCombat.power(8,false)==10, "collapse radius");
-        check(GlobalCombat.power(8,true)==20 && GlobalCombat.power(32,true)==64, "largest blast and cap");
+        check(GlobalCombat.radius(COLLAPSE,16,-.1)==16 && GlobalCombat.radius(COLLAPSE,16,1.1)==32,"collapse limits");
+        check(GlobalCombat.power(10,false,false)==12.5 && GlobalCombat.power(8,true,false)==12, "collapse radius");
+        check(GlobalCombat.power(8,true,true)==24 && GlobalCombat.power(32,true,true)==64, "largest blast and cap");
+        check(GlobalCombat.damage(6)==18 && GlobalCombat.damage(16)==48 && GlobalCombat.damage(2)==6,"electric damage");
+        for(float normal : new float[]{7,8,10,32}) for(int type=0;type<3;type++) {
+            float boosted=GlobalCombat.power(normal,type!=0,type==2);
+            for(float impact : new float[]{0,.1f,.5f,1}) {
+                float factor=7*(impact*impact+impact);
+                check(Math.abs(GlobalCombat.triple(1+factor*boosted,normal,boosted)-3*(1+factor*normal))<.001,
+                    "normalize explosion before mitigation");
+            }
+        }
+        check(GlobalCombat.turn(.6,.5)==0 && GlobalCombat.turn(4,.5)>1.2 && GlobalCombat.turn(4,.5)<Math.PI/2
+            && GlobalCombat.turn(4,1)<.7,"spiral then contract");
         check(GlobalCombat.chargeInterval(80)==64, "25 percent more frequent");
         check(GlobalCombat.triple(281,8,20)==339 && GlobalCombat.triple(0,8,20)==0, "3x ordinary damage exactly once");
         for (var event : List.of(STORM,HORIZON,COLLAPSE)) {
@@ -560,30 +590,76 @@ final class EventCalendarCheck {
         var failures = new ArrayList<String>();
         var lucky = new Random(1) { @Override public int nextInt(int max) { return 0; } };
         {
-            var e = COLLAPSE;
-            var data = ready();
-            var clock = new EventCalendar(data, lucky, false);
-            var wins = EventCalendar.section(clock.player(A), "wins");
-            wins.putInt("storm", 1);
-            wins.putInt("horizon", 1);
-            var previous = clock.player(A).copy();
-            var night = new Window(51, 1212000, true, EnumSet.of(e));
-            if (clock.step(night, BOTH) != null) failures.add("natural " + e);
-            clock.cancel();
-            data.putLong("reservedSlot", night.slot());
-            data.putString("reserved", e.id());
-            data.remove("checked");
-            data = reload(data);
-            clock = new EventCalendar(data, lucky, false);
-            if (clock.step(night, BOTH) != null) failures.add("legacy reservation " + e);
-            clock.cancel();
-            clock.begin(e, HOST, night, BOTH);
-            data = reload(data);
-            clock = new EventCalendar(data, lucky, false);
-            for (int t = 1; t <= 599 && clock.current() != null; t++)
-                clock.step(new Window(51, 1212000 + t*20, true, night.available()), BOTH);
-            if (clock.current() != null || !previous.equals(clock.player(A)) || clock.due() != 11)
-                failures.add("legacy episode " + e);
+            var data=ready();
+            var clock=new EventCalendar(data,lucky,false);
+            var wins=EventCalendar.section(clock.player(A),"wins");
+            wins.putInt("storm",1);
+            wins.putInt("horizon",1);
+            var options=EnumSet.of(COLLAPSE,HORIZON,STORM);
+            long dusk=49*24000L+12000;
+            var night=new Window(50,dusk,true,options);
+            check(clock.step(night,BOTH).event()==COLLAPSE && clock.blocksSleep(900,64,0),"collapse at dusk");
+            for(int t=1;t<=600;t++) {
+                if(t==8 || t==312) {
+                    data=reload(data);
+                    clock=new EventCalendar(data,lucky,false);
+                }
+                var notice=clock.step(new Window(50+t/600,dusk+20*t,true,options),BOTH);
+                if(t<30) check(clock.combat()==null,"collapse presage");
+                if(t==30) check(clock.combat()==COLLAPSE && clock.remaining()==570,"collapse warning");
+                if(t==31) {
+                    clock.markSecret(A,EventGoal.OFFBEAT);
+                    check(!data.getCompound("episode").getCompound("secret").contains(B.toString())
+                        && EventGoal.OFFBEAT.day(clock.player(A))==0,"only the runner is pending");
+                    clock.markSecret(B,EventGoal.OFFBEAT);
+                }
+                if(t==300) clock.died(B);
+                if(t<600) check(clock.blocksSleep(0,0,0),"block sleep until dawn");
+                else check(notice.winners().equals(Set.of(A)) && !clock.blocksSleep(0,0,0),"collapse dawn");
+            }
+            check(EventGoal.OFFBEAT.day(clock.player(A))==51 && EventGoal.OFFBEAT.day(clock.player(B))==0,
+                "escape survives reload, death voids it");
+            check(clock.player(A).getInt("learned_collapse")==1 && clock.player(A).getCompound("wins").getInt("collapse")==1
+                && clock.player(B).getInt("learned_collapse")==0 && clock.player(B).getCompound("deaths").getInt("collapse")==1
+                && data.getInt("count_collapse")==1 && clock.due()==55,"collapse awards once");
+            data=ready();
+            clock=new EventCalendar(data,lucky,false);
+            EventCalendar.section(clock.player(A),"wins").putInt("storm",1);
+            EventCalendar.section(clock.player(A),"wins").putInt("horizon",1);
+            clock.step(night,BOTH);
+            for (int t=1;t<=600;t++) {
+                clock.step(new Window(50+t/600,dusk+20*t,true,options),BOTH);
+                if (t==5 || t==30) clock.markSecret(t==5 ? B : A,EventGoal.OFFBEAT);
+            }
+            check(EventGoal.COLLAPSE_WIN.day(clock.player(A))>0 && EventGoal.COLLAPSE_WIN.day(clock.player(B))>0
+                && EventGoal.OFFBEAT.day(clock.player(A))>0 && EventGoal.OFFBEAT.day(clock.player(B))==0,
+                "two survivors, only one valid escape");
+            data=ready();
+            clock=new EventCalendar(data,lucky,false);
+            EventCalendar.section(clock.player(A),"wins").putInt("storm",1);
+            EventCalendar.section(clock.player(A),"wins").putInt("horizon",1);
+            clock.step(night,BOTH);
+            EventCalendar.Notice end=null;
+            for(int t=1;t<=30;t++) end=clock.step(new Window(50,dusk+20*t,true,options),List.of(GUEST));
+            check(end.phase().equals("cancel") && clock.due()==11 && !data.contains("previous"),"qualified player left");
+            var miss=new Random(1) {
+                int rolls;
+                @Override public int nextInt(int bound) { rolls++; return 1; }
+            };
+            data=ready();
+            clock=new EventCalendar(data,miss,false);
+            EventCalendar.section(clock.player(A),"wins").putInt("storm",1);
+            EventCalendar.section(clock.player(A),"wins").putInt("horizon",1);
+            data.putInt("legendAfter",55);
+            clock.step(new Window(50,dusk-12000,true,options),BOTH);
+            clock=new EventCalendar(reload(data),miss,false);
+            check(clock.step(night,BOTH)==null && miss.rolls==1,"one percent miss never rerolled");
+            check(!unlocked(49,WorldDays::unlock,EnumSet.allOf(WorldEvent.class)).contains(COLLAPSE),"day 49");
+            for(var dependency:List.of(HORIZON,STORM,COLLAPSE)) {
+                var allowed=EnumSet.allOf(WorldEvent.class);
+                allowed.remove(dependency);
+                check(!unlocked(50,WorldDays::unlock,allowed).contains(COLLAPSE),"missing "+dependency);
+            }
         }
         var data = ready();
         var rolls = new Random(1) {
@@ -672,10 +748,12 @@ final class EventCalendarCheck {
             clock.begin(e,HOST,new Window(51,1212000,true,EnumSet.of(e)),BOTH);
             data.getCompound("episode").putBoolean("manualEncounter",true);
             EventCalendar.Notice end=null;
-            for (int t=1;t<=599;t++) {
+            for (int t=1;t<=600;t++) {
                 end=clock.step(new Window(51,1212000+t*20,true,EnumSet.of(e)),BOTH);
-                if(t==25) {
+                if(t==clock.warning()+10) {
                     check(clock.current()==e && clock.combat()==COLLAPSE,"lab available "+e);
+                    clock.markSecret(A,EventGoal.OFFBEAT);
+                    check(!data.getCompound("episode").contains("secret"),"no escape credit in preview");
                     clock.died(B);
                 }
             }
@@ -721,10 +799,11 @@ final class EventCalendarCheck {
         wins.putInt("horizon", 1);
         check(EventCalendar.qualified(COLLAPSE,wins), "both legendary wins on one player");
         var playable = EnumSet.of(COLLAPSE, HORIZON, FOREST);
+        rare.putInt("legendAfter",55);
         check(clock.step(new Window(51,1200000,true,playable), BOTH) == null
-            && rare.getString("reserved").equals("horizon"), "reserve playable dusk");
+            && rare.getString("reserved").equals("collapse"), "reserve playable dusk");
         clock = new EventCalendar(reload(rare), new Random(36), false);
-        check(clock.step(new Window(51,1212000,true,playable), BOTH).event() == HORIZON,
+        check(clock.step(new Window(51,1212000,true,playable), BOTH).event() == COLLAPSE,
             "reserved night survives reload");
         check(clock.step(new Window(51, 1212020, true, EnumSet.noneOf(WorldEvent.class)), BOTH)
             .phase().equals("cancel"), "disabled while active");
@@ -748,7 +827,11 @@ final class EventCalendarCheck {
         check(clock.combat()==null && clock.stormPhase()==0,"no lingering storm");
         long dusk = 26*24000L + 12000;
         var horizonNight = new Window(27, dusk, true, EnumSet.of(HORIZON));
-        check(HorizonTimeline.TRAVEL_TICKS==40 && HorizonTimeline.WARNING==100,"independent travel and suction");
+        check(HorizonTimeline.TRAVEL_TICKS==8 && HorizonTimeline.WARNING==100,"independent travel and suction");
+        for(int age=0;age<=HorizonTimeline.END;age++) for(boolean blue:new boolean[]{false,true}) {
+            double radius=HorizonTimeline.wellRadius(blue,age);
+            check(radius>=(blue?8:6) && radius<=(blue?14:12) && radius>=HorizonTimeline.wellRadius(blue,age-1),"well growth");
+        }
         check(!HorizonTimeline.crush(19) && HorizonTimeline.crush(20) && !HorizonTimeline.crush(21)
             && HorizonTimeline.crush(35),"core grace and damage cadence");
         var longLift=new HorizonTimeline.Lift(70,2.35,HorizonTimeline.hold(2,180,135));
@@ -765,21 +848,21 @@ final class EventCalendarCheck {
         for (int second=1; second<=600; second++) {
             var notice = clock.step(new Window(27, dusk + second*20, true, EnumSet.of(HORIZON)), BOTH);
             if (second < 600) {
-                int length = second<120 ? 120 : second<300 ? 180 : second<540 ? 240 : 60;
-                int start = second<120 ? 0 : second<300 ? 120 : second<540 ? 300 : 540;
+                int length = second<45 ? 45 : second<300 ? 255 : second<540 ? 240 : 60;
+                int start = second<45 ? 0 : second<300 ? 45 : second<540 ? 300 : 540;
                 check(clock.horizonPhaseLength()==length && clock.horizonPhaseRemaining()==start+length-second,
                     "score follows horizon phase after reload");
                 int phase=clock.horizonPhase();
-                check(HorizonTimeline.duration(phase)==length,"Horizon recording length");
+                check(HorizonTimeline.duration(phase)==new int[]{0,120,180,240,60}[phase],"Horizon recording length");
                 int slot=HorizonTimeline.wellSlot(phase,length,second-start);
-                if (phase==1 || second-start+17>length) check(slot==0,"quiet edges");
-                if (second==140 || second==340 || second==420 || second==510 || second==542)
+                if (phase==1 || second-start+23>length) check(slot==0,"quiet edges");
+                if (second==65 || second==340 || second==420 || second==510 || second==542)
                     check(slot==1,"well volley at "+second);
                 if (second==342 || second==544) check(slot==2,"flank portal");
                 if (second==344 || second==546) check(slot==3,"opposite flank");
                 for (int lead : new int[]{0,2}) {
                     int cue=switch(second+lead) {
-                        case 120,165,255 -> 1;
+                        case 15,30,45,109,236 -> 1;
                         case 300,380,460 -> 2;
                         case 540,560,575,585,590 -> 3;
                         case 595 -> 4;
@@ -789,10 +872,10 @@ final class EventCalendarCheck {
                         "Horizon cue and anticipation at "+second);
                 }
             }
-            if (second < 120) check(clock.combat()==null && clock.horizonPhase()==1, "two-minute omen");
-            if (second == 120) check(clock.combat()==HORIZON && clock.remaining()==480, "full night");
-            if (second == 1 || second == 120 || second == 300 || second == 540)
-                check(clock.horizonPhaseRemaining() == (second == 1 ? 119 : second == 120 ? 180 : second == 300 ? 240 : 60),
+            if (second < 45) check(clock.combat()==null && clock.horizonPhase()==1, "45-second omen");
+            if (second == 45) check(clock.combat()==HORIZON && clock.remaining()==555, "full night");
+            if (second == 1 || second == 45 || second == 300 || second == 540)
+                check(clock.horizonPhaseRemaining() == (second == 1 ? 44 : second == 45 ? 255 : second == 300 ? 240 : 60),
                     "Horizon phase countdown");
             if (second == 270) clock = new EventCalendar(stateH.copy(), lucky, false);
             if (second == 300) check(clock.horizonPhase()==3, "midnight");

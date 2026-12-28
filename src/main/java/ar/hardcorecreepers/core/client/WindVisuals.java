@@ -44,7 +44,11 @@ public final class WindVisuals {
     public static void receive(int kind, int value, Vec3 pos) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (kind == Wind.REGIONAL_SCORE) {
+        if (kind == Wind.SEISMIC) {
+            SeismicVisuals.progress(value, (int)pos.x, pos.y > 0);
+        } else if (kind == Wind.SHOCK) {
+            SeismicVisuals.shock(pos,value);
+        } else if (kind == Wind.REGIONAL_SCORE) {
             var event=switch(value) {
                 case Wind.WEATHER -> WorldEvent.SAND;
                 case Wind.FOREST -> WorldEvent.FOREST;
@@ -56,6 +60,8 @@ public final class WindVisuals {
             if (event!=null) EventMusic.regional(event,(int)pos.x,(long)pos.y);
         } else if (kind == Wind.LIFT) {
             HorizonEffects.suspend(value,pos);
+        } else if (kind == Wind.COLLAPSE_SKY) {
+            ar.hardcorecreepers.core.CollapseAtmosphere.receive(value,pos);
         } else if (kind == Wind.HORIZON) {
             HorizonSky.receive(value, pos);
         } else if (kind == Wind.GRAVITY_WELL || kind == Wind.ORBIT || kind == Wind.WELL_PATH || kind == Wind.WELL_BLINK) {
@@ -66,6 +72,8 @@ public final class WindVisuals {
             StormSky.warning(value,pos);
         } else if (kind == Wind.ARC) {
             StormSky.arc(value,pos);
+        } else if (kind == Wind.COLLAPSE_ZONE || kind == Wind.COLLAPSE_FIELD) {
+            StormSky.collapse(kind==Wind.COLLAPSE_ZONE,value,pos);
         } else if (kind == Wind.RESIDUAL || kind == Wind.SURGE) {
             StormSky.charge(kind==Wind.SURGE,value,pos);
         } else if (kind == Wind.THREAD) {
@@ -97,6 +105,7 @@ public final class WindVisuals {
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         HorizonSky.reset();
         SingularityCharge.clear();
+        SeismicVisuals.reset();
         EventMusic.reset();
         ttl = 0;
         strength = 0;
@@ -113,6 +122,7 @@ public final class WindVisuals {
         if (p == null || level == null || mc.isPaused()) return;
         HorizonSky.tick(level);
         SingularityCharge.advance();
+        SeismicVisuals.tick(level);
         HorizonEffects.tick(level);
         // Brief vanilla hotbar animation on recharge. The server owns the actual timer.
         if (trailCooldown>0 && --trailCooldown==0) {

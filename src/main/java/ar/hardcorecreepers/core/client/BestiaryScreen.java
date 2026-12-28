@@ -443,10 +443,11 @@ public final class BestiaryScreen extends Screen {
             for (int j : categories[i]) if (earned(award(j))) done++;
             addRenderableWidget(new Link(left, top + 32 + i * 16, span, 15, tr("category." + categoryIds[i]),
                 Component.literal(done + "/" + categories[i].length), i == category ? GREEN : FADED,
-                i == category, () -> selectCategory(index), categoryIds[i] == PHENOMENA ? GoalIcons.PHENOMENA : 0, null));
+                i == category, () -> selectCategory(index)));
         }
         int[] ids = categories[category];
         if (goal == 0) {
+            int spacing = Math.min(14, 164 / Math.max(1, ids.length));
             for (int row = 0; row < ids.length; row++) {
                 int i = ids[row];
                 int index = i;
@@ -454,7 +455,7 @@ public final class BestiaryScreen extends Screen {
                 Component status = earned(a) ? tr(a.getBoolean("paid") ? "paid" : "claim")
                     : a.contains("studyFirst") ? tr("studyLock")
                     : a.isEmpty() ? Component.literal("—") : Component.literal(a.getInt("progress") + "/" + a.getInt("target"));
-                addRenderableWidget(new Link(right, top + 33 + row * 14, span, 14, goalName(i),
+                addRenderableWidget(new Link(right, top + 33 + row * spacing, span, spacing, goalName(i),
                     status, earned(a) ? a.getBoolean("paid") ? GREEN : RED : FADED, i % 2 == 0, () -> selectGoal(index), i));
             }
         } else {

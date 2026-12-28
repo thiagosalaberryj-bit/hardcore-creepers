@@ -26,7 +26,6 @@ public enum WorldEvent {
     }
     public boolean legendary() { return this == STORM || this == HORIZON; }
     // Collapse stays in the book and lab until its encounter is complete.
-    boolean playable() { return this != COLLAPSE; }
     public boolean global() { return legendary() || this == COLLAPSE; }
     public java.util.List<String> variants() {
         return java.util.List.of(variants);

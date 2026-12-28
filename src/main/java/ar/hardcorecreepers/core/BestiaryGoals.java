@@ -225,6 +225,10 @@ final class BestiaryGoals {
                 if (i >= 38 && i <= 40) secrets++;
                 else regular++;
             }
+            var history = WorldEvents.get(player.server).natural.player(player.getUUID());
+            int mask = EventGoal.bookMask(history, profiles);
+            regular += (int)EventGoal.bookIds(mask, false).count();
+            secrets += (int)EventGoal.bookIds(mask, true).count();
             return task.copy().append("\n").append(Component.translatable("hc5core.book.treeSummary", regular, secrets));
         }
         if (BestiaryRoster.challenge(id) && id != 28)

@@ -9,7 +9,7 @@ import static ar.hardcorecreepers.core.WorldEvent.*;
 public final class EventPreferences {
     public final BooleanValue timers, softerFlashes, stillSky, silhouettes, caveEyes, stormClouds;
     private final IntValue master, rain;
-    public final Options sand, forest, mist, visitors, depths, storm, horizon;
+    public final Options sand, forest, mist, visitors, depths, storm, horizon, collapse;
 
     EventPreferences(ModConfigSpec.Builder b) {
         b.push("eventPresentation");
@@ -34,6 +34,8 @@ public final class EventPreferences {
         rain = percent(b, "stormRain");
         b.pop();
         horizon = new Options(b, HORIZON);
+        b.pop();
+        collapse = new Options(b, COLLAPSE);
         b.pop(2);
     }
 
@@ -81,6 +83,9 @@ public final class EventPreferences {
             case "music.mist" -> mist.music();
             case "music.visitors" -> visitors.music();
             case "music.depths" -> depths.music();
+            case "event.collapse.rift" -> collapse.ambient();
+            case "event.collapse.pulse" -> collapse.warning();
+            case "music.collapse" -> collapse.music();
             case "music.horizon", "music.horizon2", "music.horizon3", "music.horizon4" -> horizon.music();
             case "music.storm", "music.storm2", "music.storm3", "music.storm4", "music.storm5", "music.storm6" -> storm.music();
             case "event.horizon.drone", "event.horizon.orbit", "event.horizon.well" -> horizon.ambient();

@@ -4,6 +4,7 @@ import static ar.hardcorecreepers.core.BlastPreferences.EVENTS;
 
 import ar.hardcorecreepers.core.EternalStorm;
 import ar.hardcorecreepers.core.StormRules;
+import ar.hardcorecreepers.core.Wind;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
@@ -13,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.util.RandomSource;
 import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
@@ -63,7 +63,13 @@ public final class StormSky {
     private enum Kind { CHAIN, GROUND }
     private record Jump(Vec3 a,Vec3 b,long born,Kind kind) {}
     private static final ArrayList<Jump> jumps=new ArrayList<>();
-    private record Field(float radius,long end) {}
+    private record Field(float radius,long end,int duration,boolean collapse) {}
+    private record Spark(Vec3 from,Vec3 to) {}
+    private static final ArrayList<Spark> sparks=new ArrayList<>();
+    private static final DustParticleOptions CHARGED_DUST=
+        new DustParticleOptions(new org.joml.Vector3f(.08f,.51f,1f),1.22f);
+    private record Zone(long start,int duration) {}
+    private static final java.util.Map<Vec3,Zone> zones=new java.util.HashMap<>();
     private static final DustParticleOptions STATIC_DUST=
         new DustParticleOptions(new org.joml.Vector3f(.18f,.74f,1f),.75f);
     private static final java.util.Map<Vec3,Field> patches=new java.util.HashMap<>();
@@ -84,12 +90,12 @@ public final class StormSky {
             y=center.y;
             z=center.z;
             looping=true;
-            volume=.45f;
+            volume=ar.hardcorecreepers.core.CollapseAtmosphere.active()?.26f:.45f;
         }
 
         @Override public void tick() {
             float progress=Math.min(1f,++elapsed/(float)duration);
-            volume=.45f+.4f*progress;
+            volume=(.45f+.4f*progress)*(ar.hardcorecreepers.core.CollapseAtmosphere.active()?.58f:1f);
         }
 
         void silence() {
@@ -123,6 +129,8 @@ public final class StormSky {
         age=phase=ttl=aurora=remaining=0;
         boltAge=100;
         jumps.clear();
+        sparks.clear();
+        zones.clear();
         patches.clear();
         illuminated.clear();
     }
@@ -133,10 +141,12 @@ public final class StormSky {
         if(mc.level!=level) reset(mc.level);
         EventMusic.phase(ar.hardcorecreepers.core.WorldEvent.STORM,stage,elapsed);
         if(stage<0) {
-            conductors(mc);
+            PhaseClock.show(ar.hardcorecreepers.core.WorldEvent.STORM,0,5,Component.translatable("hc5core.events.horizonPhase1"),stageLeft,-1);
+            if(left==1) conductors(mc);
             return;
         }
         if(stage==0) {
+            PhaseClock.clear(ar.hardcorecreepers.core.WorldEvent.STORM);
             clearWarnings();
             if(phase==5 && remaining<=2) aurora=108;
             phase=ttl=0;
@@ -148,19 +158,8 @@ public final class StormSky {
         ttl=46;
         phase=stage;
         remaining=left;
-        if(mc.player!=null && EVENTS.timers.get()) {
-            var name=Component.translatable("hc5core.events.phase"+stage).withStyle(switch(stage) {
-                case 1 -> ChatFormatting.WHITE;
-                case 2 -> ChatFormatting.AQUA;
-                case 3 -> ChatFormatting.YELLOW;
-                case 4 -> ChatFormatting.GOLD;
-                default -> ChatFormatting.RED;
-            });
-            var timer=Component.translatable(stage==5 ? "hc5core.events.stormEnd" : "hc5core.events.stormNext",
-                stageLeft/60,(stageLeft%60<10?"0":"")+stageLeft%60);
-            if(stageLeft<=10) timer.withStyle(ChatFormatting.GOLD,ChatFormatting.BOLD);
-            mc.player.displayClientMessage(Component.translatable("hc5core.events.stormClock",stage,name,timer),true);
-        }
+        PhaseClock.show(ar.hardcorecreepers.core.WorldEvent.STORM,stage,5,
+            Component.translatable("hc5core.events.phase"+stage),stageLeft,-1);
     }
 
     private static void conductors(Minecraft mc) {
@@ -177,6 +176,18 @@ public final class StormSky {
     }
 
 
+
+    // Local horizontal arcs from a charged core. No second hit or warning zone.
+    static void burst(Vec3 center,double rotation,int arms,double radius) {
+        var world=Minecraft.getInstance().level;
+        if(level!=world) reset(world);
+        if(world==null) return;
+        for(int i=0;i<arms;i++) {
+            double a=rotation+i*Math.TAU/arms;
+            var end=center.add(Math.cos(a)*radius*.82, i%2==0 ? 4.6 : -1.8, Math.sin(a)*radius*.82);
+            jumps.add(new Jump(center,end,world.getGameTime(),Kind.CHAIN));
+        }
+    }
 
     static void arc(int id,Vec3 a) {
         var world=Minecraft.getInstance().level;
@@ -203,7 +214,24 @@ public final class StormSky {
         if(world!=level) reset(world);
         if(world==null) return;
         if(eyes) illuminated.put(id,world.getGameTime()+7);
-        else patches.put(pos,new Field(Float.intBitsToFloat(id),world.getGameTime()+StormRules.FIELD_TICKS));
+        else patches.put(pos,new Field(Float.intBitsToFloat(id),world.getGameTime()+StormRules.FIELD_TICKS,StormRules.FIELD_TICKS,false));
+    }
+
+    static void collapse(boolean zone,int value,Vec3 pos) {
+        var world=Minecraft.getInstance().level;
+        if(level!=world) reset(world);
+        if(world==null || world.dimension()!=Level.OVERWORLD) return;
+        if(zone) {
+            if(value==0) zones.remove(pos);
+            else zones.put(pos,new Zone(world.getGameTime(),value));
+            warning(value,pos);
+        } else if(value==0) patches.remove(pos);
+        else {
+            boolean bolt=value==Wind.BOLT_PATCH;
+            int duration=bolt?StormRules.FIELD_TICKS:StormRules.COLLAPSE_FIELD_TICKS;
+            float radius=bolt?(float)StormRules.ZONE_RADIUS:Float.intBitsToFloat(value);
+            patches.put(pos,new Field(radius,world.getGameTime()+duration,duration,true));
+        }
     }
 
     public static float strength() { return opacity > 0 && level==Minecraft.getInstance().level ? opacity * EVENTS.storm.atmosphere() : 0; }
@@ -214,30 +242,38 @@ public final class StormSky {
     // The server sends the field once. Cap the work even when several blasts overlap.
     private static void fieldSparks(Vec3 viewer) {
         var rng=level.random;
-        int budget=96;
+        int budget=patches.values().stream().anyMatch(Field::collapse)?224:96;
         for(var entry:patches.entrySet()) {
             Vec3 center=entry.getKey();
             Field field=entry.getValue();
-            double radius=StormRules.fieldRadius(field.radius,field.end-level.getGameTime());
+            double radius=StormRules.fieldRadius(field.radius,field.end-level.getGameTime(),field.duration);
             if(viewer.distanceToSqr(center)>(radius+32)*(radius+32)) continue;
-            int clusters=Math.clamp((int)Math.ceil(radius*.85),3,20);
+            int clusters=field.collapse ? Math.clamp((int)Math.ceil(radius*1.6),6,26)
+                                        : Math.clamp((int)Math.ceil(radius*.85),3,20);
             for(int i=0;i<clusters;i++) {
                 double angle=rng.nextDouble()*Math.TAU;
-                double d=radius*(i%3==0?.91+.09*rng.nextDouble():Math.sqrt(rng.nextDouble()));
+                double d=radius*(!field.collapse && i%3==0?.91+.09*rng.nextDouble():Math.sqrt(rng.nextDouble()));
                 double x=center.x+Math.cos(angle)*d,z=center.z+Math.sin(angle)*d;
                 double heading=rng.nextDouble()*Math.TAU;
-                int length=2+rng.nextInt(3);
+                int length=(field.collapse?4:2)+rng.nextInt(3);
+                Vec3 previous=null;
                 for(int j=0;j<length;j++) {
                     if(--budget<0) return;
                     var top=new Vec3(x,center.y+1.55,z);
-                    if(!level.hasChunkAt(BlockPos.containing(top)) || top.distanceToSqr(viewer)>32*32) break;
+                    int visibility=field.collapse?60:32;
+                    if(!level.hasChunkAt(BlockPos.containing(top)) || top.distanceToSqr(viewer)>visibility*visibility) break;
                     var floor=level.clip(new ClipContext(top,new Vec3(x,center.y-field.radius-.1,z),
                         ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,CollisionContext.empty()));
                     if(floor.getType()==HitResult.Type.MISS) break;
                     double y=floor.getLocation().y+.06;
                     level.addParticle(ParticleTypes.ELECTRIC_SPARK,x,y,z,
                         .055*Math.cos(heading),.02+rng.nextDouble()*.045,.055*Math.sin(heading));
-                    if(j==0) level.addParticle(STATIC_DUST,x,y,z,0,0,0);
+                    if(field.collapse) {
+                        var at=new Vec3(x,y+.035+rng.nextDouble()*.12,z);
+                        if(previous!=null && Math.abs(previous.y-at.y)<.4) sparks.add(new Spark(previous,at));
+                        previous=at;
+                        if(j%3==0) level.addParticle(CHARGED_DUST,true,x,y,z,0,0,0);
+                    } else if(j==0) level.addParticle(STATIC_DUST,x,y,z,0,0,0);
                     heading+=rng.nextDouble()*1.8-.9;
                     x+=.24*Math.cos(heading);
                     z+=.24*Math.sin(heading);
@@ -255,7 +291,12 @@ public final class StormSky {
         if(level==null || mc.player==null || mc.isPaused()) return;
         jumps.removeIf(j -> level.getGameTime()-j.born>=9);
         patches.values().removeIf(field -> level.getGameTime()>=field.end);
-        if(!patches.isEmpty() && level.getGameTime()%2==0) fieldSparks(mc.player.position());
+        zones.entrySet().removeIf(entry->level.getGameTime()>entry.getValue().start+entry.getValue().duration+2);
+        if(level.getGameTime()%2==0) {
+            sparks.clear();
+            if(!patches.isEmpty()) fieldSparks(mc.player.position());
+            zones.forEach((pos,zone)->chargeCloud(mc.player.position(),pos,zone));
+        }
         illuminated.values().removeIf(t -> level.getGameTime()>=t);
         if(ttl>0 && --ttl==0) {
             phase=0;
@@ -324,7 +365,7 @@ public final class StormSky {
         boolean sky=e.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY;
         boolean world=e.getStage()==RenderLevelStageEvent.Stage.AFTER_PARTICLES;
         if(!sky && !world || level==null || level!=Minecraft.getInstance().level) return;
-        if(world && jumps.isEmpty() && illuminated.isEmpty()) return;
+        if(world && jumps.isEmpty() && illuminated.isEmpty() && sparks.isEmpty()) return;
         if(sky && (opacity<=0 && aurora<=0 || EVENTS.storm.atmosphere()==0 || GasMist.hidesSky(e.getCamera()))) return;
         var p=Minecraft.getInstance().player;
         if(p==null || sky && (e.getCamera().getFluidInCamera()!=FogType.NONE ||
@@ -613,8 +654,43 @@ public final class StormSky {
         }
     }
 
+    // The same scattered sparks and rising core as Eternal Storm, with colder
+    // and denser particles as this particular strike gets closer.
+    private static void chargeCloud(Vec3 eye,Vec3 pos,Zone zone) {
+        if(eye.distanceToSqr(pos)>60*60) return;
+        var rng=level.random;
+        float f=Math.clamp((level.getGameTime()-zone.start)/(float)zone.duration,0,1);
+        var tint=new org.joml.Vector3f(.86f-.82f*f,.98f-.70f*f*f,1f);
+        var dust=new DustParticleOptions(tint,1.04f+.54f*f);
+        int count=14+(int)(18*f);
+        for(int i=0;i<count;i++) {
+            boolean core=i%3==0;
+            double x,z;
+            do {
+                x=rng.nextDouble()*2-1;
+                z=rng.nextDouble()*2-1;
+            } while(x*x+z*z>1);
+            double spread=core?.44:StormRules.ZONE_RADIUS;
+            x=pos.x+x*spread;
+            z=pos.z+z*spread;
+            var cell=BlockPos.containing(x,pos.y,z);
+            if(!level.hasChunkAt(cell)) continue;
+            int y=level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,cell.getX(),cell.getZ());
+            if(Math.abs(y-pos.y)>3) continue;
+            double h=y+.13+rng.nextDouble()*(core?.65+1.18*f:.42);
+            if(i%4==0) level.addParticle(ParticleTypes.ELECTRIC_SPARK,x,h,z,0,.07+.09*f,0);
+            else level.addParticle(dust,true,x,h,z,0,.04,0);
+        }
+    }
+
     private void ground(Vec3 eye) {
         colors();
+        for(var s:sparks) {
+            var a=s.from.subtract(eye);
+            var b=s.to.subtract(eye);
+            line(a,b,.082,0x651465ff);
+            line(a,b,.029,0xe16fecff);
+        }
         for(int id:illuminated.keySet()){
             var mob=level.getEntity(id);
             if(mob==null || !mob.isAlive() || mob.isInvisible()) continue;

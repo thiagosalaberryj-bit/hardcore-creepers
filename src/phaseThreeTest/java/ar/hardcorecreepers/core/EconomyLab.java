@@ -16,6 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
@@ -80,6 +83,37 @@ final class EconomyLab {
         inv.setItem(0, Bestiary.BOOK.toStack());
     }
 
+    private static void cover(ServerPlayer p) {
+        var level = p.serverLevel();
+        var episode = WorldEvents.get(p.server).data.getCompound("episode");
+        var base = p.blockPosition().offset(2,0,0);
+        var savedWall = java.util.stream.IntStream.range(0,4).mapToObj(y -> level.getBlockState(base.above(y))).toList();
+        for (int i=0;i<3;i++) {
+            var singularity = new Creeper(EntityType.CREEPER,level);
+            var storm = new Creeper(EntityType.CREEPER,level);
+            singularity.moveTo(p.getX()+4,p.getY(),p.getZ(),0,0);
+            storm.moveTo(singularity.getX(),p.getY(),p.getZ()+(i==1 ? 16.01 : 16),0,0);
+            level.addFreshEntity(singularity);
+            level.addFreshEntity(storm);
+            singularity.addTag("hc5_ready");
+            singularity.addTag("hc4_singularidad");
+            storm.addTag("hc5_ready");
+            storm.addTag("hc4_tempestad");
+            singularity.setTarget(p);
+            if (i==0) singularity.ignite();
+            Singularity.tick(singularity,level,0,100);
+            check(!episode.contains("secret"),"no credit before taking cover "+i);
+            storm.discard();
+            for (int y=0;y<4;y++) level.setBlockAndUpdate(base.above(y),Blocks.STONE.defaultBlockState());
+            Singularity.tick(singularity,level,1,100);
+            check(episode.getCompound("secret").getBoolean(p.getStringUUID())==(i==2),
+                List.of("manual ignition excluded","16.01 out of range","solid cover after valid trigger at 16").get(i));
+            for (int y=0;y<4;y++) level.setBlockAndUpdate(base.above(y),savedWall.get(y));
+            singularity.discard();
+        }
+        check(!BestiaryGoals.claim(p,60,false),"escape stays secret before dawn");
+    }
+
     private static void episode(ServerPlayer p, WorldEvent e, boolean die) {
         var clock = WorldEvents.get(p.server).natural;
         var host = new EventCalendar.Visitor(p.getUUID(), 0, 60, 0, e);
@@ -91,6 +125,7 @@ final class EconomyLab {
         for (int i = 1; i <= 720 && clock.current() != null; i++) {
             long time = start + 20L*i;
             notice = clock.step(new EventCalendar.Window(1 + (int)(time / WorldDays.LENGTH), time, true, events), people);
+            if (e==COLLAPSE && i==25 && EventGoal.OFFBEAT.day(history(p))==0) cover(p);
             if (die && i == 50) clock.died(p.getUUID());
         }
         check(notice != null && notice.phase().equals("end") && notice.winners().contains(p.getUUID()) != die,
@@ -104,11 +139,19 @@ final class EconomyLab {
         check(BestiaryGoals.eligible(p) && p.experienceLevel == 0 && blue(p) == 0, "fresh survival account");
         episode(p, FOREST, true);
         pictures(p);
-        for (var e : values()) if (e.playable()) episode(p, e, false);
+        for (var e : values()) episode(p, e, false);
         check(send(p, FOREST, -2, 0, 0), "new encounter ignores old replacement cooldown");
         payments(p);
         gear(p);
-        for (var e : List.of(STORM, HORIZON)) relic(p, e);
+        var inv=p.getInventory();
+        int before=p.experienceLevel;
+        inv.setItem(2,new ItemStack(Items.LAPIS_LAZULI,32));
+        inv.setItem(40,new ItemStack(Items.LAPIS_LAZULI,64));
+        check(send(p,COLLAPSE,1,revision(p),0) && p.experienceLevel==before-10 && blue(p)==64,"seismic I after free credits");
+        check(send(p,COLLAPSE,1,revision(p),1) && p.experienceLevel==before-28 && blue(p)==0,"seismic II exact charge");
+        var page=EventBook.snapshot(p,settings(),61).getCompound("collapse");
+        check(page.getInt("maxRank")==2 && !send(p,COLLAPSE,1,revision(p),2),"seismic II cap");
+        for (var e : List.of(STORM, HORIZON, COLLAPSE)) relic(p, e);
         compatibility(p);
         reset(p);
         BestiaryGoals.ledger(p).putInt("corruptor", settings().studyKills.get());
@@ -167,21 +210,61 @@ final class EconomyLab {
         check(send(p, MIST, -1, 0, 0) && !BestiaryGoals.claim(p, 46, false)
             && EventBook.snapshot(p, settings(), 61).getCompound("mist").getBoolean("claimed"), "old win shared payment");
         h.putInt("learned_mist", 1);
-        {
-            var preview = COLLAPSE;
-            h.getCompound("wins").putInt(preview.id(), 1);
-            check(!send(p, preview, -1, 0, 0)
-                && !EventBook.snapshot(p, settings(), 61).getCompound(preview.id()).contains("claimed"),
-                "no payout for preview " + preview);
-            h.getCompound("wins").remove(preview.id());
-        }
+        check(send(p,COLLAPSE,-1,0,0) && !send(p,COLLAPSE,-1,0,0)
+            && h.getInt("learned_collapse")==1 && !send(p,COLLAPSE,1,revision(p),0),
+            "collapse pays once and refuses invalid gear");
+        check(!BestiaryGoals.claim(p,52,false) && BestiaryGoals.snapshot(p).getCompound("52").getBoolean("paid")
+            && !BestiaryGoals.claim(p,56,false) && EventGoal.OFFBEAT.day(h)>0, "shared 52, locked 56, earned 60");
         EventGoal.LIGHT.record(h, 61);
         for (int i = 2; i < 35; i++) inv.setItem(i, new ItemStack(Items.STONE));
         int before = p.experienceLevel;
         check(!BestiaryGoals.claim(p, 59, false) && inv.countItem(Items.POTION) == 0 && p.experienceLevel == before, "two potions require two slots");
         inv.setItem(34, ItemStack.EMPTY);
         check(BestiaryGoals.claim(p, 59, false) && inv.countItem(Items.POTION) == 2 && p.experienceLevel == before + 6, "both potions and six levels");
+        before = p.experienceLevel;
+        check(!BestiaryGoals.claim(p,60,false) && !EventGoal.OFFBEAT.paid(h) && before==p.experienceLevel,
+            "no partial disc payment");
+        inv.setItem(33,ItemStack.EMPTY);
+        check(BestiaryGoals.claim(p,60,false) && !BestiaryGoals.claim(p,60,false) && before+10==p.experienceLevel
+            && inv.getItem(33).is(Collectibles.THUNDER_DISC.get()) && inv.getItem(33).has(DataComponents.JUKEBOX_PLAYABLE)
+            && p.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.JUKEBOX_SONG)
+                .getHolder(Collectibles.THUNDER_SONG).isPresent(),"60 playable disc and ten levels");
+        var level = p.serverLevel();
+        var pos = p.blockPosition().above(4);
+        var original = level.getBlockState(pos);
+        level.setBlockAndUpdate(pos,Blocks.JUKEBOX.defaultBlockState());
+        var box = (net.minecraft.world.level.block.entity.JukeboxBlockEntity)level.getBlockEntity(pos);
+        box.setTheItem(inv.removeItemNoUpdate(33));
+        var player = box.getSongPlayer();
+        check(player.isPlaying() && player.getSong().lengthInTicks()==3200 && box.getComparatorOutput()==13
+            && player.getSong().soundEvent().value().getLocation().toString().equals("hc5core:music.despues_del_trueno"),
+            "After the Thunder actually plays in a jukebox");
+        inv.setItem(33,box.splitTheItem(1));
+        check(!player.isPlaying() && inv.getItem(33).is(Collectibles.THUNDER_DISC.get()),
+            "jukebox stops and returns the awarded record");
+        level.setBlockAndUpdate(pos,original);
+        int lapisBefore=blue(p);
+        inv.setItem(32,ItemStack.EMPTY);
+        EventGoal.MAKE_WAY.mastery(p);
+        check(BestiaryGoals.claim(p,56,false) && !BestiaryGoals.claim(p,56,false) && before+19==p.experienceLevel
+            && blue(p)==lapisBefore+32,"56 mastery reward");
         EventGoal.sync(p, settings());
+        boolean enabled = settings().events.enabled.get();
+        for (boolean all : List.of(false,true)) {
+            settings().events.enabled.set(all);
+            var totals = BestiaryGoals.objective(p,1).getString();
+            var expected = Component.translatable("hc5core.book.treeSummary",all ? 52 : 50,all ? 6 : 5);
+            check(totals.endsWith(expected.getString()), "root summary, all events="+all);
+        }
+        settings().events.enabled.set(enabled);
+        var nodes = new java.util.ArrayList<net.minecraft.advancements.AdvancementHolder>();
+        for (var g : EventGoal.values())
+            nodes.add(p.server.getAdvancements().get(ResourceLocation.parse("hc5core:events/" + g.path)));
+        var positions = new java.util.HashSet<String>();
+        for (var node : GoalTree.display(p,java.util.Set.copyOf(nodes),nodes)) {
+            var display = node.value().display().orElseThrow();
+            check(positions.add(display.getX()+"/"+display.getY()),"unique position "+node.id());
+        }
         for (var g : EventGoal.values()) if (g.day(h) > 0) {
             var adv = p.server.getAdvancements().get(ResourceLocation.parse("hc5core:events/" + g.path));
             check(adv != null && p.getAdvancements().getOrStartProgress(adv).isDone(), "advancement " + g.id);
@@ -199,9 +282,8 @@ final class EconomyLab {
                 && !power.is(EnchantmentTags.ON_MOB_SPAWN_EQUIPMENT) && !power.is(EnchantmentTags.ON_TRADED_EQUIPMENT)
                 && !power.is(EnchantmentTags.IN_ENCHANTING_TABLE)
                 && power.tags().noneMatch(tag -> tag.location().getPath().startsWith("trades/")), e + " excluded from vanilla pools");
-            if (!e.playable()) continue;
             var base = new ItemStack(switch (e) {
-                case SAND -> Items.DIAMOND_BOOTS;
+                case SAND, COLLAPSE -> Items.DIAMOND_BOOTS;
                 case MIST -> Items.DIAMOND_SWORD;
                 case VISITORS, HORIZON -> Items.DIAMOND_CHESTPLATE;
                 case STORM -> Items.BOW;
@@ -275,7 +357,7 @@ final class EconomyLab {
 
     private static void relic(ServerPlayer p, WorldEvent e) {
         reset(p);
-        var block = (e == STORM ? StormCore.CORE : StormCore.HORIZON).get();
+        var block = (e == STORM ? StormCore.CORE : e == COLLAPSE ? StormCore.COLLAPSE : StormCore.HORIZON).get();
         var pos = p.blockPosition().below();
         var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
         check(send(p, e, -3, 0, 0) && !send(p, e, -3, 0, 0) && send(p, e, -3, 1, 0), e + " relic edition");
@@ -370,6 +452,9 @@ final class EconomyLab {
             cloud.discard();
             levels = p.experienceLevel;
             lapis = blue(p);
+            var pending=EventCalendar.section(history(p),Seismic.RECOVERY);
+            pending.putInt("cm",1234);
+            pending.putInt("hits",2);
             saved = history(p).copy();
             WorldEvents.get(p.server).setDirty();
             reopen = true;
@@ -379,9 +464,10 @@ final class EconomyLab {
     private static void restored(ServerPlayer p) {
         var h = history(p);
         for (String key : List.of("wins", "encounters", "deaths", "claimed_sand", "claimed_storm", "learned_sand",
-            "used_sand", "pictureAfter_forest", "coreEdition", "horizonEdition", "chainMaster", "paid_borrowed_light"))
+            "used_sand", "pictureAfter_forest", "coreEdition", "horizonEdition", "collapseEdition", "used_collapse", Seismic.RECOVERY, "chainMaster", "paid_borrowed_light", "paid_make_way", "paid_offbeat", "claimed_collapse"))
             check(saved.contains(key) && saved.get(key).equals(h.get(key)), "restored " + key);
         check(p.isHolding(Bestiary.BOOK.get()) && !BestiaryGoals.claim(p, 44, false) && !send(p, STORM, -1, 0, 0)
+            && !BestiaryGoals.claim(p,52,false) && !BestiaryGoals.claim(p,56,false) && !BestiaryGoals.claim(p,60,false)
             && !BestiaryGoals.claim(p, 55, false) && !BestiaryGoals.claim(p, 59, false)
             && p.experienceLevel == levels && blue(p) == lapis, "reload cannot repay");
         check(BestiaryGoals.ledger(p).getCompound("35").getBoolean("trophyClaimed")

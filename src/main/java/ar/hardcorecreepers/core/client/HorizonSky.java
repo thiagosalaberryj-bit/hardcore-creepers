@@ -57,6 +57,7 @@ public final class HorizonSky {
         if (mc.level != world) reset();
         world = mc.level;
         if (stage==0) {
+            PhaseClock.clear(ar.hardcorecreepers.core.WorldEvent.HORIZON);
             closing=opening();
             if (phase==4 && left<=1) {
                 mc.gui.setSubtitle(Component.translatable("hc5core.events.gravityRestored"));
@@ -72,7 +73,14 @@ public final class HorizonSky {
         clock=0;
         int trackLength=HorizonTimeline.duration(stage);
         // The daylight clock can reach zero a tick before the calendar closes the event.
-        EventMusic.phase(ar.hardcorecreepers.core.WorldEvent.HORIZON,left<=0 ? 0 : stage,elapsed%trackLength);
+        // Moving the combat boundary must not cut the introduction or repeat part of the score.
+        int nightAge=600-worldLeft;
+        int track=stage, offset=elapsed%trackLength;
+        if ((stage==1 && elapsed==nightAge || stage==2 && length-elapsed==300-nightAge) && nightAge>=0 && nightAge<300) {
+            track=nightAge<120?1:2;
+            offset=track==1?nightAge:nightAge-120;
+        }
+        EventMusic.phase(ar.hardcorecreepers.core.WorldEvent.HORIZON,left<=0 ? 0 : track,offset);
         if (stage > 0) {
             boolean change = phase != stage;
             phaseAge=elapsed*20;
@@ -100,9 +108,7 @@ public final class HorizonSky {
                     .append(Component.literal(" · ").append(Component.translatable("hc5core.events.horizonGuide"+stage))
                         .withStyle(net.minecraft.ChatFormatting.WHITE)),false);
             }
-            if (EVENTS.timers.get()) mc.player.displayClientMessage(Component.translatable("hc5core.events.horizonClock",
-                stage, name, Component.translatable("hc5core.events.horizonNext"+stage),
-                left/60, (left%60<10?"0":"")+left%60),true);
+            PhaseClock.show(ar.hardcorecreepers.core.WorldEvent.HORIZON,stage,4,name,left,-1);
             if (stage==1 && elapsed==4 && length>=16) play(DRONE);
             if (stage==2 && elapsed==length/2-3) play(sound("orbit"));
             float t=(float)elapsed/length;
@@ -124,6 +130,7 @@ public final class HorizonSky {
     }
 
     static void reset() {
+        PhaseClock.clear(ar.hardcorecreepers.core.WorldEvent.HORIZON);
         stopRift();
         HorizonEffects.clear();
         world = null;
