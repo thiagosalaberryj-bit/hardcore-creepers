@@ -31,8 +31,9 @@ public final class CollapseAtmosphere {
     private static float age,duration,strength;
     private static int warning;
     private static float lastPulse=-100,lastCue=-100;
-    // pulse3.ogg has a two-second lead-in before the transient.
+    // The warning can finish early under lag. Only the actual wave starts the impact.
     private static final int PULSE_LEAD=2;
+    private static net.minecraft.client.resources.sounds.SoundInstance pulseSound;
     private static net.minecraft.client.resources.sounds.SoundInstance opening;
     public static boolean coversClouds() { return active() && strength>.45f; }
 
@@ -49,6 +50,8 @@ public final class CollapseAtmosphere {
             lastPulse=lastCue=-100;
             if(world!=null) ar.hardcorecreepers.core.client.HorizonEffects.clear();
             if(opening!=null) Minecraft.getInstance().getSoundManager().stop(opening);
+            if(pulseSound!=null) Minecraft.getInstance().getSoundManager().stop(pulseSound);
+            pulseSound=null;
             opening=null;
             world=null;
             strength=0;
@@ -64,16 +67,17 @@ public final class CollapseAtmosphere {
             mc.gui.setTitle(Component.translatable("hc5core.events.collapseOmen").withStyle(net.minecraft.ChatFormatting.AQUA));
             if(mc.player!=null) mc.player.playNotifySound(EternalStorm.ROLL,net.minecraft.sounds.SoundSource.WEATHER,.95f,.68f);
         }
+        EventMusic.collapse((int)seconds,(int)clock.z);
         if(clock.x>=0 && PulseIsland.due((int)clock.z) && seconds!=lastPulse && mc.player!=null) {
             lastPulse=seconds;
             HorizonEffects.pulse(level,false,false);
+            pulseAudio(mc,"pulse");
+            EventMusic.collapseImpact();
         }
         if(clock.x>=-PULSE_LEAD && PulseIsland.due((int)clock.z-PULSE_LEAD) && seconds!=lastCue && mc.player!=null) {
             lastCue=seconds;
-            mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forAmbientAddition(
-                net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.parse("hc5core:event.collapse.pulse"))));
+            pulseAudio(mc,"pulse_lead");
         }
-        EventMusic.collapse((int)seconds,(int)clock.z);
         if(seconds==3 || seconds==10) {
             var p=Minecraft.getInstance().player;
             if(p!=null) level.playLocalSound(p.getX(),p.getY()+6,p.getZ(),EternalStorm.ROLL,net.minecraft.sounds.SoundSource.WEATHER,.86f,.87f,false);
@@ -83,6 +87,14 @@ public final class CollapseAtmosphere {
         age=seconds;
         warning=(int)clock.y;
         duration=Math.max(1,age+(float)clock.z);
+    }
+
+    private static void pulseAudio(Minecraft mc,String cue) {
+        var sounds=mc.getSoundManager();
+        if(pulseSound!=null) sounds.stop(pulseSound);
+        pulseSound=net.minecraft.client.resources.sounds.SimpleSoundInstance.forAmbientAddition(
+            net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ResourceLocation.parse("hc5core:event.collapse."+cue)));
+        sounds.play(pulseSound);
     }
 
     public static boolean active() {

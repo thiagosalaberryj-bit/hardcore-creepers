@@ -181,11 +181,11 @@ python -B src/collapseStudy/check_music.py $encoder
 
 La galería local requiere los originales de Sound en `build/colapso-ost`. Con ellos se puede repetir la mezcla mediante `python -B design/mezcla_colapso.py build/colapso-ost` y exportar con `python -B src/collapseStudy/musica.py $encoder`. Los bocetos antiguos solo se escriben en `build/borradores`.
 
-Para jugar en un mundo de práctica separado ejecutá `.\jugar-colapso.ps1`. El selector espera que inicies El Colapso. La práctica no da recompensas.
+Para jugar en un mundo de práctica separado ejecutá `.\jugar-colapso.ps1`. Elegí Tormenta, Horizonte o El Colapso. J abre el selector y K repite el evento cuando termina. La práctica no da recompensas. El pantalón equipado tiene Protección contra explosiones IV y el escudo lleva Baluarte V. En el inventario hay un pantalón con Protección IV y un escudo sin Baluarte para comparar el daño. Todas esas piezas tienen Irrompibilidad III.
 
 ### Pulsos y daño por distancia
 
-Usá el mismo codificador que en la prueba de música. El ensayo de 94 segundos abarca 30 de presagio, dos pulsos separados por 30 segundos y el cierre. Comprueba dos alturas del jugador y una criatura durante la suspensión, cuenta islas reales y mide el desplazamiento de dos objetos a 7,5 y 8,5 bloques del primer pozo recién abierto. El inicio de la onda debe coincidir con el golpe de pulse3.ogg, que ocurre dos segundos después del comienzo del archivo. La grabación y las mediciones de audio se exportan a `build/muestras/colapso-pulsos`.
+Usá el mismo codificador que en la prueba de música. El ensayo de 94 segundos abarca 30 de presagio, dos pulsos separados por 30 segundos y el cierre. Comprueba dos alturas del jugador y una criatura durante la suspensión, cuenta islas reales y mide el desplazamiento de dos objetos a 7,5 y 8,5 bloques del primer pozo recién abierto. Los primeros dos segundos de `horizon/pulse3.ogg` forman `collapse/pulse_lead.ogg`. El resto forma `collapse/pulse.ogg`, disparado al recibir la onda. Se miden ambos impactos contra la imagen y la pista continua de música. La grabación y las mediciones de audio se exportan a `build/muestras/colapso-pulsos`.
 
 ```powershell
 .\gradlew.bat --offline -I src/collapseStudy/client.gradle runClient "-PfilmEncoder=$encoder" -Pdusk -PpulseStudy -Pscore

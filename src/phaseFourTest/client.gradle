@@ -5,7 +5,7 @@ gradle.beforeProject { project ->
             if (name == "client") {
                 boolean filmingHorizon = project.hasProperty("filmEncoder") && project.hasProperty("horizonSurvival")
                 systemProperty("hc5core.collapseFirst",project.hasProperty("collapseFirst").toString())
-                def practice=project.findProperty("practicePulses")?.toBoolean() ? "build/jugar-colapso-pulsos" : "build/jugar-colapso"
+                def practice=project.findProperty("practicePulses")?.toBoolean() ? "build/jugar-tres-eventos-pulsos" : "build/jugar-tres-eventos"
                 gameDirectory.set(project.layout.projectDirectory.dir(project.hasProperty("collapseFirst") ? practice : filmingHorizon ? "build/horizon-film" : "build/phase-four-client"))
                 programArguments.addAll("--width", "1280", "--height", "720")
                 systemProperty("hc5core.sandSmoke", project.hasProperty("sandSmoke").toString())

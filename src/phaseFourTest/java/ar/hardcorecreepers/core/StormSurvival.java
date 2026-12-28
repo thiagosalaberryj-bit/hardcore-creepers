@@ -114,15 +114,38 @@ final class StormSurvival {
         restoreHearts(p);
         var inv=p.getInventory();
         var ench=p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        boolean compare=Boolean.getBoolean("hc5core.collapseFirst");
         var gear=List.of(Items.NETHERITE_BOOTS,Items.NETHERITE_LEGGINGS,Items.NETHERITE_CHESTPLATE,Items.NETHERITE_HELMET);
         for(int i=0;i<gear.size();i++) {
             var piece=new ItemStack(gear.get(i));
-            piece.enchant(ench.getOrThrow(Enchantments.PROTECTION),4);
+            piece.enchant(ench.getOrThrow(compare && i==1 ? Enchantments.BLAST_PROTECTION : Enchantments.PROTECTION),4);
             piece.enchant(ench.getOrThrow(Enchantments.UNBREAKING),3);
             if(i==0) piece.enchant(ench.getOrThrow(Enchantments.FEATHER_FALLING),4);
             inv.setItem(36+i,piece);
         }
-        inv.setItem(40,new ItemStack(Items.SHIELD));
+        var shield=new ItemStack(Items.SHIELD);
+        if (compare) {
+            shield.enchant(ench.getOrThrow(Enchantments.UNBREAKING),3);
+            inv.setItem(23,shield.copy());
+            shield.enchant(ench.getOrThrow(Bulwark.KEY),5);
+            var spare=new ItemStack(Items.NETHERITE_LEGGINGS);
+            spare.enchant(ench.getOrThrow(Enchantments.PROTECTION),4);
+            spare.enchant(ench.getOrThrow(Enchantments.UNBREAKING),3);
+            inv.setItem(24,spare);
+        }
+        inv.setItem(40,shield);
+        if (compare) {
+            for (int slot=36;slot<=40;slot++) {
+                var stack=inv.getItem(slot);
+                if (stack.getEnchantmentLevel(ench.getOrThrow(Enchantments.UNBREAKING))!=3
+                        || stack.getEnchantmentLevel(ench.getOrThrow(Enchantments.PROTECTION))!=(slot==37 || slot==40 ? 0 : 4)
+                        || stack.getEnchantmentLevel(ench.getOrThrow(Enchantments.BLAST_PROTECTION))!=(slot==37 ? 4 : 0))
+                    throw new AssertionError("Unexpected practice equipment in slot "+slot);
+            }
+            if (Bulwark.level(inv.getItem(40),p.level())!=5 || Bulwark.level(inv.getItem(23),p.level())!=0)
+                throw new AssertionError("Unexpected shield enchantments");
+            System.out.println("Practice kit OK protection=4 leggings=blast4 unbreaking=3 bulwark=5 spare=0");
+        }
         var sword=new ItemStack(Items.NETHERITE_SWORD);
         sword.enchant(ench.getOrThrow(Enchantments.SHARPNESS),5);
         inv.setItem(0,sword);

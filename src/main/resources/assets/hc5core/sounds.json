@@ -23,7 +23,8 @@
   "music.storm": {
     "sounds": [{"name":"hc5core:music/storm","stream":true}]
   },
-  "event.collapse.pulse": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/pulse3"]},
+  "event.collapse.pulse_lead": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:collapse/pulse_lead"]},
+  "event.collapse.pulse": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":[{"name":"hc5core:collapse/pulse","volume":0.72,"preload":true}]},
   "event.collapse.rift": {
     "subtitle": "subtitles.hc5core.horizon.drone",
     "sounds": [{"name":"hc5core:collapse/rift","stream":true}]

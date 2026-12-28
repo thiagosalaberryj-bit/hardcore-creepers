@@ -31,6 +31,12 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         if (current!=null && current.event==WorldEvent.HORIZON) current.duck=15;
     }
 
+    public static void collapseImpact() {
+        if (current!=null && current.event==WorldEvent.COLLAPSE && BlastPreferences.EVENTS.collapse.warning()>0
+                && Minecraft.getInstance().options.getSoundSourceVolume(SoundSource.AMBIENT)>0)
+            current.duck=8;
+    }
+
     private EventMusic(WorldEvent event, ClientLevel level,int segment,int offset) {
         super(SoundEvent.createVariableRangeEvent(ResourceLocation.parse("hc5core:music." + event.id() + (segment>1 ? segment : ""))),
             SoundSource.MUSIC, RandomSource.create());
@@ -137,7 +143,13 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         if (level != Minecraft.getInstance().level) { stop(); return; }
         if (ttl > 0) {
             ttl--;
-            if (duck>0) { duck--; volume=Math.max(0,volume-.16f); }
+            // Keep the master running. Make room for the transient, then ease back in.
+            if (event==WorldEvent.COLLAPSE) {
+                float gain=duck>0 ? target*.64f : target;
+                volume+=Math.clamp(gain-volume,-.11f,.032f);
+                if (duck>0) duck--;
+            }
+            else if (duck>0) { duck--; volume=Math.max(0,volume-.16f); }
             else volume += Math.clamp(target-volume,-.018f,event==WorldEvent.HORIZON ? .05f : .12f);
         } else if ((volume -= .025f) <= 0) {
             volume = 0;

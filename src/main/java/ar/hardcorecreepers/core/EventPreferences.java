@@ -84,7 +84,7 @@ public final class EventPreferences {
             case "music.visitors" -> visitors.music();
             case "music.depths" -> depths.music();
             case "event.collapse.rift" -> collapse.ambient();
-            case "event.collapse.pulse" -> collapse.warning();
+            case "event.collapse.pulse", "event.collapse.pulse_lead" -> collapse.warning();
             case "music.collapse" -> collapse.music();
             case "music.horizon", "music.horizon2", "music.horizon3", "music.horizon4" -> horizon.music();
             case "music.storm", "music.storm2", "music.storm3", "music.storm4", "music.storm5", "music.storm6" -> storm.music();

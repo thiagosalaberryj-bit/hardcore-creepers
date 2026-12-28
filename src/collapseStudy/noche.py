@@ -81,12 +81,17 @@ def check(live=False,short=False,pulses=False):
     assert abs(error)<.1, 'Sky and rift audio apart by more than three frames'
     assert abs(position-start-3.4)<.16 and score>.06
     if pulses:
-        pulse=read(assets/'horizon/pulse3.ogg')
+        pulse=read(assets/'collapse/pulse.ogg')
+        lead=read(assets/'collapse/pulse_lead.ogg')
+        original=read(assets/'horizon/pulse3.ogg')
+        assert abs(len(lead)-2*rate)<rate//100
+        assert abs(locate(original,pulse[:rate],2,.1)[0]-2)<.005
         for second in [30,60]:
-            start,match=locate(game,pulse,reference+second-2,.5)
-            peak=start+2  # The transient follows two seconds of anticipation.
-            print('Pulse',second,'error (ms)',round(1000*(peak-reference-second)),'match',round(match,3))
-            assert abs(peak-reference-second)<.15 and match>.05
+            peak,match=locate(game,pulse,sync[second]+second,.5)
+            wave_error=peak-sync[second]-second
+            music_error=peak-start-second
+            print('Pulse',second,'wave (ms)',round(1000*wave_error),'music (ms)',round(1000*music_error),'match',round(match,3))
+            assert abs(wave_error)<.15 and abs(music_error)<.15 and match>.05
         subprocess.run([ff,'-v','error','-y','-i',folder/'estudio.mp4','-ss',str(reference),'-i',folder/'game.wav',
                         '-map','0:v','-map','1:a','-t','94','-c:v','copy','-c:a','aac','-b:a','224k',
                         '-movflags','+faststart',dest/'Pulsos.mp4'],check=True)

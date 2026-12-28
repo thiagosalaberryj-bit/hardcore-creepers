@@ -26,6 +26,8 @@ final class SurvivalMenu extends Screen {
     private static final boolean PICKER = Boolean.getBoolean("hc5core.eventSurvival");
     private static final boolean SAND_FIRST = PICKER && Boolean.getBoolean("hc5core.sandFirst");
     private static final boolean COLLAPSE_FIRST=PICKER && Boolean.getBoolean("hc5core.collapseFirst");
+    private static final List<WorldEvent> events=COLLAPSE_FIRST ? List.of(STORM,HORIZON,COLLAPSE) : List.of(WorldEvent.values());
+    private static boolean showPicker=PICKER;
     private static volatile WorldEvent selected = COLLAPSE_FIRST ? COLLAPSE : SAND_FIRST ? SAND
         : PICKER || !Boolean.getBoolean("hc5core.horizonSurvival") ? STORM : HORIZON;
     private static volatile boolean waiting = Boolean.getBoolean("hc5core.horizonSurvival");
@@ -65,7 +67,10 @@ final class SurvivalMenu extends Screen {
             }
             return;
         }
-        if ((MENU.consumeClick() || PICKER && ticks==95) && mc.screen==null) mc.setScreen(new SurvivalMenu());
+        if ((MENU.consumeClick() || showPicker && ticks>=95) && mc.screen==null && mc.getOverlay()==null) {
+            showPicker=false;
+            mc.setScreen(new SurvivalMenu());
+        }
         if (OPTIONS.consumeClick() && mc.screen==null) EventOptionsLab.open(mc);
         if (START.consumeClick() && mc.screen==null) server.execute(()->{
             if (WorldEvents.get(server).natural.current()!=null) return;
@@ -202,36 +207,38 @@ final class SurvivalMenu extends Screen {
     }
 
     SurvivalMenu() { super(Component.literal("Fenómenos · Supervivencia")); }
-    private int top() { return height/2-81; }
+    private int top() { return height/2-events.size()*19/2-5; }
+    private int row(WorldEvent event) { return top()+events.indexOf(event)*19; }
     @Override protected void init() {
-        System.out.println("Survival selector ready events="+WorldEvent.values().length+" selected="+selected);
-        for (var event:WorldEvent.values()) {
+        System.out.println("Survival selector ready events="+events+" selected="+selected);
+        for (var event:events) {
             if (choices.containsKey(event)) {
                 var list=choices.get(event);
                 addRenderableWidget(Button.builder(Component.literal(region(event)+"  ›"),button->{
                     var next=list.get((list.indexOf(destinations.get(event))+1)%list.size());
                     destinations.put(event,next);
                     button.setMessage(Component.literal(next.label+"  ›"));
-                }).bounds(width/2+40,top()+event.ordinal()*19,99,18).build());
+                }).bounds(width/2+40,row(event),99,18).build());
             }
             addRenderableWidget(Button.builder(label(event),button->{
                 var server=minecraft.getSingleplayerServer();
                 minecraft.setScreen(null);
                 if (server!=null) server.execute(()->start(server,event));
-            }).bounds(width/2-141,top()+event.ordinal()*19,177,18).build());
+            }).bounds(width/2-141,row(event),177,18).build());
         }
     }
     @Override public void render(GuiGraphics g,int x,int y,float delta) {
         super.render(g,x,y,delta);
         int cx=width/2;
         g.drawCenteredString(font,title,cx,top()-30,0xffffca67);
-        g.drawCenteredString(font,selected==COLLAPSE && waiting ? "El colapso · Noche completa de práctica, sin premios" :
+        g.drawCenteredString(font,COLLAPSE_FIRST && waiting ? "Elegí un evento para practicar sin premios." :
             "Elegir cancela el evento actual y te lleva al siguiente.",cx,top()-15,0xffffffff);
-        for (var e:WorldEvent.values()) {
-            int row=top()+e.ordinal()*19+5;
+        for (var e:events) {
+            int row=row(e)+5;
             if (e==selected) g.drawString(font,"▶",cx-153,row,0xffffca67);
             if (!choices.containsKey(e)) g.drawString(font,region(e),cx+43,row,e==COLLAPSE?0xffffca67:0xffa9e4ff);
         }
-        g.drawCenteredString(font,"› Cambiar bioma     K Repetir     O Ajustes     Esc Volver",cx,top()+177,0xffeeeeee);
+        g.drawCenteredString(font,COLLAPSE_FIRST ? "J Eventos     K Repetir     O Ajustes     Esc Volver" :
+            "› Cambiar bioma     K Repetir     O Ajustes     Esc Volver",cx,top()+events.size()*19+25,0xffeeeeee);
     }
 }
