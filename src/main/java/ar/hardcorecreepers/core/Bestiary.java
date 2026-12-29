@@ -52,6 +52,7 @@ public final class Bestiary extends Item {
                 output.accept(Collectibles.THUNDER_DISC.get());
                 output.accept(Collectibles.painting());
                 output.accept(Diploma.ITEM.get());
+                output.accept(Diploma.CERTIFICATE.get());
                 Trophies.display(output);
             }).build());
     private static final String JOURNAL = "hc5core:bestiary";
@@ -98,6 +99,13 @@ public final class Bestiary extends Item {
         @Override public Type<Refresh> type() { return TYPE; }
     }
 
+    private record SealViewed() implements CustomPacketPayload {
+        static final Type<SealViewed> TYPE = new Type<>(ResourceLocation.parse("hc5core:seal_viewed"));
+        @Override public Type<SealViewed> type() { return TYPE; }
+    }
+
+    public static void sealViewed() { PacketDistributor.sendToServer(new SealViewed()); }
+
     // Negative goal ids request just the collectible, never the original payout.
     private record Claim(int id) implements CustomPacketPayload {
         static final Type<Claim> TYPE = new Type<>(ResourceLocation.parse("hc5core:claim_goal"));
@@ -130,7 +138,8 @@ public final class Bestiary extends Item {
             });
         registrar.playToServer(Claim.TYPE, ByteBufCodecs.VAR_INT.map(Claim::new, Claim::id), (request, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer player) || !player.isHolding(BOOK.get())
-                || request.id() == 0 || request.id() < -GoalSettings.COUNT || request.id() > GoalSettings.COUNT && EventGoal.find(request.id()) == null) return;
+                || request.id() == 0 || request.id() < -GoalSettings.COUNT && request.id() != -57
+                || request.id() > GoalSettings.COUNT && EventGoal.find(request.id()) == null) return;
             int tick = player.server.getTickCount();
             if (tick - lastClaim.getOrDefault(player, -10) < 3) return;
             lastClaim.put(player, tick);
@@ -147,6 +156,9 @@ public final class Bestiary extends Item {
             (packet, ctx) -> BestiaryScreen.receive(packet.data()));
         registrar.playToServer(Refresh.TYPE, StreamCodec.unit(new Refresh()), (packet, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player && player.isHolding(BOOK.get())) send(player, false);
+        });
+        registrar.playToServer(SealViewed.TYPE, StreamCodec.unit(new SealViewed()), (packet, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) Chronicler.viewed(player);
         });
     }
 

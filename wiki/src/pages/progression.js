@@ -31,7 +31,7 @@ function calendar(){
  <section class="panel">${simulation()}
  ${spawnControls()}
  <div id="chance" aria-live="polite"></div>
- <p class="note">${t(`Probabilidad por cada creeper que aparece en el mundo normal con los ajustes predeterminados. Cada variante nueva tiene el doble de peso durante dos días. Una tormenta eléctrica duplica el peso de ${entries.tempestad[0]}. Consultá el libro para ver los valores de tu mundo.`,`Chance per creeper spawn in the Overworld with default settings. New variants have double weight for two days. Thunderstorms double the weight of ${entries.tempestad[0]}. Check the book for your world’s values.`)}</p>
+ <p class="note">${t(`Probabilidad por cada creeper que aparece en el mundo normal con los ajustes predeterminados. Cada variante especial tiene una bonificación el día de su estreno. Durante los fenómenos cambia la distribución. Una tormenta eléctrica duplica el peso de ${entries.tempestad[0]}. Consultá el libro para ver los valores de tu mundo.`,`Chance per creeper spawn in the Overworld with default settings. Special variants get a boost on their first day. Active events change the distribution. Thunderstorms double the weight of ${entries.tempestad[0]}. Check the book for your world’s values.`)}</p>
  <div class="growth" id="growth"></div></section>
  <h2 id="available"></h2><div class="grid" id="pool"></div></article>`
 }

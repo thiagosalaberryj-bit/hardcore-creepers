@@ -66,7 +66,7 @@ final class EventSettings {
     static final class Options {
         private final WorldEvent event;
         private final IntValue warning, duration, rest, selection, participation, radius;
-        final BooleanValue blockSleep, reinforcements;
+        final BooleanValue blockSleep, protectBlocks, reinforcements;
         final IntValue interval, limit, ordinaryLimit, maxDepth;
         final DoubleValue blastDamage;
         private final Amount reward;
@@ -89,6 +89,9 @@ final class EventSettings {
             radius = global ? null : b.defineInRange("eventRadius", defaults.radius, 16, 512);
             participation = b.defineInRange("participationPercent", defaults.participation, 1, 100);
             blockSleep = b.define("blockSleep", defaults.blockSleep);
+            protectBlocks = b.comment("Prevent craters from mod creepers exploding in the combat area. " +
+                "Disabling this never bypasses mobGriefing, variant limits or visitor protection.")
+                .define("protectBlocks", event == VISITORS);
             blastDamage = b.comment("Explosion damage of this encounter's featured variants. Does not change terrain or secondary attacks.")
                 .defineInRange("eventBlastDamage", 1.0, 0.0, 10.0);
             b.push("reinforcementRules");
@@ -144,7 +147,7 @@ final class EventSettings {
 
     EventSettings(ModConfigSpec.Builder b) {
         b.push("events");
-        enabled = b.comment("Enable the natural event calendar.").define("worldEvents", false);
+        enabled = b.comment("Enable the natural event calendar.").define("worldEvents", true);
         // Keep existing boolean paths. A TOML key cannot also be a table.
         for (var event : values()) switches.put(event, b.define(event.id(), true));
         b.push("eventCalendar");

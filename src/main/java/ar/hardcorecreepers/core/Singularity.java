@@ -111,7 +111,8 @@ public final class Singularity {
         var clock = state.natural;
         if (clock.serial() == data.getLong(EPISODE) && GlobalCombat.collapse(c)
                 && level.getPlayerByUUID(data.getUUID(RUNNER)) instanceof ServerPlayer p && valid(p)) {
-            if (p.distanceToSqr(c) <= radius * radius) return;
+            // Offbeat accepts solid cover even though the vortex still pulls through walls.
+            if (p.distanceToSqr(c) <= radius * radius && p.hasLineOfSight(c)) return;
             clock.markSecret(p.getUUID(), EventGoal.OFFBEAT);
             state.setDirty();
         }

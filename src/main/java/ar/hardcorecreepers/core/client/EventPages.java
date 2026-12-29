@@ -1,6 +1,9 @@
 package ar.hardcorecreepers.core.client;
 
 import ar.hardcorecreepers.core.Bestiary;
+import ar.hardcorecreepers.core.BlastPreferences;
+import ar.hardcorecreepers.core.EventGoal;
+import net.minecraft.Util;
 import ar.hardcorecreepers.core.SpectralVeil;
 import ar.hardcorecreepers.core.Stride;
 import ar.hardcorecreepers.core.WorldEvent;
@@ -43,6 +46,8 @@ final class EventPages {
     private boolean fromGuide, gear, confirm, replaceCore;
     private final List<Integer> slots = new ArrayList<>();
     private int slot = -1, revision;
+    private long sealStart;
+    private boolean sealSeen;
 
     void updateBook(CompoundTag data) { book = data; }
 
@@ -190,8 +195,10 @@ final class EventPages {
     private void index(GuiGraphics g, int mx, int my) {
         heading(g, BookRibbon.Section.EVENTS.title, left);
         heading(g, t("index"), right);
+        var chronicle = book.getCompound("goals").getCompound("57");
         if (order.isEmpty()) {
             center(g, t("empty"), left, 90, FADED);
+            if (chronicle.contains("day")) collection(g, chronicle);
             return;
         }
         headings.forEach((key, y) -> screen.center(g, t(key), right + span/2, top+y, RED));
@@ -211,8 +218,41 @@ final class EventPages {
         g.fill(left, top+133, left+span, top+134, GOLD);
         screen.row(g, 138, "seen", found + "/" + order.size());
         screen.row(g, 150, "pending", rewards);
-        screen.row(g, 165, "event.chronicler", won + "/" + order.size());
-        screen.bar(g, 179, won, order.size(), won == order.size() ? 0xffbc8017 : GREEN);
+        if (chronicle.contains("day")) collection(g, chronicle);
+        else {
+            screen.row(g, 165, "event.chronicler", won + "/" + order.size());
+            screen.bar(g, 179, won, order.size(), GREEN);
+        }
+    }
+
+    private void collection(GuiGraphics g, CompoundTag chronicle) {
+        int total = chronicle.getInt("target");
+        screen.row(g, 165, "event.chronicler", chronicle.getInt("progress") + "/" + total);
+        screen.bar(g, 179, total, total, 0xffbc8017);
+        if (!sealSeen) {
+            sealSeen = true;
+            if (!chronicle.getBoolean("viewed")) {
+                Bestiary.sealViewed();
+                if (!BlastPreferences.EVENTS.stillSky.get() && !BlastPreferences.EVENTS.softerFlashes.get())
+                    sealStart = Util.getMillis();
+            }
+        }
+        int x = left + span - 13, y = top + 44;
+        long elapsed = Util.getMillis() - sealStart;
+        if (sealStart != 0 && elapsed < 1800) {
+            double t = Math.clamp((elapsed - 800) / 1000., 0., 1.);
+            double radius = 1. - t * t * (3. - 2. * t);
+            x -= (int)((span / 2 - 13) * radius);
+            y += (int)(30 * radius);
+            var emblems = chronicle.getList("order", net.minecraft.nbt.Tag.TAG_STRING);
+            for (int i = 0; i < emblems.size(); i++) {
+                double angle = Math.PI * (2. * i / emblems.size() - .5);
+                var event = WorldEvent.valueOf(emblems.getString(i).toUpperCase(java.util.Locale.ROOT));
+                g.renderFakeItem(GoalIcons.at(EventGoal.emblem(event)), x - 8 + (int)(44 * radius * Math.cos(angle)),
+                    y - 8 + (int)(27 * radius * Math.sin(angle)));
+            }
+        }
+        g.renderFakeItem(GoalIcons.at(57), x - 8, y - 8);
     }
 
     private void line(GuiGraphics g, Component text, int x, int y, int w, int ink, boolean center) {
@@ -482,7 +522,8 @@ final class EventPages {
                     case VISITORS -> "veilControls";
                     case DEPTHS -> "threadControls";
                     case COLLAPSE -> "seismicControls";
-                    default -> "previewPower";
+                    case STORM -> "chainControls";
+                    case HORIZON -> "gravityControls";
                 }, ThreadGuide.key())).withStyle(ChatFormatting.GRAY));
             g.renderTooltip(font, font.split(text, Math.min(180, mc.getWindow().getGuiScaledWidth()/2)), mx, my);
         }

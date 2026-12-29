@@ -1,0 +1,7 @@
+{
+  "parent": "hc5core:block/diploma",
+  "textures": {
+    "face": "hc5core:block/chronicler_certificate",
+    "wood": "minecraft:block/copper_block"
+  }
+}

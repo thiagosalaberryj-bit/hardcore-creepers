@@ -68,7 +68,7 @@ function filterHome(){
 }
 function estimateHelp(){
  return `<details class="estimate-help"><summary>${t('¿Cómo se calcula?','How is this calculated?')}</summary>
- <p>${t('El daño estima cuántos puntos de vida perderías sin armadura y sin obstáculos, con Minecraft en dificultad Normal. El perfil del mod ajusta los atributos del creeper.','Damage estimates how much health you would lose on Normal Minecraft difficulty, with no armor or cover. The mod profile adjusts the creeper’s stats.')}</p>
+ <p>${t('El daño estima cuántos puntos de vida perderías sin armadura, a cielo abierto y fuera de fenómenos, con Minecraft en dificultad Normal. El perfil del mod ajusta los atributos del creeper.','Damage estimates how much health you would lose outside events on Normal Minecraft difficulty, with no armor or cover. The mod profile adjusts the creeper’s stats.')}</p>
  <p>${t('Levantá el escudo de frente. Baluarte suma 5 puntos de bloqueo por nivel hasta el 100 %. La nube y otras habilidades siguen activas. Encantá un escudo o un libro en la mesa, comerciá con bibliotecarios o buscá libros en mazmorras y bibliotecas de fortalezas. Para conseguir Baluarte V, combiná dos IV en el yunque.','Face the blast with your shield raised. Bulwark adds 5 percentage points per level up to 100%. Clouds and other abilities still apply. Enchant a shield or book at the table, trade with librarians or find books in dungeons and stronghold libraries. Combine two IVs at an anvil for Bulwark V.')}</p>
  <p>${t('La velocidad se expresa en bloques por segundo sobre terreno llano, sin efectos ni aceleraciones temporales.','Speed is measured in blocks per second on flat ground without effects or temporary boosts.')}</p></details>`
 }

@@ -55,7 +55,7 @@ public final class StormCore extends Block implements EntityBlock {
     }
 
     private StormCore(WorldEvent event){
-        super(Properties.of().strength(1.3f,1200).sound(SoundType.COPPER).lightLevel(s->7)
+        super(Properties.of().strength(1.3f,1200).sound(SoundType.DEEPSLATE).lightLevel(s->7)
             .noOcclusion().pushReaction(PushReaction.BLOCK));
         this.event = event;
     }
@@ -131,7 +131,7 @@ public final class StormCore extends Block implements EntityBlock {
     }
 
     @Override protected VoxelShape getShape(BlockState state,BlockGetter world,BlockPos pos,CollisionContext ctx){
-        return box(1,0,1,15,16,15);
+        return Shapes.or(box(.125,0,1,15.875,9,15),box(3,9,3,13,16,13));
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos p,BlockState state){ return new Pedestal(p,state); }

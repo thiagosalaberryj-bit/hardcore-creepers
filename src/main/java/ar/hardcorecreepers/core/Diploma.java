@@ -8,6 +8,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,10 +40,13 @@ public final class Diploma extends HorizontalDirectionalBlock implements EntityB
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "hc5core");
     private static final Supplier<Diploma> BLOCK = BLOCKS.register("diploma", () -> new Diploma());
+    private static final Supplier<Diploma> CHRONICLER = BLOCKS.register("chronicler_certificate", () -> new Diploma());
+    static final Supplier<BlockItem> CERTIFICATE = ITEMS.register("chronicler_certificate", () -> new BlockItem(CHRONICLER.get(),
+        new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     static final Supplier<BlockItem> ITEM = ITEMS.register("diploma", () -> new BlockItem(BLOCK.get(),
         new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final Supplier<BlockEntityType<Record>> TYPE = ENTITIES.register("diploma",
-        () -> BlockEntityType.Builder.of(Record::new, BLOCK.get()).build(null));
+        () -> BlockEntityType.Builder.of(Record::new, BLOCK.get(), CHRONICLER.get()).build(null));
     private static final com.mojang.serialization.MapCodec<Diploma> CODEC = simpleCodec(Diploma::new);
     private static final VoxelShape NORTH = box(0, 1, 15, 16, 15, 16);
     private static final VoxelShape SOUTH = box(0, 1, 0, 16, 15, 1);
@@ -59,6 +66,23 @@ public final class Diploma extends HorizontalDirectionalBlock implements EntityB
             if (award.contains(key)) tag.put(key, award.get(key).copy());
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return stack;
+    }
+
+    static ItemStack certificate(CompoundTag award) {
+        var stack = new ItemStack(CERTIFICATE.get());
+        var tag = new CompoundTag();
+        for (String key : new String[]{"owner", "day", "order", "firstWin"})
+            if (award.contains(key)) tag.put(key, award.get(key).copy());
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return stack;
+    }
+
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                                          Player player, BlockHitResult hit) {
+        if (!state.is(CHRONICLER.get()) || !(level.getBlockEntity(pos) instanceof Record record)
+            || record.events().isEmpty()) return InteractionResult.PASS;
+        if (level.isClientSide) ar.hardcorecreepers.core.client.CertificateScreen.open(record);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     private Diploma() {
@@ -94,6 +118,9 @@ public final class Diploma extends HorizontalDirectionalBlock implements EntityB
         private CompoundTag details = new CompoundTag();
         public Record(BlockPos pos, BlockState state) { super(TYPE.get(), pos, state); }
         public CompoundTag details() { return details; }
+        public java.util.List<WorldEvent> events() {
+            return getBlockState().is(CHRONICLER.get()) ? Chronicler.order(details) : java.util.List.of();
+        }
         @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider access) {
             super.saveAdditional(tag, access);
             tag.put("details", details.copy());

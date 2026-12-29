@@ -494,8 +494,7 @@ final class EventCalendar {
                     }
                     if (liveLocal(ep) || e.global() && ep.getBoolean("globalCombat")) EventBook.award(player(id), e);
                     section(player(id), "lastWin").putInt(e.id(), w.day);
-                    var first = section(player(id), "firstWin");
-                    if (!first.contains(e.id())) first.putInt(e.id(), w.day);
+                    Chronicler.firstWin(player(id), e, w.day);
                 }
             }
         }

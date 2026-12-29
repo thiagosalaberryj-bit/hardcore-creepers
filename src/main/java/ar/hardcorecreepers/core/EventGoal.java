@@ -22,6 +22,7 @@ public enum EventGoal {
     RETURN(54, DEPTHS, "return"),
     CHAIN(55, STORM, "three_targets"),
     MAKE_WAY(56, COLLAPSE, "make_way"),
+    CHRONICLER(57, null, "chronicler"),
     VORTEX(58, SAND, "vortex"),
     LIGHT(59, DEPTHS, "borrowed_light"),
     OFFBEAT(60, COLLAPSE, "offbeat");
@@ -47,6 +48,10 @@ public enum EventGoal {
     }
 
     boolean victory() { return id <= 50 || this == COLLAPSE_WIN; }
+    public static int emblem(WorldEvent event) {
+        for (var goal : values()) if (goal.event == event && goal.victory()) return goal.id;
+        throw new IllegalArgumentException("No victory emblem for " + event);
+    }
     public boolean secret() { return this == VORTEX || this == LIGHT || this == OFFBEAT; }
     int bit() { return 1 << (id - 44); }
 
@@ -60,8 +65,13 @@ public enum EventGoal {
         return profiles.events.available(Integer.MAX_VALUE, profiles);
     }
 
+    static boolean chroniclerPossible(VariantProfiles profiles) {
+        return profiles.events.enabled.get() && !available(profiles).isEmpty();
+    }
+
     // Old victories and chain payouts already have a durable record. Never infer a win from lab gear.
     int day(CompoundTag history) {
+        if (this == CHRONICLER) return Chronicler.award(history).getInt("day");
         if (victory()) return history.getCompound("wins").getInt(event.id()) > 0
             ? Math.max(1, history.getCompound("firstWin").getInt(event.id())) : 0;
         int day = history.getCompound("eventGoals").getInt(path);
@@ -71,11 +81,13 @@ public enum EventGoal {
     }
 
     boolean paid(CompoundTag history) {
+        if (this == CHRONICLER) return Chronicler.award(history).getBoolean("paid");
         if (victory()) return history.getBoolean("claimed_" + event.id());
         return this == CHAIN && history.getBoolean("chainMaster") || history.getBoolean("paid_" + path);
     }
 
     void record(CompoundTag history, int day) {
+        if (this == CHRONICLER) throw new IllegalStateException("Chronicler requires a signed collection");
         if (day(history) == 0) EventCalendar.section(history, "eventGoals").putInt(path, Math.max(1, day));
     }
 
@@ -102,13 +114,16 @@ public enum EventGoal {
 
     static void sync(ServerPlayer p, VariantProfiles profiles) {
         if (!BestiaryGoals.eligible(p)) return;
-        var history = WorldEvents.get(p.server).natural.player(p.getUUID());
+        var world = WorldEvents.get(p.server);
+        var history = world.natural.player(p.getUUID());
+        if (Chronicler.complete(history, profiles, p.getGameProfile().getName(),
+            Core.read(p.server.getScoreboard(), "#calendar_day", 1))) world.setDirty();
         var enabled = available(profiles);
         boolean opened = profiles.events.enabled.get() && BestiaryGoals.ledger(p).contains("1")
             && !enabled.isEmpty();
         if (opened) grant(p, "root");
         for (var goal : values()) {
-            if (!enabled.contains(goal.event) || goal.day(history) == 0) continue;
+            if (goal.day(history) == 0 || goal != CHRONICLER && !enabled.contains(goal.event)) continue;
             if (!opened) grant(p, "root");
             opened = true;
             grant(p, goal.path);
@@ -116,6 +131,7 @@ public enum EventGoal {
     }
 
     CompoundTag entry(CompoundTag history, VariantProfiles profiles) {
+        if (this == CHRONICLER) return Chronicler.entry(history, profiles);
         var tag = new CompoundTag();
         int day = day(history);
         if (day > 0) tag.putInt("day", day);
@@ -142,8 +158,8 @@ public enum EventGoal {
         var enabled = available(profiles);
         int mask = 0;
         for (var goal : values()) {
-            if (!enabled.contains(goal.event)) continue;
             int day = goal.day(history);
+            if (goal == CHRONICLER ? enabled.isEmpty() && day == 0 : !enabled.contains(goal.event)) continue;
             if (!profiles.events.enabled.get() && day == 0) continue;
             if (goal == LIGHT && day == 0 && !profiles.combat(CreeperBlast.Variant.FLASHBANG).flashEnabled()) continue;
             mask |= goal.bit();
@@ -167,13 +183,15 @@ public enum EventGoal {
     }
 
     boolean claim(ServerPlayer p, VariantProfiles profiles) {
-        if (!available(profiles).contains(event)) return false;
+        if (this != CHRONICLER && !available(profiles).contains(event)) return false;
         var world = WorldEvents.get(p.server);
         var history = world.natural.player(p.getUUID());
         if (day(history) == 0 || paid(history)) return false;
         if (victory()) return EventBook.claimVictory(p, profiles, event);
-        if (!GoalRewards.give(p, id, entry(history, profiles))) return false;
-        history.putBoolean("paid_" + path, true);
+        var award = this == CHRONICLER ? Chronicler.award(history) : entry(history, profiles);
+        if (!GoalRewards.give(p, id, award)) return false;
+        if (this == CHRONICLER) award.putLong("replaceAfter", p.server.overworld().getDayTime() + WorldDays.WEEK);
+        else history.putBoolean("paid_" + path, true);
         world.setDirty();
         return true;
     }

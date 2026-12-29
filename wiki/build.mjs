@@ -20,11 +20,11 @@ bundle('cover.js','src/cover',['title.js'])
 bundle('valley.js','src/cover',['valley.js'])
 bundle('app.js','src',[
  'header.js','shared.js','seo.js','navigation.js','panoramas.js','stats.js','pages/bestiary.js','pages/progression.js',
- 'pages/achievements.js','pages/bulwark.js','pages/book.js','record.js','pages/commands.js','pages/tuning.js','pages/settings.js','pages/install.js','router.js'
+ 'pages/phenomena.js','pages/achievements.js','pages/bulwark.js','pages/book.js','record.js','pages/commands.js','pages/tuning.js','pages/settings.js','pages/install.js','router.js'
 ])
 const media=(from,to)=>copy(from,'media/'+to)
 
-for(const shot of ['indice','atributos','habilidades','habitat','diario','estadisticas','premio']){
+for(const shot of ['indice','atributos','habilidades','habitat','diario','estadisticas','premio','fenomenos','colapso','cronista']){
   for(const suffix of ['','-en'])media('assets/bestiario/'+shot+suffix+'.png',shot+suffix+'.png')
 }
 for(const f of ['trofeos.png','diploma-sala.png','atributos-tempestad.png','progresion-tempestad.png','progresion-tempestad-en.png'])media('assets/bestiario/'+f,f)
@@ -33,14 +33,19 @@ for(const f of ['bestiary','ultimo_siseo','diploma'])media(assets+'textures/item
 for(const id of ['book','gunpowder','enchanted_book'])media('wiki/media/'+id+'.png',id+'.png')
 for(const id of ['shield','bulwark'])for(const ext of ['mp4','webp'])media('wiki/media/'+id+'.'+ext,id+'.'+ext)
 media(assets+'textures/item/goals/38.png','locked.png')
-// The published book page only shows these three sections, in this order.
+// Use the same order and pixel art as the book.
 const ribbonIcons=new Map([...read(core+'client/BookRibbon.java').matchAll(/\("(\w+)",\s*0x\w+,\s*new int\[\]\{([^}]+)\}/g)]
   .map(([,key,bits])=>[key,bits.split(',').map(Number)]))
-const ribbons=['guide','goals','record'].map(key=>{
+const ribbons=['guide','goals','record','events'].map(key=>{
   assert.ok(ribbonIcons.has(key),key)
   return ribbonIcons.get(key)
 })
 const days=read(core+'WorldDays.java')
+const debut={}
+for(const [,names,value] of days.split('double debutShare')[1].split('};')[0].matchAll(/case (.+?) -> (\.\d+);/g)){
+  for(const id of names.match(/\w+/g))debut[id]=Number(value)*100
+}
+assert.equal(Object.keys(debut).length,10)
 const unlock=Object.fromEntries([...days.matchAll(/case "(\w+)" -> (\d+);/g)].map(([,k,n])=>[k,+n]))
 const curve=[...days.split('SPECIALS =')[1].split('};')[0].matchAll(/\{(\d+),\s*(\d+)\}/g)].map(([,x,y])=>[+x,+y])
 assert.equal(curve.length,7)
@@ -62,13 +67,27 @@ for(const [,ids,percent] of shieldDefaults.matchAll(/case (.*?) -> (\d+);/g)){
 }
 const fallbackBlock=+shieldDefaults.match(/default -> (\d+);/)[1]
 assert.equal(blocks.size,9)
+// The comparator uses the book's three open-air distances. Extract every
+// ordinary milestone so that the wiki follows balance changes in the mod.
+const blasts=read(core+'BlastCurves.java')
+const distances=blasts.match(/int\[\] DISTANCES = \{([^}]+)\}/)[1].split(',').map(Number)
+const curves=new Map([...blasts.matchAll(/^        ([A-Z]+)\(\s*((?:new Anchor\([^)]+\),?\s*)+)\)/gm)]
+  .map(([,id,rows])=>[id.toLowerCase(),[...rows.matchAll(/new Anchor\(([^)]+)\)/g)].map(([,row])=>row.split(',').map(Number))]))
+const bonuses=new Map()
+for(const [,ids,n] of blasts.matchAll(/case ([A-Z, ]+) -> (1\.\d+);/g)){
+  for(const id of ids.split(', '))bonuses.set(id.toLowerCase(),+n)
+}
+assert.equal(curves.size,10)
+assert.equal(bonuses.size,7)
 const monsters=[...profiles.matchAll(/new Settings\(builder, "(\w+)", ([\d., ]+)\)/g)].map(([,id,nums],index)=>{
   const [hp,speed,range,scale,resist,damage,power,fuse]=nums.split(',').map(Number)
   assert.ok(unlock[id] && fuse>0 && hp>0)
   media('assets/variantes/'+id+'.png',id+'.png')
   for(const ext of ['.mp4','.webp'])media('assets/bestiario/explosiones/'+id+ext,id+ext)
   assert.ok(hits[id])
-  return {id,block:blocks.get(id)??fallbackBlock,day:unlock[id],hp,speed,range,resist,scale,power,damage,hits:hits[id],fuse:fuse/20,goal:index===10?41:28+index}
+  const anchors=curves.get(id)
+  assert.ok(id==='flashbang'||anchors?.length)
+  return {id,anchors,bonus:bonuses.get(id)??1,block:blocks.get(id)??fallbackBlock,day:unlock[id],hp,speed,range,resist,scale,power,damage,hits:hits[id],fuse:fuse/20,goal:index===10?41:28+index}
 }).sort((a,b)=>a.day-b.day)
 assert.equal(monsters.length,11)
 const settings=read(core+'GoalSettings.java')
@@ -77,8 +96,28 @@ assert.equal(targets.length,44)
 // Keep save IDs stable. The book defines the order seen by players.
 const categorySource=read(core+'client/BestiaryScreen.java').split('CATEGORIES =')[1].split('};')[0]
 const categories=[...categorySource.matchAll(/\{([\d, ]+)\}/g)].map(([,row])=>row.split(',').map(Number))
+assert.deepEqual(categories.flat().sort((a,b)=>a-b),targets.slice(1).map((_,i)=>i+1))
+const eventsSource=read(core+'WorldEvent.java')
+const powers=new Map([...eventsSource.matchAll(/case ([A-Z]+) -> "(\w+)";/g)].map(([,id,power])=>[id.toLowerCase(),power]))
+const events=[...eventsSource.matchAll(/^    ([A-Z]+)\(("[^)]*")\)/gm)].map(([,key,variants])=>{
+  const id=key.toLowerCase()
+  const needs=JSON.parse('['+variants+']')
+  const day=id==='collapse'?50:Math.max(...needs.map(v=>unlock[v]))+(['storm','horizon'].includes(id)?3:0)
+  assert.ok(day&&powers.has(id))
+  media(assets+'textures/gui/events/'+id+'.png','event-'+id+'.png')
+  return {id,needs,day}
+}).sort((a,b)=>a.day-b.day)
+assert.equal(events.length,8)
+const eventGoals=new Map()
+categories.push([])
+for(const [,name,id,kind] of read(core+'EventGoal.java').matchAll(/^    ([A-Z_]+)\((\d+),\s*(\w+),/gm)){
+  const event=kind.toLowerCase()
+  assert.ok(+id===57||events.some(e=>e.id===event),name)
+  eventGoals.set(+id,+id===57?null:event)
+  categories[id>=58?4:5].push(+id)
+}
 const order=categories.flat()
-assert.deepEqual([...order].sort((a,b)=>a-b),targets.slice(1).map((_,i)=>i+1))
+assert.deepEqual([...order].sort((a,b)=>a-b),Array.from({length:60},(_,i)=>i+1).filter(id=>id!==51))
 const version=read('build.gradle').match(/^version = '([^']+)'/m)[1]
 const functions=readdirSync('src/main/resources/data/hc5/function',{recursive:true})
   .filter(f=>f.endsWith('.mcfunction')).map(f=>f.replaceAll('\\','/').slice(0,-11)).sort()
@@ -86,26 +125,32 @@ const spawnSource=read(core+'SpawnWeights.java')
 const preferred=Object.fromEntries([...spawnSource.matchAll(/case "(\w+)" -> Set\.of\(([^)]+)\)/g)]
   .map(([,id,items])=>[id,JSON.parse('['+items+']')]))
 assert.ok(monsters.every(m=>preferred[m.id]?.length))
-const data={monsters,curve,difficulty,presets,ribbons,version,functions,preferred}
+const data={monsters,distances,events,curve,debut,difficulty,presets,ribbons,version,functions,preferred}
 for(const [lang,file] of [['es','es_ar'],['en','en_us']]){
   const loc=JSON.parse(read(assets+'lang/'+file+'.json'))
   const get=k=>{assert.ok(loc['hc5core.'+k],k);return loc['hc5core.'+k]}
   const entries={}
   for(const {id} of monsters) entries[id]=[get('variant.'+id),...['desc','skill','tip'].map(k=>get('book.'+k+'.'+id))]
-  const goals=targets.slice(1).map((target,i)=>{
-    const id=i+1
+  const phenomena=Object.fromEntries(events.map(({id})=>{
+    const power=loc['enchantment.hc5core.'+powers.get(id)]
+    assert.ok(power)
+    return [id,{name:get('events.'+id),power,item:get('book.event.item.'+id),detail:get('book.event.detail.'+id)}]
+  }))
+  const goals=order.map(id=>{
+    const target=targets[id]??(id===57?events.length:1)
     const group=categories.findIndex(ids=>ids.includes(id))
     const position=order.indexOf(id)+1
-    if(group===4)return {id,group,position,hint:get('book.hint.'+id)}
+    const event=eventGoals.get(id)
+    if(group===4)return {id,group,position,event,hint:get('book.hint.'+id)}
     const [name,task,reward]=['name','task','reward'].map(k=>get('book.goal.'+id+'.'+k).replaceAll('%s',target))
     if(lang==='es')media(assets+'textures/item/goals/'+id+'.png','goal'+id+'.png')
     const template=get('book.goal.'+id+'.task')
-    return {id,group,position,name,task,reward,target,template,
+    return {id,group,position,event,name,task,reward,target,template,
       normalOnly:id===16?get('book.normalStreak'):undefined}
   })
-  assert.deepEqual([0,1,2,3,4].map(n=>goals.filter(g=>g.group===n).length),[7,11,11,11,3])
-  data[lang]={entries,goals}
+  assert.deepEqual(categories.map(ids=>ids.length),[7,11,11,11,6,13])
+  data[lang]={entries,goals,phenomena}
 }
 data.routes=publishPages(data,read('wiki/index.html'),out)
 writeFileSync(out+'data.js','const guide = '+JSON.stringify(data,null,1)+';\n')
-console.log('Wiki ES/EN · 11 entries · 40 public goals + 3 hints')
+console.log('Wiki ES/EN · 11 variants · 8 phenomena · 53 public goals + 6 hints')

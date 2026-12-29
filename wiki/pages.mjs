@@ -1,4 +1,5 @@
 import {mkdirSync,writeFileSync,rmSync,readFileSync} from 'node:fs'
+import phenomenaContent from './src/pages/phenomena.js'
 import headerMarkup from './src/header.js'
 import wikiSeo from './src/seo.js'
 import hero from './src/cover/title.js'
@@ -15,8 +16,10 @@ const sections={
         ['How to craft the bestiary','Combine a book and one gunpowder in any two crafting slots. Right-click to check entries, journal and rewards.']],
  dias:[['Progresión y apariciones','Consultá el día de desbloqueo de cada variante y cómo influyen el perfil, el bioma y el clima en la probabilidad de encontrarla.'],
        ['Progression and spawns','Find the unlock day for each variant and see how profile, biome and weather affect your chances of encountering it.']],
- logros:[['Logros y recompensas','Explorá los 43 logros, las pistas de los tres secretos y sus premios. Probá el simulador para ver qué objetivos cambian al desactivar variantes.'],
-         ['Achievements and rewards','Explore 43 achievements, rewards and clues for three secrets. Preview how disabling variants changes the goals in your world.']],
+ fenomenos:[['Fenómenos','Conocé los ocho fenómenos de Hardcore Creepers, dónde encontrarlos y cómo sobrevivir. Consultá el equipo para cada poder y los requisitos de El colapso.'],
+            ['Phenomena','Find all eight Hardcore Creepers events. Learn how to survive each one, which gear takes its enchantment and how to unlock The Collapse.']],
+ logros:[['Logros y recompensas','Explorá los 59 logros, las pistas de los seis secretos y sus premios. Probá qué objetivos cambian al desactivar variantes o fenómenos.'],
+         ['Achievements and rewards','Explore 59 achievements, rewards and clues for six secrets. Preview how disabling variants or events changes your goals.']],
  config:[['Ajustes y comandos','Ajustá el destello y el pitido del Flashbang desde el juego. Usá /hc5_profile para cambiar la dificultad y elegí qué variantes aparecen o rompen bloques.'],
          ['Settings and commands','Adjust Flashbang brightness and ringing in game. Choose a difficulty with /hc5_profile and control which creeper variants spawn or break blocks.']],
  instalar:[['Instalación y actualización','Instalá Hardcore Creepers para Minecraft Java 1.21.1 con NeoForge 21.1.265 y Java 21. Al actualizar, guardá una copia del mundo.'],
@@ -25,6 +28,7 @@ const sections={
 const pageTitles={
  bestiario:['Bestiario de las 11 variantes','Bestiary of all 11 creeper variants'],
  dias:['Progresión y días de aparición','Progression and spawn days'],
+ fenomenos:['Los ocho fenómenos y sus poderes','All eight phenomena and their powers'],
  logros:['Logros, recompensas y simulador','Achievements, rewards and simulator'],
  config:['Accesibilidad, ajustes y comandos','Accessibility, settings and commands'],
  instalar:['Instalación en Minecraft 1.21.1 con NeoForge','Install on Minecraft 1.21.1 with NeoForge']
@@ -82,10 +86,11 @@ export function publishPages(data,template,out){
    const [, ,skill,tip]=entries[id]
    const mob=data.monsters.find(m=>m.id===id)
    content=`<p>${t('Día','Day')} ${mob.day} · ${escape(skill)}</p><p>${escape(tip)}</p><video controls preload="none" poster="media/${id}.webp" src="media/${id}.mp4"></video>`
-  }else if(page==='logros'){
+  }else if(page==='fenomenos')content=phenomenaContent(data,language,t,slug=>routes[language+'/'+slug].path)
+  else if(page==='logros'){
    content=goals.toSorted((a,b)=>a.position-b.position).map(g=>g.hint?`<p>${escape(g.hint)}</p>`:`<h2>${escape(g.name)}</h2><p>${escape(g.task)}</p>`).join('')
   }else if(page==='libro')content=`<p>${t('Derrotá tres veces a una variante para estudiarla y abrir su desafío. Si perdés el libro, conservás el progreso.','Defeat a variant three times to study it and unlock its challenge. Losing the book does not erase your progress.')}</p>`
-  else if(page==='instalar')content=`<p>Hardcore Creepers ${data.version} · ${t('Hacé una copia del mundo e instalá el mismo JAR en cliente y servidor. Conservá tus archivos TOML de la 2.0.x. Usá cloudTicks = 600 para que la nube dure 30 segundos de base.','Back up your world and install the same JAR on client and server. Keep your 2.0.x TOML files. Use cloudTicks = 600 for a 30-second base cloud duration.')}</p>`
+  else if(page==='instalar')content=`<h2>Hardcore Creepers ${data.version} · ${t('El último presagio','The Last Omen')}</h2><p>${t('Hacé una copia del mundo e instalá el mismo JAR en cliente y servidor. Conservá tus archivos TOML. El calendario de fenómenos viene activo. Si tu archivo ya tenía worldEvents = false, se mantiene apagado.','Back up your world and install the same JAR on client and server. Keep your TOML files. Natural events are on by default. A saved worldEvents = false keeps them off.')}</p>`
   else if(page==='config')content=`<h2>${t('Accesibilidad desde el juego','Accessibility in game')}</h2><p>${t('Esc → Mods → Hardcore Creepers → Configurar → Imagen y sonido locales → Flashbang. Activá el destello oscuro o ajustá el volumen del pitido.','Esc → Mods → Hardcore Creepers → Config → Local visuals and audio → Flashbang. Enable the dark overlay or adjust the ringing volume.')}</p><h2>${t('Comandos','Commands')}</h2><ul>`+data.functions.map(f=>`<li><code>/function hc5:${escape(f)}</code></li>`).join('')+'</ul>'
   else if(page==='dias')content='<ol>'+data.monsters.toSorted((a,b)=>a.day-b.day).map(m=>`<li>${t('Día','Day')} ${m.day} · ${link('mob/'+m.id)}</li>`).join('')+'</ol>'
   else if(!page)content=''

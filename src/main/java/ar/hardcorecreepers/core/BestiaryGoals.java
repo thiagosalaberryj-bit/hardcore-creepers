@@ -325,11 +325,7 @@ final class BestiaryGoals {
                     entry.putBoolean("trophyOnly", true);
                 }
                 if (!entry.getBoolean("paid")) pending++;
-                else if (allowed && config.rewards.get() && replaceable(id, entry)) {
-                    int days = replacementDays(player, entry);
-                    entry.putInt("replacementDays", days);
-                    if (days == 0) entry.putBoolean("canReplace", !carrying(player, GoalRewards.collectible(player, id, entry)));
-                }
+                else if (allowed && config.rewards.get()) describeReplacement(player, id, entry);
                 entry.putInt("progress", entry.getInt("target"));
             } else {
                 var rule = Requirement.forGoal(player, state, id, progress);
@@ -350,13 +346,21 @@ final class BestiaryGoals {
         result.putInt("pending", pending);
         result.putInt("trophies", trophies);
         EventGoal.append(WorldEvents.get(player.server).natural.player(player.getUUID()), profiles, result);
+        if (allowed && config.rewards.get()) describeReplacement(player, 57, result.getCompound("57"));
         return result;
+    }
+
+    private static void describeReplacement(ServerPlayer player, int id, CompoundTag entry) {
+        if (!replaceable(id, entry)) return;
+        int days = replacementDays(player, entry);
+        entry.putInt("replacementDays", days);
+        if (days == 0) entry.putBoolean("canReplace", !carrying(player, GoalRewards.collectible(player, id, entry)));
     }
 
     private static boolean replaceable(int id, CompoundTag award) {
         if (!config.items.get() || !award.contains("day") || !award.getBoolean("paid")) return false;
         if (Trophies.challenge(id)) return config.trophies.get() && award.getBoolean("trophyClaimed");
-        return award.getBoolean("items") && (id == 7 || id == 38 || id == 39 || id == 40 && config.trophies.get());
+        return award.getBoolean("items") && (id == 7 || id == 38 || id == 39 || id == 57 || id == 40 && config.trophies.get());
     }
 
     private static boolean carrying(ServerPlayer player, ItemStack gift) {
@@ -372,13 +376,15 @@ final class BestiaryGoals {
     }
 
     static boolean replace(ServerPlayer player, int id) {
-        if (id < 1 || id > GoalSettings.COUNT || !player.isAlive() || !config.rewards.get() || !eligible(player)
-            || !player.isHolding(Bestiary.BOOK.get()) || !profiles.roster().visible(id)) return false;
-        var award = ledger(player).getCompound(Integer.toString(id));
+        if (!player.isAlive() || !config.rewards.get() || !eligible(player) || !player.isHolding(Bestiary.BOOK.get())) return false;
+        if (id != 57 && (id < 1 || id > GoalSettings.COUNT || !profiles.roster().visible(id))) return false;
+        var award = id == 57 ? Chronicler.award(WorldEvents.get(player.server).natural.player(player.getUUID()))
+            : ledger(player).getCompound(Integer.toString(id));
         if (!replaceable(id, award) || replacementDays(player, award) != 0) return false;
         var gift = GoalRewards.collectible(player, id, award);
         if (carrying(player, gift) || player.getInventory().getFreeSlot() < 0 || !player.getInventory().add(gift)) return false;
         award.putLong("replaceAfter", player.server.overworld().getDayTime() + WorldDays.WEEK);
+        if (id == 57) WorldEvents.get(player.server).setDirty();
         return true;
     }
 

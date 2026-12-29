@@ -19,9 +19,26 @@
   <a href="https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers"><strong>CurseForge</strong></a> · <a href="https://hardcore-creepers-wiki.vercel.app/es/bestiario/">Bestiario</a> · <a href="https://hardcore-creepers-wiki.vercel.app/es/instalar/">Instalación</a>
 </p>
 
-El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de aterrizaje antes de saltar. Cuando Singularidad empieza a crecer, una pared puede salvarte la vida.
+El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de aterrizaje antes de saltar. Cuando Singularidad empieza a crecer, prepará una perla de ender.
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
+
+## [2.2.0 · El último presagio](CHANGELOG.md)
+
+Cuando el cielo se abra al sur, mirá también el suelo. Un pulso levanta islas de terreno y los rayos de Tempestad pueden cargar a Singularidad. Si su núcleo pasa de violeta a celeste, buscá cobertura.
+
+El calendario suma **cinco fenómenos regionales y tres globales**. El mundo espera entre 5 y 10 días de juego entre oportunidades. El horario, tu actividad y las variantes habilitadas deciden qué puede ocurrir. Para que aparezca El colapso, a partir del día 50, una misma persona presente debe haber sobrevivido a La tormenta eterna y La noche del horizonte.
+
+- **En el marcador violeta** podés retirar un cuadro por encuentro presenciado. La primera victoria en cada fenómeno global desbloquea una reliquia con tu nombre y la fecha en una placa dorada.
+- **Cada victoria** suma una aplicación gratis de nivel I del poder correspondiente. Los usos se acumulan. Mejorá el equipo con niveles y lapislázuli.
+- **Cronista del fin** reconoce una victoria en cada fenómeno posible en tu mundo y entrega un certificado con las fechas de las primeras victorias.
+
+<p align="center">
+  <img src="assets/bestiario/colapso.png" width="49%" alt="El colapso en el marcador violeta del bestiario">
+  <img src="assets/bestiario/cronista.png" width="49%" alt="Certificado de Cronista del fin con las ocho primeras victorias">
+</p>
+
+[Consultá los ocho fenómenos y sus poderes](https://hardcore-creepers-wiki.vercel.app/es/fenomenos/) · [Guía de logros y recompensas](docs/LOGROS_Y_RECOMPENSAS.md)
 
 ## Instalación
 
@@ -29,7 +46,7 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 2. Descargá el JAR publicado desde [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) o [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases) y guardalo en `mods/`.
 3. Si jugás en un servidor, instalá la misma versión en el servidor y en cada cliente. El JAR incluye las funciones del datapack. Improved Mobs es opcional.
 
-**Al actualizar**, hacé una copia del mundo y reemplazá el JAR anterior. Conservá los archivos TOML de la serie 2.0. Si todavía usás el antiguo datapack de Hardcore Creepers por separado, retiralo antes de abrir la copia.
+**Al actualizar**, hacé una copia del mundo y reemplazá el JAR anterior. Conservá tus archivos TOML. El calendario viene activo en configuraciones nuevas. Si tu archivo ya contiene `worldEvents = false` en `[events]`, se mantiene apagado. Si todavía usás el antiguo datapack de Hardcore Creepers por separado, retiralo antes de abrir la copia.
 
 ## Tus primeras noches
 
@@ -42,20 +59,20 @@ Los dos primeros días solo aparecen creepers normales. Con el calendario predet
 | 12 | Cazador | Doblá una esquina y alejate agachado para no dejar huellas. |
 | 15 | Corruptor | Salí de la nube y buscá agua para borrar el olor. |
 | 21 | Tempestad | Buscá cobertura. La última descarga suma 3 corazones de daño base a la explosión si estás a 5 bloques o menos y a la vista. |
-| 24 | Singularidad | Interponé un bloque sólido para cortar la atracción y alejate antes del colapso. |
+| 24 | Singularidad | La gravedad atraviesa paredes. Lanzá una perla de ender para salir del campo antes de la explosión. |
 
 ## <img src="assets/bestiary-512.png" width="32" align="absmiddle" alt=""> Un diario para cada jugador
 
 Combiná **un libro y una unidad de pólvora** en dos casillas cualesquiera del inventario. Abrí el bestiario con clic derecho. Mirá a un creeper para identificarlo, derrotalo una vez para revelar sus habilidades y tres veces en total para completar su estudio.
 
 <p align="center">
-  <img src="assets/bestiario/indice.png" width="49%" alt="Índice del bestiario con los descubrimientos y el próximo desbloqueo">
+  <img src="assets/bestiario/fenomenos.png" width="49%" alt="Índice de los ocho fenómenos y premios pendientes">
   <img src="assets/bestiario/trofeos.png" width="49%" alt="Trofeos de Kamikaze, Tempestad y Normal con sus contadores de bajas">
 </p>
 
-El bestiario calcula el daño que recibirías con tu equipo y guarda tus encuentros aunque pierdas el libro. Con las once variantes activas podés completar **43 logros** y exhibir **11 trofeos**. Cada placa se actualiza con tus bajas.
+El bestiario calcula el daño que recibirías con tu equipo y guarda tus encuentros aunque pierdas el libro. Con las once variantes y los ocho fenómenos activos podés completar **59 logros** y exhibir **11 trofeos**. Cada placa se actualiza con tus bajas.
 
-**[2.1.0 · Tras tu rastro](CHANGELOG.md)** · El Cazador puede seguir tus pisadas y el gas del Corruptor atrae enemigos hasta a 100 bloques. Metete en agua para quitarte el olor. Si perdés un coleccionable, abrí su logro para reponerlo cada siete días del mundo.
+Si perdés un trofeo, diploma, certificado o disco, abrí su logro para reponerlo cada siete días del mundo. Para los cuadros de los fenómenos, usá el marcador violeta.
 
 Si desactivás una variante, su ficha y sus logros exclusivos desaparecen. Las metas compartidas se ajustan a las variantes habilitadas. Al reactivarla recuperás tu historial y los premios pendientes, sin duplicar los que ya cobraste.
 
@@ -64,7 +81,8 @@ Si desactivás una variante, su ficha y sus logros exclusivos desaparecen. Las m
 Abrí **Esc → Mods → Hardcore Creepers → Configurar**. En multijugador, cada persona controla sus efectos locales y el administrador decide las reglas del mundo.
 
 - **Imagen y sonido locales.** En Flashbang podés elegir el destello oscuro, atenuar las partículas y ajustar el volumen del pitido hasta silenciarlo.
-- **Ajustes del mundo.** Elegí qué variantes aparecen, cuándo se desbloquean y cuáles pueden romper bloques. Podés proteger construcciones sin reducir el daño a jugadores.
+- En **Fenómenos → Imagen y sonido** podés reducir destellos, detener el movimiento del cielo y ajustar por separado música, ambiente y avisos.
+- **Ajustes del mundo.** Elegí qué variantes aparecen, cuándo se desbloquean y cuáles pueden romper bloques. Podés proteger construcciones por fenómeno sin reducir el daño a jugadores. [Ver ajustes del servidor](docs/PERSONALIZACION.md).
 - **Dificultad.** Con `/hc5_profile` elegí Vanilla, Avanzado, Hardcore o Personalizado. Los tres primeros están pensados para jugadores con 10, 20 y 30 corazones respectivamente.
 
 En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/) podés ver las once explosiones, comparar el daño con y sin Baluarte y simular los logros de tu mundo. El [registro de cambios](CHANGELOG.md) detalla cada versión y cómo actualizar.

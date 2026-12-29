@@ -25,6 +25,7 @@
     "SandCloudMixin",
     "MistLightMixin",
     "AdvancementTreeMixin",
+    "ClientProgressAccessor",
     "ThreatOutlineMixin",
     "ThreadOutlineColorMixin",
     "BlastVolumeMixin",

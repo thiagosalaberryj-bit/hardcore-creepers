@@ -241,6 +241,17 @@ public final class PulseIsland extends Entity {
         return !isRemoved() && blocks.containsKey(p) && level().getGameTime()-start<=duration() && active.getAsBoolean();
     }
 
+    // A source can tick at the simulation border while the carrier is paused.
+    // Retire its collision and return the whole island together, bottom first.
+    boolean keepReservation(ServerLevel level, BlockPos p) {
+        if (owns(p)) return true;
+        if (!isRemoved() && !landed && blocks.containsKey(p)) {
+            discard();
+            restore(level,blocks.keySet());
+        }
+        return false;
+    }
+
     double offset(int age) {
         if(age<=0 || age>=duration()) return 0;
         if(age<RISE) {

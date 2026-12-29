@@ -69,6 +69,20 @@ audio{display:block;width:100%;margin:12px 0 32px}
 #bookmark p{margin:14px 0 8px}
 .choices [data-mark="1"]{--accent:#976008;border-color:#986515}
 .choices [data-mark="2"]{--accent:#a73028;border-color:#922a22}
+.choices [data-mark="3"]{--accent:#634087;border-color:#634087}
+.encounters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:22px}
+.encounter{display:flex;flex-direction:column;margin:0}
+.encounter img{width:100%;height:auto;border:3px solid #392b20}
+.encounter a{color:var(--lime);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.encounter p{margin:8px 0 14px}
+.encounter div{margin-top:auto;padding-top:12px;border-top:2px solid var(--line)}
+.encounter div p{margin-bottom:0}
+@media(min-width:820px){
+ .encounter:last-child{grid-column:1/-1;display:block}
+ .encounter:last-child img{float:left;width:45%;margin:0 5% 12px 0}
+ .encounter:last-child h3{margin-top:0}
+ .encounter:last-child div{clear:both}
+}
 .choices [data-mark="0"]{border-color:#497b27}
 .bookmarks .choices button{border-bottom-width:6px}
 .panel .row,.steps strong{font:28px/1.12 var(--display)}
@@ -178,5 +192,6 @@ input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#51832c;curso
 }
 
 .goal-roster>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px 16px;margin:16px 0}
+.goal-roster label:has(:disabled){opacity:.6;cursor:default}
 .goal-roster label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:32px}
 .goal-roster input{width:18px;height:18px;flex-shrink:0}

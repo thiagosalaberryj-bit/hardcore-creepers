@@ -6,7 +6,7 @@ modId="hc5core"
 version="${modVersion}"
 displayName="Hardcore Creepers"
 logoFile="hardcore-creepers-logo.png"
-description='''Combine a book and gunpowder to craft the bestiary. Discover eleven creeper types, study their abilities and track world progression. Choose a balance profile with /hc5_profile. Improved Mobs is optional.
+description='''Combine a book and gunpowder to craft the bestiary. Study eleven creeper types, survive eight world events and unlock powers for your gear. Track 59 achievements and your first victories in the bestiary. Choose a balance profile with /hc5_profile. Improved Mobs is optional.
 '''
 [[mixins]]
 config="hc5core.mixins.json"

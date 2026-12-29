@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,6 +53,7 @@ public final class Core {
         if (!id.getNamespace().equals("hc5core") || !profiles.spec.isLoaded()) return true;
         if (id.getPath().startsWith("events/")) {
             var goal = EventGoal.find(id);
+            if (goal == EventGoal.CHRONICLER) return EventGoal.chroniclerPossible(profiles);
             return goal == null || EventGoal.available(profiles).contains(goal.event);
         }
         if (!id.getPath().startsWith(prefix)) return true;
@@ -169,13 +171,23 @@ public final class Core {
         event.getDrops().add(drop);
     }
 
+    private static WorldEvent encounterAt(ServerLevel level, BlockPos pos) {
+        var global = GlobalCombat.event(level);
+        return global != null ? global : WorldEvents.localAt(level, pos);
+    }
+
     private void detonate(ExplosionEvent.Detonate event) {
         var explosion = event.getExplosion();
         if (!(explosion.getDirectSourceEntity() instanceof Creeper creeper)
             || !creeper.getTags().contains("hc5_ready")) return;
 
         var settings = combat(creeper);
-        if (!settings.terrainDamage() || Visitors.protectedGhost(creeper)) {
+        var encounter = event.getLevel() instanceof ServerLevel level
+            ? encounterAt(level, BlockPos.containing(explosion.center())) : null;
+        // The event can only remove affected blocks. It never grants permission to break them.
+        if (!settings.terrainDamage() || Visitors.protectedGhost(creeper)
+            || !event.getLevel().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+            || encounter != null && profiles.events.forEvent(encounter).protectBlocks.get()) {
             event.getAffectedBlocks().clear();
         } else if (creeper.getTags().contains("hc4_acechador")) {
             event.getAffectedBlocks().removeIf(pos -> Vec3.atCenterOf(pos).distanceToSqr(explosion.center()) > 6.25);
@@ -319,7 +331,10 @@ public final class Core {
         WorldEvents.tick(server, profiles);
         boolean force = profilesChanged;
         profilesChanged = false;
-        if (force) EventBook.invalidateQuotes();
+        if (force) {
+            EventBook.invalidateQuotes();
+            for (var player : server.getPlayerList().getPlayers()) EventGoal.sync(player, profiles);
+        }
         syncProfiles(server, force);
     }
 
@@ -374,8 +389,7 @@ public final class Core {
             multiplier *= GlobalCombat.blastArmorFactor(GlobalCombat.blastLevels(player));
         if (creeper.level() instanceof net.minecraft.server.level.ServerLevel level
             && !creeper.getTags().contains("hc4_test") && !creeper.getTags().contains("hc5_ai_demo")) {
-            encounter = GlobalCombat.event(level);
-            if (encounter == null) encounter = WorldEvents.localAt(level, creeper.blockPosition());
+            encounter = encounterAt(level, creeper.blockPosition());
             if (encounter != null && encounter.variants().contains(variant.getSerializedName())) {
                 multiplier *= profiles.events.forEvent(encounter).blastDamage.get();
             }

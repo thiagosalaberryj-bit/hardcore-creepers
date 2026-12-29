@@ -64,6 +64,8 @@ function gameSettings(){
  <p>${t('Activalo para oscurecer la pantalla y atenuar las partículas.','Turn it on to darken the screen and dim particles.')}</p>
  <h4>${t('Volumen del pitido','Ringing volume')}</h4>
  <p>${t('Elegí 0 para silenciarlo o 1 para mantener el volumen original. El destello se ajusta por separado.','Choose 0 for silence or 1 for the original volume. The overlay works independently.')}</p>
+ <h4>${t('Fenómenos · Imagen y sonido','Events · Visuals and sound')}</h4>
+ <p>${t('Reducí los destellos del evento, detené el movimiento del cielo o bajá las partículas. Para conservar los avisos sonoros, bajá solo la música o el ambiente.','Reduce event flashes, stop sky drift or lower particles. To keep warning sounds, lower just the event music or ambience.')}</p>
  <p class="note">${t('Volvé con Aceptar para guardar.','Confirm as you leave each menu to save.')}</p>
  </section>
  <section class="panel">
@@ -73,6 +75,8 @@ function gameSettings(){
  <p>${t('Desactivala para retirar la variante de las apariciones naturales y ocultar su ficha en el libro.','Turn it off to stop natural spawns and hide the entry in the book.')}</p>
  <h4>${t('Habilidades → Romper bloques','Abilities → Break blocks')}</h4>
  <p>${t('Desactivalo para proteger las construcciones. El Flashbang siempre conserva los bloques. El Corruptor los conserva por defecto, salvo que tu archivo ya permita romperlos.','Turn it off to protect builds. Flashbang always leaves blocks intact. The Corruptor does too by default, unless your file already enables block damage.')}</p>
+ <h4>${t('Fenómenos','Phenomena')}</h4>
+ <p>${t('El calendario viene activo. Podés apagar cada fenómeno por separado. Activá la protección de bloques para evitar cráteres en la zona del combate. Visitantes ya la incluye.','The calendar starts enabled. Toggle events individually. Enable block protection to prevent craters in the combat area. Visitors includes this protection by default.')}</p>
  </section></div>
  <details><summary>${t('¿Qué pasa con el progreso al ocultar una variante?','What happens to progress when I hide a variant?')}</summary>
  <p>${t('Se ocultan la silueta y los logros exclusivos. El diario, la maestría y el museo se ajustan solos. Las variantes de días futuros siguen en el índice. Al reactivar la variante recuperás su historial y premios pendientes. Los premios cobrados siguen marcados.','Its silhouette and exclusive achievements disappear. The journal, mastery and museum adjust automatically. Future unlocks remain in the index. Re-enable the variant to restore its history and pending rewards. Claimed rewards stay claimed.')}</p>
@@ -87,6 +91,11 @@ function fileSettings(){
  <p>${t('En','Under')} <code>[flashbang]</code> ${t('podés usar','you can set')} <code>darkFlash = true</code> ${t('y','and')} <code>ringingVolume = 0.0</code>.</p></li>
  <li>${t('Valores predeterminados del servidor','Server defaults')}<br><code>config/hardcore-creepers-server.toml</code></li>
  <li>${t('Copia propia dentro de la carpeta del mundo','World-specific copy inside the world directory')}<br><code>serverconfig/hardcore-creepers-server.toml</code></li></ul>
+ </details>
+ <details><summary>${t('Calendario de fenómenos','Event calendar')}</summary>
+ <p>${t('En','Under')} <code>[events]</code>, <code>worldEvents = false</code> ${t('pausa el calendario y conserva el historial. Ajustá el intervalo de 5 a 10 días en','pauses the calendar and preserves history. Adjust the 5–10 day interval under')} <code>[events.eventCalendar]</code>.</p>
+ <p>${t('En','Under')} <code>[events.eventRules.storm]</code>, <code>protectBlocks = true</code> ${t('protege el terreno de las explosiones de creepers del mod durante La tormenta eterna. Se mantienen las restricciones de cada variante y de','protects terrain from modded creeper blasts during The Eternal Storm. Variant restrictions still apply, as does')} <code>mobGriefing</code>.</p>
+ ${link('fenomenos',t('Ver los ocho encuentros','Explore all eight encounters')+icon('arrow'),'plain')}
  </details>
  <details><summary>${t('Gas del Corruptor','Corruptor gas')}</summary>
  <p>${t('Elegí Corruptor en el generador. Los ajustes del gas se guardan en','Select the Corruptor in the generator. Gas settings are stored under')} <code>[corruptor.abilities]</code>.</p>

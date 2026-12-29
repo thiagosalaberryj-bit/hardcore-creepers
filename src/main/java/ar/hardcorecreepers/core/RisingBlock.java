@@ -134,7 +134,7 @@ public final class RisingBlock extends Entity {
                 rock.discard();
             }
             for (var island:l.getEntitiesOfClass(PulseIsland.class,new net.minecraft.world.phys.AABB(p).inflate(5,5,5).expandTowards(0,PulseIsland.MAX_HEIGHT,0))) {
-                if (island.owns(p)) {
+                if (island.keepReservation(l,p)) {
                     l.scheduleTick(p,this,40);
                     return;
                 }

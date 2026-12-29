@@ -9,7 +9,7 @@ function bulwarkDemo(){
  <h2 id="bulwark-title" tabindex="-1">${img('enchanted_book')}${t('Baluarte en acción','Bulwark in action')}</h2>
  <p>${t('Baluarte es un encantamiento para el escudo. Cada nivel suma 5 puntos porcentuales de bloqueo frontal contra explosiones de creepers, hasta un máximo del 100 %.','Bulwark is a shield enchantment. Each level adds 5 percentage points of frontal protection against creeper blasts, up to 100%.')}</p>
  <div class="panel trial">
- <h3>${t('Acechador a 3 bloques','Stalker at 3 blocks')}</h3>
+ <h3>${t('Acechador a 3 bloques · Grabación de la 2.1','Stalker at 3 blocks · Recorded in 2.1')}</h3>
  <p class="note">${t('Taiga · Perfil Vanilla · Día 3 · Dificultad Normal · Sin armadura','Taiga · Vanilla profile · Day 3 · Normal difficulty · No armor')}</p>
  <div class="takes">
  ${shot('shield',t('Escudo normal','Plain shield'),65,11.14)}
@@ -21,7 +21,7 @@ function bulwarkDemo(){
  <output for="trial-seek">0:00 / 0:05</output>
  </div>
  <p class="note" id="trial-status">${t('Los dos videos se reproducen juntos, sin sonido y con destellos.','Both clips play together, with flashes and no sound.')}</p>
- <aside>${t('El escudo normal deja pasar 8,86 PV de daño. Con Baluarte V recibís 2,53 PV y conservás 6,33 PV más.','With a plain shield you take 8.86 HP of damage. Bulwark V reduces that to 2.53 HP, saving 6.33 HP.')}</aside>
+ <aside>${t('En la 2.2, frente al Acechador, el escudo normal bloquea el 50 % y Baluarte V el 75 %. En los videos podés comparar el bloqueo de la versión anterior.','In 2.2, a plain shield blocks 50% of a Stalker’s frontal blast and Bulwark V blocks 75%. Both videos show the previous version’s shield mechanics.')}</aside>
  </div>
  <h3>${t('¿Dónde consigo el libro encantado?','Where can I find the enchanted book?')}</h3>
  <p>${t('Encantá un libro en la mesa de encantamientos o buscá la oferta de un bibliotecario de nivel 3. También puede aparecer en cofres de mazmorras y bibliotecas de fortalezas. Si tenés el escudo a mano, podés encantarlo directamente en la mesa.','Enchant a book at an enchanting table or check a journeyman librarian’s offers. Books may also appear in dungeon and stronghold library chests. You can enchant your shield directly at the table too.')}</p>

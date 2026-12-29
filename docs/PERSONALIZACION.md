@@ -4,7 +4,7 @@
 
 En **Mods → Hardcore Creepers → Configuración**, abrí la configuración del servidor y elegí **Fenómenos**. En un servidor dedicado editá `hardcore-creepers-server.toml` con el servidor apagado. Si ya existe una sección, cambiá sus valores sin repetir el encabezado.
 
-En la 2.2.0 de desarrollo el calendario natural viene apagado. Al habilitarlo, participan los ocho fenómenos. El colapso puede salir desde el día 50 si una misma persona presente sobrevivió a ambos legendarios. Deben estar habilitados ambos eventos y sus variantes. El bloqueo de sueño de El colapso viene activo en configuraciones nuevas. En archivos anteriores se respeta el valor guardado de `events.eventRules.collapse.blockSleep`. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
+La 2.2.0 activa el calendario natural y los ocho fenómenos por defecto. Si tu archivo ya tenía `worldEvents = false`, se respeta ese valor. El colapso puede salir desde el día 50 si una misma persona presente sobrevivió a ambos legendarios. Deben estar habilitados ambos eventos y sus variantes. El bloqueo de sueño de El colapso viene activo en configuraciones nuevas. En archivos anteriores se respeta el valor guardado de `events.eventRules.collapse.blockSleep`. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
 
 ```toml
 [events]
@@ -25,6 +25,7 @@ durationSeconds = 180
 eventRadius = 96
 participationPercent = 60
 blockSleep = false
+protectBlocks = true
 eventBlastDamage = 1.0
 
 [events.eventRules.forest.reinforcementRules]
@@ -47,7 +48,7 @@ rank3Lapis = 48
 
 - **Frecuencia y descansos** usa días de Minecraft. Cada nueva fecha se sortea entre `minDays` y `maxDays`, ambos incluidos. Si el máximo es menor, se usa el mínimo. El intervalo inicial es de 5 a 10 días. Una oportunidad puede quedar pendiente hasta que haya candidatos válidos. Se conserva la fecha ya sorteada y el descanso legendario en curso.
 - **Casa, viaje y cuevas** corresponde a `[events.eventActivity]`. Los valores iniciales son 128 bloques desde la cama (`homeRadius`), 600 segundos en casa (`homeSeconds`) y 300 en cuevas (`caveSeconds`). Para viajar se requieren 1800 segundos (`travelSeconds`) o 1000 bloques a pie (`travelBlocks`), además de 120 segundos en el bioma (`biomeSeconds`) y dos sectores distintos.
-- **Reglas por fenómeno** permite ajustar por separado los ocho encuentros en `sand`, `forest`, `mist`, `visitors`, `depths`, `storm`, `horizon` y `collapse`. Consultá el [estado de los encuentros](CONTINUIDAD_2.2.0.md).
+- **Reglas por fenómeno** permite ajustar por separado los ocho encuentros en `sand`, `forest`, `mist`, `visitors`, `depths`, `storm`, `horizon` y `collapse`.
 
 ### Reglas por fenómeno
 
@@ -59,6 +60,7 @@ rank3Lapis = 48
 | `restDays` | Descanso individual desde el inicio del combate. Los legendarios respetan además el descanso compartido. |
 | `participationPercent` y `blockSleep` | Presencia mínima para ganar y bloqueo del sueño en la zona durante el presagio y el combate. Para ganar hay que seguir vivo y presente al cierre. |
 | `eventBlastDamage` | Multiplica el daño de las explosiones de las variantes protagonistas dentro del encuentro. 1 conserva el perfil. Los rayos, el gas y el terreno mantienen sus propias reglas. |
+| `protectBlocks` | Evita los cráteres de todos los creepers del mod que exploten dentro de la zona de combate. Viene activo en Visitantes y apagado en los otros siete fenómenos. |
 | `reinforcementRules` | `extraSpawns` permite refuerzos. El intervalo entre intentos y el cupo se ajustan por separado. 0 conserva el cálculo original de cada uno. El cupo manual de Tormenta Eterna es por participante de superficie. |
 | `eventRewards` | Premio único de victoria y costos por nivel en niveles de experiencia y lapislázuli. Los créditos gratuitos se usan antes de pagar I. El colapso tiene dos niveles. |
 
@@ -295,7 +297,11 @@ effectLevel = 0
 
 Abrí **Ajustes del mundo → Variante → Habilidades → Romper bloques**. Desactivá la opción para evitar que esa variante destruya bloques al explotar. El daño, el empuje y las habilidades siguen activos. Activarla respeta `mobGriefing` y el límite de 2,5 bloques del Acechador. El Flashbang siempre conserva el terreno y no tiene este interruptor.
 
-En **Ajustes del mundo → Variante**, desactivá **Aparición natural**. La ficha y los logros exclusivos se ocultan. Por ejemplo, quitar Tempestad deja 10 fichas y 40 logros. También cuentan como desactivadas las variantes con peso base cero o con los tres pesos de clima en cero. La hora, el día, el bioma y la dimensión actuales no cambian la lista.
+Para cuidar el terreno en un encuentro específico, activá **Proteger bloques** en la regla de ese fenómeno. Con `protectBlocks = true` importa el centro de la explosión durante el combate. En los regionales debe estar dentro de la zona activa y en los globales se protege todo el Overworld. El presagio, otras dimensiones y la TNT conservan las reglas habituales. Los pulsos de Horizonte y El colapso siguen levantando terreno de forma temporal y lo devuelven al terminar.
+
+Con `protectBlocks = false`, una explosión solo puede romper bloques si tanto `mobGriefing` como `terrainDamage` lo permiten. Los Fantasmas marcados por Visitantes siempre conservan el terreno, incluso tras salir de la zona o terminar el encuentro.
+
+En **Ajustes del mundo → Variante**, desactivá **Aparición natural**. La ficha y los logros exclusivos se ocultan. Por ejemplo, quitar solo Tempestad con el calendario activo deja 10 fichas de variantes y 51 logros. También cuentan como desactivadas las variantes con peso base cero o con los tres pesos de clima en cero. La hora, el día, el bioma y la dimensión actuales no cambian la lista.
 
 El descubrimiento, los objetivos de grupo y el museo se adaptan automáticamente. Volvé a habilitar la variante para recuperar su ficha y sus logros. El servidor conserva las bajas, los premios pendientes y las marcas de cobro. Ya no se usa el interruptor de maestría de la 2.0.1. NeoForge puede retirar esa clave al actualizar la configuración.
 
@@ -326,8 +332,6 @@ Los multiplicadores predeterminados valen 1. Para probar una calavera verde, us�
 
 Entrá en **Imagen y sonido locales → Fenómenos · Imagen y sonido**. Los cambios se guardan en `[eventPresentation]` de `config/hardcore-creepers-client.toml` y solo afectan a tu cliente. Podés ocultar los temporizadores, reducir el movimiento del cielo y suavizar los destellos de los eventos. Este último ajuste deja activos otros destellos del juego. El Flashbang tiene su propio control.
 
-Cada uno de los siete eventos jugables muestra los controles que usa. Las intensidades y los volúmenes van de 0 a 100, con 100 como valor original. En **La tormenta eterna**, por ejemplo, podés ocultar las nubes, reducir la lluvia y bajar el ambiente sin perder los avisos sonoros. El volumen general de los fenómenos afecta tanto al ambiente como a los avisos. En 0 silencia ambos. Los cambios visuales mantienen las señales de peligro y las reglas del servidor siguen vigentes.
+Cada uno de los ocho eventos muestra los controles que usa. Las intensidades y los volúmenes van de 0 a 100, con 100 como valor original. En **La tormenta eterna**, por ejemplo, podés ocultar las nubes, reducir la lluvia y bajar el ambiente sin perder los avisos sonoros. El volumen general de los fenómenos afecta tanto al ambiente como a los avisos. En 0 silencia ambos. Los cambios visuales mantienen las señales de peligro y las reglas del servidor siguen vigentes.
 
-Los cinco eventos regionales, **La tormenta eterna** y **La noche del horizonte** tienen pistas instrumentales propias. Para escucharlas, subí **Música** en Minecraft. En **Fenómenos · Imagen y sonido** ajustá el volumen general y **Música del evento** dentro de cada ficha. Cada pista regional tiene 15 segundos de aviso y tres minutos de combate. Si volvés a la región, la música retoma la posición del reloj del evento. Las pistas se desvanecen al terminar. Silenciarlas deja activos los avisos.
-
-Para probarlo en el laboratorio, ejecutá `.\probar-eventos.ps1 -PstormFirst -PeventOptions`. Cerrá el menú con **Listo**. Usá **K** para iniciar o repetir el evento, **J** para elegir otro y **O** para volver a los ajustes.
+Los ocho fenómenos tienen pistas instrumentales propias. La de **El colapso** dura diez minutos y tiene cuatro movimientos. Para escucharlas, subí **Música** en Minecraft. En **Fenómenos · Imagen y sonido** ajustá el volumen general y **Música del evento** dentro de cada ficha. Cada pista regional tiene 15 segundos de aviso y tres minutos de combate. Si volvés a la región, la música retoma la posición del reloj del evento. Las pistas se desvanecen al terminar. Silenciarlas deja activos los avisos.

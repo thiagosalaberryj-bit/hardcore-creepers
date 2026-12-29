@@ -63,7 +63,7 @@ function render(){
   stopLandscape?.()
   stopLandscape=null
   $('main').innerHTML=!page||catalog?hero(t,href('libro'),firstVisit?'enter':'return')+catalogMarkup()
-   :page==='mob'?detail(mob):({libro:book,logros:achievements,config:settings,dias:calendar,instalar:install})[page]()
+   :page==='mob'?detail(mob):({libro:book,fenomenos:phenomenaPage,logros:achievements,config:settings,dias:calendar,instalar:install})[page]()
  }
  placeGuideLinks(seo)
  $('footer').innerHTML=`<div class="wrap">

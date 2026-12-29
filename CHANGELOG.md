@@ -4,9 +4,9 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
-## 2.2.0 — En desarrollo
+## 2.2.0 — El último presagio
 
-**Ocho fenómenos del mundo, ocho encantamientos y 15 logros nuevos.** El calendario natural viene desactivado en esta compilación. Para jugarlo, activá **Fenómenos** en la [configuración del mundo](docs/PERSONALIZACION.md#configuración-de-fenómenos) o poné `worldEvents = true` en `[events]` de `hardcore-creepers-server.toml`.
+**Ocho fenómenos del mundo, ocho encantamientos y 16 logros nuevos.** El calendario natural viene activo en configuraciones nuevas. Si ya tenías `worldEvents = false`, se respeta ese valor. Podés cambiarlo en la [configuración del mundo](docs/PERSONALIZACION.md#configuración-de-fenómenos).
 
 ### Cuándo puede empezar cada fenómeno
 
@@ -26,6 +26,7 @@ El calendario deja pasar entre 5 y 10 días del mundo y busca una oportunidad se
 - Los cinco fenómenos regionales dan 15 segundos de aviso y duran hasta 3 minutos de combate. Cruzar un río normal o congelado mantiene la música y el encuentro de Arena, Bosque o Niebla.
 - La tormenta eterna y La noche del horizonte tienen un 5 % de probabilidad cada una en su oportunidad correspondiente. **El colapso** tiene un 1 % y exige que al menos un participante presente haya sobrevivido a ambos. Horizonte avisa con 45 segundos y El colapso con 30. Podés fijar tu reaparición sin saltarte la noche.
 - El mundo conserva el calendario, la participación y el tiempo hasta los refuerzos al recargar. El servidor puede ajustar la frecuencia, el radio, el descanso, el sueño, los refuerzos, los precios y los premios de cada encuentro.
+- Cada fenómeno tiene un ajuste `protectBlocks` que evita cráteres durante el combate. Viene activo en Visitantes. Se respetan `mobGriefing` y las restricciones de daño al terreno. Las islas de gravedad siguen levantándose y vuelven a su sitio.
 
 ### Gravedad y tormentas
 
@@ -36,7 +37,7 @@ El calendario deja pasar entre 5 y 10 días del mundo y busca una oportunidad se
 
 ### Daño y defensa
 
-- Reajustamos las explosiones de las **11 variantes** en Vanilla, Avanzado y Hardcore según el día, la distancia y la cobertura. La progresión llega al día 150. El bestiario refleja el equipo que llevás y el encuentro activo.
+- Reajustamos las explosiones de las **11 variantes** en Vanilla, Avanzado y Hardcore según el día, la distancia y la cobertura. La progresión llega al día 150. El bestiario estima el daño habitual con tu equipo y muestra la probabilidad local de aparición durante los encuentros.
 - Los ocho encuentros tienen [multiplicadores por perfil](docs/PERSONALIZACION.md#daño-directo-de-los-eventos). Para las variantes protagonistas, el multiplicador del encuentro reemplaza el adicional habitual de Hardcore. Los rayos, el gas y el daño al terreno tienen reglas propias.
 - Al cambiar piezas de Protección IV por **Protección contra explosiones IV**, la reducción adicional es del **16 %, 32 %, 48 % o 64 %** con una, dos, tres o cuatro piezas. Se aplica igual a todas las variantes.
 - De frente, el escudo deja pasar el 50 % del daño del Acechador y el 90 % del Demoledor. Con Baluarte V pasa el 25 % y el 65 %, respectivamente. Los perfiles predefinidos reconocen los antiguos valores por defecto. Personalizado conserva tus ajustes.
@@ -44,9 +45,12 @@ El calendario deja pasar entre 5 y 10 días del mundo y busca una oportunidad se
 ### Bestiario, logros y coleccionables
 
 - El bestiario registra intentos, muertes y victorias. **Cada victoria** suma una aplicación gratis de nivel I del encantamiento correspondiente. Los usos se acumulan. Podés mejorar el poder desde el libro con niveles y lapislázuli. Los premios únicos respetan los cobros anteriores.
-- Hay **58 logros** en total, antes 43. Se suman ocho victorias y siete secretos. El libro y los avances comparten el progreso. Se corrigieron los requisitos de disparos, cruces de remolinos, rutas, destellos y golpes a varios objetivos.
-- Presenciar un fenómeno desbloquea su cuadro incluso si morís. Cada paisaje tiene su propio plazo de reposición de 7 días del mundo. La primera victoria en cada fenómeno global habilita una reliquia animada con placa, nombre y día.
-- El logro 60, **A contratiempo**, da el disco **Después del trueno**, una pieza acústica original para el tocadiscos.
+- Hay **59 logros** en total, antes 43. Se suman ocho victorias, cuatro retos de dominio, tres secretos y el logro 57, **Cronista del fin**. El libro y los avances comparten el progreso. Se corrigieron los requisitos de disparos, cruces de remolinos, rutas, destellos y golpes a varios objetivos.
+- Ganá una vez cada fenómeno habilitado y posible para recibir 20 niveles, 64 lapislázulis y un certificado con tu nombre y las fechas de tus primeras victorias. El diario conserva el historial aunque cambie la configuración.
+- Presenciar un fenómeno desbloquea su cuadro incluso si morís. Cada paisaje tiene su propio plazo de reposición de 7 días del mundo.
+- La primera victoria en cada fenómeno global desbloquea una reliquia. Sobre la base de piedra de los trofeos flotan una nube con lluvia y rayos, el disco violeta de Horizonte o el núcleo azul de El colapso. La placa dorada conserva tu nombre y el día de la victoria.
+- El logro 60, **A contratiempo**, da el disco **Después del trueno**. Sus 2 min 40 s combinan campanas, cuerdas y percusión con los pulsos y crujidos de El colapso. Al escapar de la Singularidad también cuenta cortar su línea de visión con cobertura sólida.
+- Las islas recuperan el terreno al llegar al borde de la simulación. Se corrigió un caso en que podía quedar una colisión invisible tras volver a cargar la zona.
 - El día que se desbloquea una variante, recibís un aviso y se favorece su aparición donde sea posible. El libro señala el estreno y la probabilidad local. Podés configurar los contornos de Cazador y Kamikaze.
 
 ### Cielo y sonido
@@ -56,9 +60,9 @@ El calendario deja pasar entre 5 y 10 días del mundo y busca una oportunidad se
 - Se corrigió el balanceo lateral del cielo al caminar o correr en Arena, Niebla, Visitantes, Tormenta, Horizonte y El colapso. La cámara conserva su movimiento normal. La niebla densa del Corruptor también oculta los cielos especiales.
 
 <details>
-<summary>English · 2.2.0 in development</summary>
+<summary>English · 2.2.0 — The Last Omen</summary>
 
-**Eight world events, eight enchantments and 15 new achievements.** The natural calendar is off by default in this development build. Enable world events in the [world settings](docs/PERSONALIZACION.md#configuración-de-fenómenos) or set `worldEvents = true` under `[events]` in `hardcore-creepers-server.toml`.
+**Eight world events, eight enchantments and 16 new achievements.** The natural calendar starts enabled in new configurations. Existing `worldEvents = false` settings are preserved. You can change this in [world settings](docs/PERSONALIZACION.md#configuración-de-fenómenos).
 
 ### World events
 
@@ -78,6 +82,7 @@ The calendar waits 5–10 in-game days, then looks for the right time, biomes, p
 - Regional events have a 15-second warning and up to 3 minutes of combat. Crossing rivers or frozen rivers keeps Sandstorm, Forest of Shadows and Toxic Mist active, including their soundtracks.
 - The Eternal Storm and The Event Horizon each have a 5% chance per eligible window. The Collapse has a 1% chance and requires a player present who has survived both. The Event Horizon gives 45 seconds of warning and The Collapse gives 30. You can set a respawn point without skipping the night.
 - The calendar, participation and reinforcement timers persist across reloads. Server settings cover frequency, radius, cooldowns, sleep, reinforcements, costs and rewards.
+- Each event has a `protectBlocks` setting that prevents craters during combat. It defaults to on for Visitors. The mod respects `mobGriefing` and terrain damage limits. Gravity islands still rise and return to their original positions.
 
 ### Gravity and storms
 
@@ -88,12 +93,16 @@ The calendar waits 5–10 in-game days, then looks for the right time, biomes, p
 
 ### Combat, bestiary and rewards
 
-- Blast damage for all 11 variants now accounts for day, range and cover across Vanilla, Advanced and Hardcore, with progression through day 150. The bestiary accounts for your gear and active encounter. [Event multipliers](docs/PERSONALIZACION.md#daño-directo-de-los-eventos) replace the usual Hardcore bonus for featured variants. Lightning, gas and terrain damage have separate rules.
+- Blast damage for all 11 variants now accounts for day, range and cover across Vanilla, Advanced and Hardcore, with progression through day 150. The bestiary estimates ordinary blast damage with your current gear and shows local spawn odds during events. [Event multipliers](docs/PERSONALIZACION.md#daño-directo-de-los-eventos) replace the usual Hardcore bonus for featured variants. Lightning, gas and terrain damage have separate rules.
 - Replacing Protection IV with **Blast Protection IV** reduces remaining blast damage by **16%, 32%, 48% or 64%** with one through four pieces, equally for all variants.
 - Frontal shields let through 50% of Stalker damage and 90% of Demolisher damage. Bulwark V brings those numbers down to 25% and 65%. Presets recognize old defaults. Custom keeps your settings.
 - The bestiary tracks attempts, deaths and wins. **Every win** banks a free level I application. Upgrade powers with experience and lapis. Previously claimed one-time rewards stay claimed.
-- **58 achievements**, up from 43, include eight event victories and seven new secrets. The bestiary and advancements share progress. Fixed credit for shots, whirlwind crossings, cave routes, flashes and multi-target hits.
-- Witness each event to unlock its painting, even if you die. Each painting has a separate seven-day replacement timer. Your first victory in each global event unlocks an animated relic with a plaque recording your name and the day. Achievement 60, **Offbeat**, awards the original acoustic record **After the Thunder**.
+- **59 achievements**, up from 43, include eight event victories, four mastery challenges, three new secrets and **End Chronicler**. The bestiary and advancements share progress. Fixed credit for shots, whirlwind crossings, cave routes, flashes and multi-target hits.
+- Win each enabled and attainable event once to earn 20 levels, 64 lapis lazuli and a personal certificate with the dates of your first victories. Your journal keeps its history when the settings change.
+- Witness each event to unlock its painting, even if you die. Each painting has a separate seven-day replacement timer.
+- Your first victory in each global event unlocks a miniature rain cloud with lightning, the violet disk of The Event Horizon or the blue core of The Collapse. Each floats above a stone trophy base with a gold plaque recording your name and the day.
+- Achievement 60, **Offbeat**, awards the original 2:40 record **After the Thunder**. Bells, strings and percussion weave in the pulses and cracks of The Collapse. Breaking line of sight behind solid cover now counts as an escape from the Singularity.
+- Floating islands restore the terrain at the simulation boundary. Fixed an invisible collision that could persist after a chunk reloaded.
 - Variants get an unlock notice and a debut-day spawn boost. The bestiary shows debuts and local odds. Hunter and Kamikaze outlines are configurable.
 
 ### Sky and sound

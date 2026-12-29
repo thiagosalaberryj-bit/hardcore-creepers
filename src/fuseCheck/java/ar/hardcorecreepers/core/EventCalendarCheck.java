@@ -20,6 +20,7 @@ final class EventCalendarCheck {
         paintings();
         eventGoals();
         eventGoalIndex();
+        chronicler();
         disabledFlash();
         activity();
         calendarRegressions();
@@ -78,14 +79,15 @@ final class EventCalendarCheck {
         var book = new CompoundTag();
         EventGoal.append(history, profiles, book);
         int mask = book.getInt("eventMask");
-        check(Arrays.equals(EventGoal.bookIds(mask, false).toArray(), new int[]{44,45,46,47,48,49,50,52,53,54,55,56}),
-            "eight victories and four mastery goals in the book");
+        check(Arrays.equals(EventGoal.bookIds(mask, false).toArray(), new int[]{44,45,46,47,48,49,50,52,53,54,55,56,57}),
+            "eight victories, four mastery goals and the collection in the book");
         check(Arrays.equals(EventGoal.bookIds(mask, true).toArray(), new int[]{58,59,60})
             && !book.contains("58") && !book.contains("59") && !book.contains("60"), "locked secrets only expose their slots");
         for (var goal : EventGoal.values()) {
             if (goal.victory()) EventCalendar.section(history, "wins").putInt(goal.event.id(), 1);
-            else goal.record(history, 27);
+            else if (goal != EventGoal.CHRONICLER) goal.record(history, 27);
         }
+        check(Chronicler.complete(history, profiles, "Alex", 27), "collection from old wins");
         history.putBoolean("claimed_storm", true);
         history.putBoolean("paid_return", true);
         history.putBoolean("paid_vortex", true);
@@ -93,7 +95,7 @@ final class EventCalendarCheck {
         book.putInt("completed", 43);
         book.putInt("pending", 1);
         EventGoal.append(reload(history), profiles, book);
-        check(book.getInt("completed") == 58 && book.getInt("pending") == 13, "combined bestiary counts");
+        check(book.getInt("completed") == 59 && book.getInt("pending") == 14, "combined bestiary counts");
         check(book.getCompound("52").getInt("levels")==8 && book.getCompound("52").getInt("lapis")==24
             && book.getCompound("56").getInt("levels")==9 && book.getCompound("60").getInt("levels")==10,
             "collapse defaults");
@@ -103,14 +105,73 @@ final class EventCalendarCheck {
         disabled.set("events.collapse", false);
         net.neoforged.fml.config.InMemoryConfig.load(reduced.spec, disabled);
         int without = EventGoal.bookMask(history,reduced);
-        check(Integer.bitCount(without)==12 && (mask ^ without)==(EventGoal.COLLAPSE_WIN.bit()
+        check(Integer.bitCount(without)==13 && (mask ^ without)==(EventGoal.COLLAPSE_WIN.bit()
             | EventGoal.MAKE_WAY.bit() | EventGoal.OFFBEAT.bit()),"disabled collapse hides exactly three entries");
         check(EventGoal.bookMask(reload(history),profiles)==mask,"restoring the event preserves earned entries");
         for (var goal : EventGoal.values()) {
             var entry = book.getCompound(Integer.toString(goal.id));
-            check(entry.contains("day") && entry.getInt("progress") == 1
+            check(entry.contains("day") && entry.getInt("progress") == (goal == EventGoal.CHRONICLER ? 8 : 1)
                 && entry.getBoolean("paid") == Set.of(49,54,58).contains(goal.id), "journal entry " + goal.id);
         }
+    }
+
+    private static VariantProfiles calendar(boolean enabled, EnumSet<WorldEvent> available, boolean disableStorm) {
+        var profiles = new VariantProfiles();
+        var config = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        config.set("events.worldEvents", enabled);
+        for (var event : values()) config.set("events." + event.id(), available.contains(event));
+        if (disableStorm) config.set("tempestad.enabled", false);
+        net.neoforged.fml.config.InMemoryConfig.load(profiles.spec, config);
+        return profiles;
+    }
+
+    private static void chronicler() throws IOException {
+        var all = calendar(true, EnumSet.allOf(WorldEvent.class), false);
+        var off = calendar(false, EnumSet.allOf(WorldEvent.class), false);
+        var none = calendar(true, EnumSet.noneOf(WorldEvent.class), false);
+        var reduced = calendar(true, EnumSet.of(SAND, FOREST, STORM, COLLAPSE), true);
+        check(EventGoal.chroniclerPossible(all) && EventGoal.chroniclerPossible(reduced)
+            && !EventGoal.chroniclerPossible(none) && !EventGoal.chroniclerPossible(off),
+            "unearned Chronicler needs an active calendar with attainable events");
+        var h = new CompoundTag();
+        check(!Chronicler.complete(h, none, "Alex", 1) && EventGoal.bookMask(h, none) == 0,
+            "empty list cannot grant Chronicler");
+        EventBook.award(h, FOREST);
+        EventCalendar.section(h, "encounters").putInt("forest", 10);
+        check(!Chronicler.complete(h, reduced, "Alex", 2) && Chronicler.entry(h, reduced).getInt("progress") == 0,
+            "no credit for encounters or powers");
+        var order = List.of(FOREST, SAND, MIST, DEPTHS, VISITORS, STORM, HORIZON, COLLAPSE);
+        for (int i = 0; i < order.size(); i++) {
+            var e = order.get(i);
+            EventCalendar.section(h, "wins").putInt(e.id(), 10);
+            Chronicler.firstWin(h, e, 20 + i / 2);
+            Chronicler.firstWin(h, e, 80);
+            var entry = Chronicler.entry(h, all);
+            check(entry.getInt("progress") == i + 1 && entry.getInt("target") == 8, "unique win count " + e);
+            check(!Chronicler.complete(h, off, "Alex", 80), "calendar off cannot grant " + e);
+            if (i < 7) check(!Chronicler.complete(h, all, "Alex", 80), "missing type " + e);
+        }
+        var limited = reload(h);
+        check(Chronicler.complete(limited, reduced, "Alex", 80), "unavailable variants excluded");
+        var signed = Chronicler.award(limited);
+        check(signed.getInt("target") == 2 && signed.getInt("progress") == 2
+            && Chronicler.order(signed).equals(List.of(FOREST, SAND)) && signed.getCompound("firstWin").size() == 2,
+            "only two available types on signed certificate");
+        check(Chronicler.complete(h, all, "Alex", 80) && Chronicler.order(Chronicler.award(h)).equals(order),
+            "full collection in first-win order including ties");
+        var complete = Chronicler.entry(reload(h), reduced);
+        check(complete.getInt("target") == 8 && complete.getInt("levels") == 20 && complete.getBoolean("items")
+            && complete.getCompound("firstWin").getInt("collapse") == 23, "signed collection survives reduced calendar");
+        signed.putBoolean("paid", true);
+        signed.putBoolean("viewed", true);
+        for (var profiles : List.of(all, off, reduced, none)) {
+            var restored = reload(limited);
+            check(!Chronicler.complete(restored, profiles, "Steve", 81)
+                && Chronicler.entry(restored, profiles).equals(signed)
+                && EventGoal.CHRONICLER.paid(restored) && (EventGoal.bookMask(restored, profiles) & EventGoal.CHRONICLER.bit()) != 0,
+                "no new edition, animation or payment after reload");
+        }
+        System.out.println("Chronicler: 8/8, 2/2, disabled, empty, tied dates and immutable edition OK");
     }
 
     private static void disabledFlash() {
@@ -143,7 +204,7 @@ final class EventCalendarCheck {
         check(!EventGoal.available(profiles).contains(MIST), "disabled phenomenon");
         var book = new CompoundTag();
         EventGoal.append(new CompoundTag(), profiles, book);
-        check(!book.contains("46") && EventGoal.bookIds(book.getInt("eventMask"), false).count() == 11,
+        check(!book.contains("46") && EventGoal.bookIds(book.getInt("eventMask"), false).count() == 12,
             "disabled phenomenon omitted from the book");
         for (var goal : EventGoal.values()) {
             check(goals.add(goal.id) && EventGoal.find(goal.id) == goal, "unique event goal");
@@ -159,9 +220,10 @@ final class EventCalendarCheck {
                     && icon.getAsJsonObject("components").get("minecraft:custom_model_data").getAsInt() == goal.id,
                     "event advancement must use its bestiary sprite: " + goal.path);
                 check(json.get("parent").getAsString().equals("hc5core:events/" +
-                    (goal.victory() ? "root" : goal.event.id())), "parallel victories, related powers");
+                    (goal.victory() || goal == EventGoal.CHRONICLER ? "root" : goal.event.id())), "parallel victories, related powers");
                 check(!json.has("rewards"), "no second vanilla reward");
             }
+            if (goal == EventGoal.CHRONICLER) continue;
             var h = new CompoundTag();
             EventBook.award(h, goal.event);
             check(goal.day(h) == 0, "test equipment alone is not a win");
@@ -177,7 +239,7 @@ final class EventCalendarCheck {
             h.putBoolean(goal.victory() ? "claimed_" + goal.event.id() : "paid_" + goal.path, true);
             check(goal.entry(reload(h), profiles).getBoolean("paid"), "one claim across pages after reload");
         }
-        check(goals.equals(Set.of(44,45,46,47,48,49,50,52,53,54,55,56,58,59,60)), "eight events, stable journal IDs");
+        check(goals.equals(Set.of(44,45,46,47,48,49,50,52,53,54,55,56,57,58,59,60)), "eight events, stable journal IDs");
         var h = new CompoundTag();
         h.putBoolean("chainMaster", true);
         check(EventGoal.CHAIN.paid(h) && EventGoal.CHAIN.day(h) > 0, "old automatic chain payout");
@@ -208,9 +270,15 @@ final class EventCalendarCheck {
     }
 
     private static void configuration() throws IOException {
+        var legacyConfig = new VariantProfiles();
+        var prior = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        prior.set("events.worldEvents", false);
+        net.neoforged.fml.config.InMemoryConfig.load(legacyConfig.spec, prior);
+        check(!legacyConfig.events.enabled.get(), "preserve disabled calendar in existing config");
+        for (var event : values())
+            check(legacyConfig.events.forEvent(event).protectBlocks.get() == (event == VISITORS), "terrain defaults " + event);
         var profiles = new VariantProfiles();
         var server = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
-        server.set("events.worldEvents", true);
         server.set("events.horizon", false);
         server.set("events.eventCalendar.minDays", 12);
         server.set("events.eventCalendar.maxDays", 2);
@@ -223,6 +291,8 @@ final class EventCalendarCheck {
         server.set(path + "participationPercent", 75);
         server.set(path + "eventRadius", 20);
         server.set(path + "blockSleep", true);
+        server.set(path + "protectBlocks", true);
+        server.set("events.eventRules.visitors.protectBlocks", false);
         server.set(path + "eventRewards.rank2Levels", 19);
         server.set(path + "eventRewards.victoryLapis", 0);
         server.set(path + "reinforcementRules.intervalSeconds", 9);
@@ -244,6 +314,7 @@ final class EventCalendarCheck {
         check(schedule.rule(MIST).warning() >= 1, "invalid warning corrected");
         for (var e : values()) {
             var options = settings.forEvent(e);
+            check(options.protectBlocks.get() == (e == FOREST), "independent block protection " + e);
             check(options.ranks() == (e.global() && !e.legendary() ? 2 : 3), "rank count " + e);
             check(options.price(0, 1).equals(EventSettings.Price.FREE), "free credit " + e);
             check(options.price(0, 0).xp() == (e.legendary() ? 8 : e.global() ? 10 : 5), "base cost " + e);

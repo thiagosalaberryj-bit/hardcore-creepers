@@ -1,8 +1,8 @@
-# Hardcore Creepers · 58 logros y recompensas
+# Hardcore Creepers · 59 logros y recompensas
 
-El [bestiario](BESTIARIO.md) usa los valores predeterminados de `GoalSettings` y `GoalRewards`. En la 2.2.0 en desarrollo, con los ocho fenómenos y todas las variantes habilitadas hay 52 logros públicos y 6 secretos. Cada jugador cobra los niveles y materiales una vez por mundo. El servidor puede personalizar los premios.
+El [bestiario](BESTIARIO.md) incluye **53 logros públicos y 6 secretos** con los ocho fenómenos y todas las variantes habilitadas. Los números de la guía son los identificadores guardados en el mundo. El 51 queda libre. Cada jugador cobra los niveles y materiales una vez por mundo. El servidor puede personalizar los premios.
 
-Desde la página del logro podés reponer el diploma, el cuadro, el disco o cada trofeo, incluido el dorado. Cada pieza tiene su propia espera de **7 días del mundo** desde el cobro o la última reposición. Dormir adelanta la cuenta. En partidas antiguas se toma el día del logro si falta la fecha de cobro. Necesitás espacio y no llevar la pieza encima. Guardarla en un cofre o colocarla en el mundo no detiene la cuenta. La reposición es manual y nunca vuelve a dar experiencia ni materiales.
+Desde la página del logro podés reponer el diploma, el certificado, Foto de familia, los dos discos o cada trofeo, incluido el dorado. Cada pieza tiene su propia espera de **7 días del mundo** desde el cobro o la última reposición. Dormir adelanta la cuenta. En partidas antiguas se toma el día del logro si falta la fecha de cobro. Necesitás espacio y no llevar la pieza encima. Guardarla en un cofre o colocarla en el mundo no detiene la cuenta. La reposición es manual y nunca vuelve a dar experiencia ni materiales.
 
 Los 43 logros originales suman **458 niveles completos**. Descubrimiento aporta 68, combate 127, supervivencia 91, desafíos 127 y secretos 45. Los premios se cobran en el libro y conservan la fracción de la barra de experiencia.
 
@@ -101,9 +101,9 @@ El disco se suma al botín habitual. Para el secreto 38, gana el jugador persegu
 
 Los logros 41, 42 y 43 conservan los identificadores del servidor. Aparecen en Desafíos, Supervivencia y Combate respectivamente. Si el servidor desactiva su táctica, se aplica la alternativa de cinco bajas. El trofeo requiere completar primero el estudio.
 
-### Fenómenos · 12
+## 6. Fenómenos · 13
 
-El [plan de progresión](EVENTOS_2.2.0.md#progresión-de-logros) conserva los números reservados a futuros eventos. Con los premios predeterminados, las ocho victorias, cuatro retos y tres secretos de evento suman 80 niveles, para un total de 538.
+Las ocho victorias, cuatro retos de dominio, Cronista del fin y tres secretos de evento suman **100 niveles** con los ajustes iniciales, para un total de **558 niveles**. Los tres secretos se consultan en la categoría anterior.
 
 | Nº | Logro | Objetivo | Premio de una vez |
 |---:|---|---|---|
@@ -119,14 +119,23 @@ El [plan de progresión](EVENTOS_2.2.0.md#progresión-de-logros) conserva los n�
 | 54 | El hilo de vuelta | Registrá 256 bloques útiles con Hilo de almas, activá la guía y volvé a pie a la marca original sin teletransportarte. | 4 niveles y 16 lapislázulis |
 | 55 | Tres de un tiro | Dañá a tres hostiles distintos con un solo disparo de Cadena de tormenta a plena carga. El blanco inicial cuenta. | 6 niveles y 24 lapislázulis |
 | 56 | Abran paso | Empujá a tres hostiles distintos con una sola onda de Impacto sísmico. | 9 niveles y 32 lapislázulis |
+| 57 | Cronista del fin | Sobreviví al menos una vez a cada fenómeno habilitado y posible. | 20 niveles, 64 lapislázulis y un certificado personal |
 
 Las victorias usan el premio de la ficha del evento. El juego conserva las victorias registradas y los cobros anteriores, incluso el pago automático antiguo de Tres de un tiro. Los retos de dominio admiten el nivel I y pueden completarse fuera del evento.
 
-## 6. Objetos y presentación
+### Cronista del fin
+
+Consultá tu progreso en **Logros → Fenómenos → Cronista del fin**. Dos victorias en la misma tormenta cuentan como un solo tipo. El servidor considera también los fenómenos que se desbloquearán más adelante. Si deshabilitás un tipo o una variante necesaria, cambia el objetivo y se conservan los registros. Sin tipos posibles o con el calendario apagado, el logro no se concede.
+
+Al completar la colección, el libro conserva el nombre, la lista de fenómenos y las fechas de las primeras victorias. Cambiar la configuración después de ganarlo no modifica esa edición. Dejá espacio para el certificado y una pila de lapislázuli antes de cobrar. Colgá el certificado en una pared y abrilo con clic derecho. La reposición conserva la edición original y no repite el pago.
+
+![Certificado de Cronista del fin con los ocho fenómenos y los días de las primeras victorias](../assets/bestiario/cronista.png)
+
+## 7. Objetos y presentación
 
 ### Libro con portada fija
 
-La portada de 16 × 16 píxeles muestra de frente la tapa verde bosque y la cara de creeper verde lima. Conserva el lomo de cuero marrón, el papel crema y la cinta lima. La portada se conserva del 0 al 100 %. Las seis categorías del libro llevan solo texto y contador. Los 15 logros de fenómenos y la pestaña de avances de Minecraft usan sprites planos de 16 × 16 píxeles. El disco Después del trueno comparte la textura del logro 60 y conserva el vinilo de Punto de fuga con la etiqueta central en celeste. Los dos discos tienen un marco oscuro cerrado y los ojos del mismo tono. Su música dura 160 segundos. Cada dibujo se comparte entre el libro y los avances. Los tres secretos de evento muestran un candado mientras estén ocultos.
+La portada de 16 × 16 píxeles muestra de frente la tapa verde bosque y la cara de creeper verde lima. Conserva el lomo de cuero marrón, el papel crema y la cinta lima. La portada se conserva del 0 al 100 %. Las seis categorías del libro llevan solo texto y contador. Los 16 logros vinculados a los fenómenos y la pestaña de avances de Minecraft usan sprites planos de 16 × 16 píxeles. El disco Después del trueno comparte la textura del logro 60 y conserva el vinilo de Punto de fuga con la etiqueta central en celeste. Los dos discos tienen un marco oscuro cerrado y los ojos del mismo tono. «Después del trueno» es una pieza instrumental de 2 min 40 s independiente de la música de El colapso. Cada dibujo se comparte entre el libro y los avances. Los tres secretos de evento muestran un candado mientras estén ocultos.
 
 ### Atributos y daño estimado
 
@@ -174,9 +183,9 @@ La [versión definitiva](../assets/musica/Punto-de-fuga-final.mp3) dura 2 min 44
 
 El diploma muestra nombre del jugador, día, bajas, muertes y perfil activo al reconocer el estudio completo. En Logros → Descubrimiento → Experto en explosivos podés reponerlo con los datos originales. Los 30 niveles se entregan una sola vez. El [cuadro animado](../assets/bestiario/foto-familia-animada.gif) reúne las once variantes. El Tempestad ocupa el centro y Singularidad lleva un aro violeta.
 
-## 7. Libro, avances y cobro
+## 8. Libro, avances y cobro
 
-- Tres marcadores laterales sobre el libro actual. Verde para Bestiario, dorado para Logros y rojo para Estadísticas.
+- El libro tiene cuatro marcadores. Verde para Bestiario, dorado para Logros, rojo para Estadísticas y violeta para Fenómenos.
 - En Logros, mostrar el total según los objetivos habilitados, progreso por categoría, secretos ocultos y cantidad de premios pendientes. Cada ficha incluye requisito, avance, dificultad y premio. Integrar una pestaña propia en los avances de Minecraft.
 - En Estadísticas, resumir bajas, muertes, variante más derrotada, encuentros y trofeos obtenidos. Mantener el detalle individual en cada ficha.
 - Clasificar como avance los objetivos sencillos, desafío los de habilidad y legendario los hitos mayores. Usar principalmente niveles en los sencillos, niveles y objetos vanilla en los intermedios, y coleccionables exclusivos en los especiales.

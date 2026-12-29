@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model":"hc5core:block/chronicler_certificate"},
+    "facing=east": {"model":"hc5core:block/chronicler_certificate","y":90},
+    "facing=south": {"model":"hc5core:block/chronicler_certificate","y":180},
+    "facing=west": {"model":"hc5core:block/chronicler_certificate","y":270}
+  }
+}

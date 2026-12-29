@@ -17,3 +17,11 @@ Los mundos guardan el ID del mod `hc5core`, los objetivos `hc4` y las etiquetas 
 ## Laboratorio
 
 Los comandos de spawn, ajuste de dificultad y medición deben ser accesibles solo con los permisos de comandos pertinentes. Preparar una arena o cambiar gamerules debe ser una acción explícita. El mod normal no debe construir el laboratorio al cargar, entregar equipo ni desactivar los spawns.
+
+## Fenómenos y progreso personal
+
+`WorldEvents` guarda el calendario del mundo normal en `data/hc5core_events.dat`. `EventActivity` mide el tiempo activo, los viajes, la permanencia en biomas y la cercanía a la cama. `EventCalendar` gestiona los avisos, la participación, los tiempos y las victorias. Los ajustes de `EventSettings` se aplican junto con las variantes disponibles.
+
+`EventBook` valida los usos gratuitos, el inventario y los precios en el servidor. `EventGoal` conecta el historial con las fichas y avances. `Chronicler` fija la colección y fechas del certificado al completar el logro 57. Al migrar, mantené los identificadores propios de cada fenómeno y logro, incluido el hueco del 51.
+
+`BlastCurves` calcula el daño directo según día y distancia en Vanilla, Avanzado y Hardcore. `GlobalCombat` gestiona los ajustes de los encuentros globales. Consultá la [configuración de fenómenos](PERSONALIZACION.md#configuración-de-fenómenos) y el [catálogo de premios](LOGROS_Y_RECOMPENSAS.md).

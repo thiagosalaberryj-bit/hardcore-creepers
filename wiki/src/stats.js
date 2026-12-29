@@ -27,10 +27,10 @@ function spawnDistribution(d,biome,storm,index=selectedProfile){
  const reference=guide.presets[1].specials,profile=guide.presets[index].specials
  const normal=(1-share)*(guide.preferred.normal.includes(biome)?1.25:1)
  let referenceTotal=0,total=0
- for(const {id,day} of pool.slice(1)){
+ for(const {id} of pool.slice(1)){
   const heavy=['singularidad','demoledor','tempestad'].includes(id)
   const local=guide.preferred[id].includes(biome)?biomeBonus(id):1
-  const base=(d-day<2?2:1)*(id==='singularidad'?0.5:1)
+  const base=id==='singularidad'?0.5:1
   const weight=base*local*profile**(heavy?2:1)*(id==='tempestad'&&storm?2:1)
   referenceTotal+=base*reference**(heavy?2:1)
   total+=weight
@@ -40,6 +40,16 @@ function spawnDistribution(d,biome,storm,index=selectedProfile){
  const common=Math.max(9,100*normal/(normal+specials))
  result.set('normal',common)
  for(const {id} of pool.slice(1))result.set(id,(100-common)*result.get(id)/total)
+ // The default roster unlocks one new variant at a time. Its debut can
+ // borrow from other variants while keeping Normal at or above 9%.
+ const first=pool.find(m=>m.day===d)
+ if(first){
+  const current=result.get(first.id),extra=guide.debut[first.id]-current
+  if(extra>0){
+   const take=extra/(91-current)
+   for(const [id,weight] of result)result.set(id,id===first.id?current+extra:weight-(weight-(id==='normal'?9:0))*take)
+  }
+ }
  return result
 }
 function attributes(m,d=worldDay,index=selectedProfile){
@@ -62,8 +72,8 @@ function attributes(m,d=worldDay,index=selectedProfile){
  }
  const power=Math.max(1,Math.round(m.power*factor))*(m.id==='tempestad'?2:1)
  const baseDamage=Math.round(Math.round(m.damage*100)*m.hits[index])
- const damage=Math.round(baseDamage*(1+(scaleHits?damageGain*step:0)))/100
- return {hp,speed,power,damage,fuse,difficulty,progress}
+ const damage=Math.round(baseDamage*(1+(scaleHits?damageGain*step:0)))/100*(index===2?m.bonus:1)
+ return {hp,speed,power,damage,fuse,difficulty,progress,m,d,index}
 }
 // Flat grass at 20 ticks per second, steady MoveControl speed 1.0.
 // The ground acceleration and forward input both contain movementSpeed.
@@ -71,8 +81,27 @@ const blocksPerSecond=speed=>20*.98*speed*speed/(1-.6*.91)
 function damageAt(stats,distance){
  const radius=stats.power*2
  if(distance>radius)return 0
- const impact=1-distance/radius
- return ((impact*impact+impact)*.5*7*radius+1)*stats.damage
+ const {m,index,d,damage}=stats
+ if(index===3||!m.anchors){
+  const impact=1-distance/radius
+  return ((impact*impact+impact)*.5*7*radius+1)*damage
+ }
+ // Match BestiaryPages.Defense and BlastCurves for the default open-air
+ // hit on Normal. Undo the reference armor at each anchor before interpolating.
+ const profile=guide.presets[index]
+ const start=difficultyAt(m.day,profile)
+ const base=Math.round(Math.round(m.damage*100)*m.hits[index])
+ const points=m.anchors.map(([day,...hearts])=>{
+  const targets=hearts.map((h,i)=>[guide.distances[i],h])
+  if(targets.at(-1)[0]<radius)targets.push([radius+1,0])
+  const progress=start>=profile.cap?0:Math.max(0,(difficultyAt(day,profile)-start)/(profile.cap-start))
+  const percent=Math.round(base*(1+profile.growth[1]*progress/100))
+  const hp=interpolate(targets,distance)*[.55,.78,1][index]*200/percent/(day>=20?.36:1)
+  const armor=day<=5?15:20,divisor=day<=5?2:day<=10?4:5
+  const b=(25-armor)*divisor
+  return [day,Math.max((Math.sqrt(b*b+100*divisor*hp)-b)/2,hp/(1-armor/125))/1.5]
+ })
+ return interpolate(points,d)*damage
 }
 const rounded=(n,digits=1)=>number(+n.toFixed(digits))
 const pv=n=>rounded(n,2)+t(' PV',' HP')

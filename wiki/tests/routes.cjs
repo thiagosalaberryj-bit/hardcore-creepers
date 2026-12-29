@@ -1,11 +1,25 @@
 // Run after node wiki/build.mjs. Serve a simulated deployment through Playwright.
 const assert=require('node:assert/strict')
 const {readFileSync,existsSync,mkdtempSync}=require('node:fs')
+const {dirname,resolve}=require('node:path')
 const {chromium}=require('playwright')
 const read=file=>readFileSync(file,'utf8')
 const guide=JSON.parse(read('build/wiki/data.js').slice('const guide = '.length).trim().slice(0,-1))
 const origin='https://wiki.example.org'
 const out=mkdtempSync('build/test-pages-')+'/'
+// Resolve public links against the local release, including media linked from CurseForge.
+function checkGuides(paths){
+ const raw='https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/main/'
+ for(const file of ['README.md','README.en.md','docs/CURSEFORGE.md','docs/BESTIARIO.md','docs/LOGROS_Y_RECOMPENSAS.md','docs/VARIANTES.md','docs/ARCHITECTURE.md','wiki/README.md']){
+  for(const [,url] of read(file).matchAll(/(?:href="|src="|\]\()([^"\s)#]+)/g)){
+   if(url.startsWith('https://hardcore-creepers-wiki.vercel.app/')){
+    const pathname=new URL(url).pathname
+    assert.ok(paths.has(pathname)||existsSync('build/wiki'+pathname),file+' → '+url)
+   }else if(url.startsWith(raw))assert.ok(existsSync(url.slice(raw.length)),file+' → '+url)
+   else if(!url.includes('://'))assert.ok(existsSync(resolve(dirname(file),url)),file+' → '+url)
+  }
+ }
+}
 async function test(){
  const {publishPages}=await import('../pages.mjs')
  const template=read('wiki/index.html')
@@ -19,16 +33,17 @@ async function test(){
  const routes=publishPages(guide,template,out)
  const {redirects}=JSON.parse(read('vercel.json'))
  assert.equal(redirects.find(rule=>rule.source==='/es/')?.destination,routes['es/'].path)
- assert.equal(Object.keys(routes).length,36)
+ assert.equal(Object.keys(routes).length,38)
  const sitemap=read(out+'sitemap.xml')
  assert.ok(read(out+'robots.txt').includes(origin+'/sitemap.xml'))
- assert.equal(new Set(Object.values(routes).map(r=>r.title)).size,36)
- assert.equal(new Set(Object.values(routes).map(r=>r.description)).size,36)
+ assert.equal(new Set(Object.values(routes).map(r=>r.title)).size,38)
+ assert.equal(new Set(Object.values(routes).map(r=>r.description)).size,38)
  const logo=readFileSync('build/wiki/media/bestiary-512.png')
  assert.deepEqual(logo,readFileSync('build/wiki/media/logo.png'))
  for(const file of ['README.md','README.en.md'])assert.ok(read(file).includes('src="assets/bestiary-512.png"'))
  assert.deepEqual([logo.readUInt32BE(16),logo.readUInt32BE(20)],[512,512])
  const paths=new Set(Object.values(routes).map(r=>r.path))
+ checkGuides(paths)
  for(const [key,{path,title}] of Object.entries(routes)){
   const html=read(out+path.slice(1)+'index.html')
   assert.ok(html.includes('rel="icon" href="media/bestiary-512.png" type="image/png" sizes="512x512"'))
@@ -51,6 +66,8 @@ async function test(){
    assert.equal(elements[0].item,origin+routes[key.slice(0,3)].path)
    assert.ok(elements.every((v,i)=>v.position===i+1&&paths.has(new URL(v.item).pathname)))
    assert.ok(html.includes('class="crumbs"'))
+   if(key.endsWith('/fenomenos'))assert.equal((html.match(/data-encounter=/g)||[]).length,8)
+   if(key.endsWith('/instalar'))assert.match(html,key.startsWith('es/')?/El último presagio/:/The Last Omen/)
   }
   const links=html.match(/<section class="wrap guide-links">(.*?)<\/section>/)[1]
   const targets=[...links.matchAll(/href="([^"]+)"/g)].map(m=>m[1])
@@ -129,10 +146,18 @@ async function test(){
   await page.goBack()
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),origin+'/en/libro/')
   await page.goForward()
-  assert.equal(await page.locator('.goal').count(),43)
+  assert.equal(await page.locator('.goal').count(),59)
+  await page.locator('nav a[href="/en/fenomenos/"]').click()
+  await page.reload()
+  assert.equal(await page.locator('.encounter').count(),8)
+  await page.locator('.lang').click()
+  await page.waitForURL(origin+'/es/fenomenos/')
+  assert.equal(await page.locator('h1').innerText(),'Fenómenos')
+  await page.locator('.lang').click()
+  await page.waitForURL(origin+'/en/fenomenos/')
   await page.locator('.brand').click()
   assert.equal(await page.locator('.crumbs').count(),0)
-  assert.equal(await page.locator('.guide-links a').count(),6)
+  assert.equal(await page.locator('.guide-links a').count(),7)
   await page.locator('.explore').click()
   await page.waitForURL(origin+'/en/bestiario/')
   assert.deepEqual(await page.locator('.crumbs li').allTextContents(),['Home','Bestiary'])
@@ -140,7 +165,7 @@ async function test(){
   await page.locator('.card').first().click()
   await page.waitForURL(origin+'/en/mob/normal/')
   assert.deepEqual(errors,[])
-  console.log('36 static pages, production sitemap, preview, legacy links, deep links, history and audio OK')
+  console.log('38 static pages, production sitemap, preview, legacy links, deep links, history and audio OK')
  }finally{await browser.close()}
 }
 test().catch(error=>{console.error(error);process.exitCode=1})

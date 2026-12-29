@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.Component;
@@ -17,16 +18,15 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** A single illustrated sprite above a solid, inscribed copper plinth. */
+/** Miniature event skies on the original stone trophy pedestal. */
 @EventBusSubscriber(modid="hc5core",value=Dist.CLIENT)
 public final class CollapseCoreRenderer implements BlockEntityRenderer<StormCore.Pedestal> {
-    private static final RenderType PLAQUE=material("plaque");
-    private static final RenderType HORIZON=material("contained_singularity");
-    private static final RenderType STORM=material("storm_core");
-    private static final RenderType COLLAPSE=material("collapse_core");
+    private static final RenderType WHITE=material("relic/white");
+    private static final RenderType HORIZON=material("environment/horizon");
+    private static final RenderType COLLAPSE=material("relic/collapse_core");
 
     private static RenderType material(String id) {
-        return RenderType.entityCutoutNoCull(ResourceLocation.parse("hc5core:textures/relic/"+id+".png"));
+        return RenderType.entityCutoutNoCull(ResourceLocation.parse("hc5core:textures/"+id+".png"));
     }
 
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e) {
@@ -42,113 +42,183 @@ public final class CollapseCoreRenderer implements BlockEntityRenderer<StormCore
         var state=be.getBlockState();
         WorldEvent event=state.is(StormCore.CORE.get()) ? WorldEvent.STORM :
             state.is(StormCore.HORIZON.get()) ? WorldEvent.HORIZON : WorldEvent.COLLAPSE;
-        float ticks=be.getLevel().getGameTime()%100+partial;
-        int frame=(int)(ticks*32/100)&31;
-        pose.pushPose();
-        pose.translate(.5,0,.5);
-        pose.scale(1/32f,1/32f,1/32f);
-        pose.mulPose(Axis.YP.rotationDegrees(-be.facing));
-        var base=buffers.getBuffer(PLAQUE);
-        int glow=event==WorldEvent.HORIZON?0xffdfacff:0xff9bfaff;
-        // A recessed enamel plate, a bevelled foot and a pair of copper shoulders.
-        solid(pose,base,overlay,14,0,1.1f,8,0xff352a40);
-        solid(pose,base,overlay,13.65f,1.1f,1.55f,7.65f,0xffa45335);
-        solid(pose,base,overlay,13,1.55f,6.6f,6.4f,0xff4a394e);
-        pose.pushPose();
-        pose.translate(0,0,6.55f);
-        box(pose,base,overlay,11.65f,1.34f,6.54f,.42f,0xffffffff);
-        pose.popPose();
-        solid(pose,base,overlay,13.55f,6.6f,7.1f,7.3f,0xffffb664);
-        solid(pose,base,overlay,12.95f,7.1f,7.7f,6.9f,0xff65393f);
-        solid(pose,base,overlay,9,7.7f,8.7f,4.8f,0xff302538);
-        solid(pose,base,overlay,6.5f,8.7f,9.4f,3.5f,0xffca683c);
-        solid(pose,base,overlay,4.25f,9.4f,10,2.5f,glow);
-        for(int side=-1;side<=1;side+=2) {
-            pose.pushPose();
-            pose.translate(side*12.38f,0,0);
-            solid(pose,base,overlay,.59f,1.55f,6.6f,7.16f,0xffc16b40);
-            solid(pose,base,overlay,.69f,3.56f,4.65f,7.29f,glow);
-            pose.popPose();
-        }
+        boolean still=BlastPreferences.EVENTS.stillSky.get();
+        float ticks=still ? 0 : be.getLevel().getGameTime()%100+partial;
+        boolean soft=still || BlastPreferences.EVENTS.softerFlashes.get();
         var eye=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         var offset=eye.subtract(be.getBlockPos().getCenter());
         pose.pushPose();
-        pose.translate(0,9.72+.24*Math.sin(ticks*Math.PI/25),0);
-        // Keep the sprite upright, leaving a slight angle relative to the plinth.
+        pose.translate(.5,0,.5);
+        pose.mulPose(Axis.YP.rotationDegrees(180-be.facing));
+        pose.pushPose();
+        // Retain the stone steps and gold plate. The longer event titles need
+        // slightly more height than the single-word names of creeper variants.
+        pose.scale(1.05f,1.125f,1);
+        pose.translate(-.5,0,-.5);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(Trophies.pedestal(),pose,buffers,light,overlay);
+        pose.popPose();
+        if (offset.lengthSqr()<16*16) {
+            inscription(pose,buffers,event,be.info.getString("name"),be.info.getInt("day"),light);
+        }
+        pose.translate(0,1/16f,0);
+        pose.mulPose(Axis.YP.rotationDegrees(180));
+        pose.scale(1/32f,1/32f,1/32f);
         float bearing=(float)Math.atan2(offset.x,offset.z)+(float)Math.toRadians(be.facing);
-        pose.mulPose(Axis.YP.rotation(bearing-.36f*(float)Math.sin(bearing)));
-        // The arms curve up around the icon both in front and behind it.
-        // Their parallax gives the relic depth without duplicating its pixels.
-        for(int side=-1;side<=1;side+=2) {
-            pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(side<0?180:0));
-            for(int z=-1;z<=1;z+=2) {
+        float lift=.48f*(float)Math.sin(ticks*Math.PI/50);
+        var particles=Minecraft.getInstance().options.particles().get();
+        if(!still && particles!=ParticleStatus.MINIMAL) {
+            int tint=event==WorldEvent.HORIZON ? 0xffce9bff : event==WorldEvent.STORM ? 0xff9cffff : 0xff38d4ff;
+            float amount=event==WorldEvent.HORIZON ? BlastPreferences.EVENTS.horizon.particles()
+                : event==WorldEvent.COLLAPSE ? BlastPreferences.EVENTS.collapse.particles() : 1;
+            int count=Math.round(amount*(particles==ParticleStatus.DECREASED ? 4 : 9));
+            var glow=buffers.getBuffer(WHITE);
+            for(int i=0;i<count;i++){
+                double angle=(ticks/100.+i/(double)count)*Math.TAU;
+                float h=(ticks*2+i*37)%100/100;
+                float r=5+4*h, size=.53f*(float)Math.sin(h*Math.PI);
                 pose.pushPose();
-                pose.translate(1.5,0,z*1.3);
-                pose.mulPose(Axis.YP.rotationDegrees(-z*22));
-                pose.mulPose(Axis.ZP.rotationDegrees(24));
-                solid(pose,base,overlay,3.25f,-.85f,.7f,.71f,0xffbd5b37);
-                pose.translate(2.65,.1,0);
-                pose.mulPose(Axis.ZP.rotationDegrees(32));
-                solid(pose,base,overlay,2.32f,-.6f,.63f,.66f,0xffef8941);
-                pose.translate(2,0,0);
-                solid(pose,base,overlay,.65f,-.68f,.68f,.7f,0xffffd478);
+                pose.translate(r*Math.cos(angle),16+12*h,r*Math.sin(angle));
+                pose.mulPose(Axis.YP.rotation(bearing));
+                panel(pose,glow,overlay,size,-size,size,0,0,1,1,0,i%3==1?0xffffffff:tint);
                 pose.popPose();
             }
-            pose.popPose();
         }
-        var sink=buffers.getBuffer(event==WorldEvent.STORM ? STORM : event==WorldEvent.HORIZON ? HORIZON : COLLAPSE);
-        panel(pose,sink,overlay,13.75f,0,22.34f,0,0,1,(frame+26/32f)/32f,frame/32f,0xffffffff);
-        pose.popPose();
-        if(be.getBlockPos().distToCenterSqr(eye)<16*16) {
-            var name=be.info.getString("name");
-            line(pose,buffers,Component.translatable("hc5core.events."+event.id()),name.isBlank()?4.13f:4.93f,0xffffd481);
-            if(!name.isBlank())line(pose,buffers,Component.translatable("hc5core.events.plaque",name,
-                be.info.getInt("day")),3.29f,0xfffff4d6);
+        if(event==WorldEvent.STORM) {
+            storm(pose,buffers.getBuffer(WHITE),ticks,bearing,lift,soft,overlay);
+        } else {
+            pose.translate(0,24.8+lift,0);
+            pose.mulPose(Axis.YP.rotation(bearing-.24f*(float)Math.sin(bearing)));
+            int frame=(int)(ticks*1.6f)%160;
+            float u=(frame%16)/16f,v=(frame/16)/10f;
+            boolean blue=event==WorldEvent.COLLAPSE;
+            float r=blue ? 16 : 17;
+            panel(pose,buffers.getBuffer(blue?COLLAPSE:HORIZON),overlay,r,-r*2/3,r*2/3,0,
+                u,u+1/16f,v+1/10f,v,blue?0xffffffff:0xffe6e5ff);
+            if(blue && !soft) {
+                float age=ticks%50;
+                if(age<11) {
+                    var spark=buffers.getBuffer(WHITE);
+                    int side=ticks<50 ? 1 : -1;
+                    bolt(pose,spark,overlay,side*13,7,side*5,1,age);
+                    if(age>2) bolt(pose,spark,overlay,-side*14,-5,-side*4,-2,age-2);
+                }
+            }
         }
         pose.popPose();
     }
 
-    private static void line(PoseStack p,MultiBufferSource buffers,Component text,float y,int color) {
+    // Each bank has its own height and depth. The shafts of rain stop at the stone.
+    private static void storm(PoseStack p,VertexConsumer out,float ticks,float bearing,float lift,boolean soft,int overlay) {
+        float age=ticks%50, shift=(float)Math.sin(ticks*Math.PI/50);
+        boolean lit=!soft && age<9;
+        p.pushPose();
+        p.translate(0,27.7+lift,0);
+        cloud(p,out,overlay,0,0,0,20,3,12,lit?0x609be4:0x263559);
+        cloud(p,out,overlay,-7+shift,1,-1,10,4,8,lit?0x87b8ff:0x496084);
+        cloud(p,out,overlay,7+shift,1.5f,1,11,4,9,lit?0x6fa9f4:0x384e73);
+        cloud(p,out,overlay,-1,3.4f,0,12,5,10,lit?0x99d7ff:0x5b7396);
+        cloud(p,out,overlay,1-shift,6,0,8,2,6,0x8caac7);
+        cloud(p,out,overlay,-3,1,5,9,3,4,lit?0xc9faff:0x3e5373);
+        cloud(p,out,overlay,3,0,-5,8,2,4,lit?0x97dbff:0x24385c);
+        p.popPose();
+        p.mulPose(Axis.YP.rotation(bearing));
+        var particles=Minecraft.getInstance().options.particles().get();
+        if(particles!=ParticleStatus.MINIMAL) {
+            for(int i=0;i<(particles==ParticleStatus.DECREASED?8:17);i++){
+                float y=16.2f+((ticks*4+i*37)%100)*.082f;
+                p.pushPose();
+                p.translate((i*7%17)-8,y,(i*3%11)-5);
+                panel(p,out,overlay,.13f,0,1.3f,0,0,1,1,0,i%3==0?0xff8defff:0xff438eed);
+                p.popPose();
+            }
+        }
+        if(soft || age<14) {
+            int side=ticks<50 ? 1 : -1;
+            bolt(p,out,overlay,side*2,27+lift,-side*3,16.2f,soft?6:age);
+        }
+    }
+
+    private static void cloud(PoseStack p,VertexConsumer out,int overlay,float x,float y,float z,
+                              float w,float h,float d,int rgb) {
+        p.pushPose();
+        p.translate(x,y,z);
+        int side=0xff000000|rgb;
+        int dark=0xff000000|((rgb&0xfefefe)>>1);
+        int top=0xff000000|(((rgb&0xfefefe)>>1)+0x6c7880);
+        for(int i=0;i<4;i++){
+            float r=(i%2==0?w:d)/2,depth=(i%2==0?d:w)/2;
+            panel(p,out,overlay,r,-h/2,h/2,depth,0,1,1,0,i%2==0?side:dark);
+            p.mulPose(Axis.YP.rotationDegrees(90));
+        }
+        p.mulPose(Axis.XP.rotationDegrees(90));
+        panel(p,out,overlay,w/2,-d/2,d/2,-h/2,0,1,1,0,top);
+        panel(p,out,overlay,w/2,-d/2,d/2,h/2,0,1,1,0,dark);
+        p.popPose();
+    }
+
+    private static void bolt(PoseStack p,VertexConsumer out,int overlay,float x,float y,float endX,float endY,float age) {
+        float dx=endX-x,dy=endY-y;
+        float sign=dx>0?1:-1;
+        float a=x,b=y;
+        for(int i=1;i<=8 && i<=age*3+1;i++){
+            float u=i/8f;
+            float offset=switch(i){case 1,3,6 -> .95f; case 4 -> -1.6f; case 5 -> -.75f; default -> 0;};
+            float c=x+u*dx+sign*offset,d=y+u*dy;
+            stroke(p,out,overlay,a,b,c,d,.5f,.12f,0xff2478ff);
+            stroke(p,out,overlay,a,b,c,d,.21f,.16f,age<9?0xffffffff:0xff69caff);
+            if(i==3)stroke(p,out,overlay,c,d,c-3*sign,d-2,.15f,.13f,0xffa4efff);
+            a=c; b=d;
+        }
+    }
+
+    private static void stroke(PoseStack p,VertexConsumer out,int overlay,float x,float y,
+                               float u,float v,float w,float depth,int color) {
+        p.pushPose();
+        p.translate(x,y,depth);
+        p.mulPose(Axis.ZP.rotation((float)Math.atan2(x-u,v-y)));
+        panel(p,out,overlay,w,-w/2,(float)Math.hypot(u-x,v-y)+w/2,0,0,1,1,0,color);
+        p.popPose();
+    }
+
+    private static void inscription(PoseStack p,MultiBufferSource buffers,WorldEvent event,String name,int day,int light) {
+        var title=Component.translatable("hc5core.events."+event.id()).getString();
+        var font=Minecraft.getInstance().font;
+        // Balance the two halves, keeping whole words and the full localized name.
+        int split=-1, max=font.width(title);
+        if(max>75) for(int i=title.indexOf(' ');i>=0;i=title.indexOf(' ',i+1)) {
+            int widest=Math.max(font.width(title.substring(0,i)),font.width(title.substring(i+1)));
+            if(widest<max) { max=widest; split=i; }
+        }
+        String date=Component.translatable("hc5core.events.plaque",day).getString();
+        String signature=name+" · "+date;
+        boolean separate=font.width(signature)>88;
+        int rows=(split<0?1:2)+(name.isBlank()?0:separate?2:1);
+        float gap=rows==4?1.45f:rows==3?1.88f:2.46f;
+        float y=4.47f+(rows-1)*gap/2;
+        // Leave a clear inset inside the four rivets, including on oblique views.
+        float size=Math.min(.015f,Math.min(gap/158,.646f/Math.max(1,max)));
+        if(split>=0) {
+            line(p,buffers,title.substring(0,split),y,size,light);
+            title=title.substring(split+1);
+            y-=gap;
+        }
+        line(p,buffers,title,y,size,light);
+        if(name.isBlank())return;
+        float small=Math.min(.010f,gap/170);
+        if(separate) {
+            line(p,buffers,name,y-gap,small,light);
+            line(p,buffers,date,y-2*gap,small,light);
+        } else line(p,buffers,signature,y-gap,small,light);
+    }
+
+    private static void line(PoseStack p,MultiBufferSource buffers,String text,float y,float size,int light) {
         var font=Minecraft.getInstance().font;
         int width=font.width(text);
-        float scale=Math.min(.172f,18.3f/Math.max(1,width));
+        float scale=Math.min(size,.646f/Math.max(1,width));
         p.pushPose();
-        p.translate(0,y,7.04f);
-        p.scale(scale,-scale,scale);
-        font.drawInBatch(text,-width/2f,-3.5f,color,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,
-            0,LightTexture.FULL_BRIGHT);
-        p.popPose();
-    }
-
-    private static void solid(PoseStack p,VertexConsumer out,int overlay,float w,float bottom,float top,float d,int color) {
-        // Sample a single pale texel of the plaque for unpatterned metal.
-        p.pushPose();
-        for(int i=0;i<4;i++) {
-            panel(p,out,overlay,i%2==0?w:d,bottom,top,i%2==0?d:w,.15f,.15f,.06f,.06f,
-                i%2==0?color:shade(color,.68f));
-            p.mulPose(Axis.YP.rotationDegrees(90));
-        }
-        p.mulPose(Axis.XP.rotationDegrees(-90));
-        panel(p,out,overlay,w,-d,d,top,.15f,.15f,.06f,.06f,shade(color,1.26f));
-        panel(p,out,overlay,w,-d,d,bottom,.15f,.15f,.06f,.06f,shade(color,.48f));
-        p.popPose();
-    }
-
-    private static int shade(int color,float factor) {
-        return 0xff000000 | Math.min(255,(int)((color>>16&255)*factor))<<16 |
-            Math.min(255,(int)((color>>8&255)*factor))<<8 | Math.min(255,(int)((color&255)*factor));
-    }
-
-    private static void box(PoseStack p,VertexConsumer out,int overlay,float w,float bottom,float top,float d,int color) {
-        p.pushPose();
-        for(int i=0;i<4;i++) {
-            panel(p,out,overlay,i%2==0?w:d,bottom,top,i%2==0?d:w,0,1,1,0,color);
-            p.mulPose(Axis.YP.rotationDegrees(90));
-        }
-        p.mulPose(Axis.XP.rotationDegrees(-90));
-        panel(p,out,overlay,w,-d,d,top,0,1,.62f,.33f,color);
-        panel(p,out,overlay,w,-d,d,bottom,0,1,.85f,.7f,color);
+        p.translate(0,y/16,-.431);
+        p.scale(-scale,-scale,scale);
+        font.drawInBatch(text,-width/2f,-3.5f,0xff1b0d04,false,p.last().pose(),buffers,Font.DisplayMode.NORMAL,0,light);
         p.popPose();
     }
 

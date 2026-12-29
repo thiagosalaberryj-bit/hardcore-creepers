@@ -61,6 +61,7 @@ public final class GoalTree {
             original.shouldAnnounceChat(), original.isHidden());
         var parent = a.parent();
         if (goal == null) info.setLocation(0, (WorldEvent.values().length - 1) * .5f);
+        else if (goal == EventGoal.CHRONICLER) info.setLocation(3.75f, (WorldEvent.values().length - 1) * .5f);
         else if (goal.secret()) {
             info.setLocation(1.25f * (goal.id - 57), WorldEvent.values().length);
             parent = Optional.of(ResourceLocation.parse("hc5core:events/root"));

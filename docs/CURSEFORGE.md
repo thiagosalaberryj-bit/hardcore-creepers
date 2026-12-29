@@ -6,7 +6,7 @@
 
 ## English
 
-**2.1.0 · On Your Trail** · The Hunter follows footprints. The Corruptor leaves a scent that attracts enemies through walls. The Tempest’s final strike adds to its blast. [Explore the redesigned bestiary](https://hardcore-creepers-wiki.vercel.app/en/libro/).
+**2.2.0 · The Last Omen** · Dodge whirlwinds in the desert and watch the sky for falling islands. Survive The Eternal Storm and The Event Horizon to unlock a chance at The Collapse from day 50. [Explore all eight phenomena](https://hardcore-creepers-wiki.vercel.app/en/fenomenos/).
 
 A heartbeat quickens underground. Gold sparks drift between the spruce trees. A hiss is only one of the ways you’ll know a creeper is nearby.
 
@@ -22,7 +22,7 @@ Combine **one book and one gunpowder** in any order. Right-click to check the da
 
 Your journal tracks encounters and local spawn chances. The book estimates how much damage you’d take with your gear at three, five and eight blocks. If you lose the book, you keep your progress.
 
-![Bestiary index and world progress](https://hardcore-creepers-wiki.vercel.app/media/indice-en.png)
+![The purple bookmark with all eight phenomena and unclaimed rewards](https://hardcore-creepers-wiki.vercel.app/media/fenomenos-en.png)
 
 ### Learn the warning signs
 
@@ -40,7 +40,7 @@ Sleeping advances the calendar. These are the earliest days each variant can app
 | ![Corruptor](https://hardcore-creepers-wiki.vercel.app/media/corruptor.png) | **Corruptor** · 15 | Gas reaches 32 blocks in the open and up to 64 in narrow tunnels. Wash off the scent in water or enemies can track you from 100 blocks away. |
 | ![Phantom Creeper](https://hardcore-creepers-wiki.vercel.app/media/fantasma.png) | **Phantom Creeper** · 18 | Follow the blue flames to track it even when it turns invisible. |
 | ![Tempest](https://hardcore-creepers-wiki.vercel.app/media/tempestad.png) | **Tempest** · 21 | Each strike deals 3 hearts before protection. Take cover or move more than 5 blocks away to avoid the final strike. |
-| ![Singularity](https://hardcore-creepers-wiki.vercel.app/media/singularidad.png) | **Singularity** · 24 | A tiny creeper grows as it pulls you into a spiral. Break line of sight or escape with an ender pearl before the core collapses. |
+| ![Singularity](https://hardcore-creepers-wiki.vercel.app/media/singularidad.png) | **Singularity** · 24 | A tiny creeper grows as it pulls you into a spiral. Gravity pulls through walls. Use an ender pearl to escape. |
 
 [Compare variants and watch all 11 explosions](https://hardcore-creepers-wiki.vercel.app/en/bestiario/)
 
@@ -50,11 +50,19 @@ A raised shield facing the blast blocks all of a normal creeper’s impact and 3
 
 [Watch the same encounter with and without Bulwark](https://hardcore-creepers-wiki.vercel.app/en/libro/)
 
-### 43 achievements and 11 trophies
+### Five regional and three global events
 
-Open an achievement under the gold bookmark to claim its reward. Each collectible can be replaced after 7 in-game days. Each variant has a trophy you can display. Look at the statue or its plaque to see the owner and their kill count.
+The calendar waits 5 to 10 in-game days between opportunities. Travel, explore caves or spend the night at home. To win, take part in at least half the fight without dying and stay in the area until it ends.
 
-Three secret achievements start with a hint. One rewards you with the **Punto de fuga** music disc. The other two are yours to discover.
+[Open your bestiary](https://hardcore-creepers-wiki.vercel.app/en/libro/) at the purple bookmark. Each event you witness earns a painting. Each win adds a free level I use of a power for your gear. Free uses stack. Each global event also has a relic for your first win.
+
+![The Collapse under the bestiary’s purple bookmark](https://hardcore-creepers-wiki.vercel.app/media/colapso-en.png)
+
+### 59 achievements and 11 trophies
+
+Open an achievement under the gold bookmark to claim its reward. Lost trophies, diplomas, certificates and music discs can be replaced after 7 in-game days. Each variant has a trophy you can display. Look at the statue or its plaque to see the owner and their kill count.
+
+Six secret achievements start with a hint. Two of them reward you with music discs, **Punto de fuga** and **After the Thunder**. Survive every possible event in your world to earn **End Chronicler** and a personal certificate listing your first victories. [Preview your achievements](https://hardcore-creepers-wiki.vercel.app/en/logros/).
 
 ![Kamikaze, Tempest and Normal trophies](https://hardcore-creepers-wiki.vercel.app/media/trofeos.png)
 
@@ -76,7 +84,7 @@ Back up your world before updating. Your profile and elapsed time carry over, so
 
 ## Español
 
-**2.1.0 · Tras tu rastro** · El Cazador sigue pisadas. El Corruptor deja un olor que atrae enemigos detrás de paredes. La descarga final del Tempestad se suma a la explosión. [Explorá el bestiario renovado](https://hardcore-creepers-wiki.vercel.app/es/libro/).
+**2.2.0 · El último presagio** · Esquivá remolinos en el desierto y vigilá las islas que caen del cielo. Sobreviví a La tormenta eterna y La noche del horizonte para que pueda ocurrir El colapso a partir del día 50. [Explorá los ocho fenómenos](https://hardcore-creepers-wiki.vercel.app/es/fenomenos/).
 
 Un latido se acelera bajo tierra. Entre los abetos aparecen chispas doradas. El siseo es solo una de las señales de que hay un creeper cerca.
 
@@ -92,7 +100,7 @@ Combiná **un libro y una pólvora** en cualquier orden. Abrí el bestiario con 
 
 El diario registra tus encuentros. En cada ficha podés consultar la probabilidad de aparición en tu ubicación y el daño que recibirías con tu equipo a tres, cinco y ocho bloques. Si perdés el libro, conservás tu progreso.
 
-![Índice del bestiario y progreso del mundo](https://hardcore-creepers-wiki.vercel.app/media/indice.png)
+![El marcador violeta con los ocho fenómenos y premios pendientes](https://hardcore-creepers-wiki.vercel.app/media/fenomenos.png)
 
 ### Aprendé a reconocer las señales
 
@@ -110,7 +118,7 @@ Dormir adelanta el calendario. La tabla indica el primer día en que puede apare
 | ![Corruptor](https://hardcore-creepers-wiki.vercel.app/media/corruptor.png) | **Corruptor** · 15 | El gas llega a 32 bloques al aire libre y hasta 64 en túneles angostos. Lavá el olor en agua o los enemigos podrán rastrearte a 100 bloques. |
 | ![Fantasma](https://hardcore-creepers-wiki.vercel.app/media/fantasma.png) | **Fantasma** · 18 | Seguí las llamas azules. Marcan su posición incluso cuando se vuelve invisible. |
 | ![Tempestad](https://hardcore-creepers-wiki.vercel.app/media/tempestad.png) | **Tempestad** · 21 | Cada descarga inflige 3 corazones antes de la protección. Buscá cobertura o alejate más de 5 bloques para evitar la última descarga. |
-| ![Singularidad](https://hardcore-creepers-wiki.vercel.app/media/singularidad.png) | **Singularidad** · 24 | Empieza diminuto y crece mientras te atrae en espiral. Cortá la línea de visión o escapá con una perla de ender antes del colapso. |
+| ![Singularidad](https://hardcore-creepers-wiki.vercel.app/media/singularidad.png) | **Singularidad** · 24 | Empieza diminuto y crece mientras te atrae en espiral. La gravedad atraviesa paredes. Escapá con una perla de ender. |
 
 [Compará las variantes y mirá las once explosiones](https://hardcore-creepers-wiki.vercel.app/es/bestiario/)
 
@@ -120,11 +128,19 @@ De frente, el escudo bloquea todo el impacto de un creeper normal y el 30 % del 
 
 [Mirá el mismo encuentro con y sin Baluarte](https://hardcore-creepers-wiki.vercel.app/es/libro/)
 
-### 43 logros y 11 trofeos
+### Cinco fenómenos regionales y tres globales
 
-Abrí el logro desde el marcador dorado para cobrar tu premio. Cada coleccionable se puede reponer pasados 7 días del mundo. Cada variante tiene un trofeo que podés exhibir. Apuntá a la estatua o a su placa para ver el nombre del dueño y su contador de bajas.
+El calendario deja pasar de 5 a 10 días del mundo entre oportunidades. Viajá, explorá cuevas o pasá la noche en casa. Para ganar, participá en al menos la mitad del combate sin morir y quedate en la zona hasta el final.
 
-Tres logros secretos empiezan con una pista. Uno te da el disco **«Punto de fuga»**. Los otros dos te toca descubrirlos jugando.
+[Abrí el bestiario](https://hardcore-creepers-wiki.vercel.app/es/libro/) en el marcador violeta. Cada encuentro presenciado te da un cuadro. Cada victoria suma una aplicación gratis de nivel I de un poder para tu equipo. Los usos se acumulan. Tu primera victoria en cada evento global también desbloquea una reliquia.
+
+![El colapso en el marcador violeta del bestiario](https://hardcore-creepers-wiki.vercel.app/media/colapso.png)
+
+### 59 logros y 11 trofeos
+
+Abrí el logro desde el marcador dorado para cobrar tu premio. Podés reponer trofeos, diplomas, certificados y discos pasados 7 días del mundo. Cada variante tiene un trofeo que podés exhibir. Apuntá a la estatua o a su placa para ver el nombre del dueño y su contador de bajas.
+
+Seis logros secretos empiezan con una pista. Dos te dan discos de música, **«Punto de fuga»** y **«Después del trueno»**. Sobreviví a todos los fenómenos posibles de tu mundo para conseguir **Cronista del fin** y un certificado personal con tus primeras victorias. [Simulá los logros de tu mundo](https://hardcore-creepers-wiki.vercel.app/es/logros/).
 
 ![Trofeos de Kamikaze, Tempestad y Normal](https://hardcore-creepers-wiki.vercel.app/media/trofeos.png)
 
