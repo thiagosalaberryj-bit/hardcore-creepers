@@ -71,13 +71,19 @@ assert.equal(blocks.size,9)
 // ordinary milestone so that the wiki follows balance changes in the mod.
 const blasts=read(core+'BlastCurves.java')
 const distances=blasts.match(/int\[\] DISTANCES = \{([^}]+)\}/)[1].split(',').map(Number)
-const curves=new Map([...blasts.matchAll(/^        ([A-Z]+)\(\s*((?:new Anchor\([^)]+\),?\s*)+)\)/gm)]
+const collapseDistances=blasts.match(/int\[\] COLLAPSE_DISTANCES = \{([^}]+)\}/)[1].split(',').map(Number)
+const curves=new Map([...blasts.matchAll(/^        ([A-Z_]+)\(\s*((?:new Anchor\([^)]+\),?\s*)+)\)[,;]?/gm)]
   .map(([,id,rows])=>[id.toLowerCase(),[...rows.matchAll(/new Anchor\(([^)]+)\)/g)].map(([,row])=>row.split(',').map(Number))]))
 const bonuses=new Map()
 for(const [,ids,n] of blasts.matchAll(/case ([A-Z, ]+) -> (1\.\d+);/g)){
   for(const id of ids.split(', '))bonuses.set(id.toLowerCase(),+n)
 }
-assert.equal(curves.size,10)
+const collapseCurves=Object.fromEntries(['collapse_storm','collapse_void','collapse_charged','hardcore_charged'].map(id=>{
+  const rows=curves.get(id)
+  assert.ok(rows?.every(row=>row.length===collapseDistances.length+1))
+  return [id,rows]
+}))
+assert.equal(curves.size,14)
 assert.equal(bonuses.size,7)
 const monsters=[...profiles.matchAll(/new Settings\(builder, "(\w+)", ([\d., ]+)\)/g)].map(([,id,nums],index)=>{
   const [hp,speed,range,scale,resist,damage,power,fuse]=nums.split(',').map(Number)
@@ -98,6 +104,10 @@ const categorySource=read(core+'client/BestiaryScreen.java').split('CATEGORIES =
 const categories=[...categorySource.matchAll(/\{([\d, ]+)\}/g)].map(([,row])=>row.split(',').map(Number))
 assert.deepEqual(categories.flat().sort((a,b)=>a-b),targets.slice(1).map((_,i)=>i+1))
 const eventsSource=read(core+'WorldEvent.java')
+const boosts=new Map()
+for(const [,ids,values] of eventsSource.matchAll(/case ([A-Z, ]+) -> bonus\(mode, ([\d, ]+)\)/g)){
+  for(const id of ids.split(', '))boosts.set(id,[...values.split(',').map(Number),0])
+}
 const powers=new Map([...eventsSource.matchAll(/case ([A-Z]+) -> "(\w+)";/g)].map(([,id,power])=>[id.toLowerCase(),power]))
 const events=[...eventsSource.matchAll(/^    ([A-Z]+)\(("[^)]*")\)/gm)].map(([,key,variants])=>{
   const id=key.toLowerCase()
@@ -105,7 +115,9 @@ const events=[...eventsSource.matchAll(/^    ([A-Z]+)\(("[^)]*")\)/gm)].map(([,k
   const day=id==='collapse'?50:Math.max(...needs.map(v=>unlock[v]))+(['storm','horizon'].includes(id)?3:0)
   assert.ok(day&&powers.has(id))
   media(assets+'textures/gui/events/'+id+'.png','event-'+id+'.png')
-  return {id,needs,day}
+  const blast=boosts.get(key)
+  assert.equal(blast?.length,4)
+  return {id,needs,day,blast}
 }).sort((a,b)=>a.day-b.day)
 assert.equal(events.length,8)
 const eventGoals=new Map()
@@ -125,7 +137,7 @@ const spawnSource=read(core+'SpawnWeights.java')
 const preferred=Object.fromEntries([...spawnSource.matchAll(/case "(\w+)" -> Set\.of\(([^)]+)\)/g)]
   .map(([,id,items])=>[id,JSON.parse('['+items+']')]))
 assert.ok(monsters.every(m=>preferred[m.id]?.length))
-const data={monsters,distances,events,curve,debut,difficulty,presets,ribbons,version,functions,preferred}
+const data={monsters,distances,collapseDistances,collapseCurves,events,curve,debut,difficulty,presets,ribbons,version,functions,preferred}
 for(const [lang,file] of [['es','es_ar'],['en','en_us']]){
   const loc=JSON.parse(read(assets+'lang/'+file+'.json'))
   const get=k=>{assert.ok(loc['hc5core.'+k],k);return loc['hc5core.'+k]}

@@ -21,7 +21,7 @@ function bulwarkDemo(){
  <output for="trial-seek">0:00 / 0:05</output>
  </div>
  <p class="note" id="trial-status">${t('Los dos videos se reproducen juntos, sin sonido y con destellos.','Both clips play together, with flashes and no sound.')}</p>
- <aside>${t('En la 2.2, frente al Acechador, el escudo normal bloquea el 50 % y Baluarte V el 75 %. En los videos podés comparar el bloqueo de la versión anterior.','In 2.2, a plain shield blocks 50% of a Stalker’s frontal blast and Bulwark V blocks 75%. Both videos show the previous version’s shield mechanics.')}</aside>
+ <aside>${t('En la 3.0.0, frente al Acechador, el escudo normal bloquea el 50 % y Baluarte V el 75 %. Los videos muestran la versión anterior.','In 3.0.0, a plain shield blocks 50% of a Stalker’s frontal blast and Bulwark V blocks 75%. Both videos show the previous version’s shield mechanics.')}</aside>
  </div>
  <h3>${t('¿Dónde consigo el libro encantado?','Where can I find the enchanted book?')}</h3>
  <p>${t('Encantá un libro en la mesa de encantamientos o buscá la oferta de un bibliotecario de nivel 3. También puede aparecer en cofres de mazmorras y bibliotecas de fortalezas. Si tenés el escudo a mano, podés encantarlo directamente en la mesa.','Enchant a book at an enchanting table or check a journeyman librarian’s offers. Books may also appear in dungeon and stronghold library chests. You can enchant your shield directly at the table too.')}</p>

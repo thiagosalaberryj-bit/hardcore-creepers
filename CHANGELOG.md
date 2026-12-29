@@ -4,9 +4,9 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
-## 2.2.0 — El último presagio
+## 3.0.0 — El último presagio
 
-**Ocho fenómenos del mundo, ocho encantamientos y 16 logros nuevos.** El calendario natural viene activo en configuraciones nuevas. Si ya tenías `worldEvents = false`, se respeta ese valor. Podés cambiarlo en la [configuración del mundo](docs/PERSONALIZACION.md#configuración-de-fenómenos).
+**Ocho fenómenos del mundo, ocho encantamientos y 16 logros nuevos.** El calendario natural viene activo en configuraciones nuevas. Si ya habías apagado el calendario, seguirá desactivado. Podés cambiarlo en la [configuración del mundo](docs/PERSONALIZACION.md#configuración-de-fenómenos).
 
 ### Cuándo puede empezar cada fenómeno
 
@@ -26,7 +26,7 @@ El calendario deja pasar entre 5 y 10 días del mundo y busca una oportunidad se
 - Los cinco fenómenos regionales dan 15 segundos de aviso y duran hasta 3 minutos de combate. Cruzar un río normal o congelado mantiene la música y el encuentro de Arena, Bosque o Niebla.
 - La tormenta eterna y La noche del horizonte tienen un 5 % de probabilidad cada una en su oportunidad correspondiente. **El colapso** tiene un 1 % y exige que al menos un participante presente haya sobrevivido a ambos. Horizonte avisa con 45 segundos y El colapso con 30. Podés fijar tu reaparición sin saltarte la noche.
 - El mundo conserva el calendario, la participación y el tiempo hasta los refuerzos al recargar. El servidor puede ajustar la frecuencia, el radio, el descanso, el sueño, los refuerzos, los precios y los premios de cada encuentro.
-- Cada fenómeno tiene un ajuste `protectBlocks` que evita cráteres durante el combate. Viene activo en Visitantes. Se respetan `mobGriefing` y las restricciones de daño al terreno. Las islas de gravedad siguen levantándose y vuelven a su sitio.
+- Durante Visitantes, las explosiones dejan tu casa intacta. Podés proteger las construcciones en cualquier otro fenómeno. Las islas de gravedad siguen levantándose y vuelven a su sitio.
 
 ### Gravedad y tormentas
 
@@ -36,6 +36,8 @@ El calendario deja pasar entre 5 y 10 días del mundo y busca una oportunidad se
 - En El colapso, Tempestad puede avanzar hasta 3 bloques al teletransportarse y deja marcas de futuros rayos lejos de la explosión. Singularidad se mueve más rápido, se activa a 5 bloques y amplía su campo de 16 a 32. Una descarga directa de Tempestad carga el núcleo y cambia el estallido de violeta a celeste eléctrico.
 
 ### Daño y defensa
+
+En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/es/bestiario/) podés elegir un fenómeno, cambiar de equipo y comparar cuánto daño recibirías a 3, 5 y 8 bloques. Durante El colapso, activá la carga de Singularidad para ver qué cambia después de un rayo.
 
 - Reajustamos las explosiones de las **11 variantes** en Vanilla, Avanzado y Hardcore según el día, la distancia y la cobertura. La progresión llega al día 150. El bestiario estima el daño habitual con tu equipo y muestra la probabilidad local de aparición durante los encuentros.
 - Los ocho encuentros tienen [multiplicadores por perfil](docs/PERSONALIZACION.md#daño-directo-de-los-eventos). Para las variantes protagonistas, el multiplicador del encuentro reemplaza el adicional habitual de Hardcore. Los rayos, el gas y el daño al terreno tienen reglas propias.
@@ -60,9 +62,9 @@ El calendario deja pasar entre 5 y 10 días del mundo y busca una oportunidad se
 - Se corrigió el balanceo lateral del cielo al caminar o correr en Arena, Niebla, Visitantes, Tormenta, Horizonte y El colapso. La cámara conserva su movimiento normal. La niebla densa del Corruptor también oculta los cielos especiales.
 
 <details>
-<summary>English · 2.2.0 — The Last Omen</summary>
+<summary>English · 3.0.0 — The Last Omen</summary>
 
-**Eight world events, eight enchantments and 16 new achievements.** The natural calendar starts enabled in new configurations. Existing `worldEvents = false` settings are preserved. You can change this in [world settings](docs/PERSONALIZACION.md#configuración-de-fenómenos).
+**Eight world events, eight enchantments and 16 new achievements.** The natural calendar starts enabled in new configurations. If you turned the calendar off, it stays off. You can change this in [world settings](docs/PERSONALIZACION.md#configuración-de-fenómenos).
 
 ### World events
 
@@ -82,7 +84,7 @@ The calendar waits 5–10 in-game days, then looks for the right time, biomes, p
 - Regional events have a 15-second warning and up to 3 minutes of combat. Crossing rivers or frozen rivers keeps Sandstorm, Forest of Shadows and Toxic Mist active, including their soundtracks.
 - The Eternal Storm and The Event Horizon each have a 5% chance per eligible window. The Collapse has a 1% chance and requires a player present who has survived both. The Event Horizon gives 45 seconds of warning and The Collapse gives 30. You can set a respawn point without skipping the night.
 - The calendar, participation and reinforcement timers persist across reloads. Server settings cover frequency, radius, cooldowns, sleep, reinforcements, costs and rewards.
-- Each event has a `protectBlocks` setting that prevents craters during combat. It defaults to on for Visitors. The mod respects `mobGriefing` and terrain damage limits. Gravity islands still rise and return to their original positions.
+- During Visitors, blasts leave your home intact. You can protect buildings in any other event too. Gravity islands still rise and return to their original positions.
 
 ### Gravity and storms
 
@@ -92,6 +94,8 @@ The calendar waits 5–10 in-game days, then looks for the right time, biomes, p
 - In The Collapse, Tempests can blink up to 3 blocks forward and mark future strikes away from their blast. Faster Singularities trigger at 5 blocks and expand their field from 16 to 32. A direct Tempest strike charges the core, turning the violet burst electric cyan.
 
 ### Combat, bestiary and rewards
+
+In the [interactive wiki](https://hardcore-creepers-wiki.vercel.app/en/bestiario/), choose an event, change your equipment and compare damage at 3, 5 and 8 blocks. During The Collapse, charge the Singularity to see what happens after a lightning strike.
 
 - Blast damage for all 11 variants now accounts for day, range and cover across Vanilla, Advanced and Hardcore, with progression through day 150. The bestiary estimates ordinary blast damage with your current gear and shows local spawn odds during events. [Event multipliers](docs/PERSONALIZACION.md#daño-directo-de-los-eventos) replace the usual Hardcore bonus for featured variants. Lightning, gas and terrain damage have separate rules.
 - Replacing Protection IV with **Blast Protection IV** reduces remaining blast damage by **16%, 32%, 48% or 64%** with one through four pieces, equally for all variants.

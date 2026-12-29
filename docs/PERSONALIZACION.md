@@ -4,7 +4,7 @@
 
 En **Mods → Hardcore Creepers → Configuración**, abrí la configuración del servidor y elegí **Fenómenos**. En un servidor dedicado editá `hardcore-creepers-server.toml` con el servidor apagado. Si ya existe una sección, cambiá sus valores sin repetir el encabezado.
 
-La 2.2.0 activa el calendario natural y los ocho fenómenos por defecto. Si tu archivo ya tenía `worldEvents = false`, se respeta ese valor. El colapso puede salir desde el día 50 si una misma persona presente sobrevivió a ambos legendarios. Deben estar habilitados ambos eventos y sus variantes. El bloqueo de sueño de El colapso viene activo en configuraciones nuevas. En archivos anteriores se respeta el valor guardado de `events.eventRules.collapse.blockSleep`. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
+La 3.0.0 activa el calendario natural y los ocho fenómenos por defecto. Si tu archivo ya tenía `worldEvents = false`, se respeta ese valor. El colapso puede salir desde el día 50 si una misma persona presente sobrevivió a ambos legendarios. Deben estar habilitados ambos eventos y sus variantes. El bloqueo de sueño de El colapso viene activo en configuraciones nuevas. En archivos anteriores se respeta el valor guardado de `events.eventRules.collapse.blockSleep`. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
 
 ```toml
 [events]

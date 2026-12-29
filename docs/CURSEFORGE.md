@@ -6,7 +6,7 @@
 
 ## English
 
-**2.2.0 · The Last Omen** · Dodge whirlwinds in the desert and watch the sky for falling islands. Survive The Eternal Storm and The Event Horizon to unlock a chance at The Collapse from day 50. [Explore all eight phenomena](https://hardcore-creepers-wiki.vercel.app/en/fenomenos/).
+**3.0.0 · The Last Omen** · Dodge whirlwinds in the desert and watch the sky for falling islands. Survive The Eternal Storm and The Event Horizon to unlock a chance at The Collapse from day 50. [Explore all eight phenomena](https://hardcore-creepers-wiki.vercel.app/en/fenomenos/).
 
 A heartbeat quickens underground. Gold sparks drift between the spruce trees. A hiss is only one of the ways you’ll know a creeper is nearby.
 
@@ -48,7 +48,7 @@ Sleeping advances the calendar. These are the earliest days each variant can app
 
 A raised shield facing the blast blocks all of a normal creeper’s impact and 30% of a Corruptor’s. **Bulwark** adds five percentage points per level. At level V, that 30% becomes 55%. You still need to get out of the toxic cloud.
 
-[Watch the same encounter with and without Bulwark](https://hardcore-creepers-wiki.vercel.app/en/libro/)
+[Compare blast damage with your gear](https://hardcore-creepers-wiki.vercel.app/en/bestiario/) · [Check spawn odds during each event](https://hardcore-creepers-wiki.vercel.app/en/dias/)
 
 ### Five regional and three global events
 
@@ -84,7 +84,7 @@ Back up your world before updating. Your profile and elapsed time carry over, so
 
 ## Español
 
-**2.2.0 · El último presagio** · Esquivá remolinos en el desierto y vigilá las islas que caen del cielo. Sobreviví a La tormenta eterna y La noche del horizonte para que pueda ocurrir El colapso a partir del día 50. [Explorá los ocho fenómenos](https://hardcore-creepers-wiki.vercel.app/es/fenomenos/).
+**3.0.0 · El último presagio** · Esquivá remolinos en el desierto y vigilá las islas que caen del cielo. Sobreviví a La tormenta eterna y La noche del horizonte para que pueda ocurrir El colapso a partir del día 50. [Explorá los ocho fenómenos](https://hardcore-creepers-wiki.vercel.app/es/fenomenos/).
 
 Un latido se acelera bajo tierra. Entre los abetos aparecen chispas doradas. El siseo es solo una de las señales de que hay un creeper cerca.
 
@@ -126,7 +126,7 @@ Dormir adelanta el calendario. La tabla indica el primer día en que puede apare
 
 De frente, el escudo bloquea todo el impacto de un creeper normal y el 30 % del impacto de un Corruptor. **Baluarte** suma cinco puntos porcentuales por nivel. Con Baluarte V, ese 30 % pasa al 55 %. Igual vas a tener que salir de la nube tóxica.
 
-[Mirá el mismo encuentro con y sin Baluarte](https://hardcore-creepers-wiki.vercel.app/es/libro/)
+[Compará el daño con tu equipo](https://hardcore-creepers-wiki.vercel.app/es/bestiario/) · [Consultá las probabilidades de aparición durante cada fenómeno](https://hardcore-creepers-wiki.vercel.app/es/dias/)
 
 ### Cinco fenómenos regionales y tres globales
 

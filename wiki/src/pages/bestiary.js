@@ -68,7 +68,8 @@ function filterHome(){
 }
 function estimateHelp(){
  return `<details class="estimate-help"><summary>${t('¿Cómo se calcula?','How is this calculated?')}</summary>
- <p>${t('El daño estima cuántos puntos de vida perderías sin armadura, a cielo abierto y fuera de fenómenos, con Minecraft en dificultad Normal. El perfil del mod ajusta los atributos del creeper.','Damage estimates how much health you would lose outside events on Normal Minecraft difficulty, with no armor or cover. The mod profile adjusts the creeper’s stats.')}</p>
+ <p>${t('El cálculo muestra cuánta vida perdés por la explosión a cielo abierto con el equipo y la dificultad elegidos. Dos puntos de vida equivalen a un corazón. Los rayos, el gas y las pociones se cuentan aparte.','Estimates show health lost to an open-air blast with the selected gear and difficulty. Two health points equal one heart. Lightning, gas and potions are excluded.')}</p>
+ <p>${t('El fenómeno modifica el daño de las variantes indicadas y reemplaza su bonificación habitual en Hardcore. Cada pieza con Protección contra explosiones IV sustituye una con Protección IV y aporta un 16 % extra de reducción.','Event damage applies to the featured variants and replaces their regular Hardcore bonus. Each Blast Protection IV piece replaces one Protection IV piece and adds 16% damage reduction.')}</p>
  <p>${t('Levantá el escudo de frente. Baluarte suma 5 puntos de bloqueo por nivel hasta el 100 %. La nube y otras habilidades siguen activas. Encantá un escudo o un libro en la mesa, comerciá con bibliotecarios o buscá libros en mazmorras y bibliotecas de fortalezas. Para conseguir Baluarte V, combiná dos IV en el yunque.','Face the blast with your shield raised. Bulwark adds 5 percentage points per level up to 100%. Clouds and other abilities still apply. Enchant a shield or book at the table, trade with librarians or find books in dungeons and stronghold libraries. Combine two IVs at an anvil for Bulwark V.')}</p>
  <p>${t('La velocidad se expresa en bloques por segundo sobre terreno llano, sin efectos ni aceleraciones temporales.','Speed is measured in blocks per second on flat ground without effects or temporary boosts.')}</p></details>`
 }
@@ -117,7 +118,7 @@ function compareVariants(){
   const d=catalogState.distance
   distances.forEach(button=>pressed(button,+button.dataset.distance===d))
   const [left,right]=pair.map(id=>{
-   const m=monsters.find(item=>item.id===id),a=attributes(m),damage=damageAt(a,d)*(1-shieldPercent(m)/100)
+   const m=monsters.find(item=>item.id===id),a=attributes(m),damage=equippedHit(a,d)
    const raw=[a.hp,blocksPerSecond(a.speed),m.scale,a.power,a.fuse,damage]
    const stats=[...statsFor(m),[t('Daño a ','Damage at ')+d+' '+t('bloques','blocks'),pv(damage)+(shieldLevel<0?'':' · −'+shieldPercent(m)+'%')]]
    return stats.map(([label,value],i)=>({label,value:i===1?rounded(raw[i])+' b/s':value,amount:raw[i],peak:i===2?maxScale(m):raw[i]}))
@@ -148,11 +149,14 @@ function detail(m){
  <div id="level" class="label"></div>
  <div id="ability"></div>
  <div class="meter evolution-meter" aria-hidden="true"><div id="evolution-fill"></div></div>
- <div id="metrics" aria-live="polite"></div><p class="note" id="fixed"></p>
+ <div id="metrics" aria-live="polite"></div><dl class="event-stats" id="fixed"></dl>
  <h3>${t('Daño estimado','Estimated damage')}</h3>
  ${shieldControl()}
  <p class="note" id="shield-note" aria-live="polite"></p>
  <div id="damage" aria-live="polite"></div>
+ <div class="row"><label for="distance-preview">${t('Distancia','Distance')}</label><output id="distance-value" for="distance-preview"></output></div>
+ <input type="range" id="distance-preview" min="1" max="48" value="10">
+ <p id="impact" class="note" aria-live="polite"></p>
  ${estimateHelp()}
  </section>
  <h3>${t('Biomas preferidos','Preferred biomes')}</h3><p>${habitat(m.id)}.</p>

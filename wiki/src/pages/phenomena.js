@@ -27,7 +27,19 @@ function phenomenaContent(data,language,t,path){
    t('Global · Noche · Cuatro fases','Global · Night · Four phases'),
    t('Mirá al sur. Cuando un Tempestad carga a Singularidad, el núcleo pasa de violeta a celeste. Buscá cobertura sólida y vigilá las islas que caen después del pulso.','Look south. When a Tempest charges a Singularity, the core turns from violet to cyan. Take solid cover and watch for falling islands after a pulse.')]
  }
- const card=({id,needs,day})=>{
+ const card=({id,needs,day,blast})=>{
+  const final=id==='collapse',global=final||id==='storm'||id==='horizon'
+  const warning=id==='horizon'?45:final?30:15
+  const duration=global?(id==='storm'?t('Hasta el anochecer','Until dusk'):t('Hasta el amanecer','Until dawn')):t('Hasta 3 min','Up to 3 min')
+  const rewards=final?[8,24]:global?[6,16]:[3,8]
+  const prices=final?[[10,32],[18,64]]:global?[[8,24],[12,48],[16,64]]:[[5,16],[8,32],[12,48]]
+  const cost=([xp,lapis])=>xp+t(' niveles + ',' levels + ')+lapis+t(' lapislázulis',' lapis')
+  const rows=[
+   [t('Presagio','Warning'),warning+' s'],
+   [t('Combate','Combat'),duration],
+   global?[t('Por oportunidad válida','Per eligible window'),final?'1%':'5%']:[t('Radio','Radius'),t('128 bloques','128 blocks')],
+   [t('Primera victoria','First victory'),cost(rewards)]
+  ]
   const {name,power,item,detail}=phenomena[id]
   const [where,tip]=notes[id]
   const variants=needs.map(v=>`<a href="${path('mob/'+v)}">${entries[v][0]}</a>`).join(' · ')
@@ -36,7 +48,14 @@ function phenomenaContent(data,language,t,path){
    <h3>${name}</h3>
    <strong>${t('Día','Day')} ${day} · ${where}</strong>
    <p>${variants}</p><p>${tip}</p>
-   <div><b>${power} · ${item}</b><p>${detail}</p></div>
+   <dl class="event-stats">${rows.map(([label,value])=>`<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>
+   <div><b>${power} · ${item}</b><p>${detail}</p>
+   <details><summary>${t('Daño y costos por nivel','Damage and rank costs')}</summary>
+    <p>${t('Daño de las explosiones','Blast damage')}</p>
+    <dl class="event-stats">${['Vanilla',t('Avanzado','Advanced'),'Hardcore',t('Personalizado','Custom')].map((mode,i)=>`<dt>${mode}</dt><dd>+${blast[i]}%</dd>`).join('')}</dl>
+    <p>${t('Cada victoria da un uso gratis de nivel I. Sin usos disponibles, estos son los precios por nivel.','Each win grants one free rank I use. When you run out, each rank costs the following.')}</p>
+    <dl class="event-stats">${prices.map((price,i)=>`<dt>${power} ${'I'.repeat(i+1)}</dt><dd>${cost(price)}</dd>`).join('')}</dl>
+   </details></div>
   </section>`
  }
  return `<aside>${t('Jugá en Supervivencia en el mundo normal. Para ganar, participá en al menos la mitad del combate sin morir y quedate en la zona hasta el final.','Play Survival in the Overworld. To win, take part in at least half the fight without dying and stay in the area until it ends.')}</aside>
@@ -45,6 +64,7 @@ function phenomenaContent(data,language,t,path){
  <p>${t('Para el bosque, la arena o la niebla, recorré 1.000 bloques a pie o viajá 30 minutos. Si tenés cama, la cuenta empieza a los 30 segundos de alejarte más de 144 bloques. Pasá dos minutos en la misma familia de biomas y cruzá de un chunk a otro. Durante el encuentro tenés 30 segundos para volver si salís del bioma. Podés cruzar ríos sin interrumpirlo.','For the forest, sand or mist, walk 1,000 blocks or travel for 30 minutes. If you have a bed, tracking starts after 30 seconds more than 144 blocks away. Spend two minutes in the same biome family and cross a chunk boundary. If you leave the biome during a fight, return within 30 seconds. You can cross rivers without interrupting it.')}</p>
  </details>
  <h2>${t('Cinco fenómenos regionales','Five regional phenomena')}</h2>
+ <p>${t('Los encuentros regionales tienen el mismo peso entre los que cumplen los requisitos. El daño extra solo afecta a las variantes de cada ficha y reemplaza su bonificación habitual en Hardcore.','Eligible regional events have equal weight. Extra blast damage applies only to the variants listed on each card and replaces their usual Hardcore bonus.')}</p>
  <div class="encounters">${data.events.slice(0,5).map(card).join('')}</div>
  <h2>${t('Tres fenómenos globales','Three global phenomena')}</h2>
  <p>${t('El sueño se bloquea durante estos encuentros. Para que ocurra El colapso, una misma persona presente debe haber ganado La tormenta eterna y La noche del horizonte. Las victorias de dos jugadores distintos no se combinan.','Sleep is blocked during global events. To trigger The Collapse, one player present must have survived both The Eternal Storm and The Event Horizon. Two different players’ wins cannot be combined.')}</p>

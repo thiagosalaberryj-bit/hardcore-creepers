@@ -23,7 +23,7 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [2.2.0 · El último presagio](CHANGELOG.md)
+## [3.0.0 · El último presagio](CHANGELOG.md)
 
 Cuando el cielo se abra al sur, mirá también el suelo. Un pulso levanta islas de terreno y los rayos de Tempestad pueden cargar a Singularidad. Si su núcleo pasa de violeta a celeste, buscá cobertura.
 
@@ -46,7 +46,7 @@ El calendario suma **cinco fenómenos regionales y tres globales**. El mundo esp
 2. Descargá el JAR publicado desde [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) o [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases) y guardalo en `mods/`.
 3. Si jugás en un servidor, instalá la misma versión en el servidor y en cada cliente. El JAR incluye las funciones del datapack. Improved Mobs es opcional.
 
-**Al actualizar**, hacé una copia del mundo y reemplazá el JAR anterior. Conservá tus archivos TOML. El calendario viene activo en configuraciones nuevas. Si tu archivo ya contiene `worldEvents = false` en `[events]`, se mantiene apagado. Si todavía usás el antiguo datapack de Hardcore Creepers por separado, retiralo antes de abrir la copia.
+**Al actualizar**, hacé una copia del mundo y reemplazá el JAR anterior. Los mundos nuevos traen el calendario activo. Si ya lo habías desactivado, seguirá apagado. Si todavía usás el antiguo datapack de Hardcore Creepers por separado, retiralo antes de abrir la copia.
 
 ## Tus primeras noches
 
@@ -85,20 +85,7 @@ Abrí **Esc → Mods → Hardcore Creepers → Configurar**. En multijugador, ca
 - **Ajustes del mundo.** Elegí qué variantes aparecen, cuándo se desbloquean y cuáles pueden romper bloques. Podés proteger construcciones por fenómeno sin reducir el daño a jugadores. [Ver ajustes del servidor](docs/PERSONALIZACION.md).
 - **Dificultad.** Con `/hc5_profile` elegí Vanilla, Avanzado, Hardcore o Personalizado. Los tres primeros están pensados para jugadores con 10, 20 y 30 corazones respectivamente.
 
-En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/) podés ver las once explosiones, comparar el daño con y sin Baluarte y simular los logros de tu mundo. El [registro de cambios](CHANGELOG.md) detalla cada versión y cómo actualizar.
-
-## Compilar en Windows
-
-Con JDK 21, ejecutá estos comandos desde la raíz del repositorio.
-
-```powershell
-.\gradlew.bat build
-.\gradlew.bat runClient
-```
-
-El primer comando genera el JAR en `build/libs/`. El segundo inicia un cliente de desarrollo. Para probar persecuciones usá `/hc5_ia` en un mundo descartable con comandos habilitados. El [laboratorio](docs/IA.md) puede modificar reglas y colocar estructuras permanentes.
-
-Antes de enviar cambios, consultá la [guía de contribución](CONTRIBUTING.md). El código y los recursos propios del proyecto se distribuyen bajo la [licencia MIT](LICENSE).
+En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/) podés ver las once explosiones, comparar el daño con distintas armaduras, encantamientos y escudos, y consultar los logros de tu mundo. Elegí un fenómeno en [Progresión](https://hardcore-creepers-wiki.vercel.app/es/dias/) para ver qué creepers aparecen durante el combate.
 
 <p align="center">
   <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/night.png" width="100%" alt="Hardcore Creepers"></a>

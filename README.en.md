@@ -23,7 +23,7 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [2.2.0 · The Last Omen](CHANGELOG.md)
+## [3.0.0 · The Last Omen](CHANGELOG.md)
 
 When the sky opens to the south, keep an eye on the ground. Pulses lift islands of terrain, and a Tempest’s lightning can charge a Singularity. If its core turns from violet to cyan, find cover.
 
@@ -46,7 +46,7 @@ The calendar adds **five regional and three global events**. The world waits 5 t
 2. Download the published JAR from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) or [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases) and put it in `mods/`.
 3. For multiplayer, install the same version on the server and every client. The JAR includes the datapack functions. Improved Mobs is optional.
 
-**When upgrading**, back up your world and replace the previous JAR. Keep your TOML files. The calendar is on by default in new configurations. A saved `worldEvents = false` under `[events]` keeps it off. If you still have the old standalone Hardcore Creepers datapack, remove it before opening the copy.
+**When upgrading**, back up your world and replace the previous JAR. New worlds start with the calendar enabled. If you switched it off, it stays off. If you still have the old standalone Hardcore Creepers datapack, remove it before opening the copy.
 
 ## Your first nights
 
@@ -85,20 +85,7 @@ Open **Esc → Mods → Hardcore Creepers → Config**. In multiplayer, each pla
 - **World settings.** Choose which variants spawn, when they unlock and which ones can break blocks. Protect builds during specific events while keeping damage to players intact.
 - **Difficulty.** Use `/hc5_profile` to select Vanilla, Advanced, Hardcore or Custom. The first three profiles target players with 10, 20 and 30 hearts respectively.
 
-The [interactive wiki](https://hardcore-creepers-wiki.vercel.app/en/) shows all eleven explosions, compares damage with and without Bulwark and previews achievements for your world. See the [changelog](CHANGELOG.md) for release notes and upgrade instructions.
-
-## Building on Windows
-
-With JDK 21, run the following commands from the repository root.
-
-```powershell
-.\gradlew.bat build
-.\gradlew.bat runClient
-```
-
-The first command builds the JAR in `build/libs/`. The second starts a development client. Test pursuit tactics with `/hc5_ia` in a disposable world with commands enabled. The [lab](docs/IA.md) can change game rules and place permanent structures.
-
-Read the [contribution guide](CONTRIBUTING.md) before submitting changes. The project's original code and assets are available under the [MIT license](LICENSE).
+The [interactive wiki](https://hardcore-creepers-wiki.vercel.app/en/) lets you watch all eleven explosions, compare damage across armor sets, enchantments and shields, and explore achievements for your world. Pick an event in [Progression](https://hardcore-creepers-wiki.vercel.app/en/dias/) to see which creepers appear during combat.
 
 <p align="center">
   <a href="https://hardcore-creepers-wiki.vercel.app/en/"><img src="assets/curseforge/night.png" width="100%" alt="Hardcore Creepers"></a>

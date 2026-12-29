@@ -77,6 +77,12 @@ audio{display:block;width:100%;margin:12px 0 32px}
 .encounter p{margin:8px 0 14px}
 .encounter div{margin-top:auto;padding-top:12px;border-top:2px solid var(--line)}
 .encounter div p{margin-bottom:0}
+.event-stats{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:0 0 16px;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.event-stats dt{font-weight:600}
+.event-stats dd{margin:0;text-align:right;font:600 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.encounter>div{border-top:0;padding-top:0}
+.encounter details{margin:14px 0 0}
+.encounter details .event-stats{grid-template-columns:1fr 1fr}
 @media(min-width:820px){
  .encounter:last-child{grid-column:1/-1;display:block}
  .encounter:last-child img{float:left;width:45%;margin:0 5% 12px 0}

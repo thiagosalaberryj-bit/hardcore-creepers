@@ -1,4 +1,4 @@
-# Bestiario de creepers · 2.2.0 · El último presagio
+# Bestiario de creepers · 3.0.0 · El último presagio
 
 El libro se adapta a las [variantes habilitadas](PERSONALIZACION.md#protección-de-bloques-y-maestría). Las que todavía no se desbloquearon conservan su lugar. Las desactivadas desaparecen del índice, el diario y los logros exclusivos, aunque ya las hayas estudiado. Al habilitarlas de nuevo recuperás el historial y los premios pendientes. Los premios cobrados no se repiten.
 
@@ -6,7 +6,7 @@ Poné **un libro y una pólvora** en dos casillas cualesquiera del inventario o 
 
 ![Resumen del mundo e índice del bestiario](../assets/bestiario/indice.png)
 
-En este mundo de prueba ya se mostraron diez variantes. En **Desbloqueadas** ves las que pueden aparecer de forma natural. El día 1 solo aparece el Normal. El Acechador se suma el día 3.
+En **Desbloqueadas** ves las que pueden aparecer de forma natural. El día 1 solo aparece el Normal. El Acechador se suma el día 3.
 
 ## Cuadros y premios de fenómenos
 
@@ -136,7 +136,7 @@ Las cantidades grandes se abrevian sin redondear hacia arriba. Apuntá al trofeo
 
 ### Premios secretos
 
-El cuadro ya incluye la [vidriera animada](../assets/bestiario/foto-familia-animada.gif). Cada retrato lleva el nombre de la variante en el idioma del jugador (español o inglés). Los cuadros ya colocados se actualizan solos. Si usabas el paquete de prueba, desactivalo para que se vea el diseño nuevo.
+El cuadro ya incluye la [vidriera animada](../assets/bestiario/foto-familia-animada.gif). Cada retrato lleva el nombre de la variante en el idioma del jugador (español o inglés). Los cuadros ya colocados se actualizan solos.
 
 A dos segundos del final de «Punto de fuga», el tocadiscos reproduce el sonido de activación del creeper de Minecraft con su tono habitual. El volumen sigue el de los discos. La descarga contiene solo la música. [Escuchá «Punto de fuga» en MP3](../assets/musica/Punto-de-fuga-final.mp3).
 
@@ -183,7 +183,24 @@ En Avanzado, en llanuras con cielo despejado y valores predeterminados, estos so
 | 30 | 28 % | 72 % |
 | 50 en adelante | 9 % | 91 % |
 
-En todos los perfiles, cada especial nueva tiene una bonificación el día de su estreno. Se puede recuperar el modo anterior con `debutDay = false` en `[progression]`. El Tempestad recibe además un multiplicador de dos durante las tormentas. El resultado depende del bioma, el perfil y el resto de los candidatos. La fecha indica la primera oportunidad de encontrarlo.
+En todos los perfiles, cada variante especial tiene una bonificación el día de su estreno. Las tormentas eléctricas duplican el peso de Tempestad. El resultado depende del bioma, el perfil y las demás variantes disponibles.
+
+### Durante un fenómeno
+
+En [Progresión](https://hardcore-creepers-wiki.vercel.app/es/dias/) elegí un fenómeno para ver qué creepers aparecen en la zona de combate. Los porcentajes describen el reparto entre los creepers que pueden aparecer con espacio suficiente.
+
+| Fenómeno | Qué cambia en la zona |
+|---|---|
+| Bosque de sombras | Acechador y Emboscador tienen un 35 % cada uno antes de reservar el mínimo de normales. |
+| Tormenta de arena | Dos de cada tres son Kamikazes y uno es Demoledor, en promedio. |
+| Niebla tóxica | Corruptor y Cazador tienen un 35 % cada uno antes de reservar el mínimo de normales. |
+| Visitantes | El 70 % son Fantasmas. |
+| Oscuridad profunda | Flashbang y Fantasma tienen un 40 % cada uno antes de reservar el mínimo de normales. |
+| La tormenta eterna | Solo aparecen Tempestades. El rayo final llega a 6 bloques. |
+| La noche del horizonte | Solo aparecen Singularidades, hasta 20 bloques por debajo de la superficie. |
+| El colapso | La mitad son Tempestades y la otra mitad, Singularidades. El rayo final llega a 6,75 bloques y puede cargar el núcleo de Singularidad. |
+
+En la [ficha de Singularidad](https://hardcore-creepers-wiki.vercel.app/es/mob/singularidad/) elegí **El colapso** y activá **Singularidad cargada por un rayo**. Mové el control de distancia para ver cuántos corazones perderías a cielo abierto con tu equipo.
 
 ## Tu diario
 
@@ -195,7 +212,7 @@ En todos los perfiles, cada especial nueva tiene una bonificación el día de su
 | Derrotado | Conseguí la primera baja | Atributos, habilidades, consejo, hábitat y progreso del estudio |
 | Estudiado | Alcanzá tres bajas en total | Bajas y muertes, primer y último encuentro |
 
-El servidor comprueba la vista dos veces por segundo. Una baja a distancia también identifica al creeper. Si te mata antes de que lo veas, registra el encuentro. Las explosiones fijas de prueba quedan fuera del diario. Se cuentan los ataques letales atribuibles a la variante, incluidas las cargas del Tempestad y la descomposición de la nube del Corruptor. Una caída posterior a un empujón puede quedar registrada por Minecraft como caída.
+El servidor comprueba la vista dos veces por segundo. Una baja a distancia también identifica al creeper. Si te mata antes de que lo veas, registra el encuentro. Se cuentan los ataques letales atribuibles a la variante, incluidas las cargas del Tempestad y la descomposición de la nube del Corruptor. Una caída posterior a un empujón puede quedar registrada por Minecraft como caída.
 
 Las fichas estudiadas reciben detalles dorados. Al completar las once se reconoce la maestría en la portada y con un aviso. El porcentaje suma tres etapas por ficha, 33 en total. Cada etapa cuenta una vez. Las once fichas incluyen al Normal y a las diez variantes especiales. Desactivar variantes o limitar la progresión puede impedir llegar al 100 % por vía natural.
 

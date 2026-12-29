@@ -15,6 +15,13 @@
 .simulator h3{font-size:26px}
 .shield-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 8px;font-weight:bold}
 .shield-picker select{flex:1;min-width:0;max-width:100%}
+#encounter{flex-basis:245px;width:100%}
+#encounter-info:not(:empty){display:flex;gap:12px;align-items:center;margin:14px 0;font-size:15px}
+#encounter-info img{width:min(30%,112px);height:auto;border:2px solid var(--line)}
+#encounter-info a{color:var(--lime);text-decoration:underline}
+.conditions.equipment{grid-template-columns:repeat(auto-fit,minmax(min(100%,214px),1fr))}
+.equipment select:disabled{opacity:.65}
+#armor-note:empty{display:none}
 #shield-note{margin:6px 0;color:#395713}
 #damage small{display:block;margin:6px 0;color:#644d31}
 #damage{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;margin:10px 0}
