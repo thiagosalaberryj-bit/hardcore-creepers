@@ -6,7 +6,7 @@ modId="hc5core"
 version="${modVersion}"
 displayName="Hardcore Creepers"
 logoFile="hardcore-creepers-logo.png"
-description='''Combine a book and gunpowder to craft the bestiary. Discover eleven creeper types, study their abilities and track world progression. Choose a balance profile with /hc5_profile. Improved Mobs is optional.
+description='''Watch for gold sparks in the woods and falling islands under a black hole. Combine a book and gunpowder to craft your bestiary. Study 11 creeper types, survive eight world events and earn enchantments for your gear. Track 59 achievements and collect paintings and relics from your encounters.
 '''
 [[mixins]]
 config="hc5core.mixins.json"

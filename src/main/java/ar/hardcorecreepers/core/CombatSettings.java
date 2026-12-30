@@ -32,13 +32,11 @@ final class CombatSettings {
         });
         shieldBlock = builder.comment("Percentage of a frontal blast blocked before armor, without Bulwark.")
             .defineInRange("shieldBlock", switch (id) {
-                case "acechador" -> 65;
-                case "emboscador", "fantasma" -> 50;
-                case "demoledor" -> 5;
+                case "acechador", "emboscador", "fantasma" -> 50;
+                case "demoledor", "tempestad" -> 10;
                 case "kamikaze" -> 40;
                 case "cazador" -> 35;
                 case "corruptor" -> 30;
-                case "tempestad" -> 10;
                 case "singularidad" -> 15;
                 default -> 100;
             }, 0, 100);
@@ -55,7 +53,7 @@ final class CombatSettings {
         penetration = builder.defineInRange("coverPenetration", floor, 0, 1);
         switch (id) {
             case "singularidad" -> {
-                triggerDistance = builder.defineInRange("triggerDistance", 12, 3, 32);
+                triggerDistance = builder.defineInRange("triggerDistance", 8, 3, 8);
                 range = builder.defineInRange("abilityRange", 16, 4, 40);
                 gravity = builder.defineInRange("gravity", .17, .01, .4);
                 finalScale = builder.defineInRange("finalScale", 2.1, .4, 4);
@@ -146,5 +144,6 @@ final class CombatSettings {
     double knockback() { return knockback.get(); }
     float penetration() { return penetration.get().floatValue(); }
     int range() { return range.get(); }
+    boolean flashEnabled() { return duration() > 0 && range() > 0; }
     int duration() { return duration.get(); }
 }

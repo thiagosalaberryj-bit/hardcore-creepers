@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "codex/world-events": false
+    }
+  },
   "buildCommand": "node wiki/build.mjs",
   "outputDirectory": "build/wiki",
   "framework": null,

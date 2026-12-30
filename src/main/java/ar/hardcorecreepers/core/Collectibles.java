@@ -25,6 +25,10 @@ public final class Collectibles {
         ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.parse("hc5core:ultimo_siseo"));
     public static final DeferredItem<Item> DISC = ITEMS.register("ultimo_siseo", () -> new Item(
         new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(SONG)));
+    public static final ResourceKey<net.minecraft.world.item.JukeboxSong> THUNDER_SONG =
+        ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.parse("hc5core:despues_del_trueno"));
+    public static final DeferredItem<Item> THUNDER_DISC = ITEMS.register("despues_del_trueno", () -> new Item(
+        new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).jukeboxPlayable(THUNDER_SONG)));
     private static final DeferredItem<Item> ART = ITEMS.register("family", () -> new Item(
         new Item.Properties().stacksTo(1).rarity(Rarity.RARE)) {
         @Override
@@ -50,8 +54,33 @@ public final class Collectibles {
 
     public static ItemStack painting() { return ART.toStack(); }
 
+    static ItemStack landscape(WorldEvent event) {
+        var stack = new ItemStack(net.minecraft.world.item.Items.PAINTING);
+        var data = new net.minecraft.nbt.CompoundTag();
+        data.putString("id", "minecraft:painting");
+        data.putString("variant", "hc5core:" + event.id());
+        stack.set(net.minecraft.core.component.DataComponents.ENTITY_DATA,
+            net.minecraft.world.item.component.CustomData.of(data));
+        return stack;
+    }
+
+    // A custom name or other anvil data does not change which landscape is carried.
+    static boolean isLandscape(ItemStack stack, WorldEvent event) {
+        if (!stack.is(net.minecraft.world.item.Items.PAINTING)) return false;
+        var data = stack.get(net.minecraft.core.component.DataComponents.ENTITY_DATA);
+        return data != null && ("hc5core:" + event.id()).equals(data.copyTag().getString("variant"));
+    }
+
+    public static ItemStack artwork(Painting painting) {
+        if (painting.getVariant().is(FAMILY)) return painting();
+        return painting.getVariant().unwrapKey().map(ResourceKey::location)
+            .filter(id -> id.getNamespace().equals("hc5core")).map(id -> WorldEvent.find(id.getPath()))
+            .map(Collectibles::landscape).orElse(ItemStack.EMPTY);
+    }
+
     static void register(IEventBus bus) {
         SOUNDS.register("music.ultimo_siseo", SoundEvent::createVariableRangeEvent);
+        SOUNDS.register("music.despues_del_trueno", SoundEvent::createVariableRangeEvent);
         SOUNDS.register(bus);
         ITEMS.register(bus);
     }

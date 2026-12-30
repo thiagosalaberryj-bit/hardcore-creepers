@@ -4,7 +4,10 @@
   "package": "ar.hardcorecreepers.core.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "StrideMixin",
+    "IslandDeckMixin",
     "FamilyPaintingMixin",
+    "GoalTreeMixin",
     "JukeboxMixin",
     "ExplosionDamageMixin",
     "ImprovedMobsDamageMixin",
@@ -16,8 +19,17 @@
     "LightningMixin"
   ],
   "client": [
+    "StrideAutoJumpMixin",
+    "SandSkyMixin",
+    "StormViewInvoker",
+    "SandCloudMixin",
+    "MistLightMixin",
     "AdvancementTreeMixin",
+    "ClientProgressAccessor",
+    "ThreatOutlineMixin",
+    "ThreadOutlineColorMixin",
     "BlastVolumeMixin",
+    "EventVolumeMixin",
     "FlashbangRenderMixin",
     "FamilyLabelsMixin"
   ],

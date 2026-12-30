@@ -1,14 +1,18 @@
+const records=[
+ {art:'ultimo_siseo',title:()=>'Punto de fuga',src:'media/punto-de-fuga.mp3'},
+ {art:'despues_del_trueno',duration:guide.thunderDuration,title:()=>t('Después del trueno','After the Thunder'),src:'media/despues-del-trueno.ogg'}
+]
 // The media node stays outside the router. Only its controls move between
 // the book and the bottom of the viewport.
 function createRecord(){
  const audio=document.createElement('audio')
  audio.preload='metadata'
- audio.src='media/punto-de-fuga.mp3'
+ let current=0,pendingSeek
+ audio.src=records[current].src
  audio.hidden=true
  const record=document.createElement('section')
  record.className='record'
- record.setAttribute('aria-label','Punto de fuga')
- record.innerHTML=`${img('ultimo_siseo')}<div class="track"><h3>Punto de fuga</h3><div class="transport">
+ record.innerHTML=`${img(records[current].art)}<div class="track"><h3></h3><div class="transport">
  <button id="play" class="button"></button><input id="seek" type="range" min="0" max="1" value="0" step="0.1">
  <span id="clock"></span><button id="mute"></button>
  </div><small role="status"></small></div>
@@ -36,7 +40,8 @@ function createRecord(){
  const symbol=path=>`<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${path}"/></svg>`
  const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
  function update(){
-  const duration=audio.duration||0
+  // Browsers can estimate the length of a streaming Ogg from its initial bitrate.
+  const duration=records[current].duration||(Number.isFinite(audio.duration)?audio.duration:0)
   seek.disabled=!duration
   seek.max=duration||1
   seek.value=audio.currentTime
@@ -51,14 +56,36 @@ function createRecord(){
   mute.setAttribute('aria-label',audio.muted?t('Activar sonido','Unmute'):t('Silenciar','Mute'))
   mute.innerHTML=symbol('M1 5h3V3h2V1h2v14H6v-2H4v-2H1z'+(audio.muted?'M10 5h2v2h1V5h2v2h-2v2h2v2h-2V9h-1v2h-2V9h2V7h-2z':'M10 5h2v6h-2zm3-2h2v10h-2z'))
  }
+ function labelTrack(){
+  const disc=records[current],title=disc.title()
+  record.setAttribute('aria-label',title)
+  record.querySelector('img').src=guide.images[disc.art]
+  record.querySelector('h3').textContent=title
+  for(const choice of document.querySelectorAll('[data-disc]')){
+   choice.setAttribute('aria-pressed',String(+choice.dataset.disc===current))
+   choice.onclick=()=>{
+    if(+choice.dataset.disc!==current){
+     current=+choice.dataset.disc
+     pendingSeek=null
+     audio.pause()
+     if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src)
+     audio.src=records[current].src
+     labelTrack()
+     update()
+    }
+    play.click()
+   }
+  }
+ }
  play.onclick=async()=>{
   status.textContent=''
   if(!audio.paused)return audio.pause()
-  try{await audio.play()}catch{status.textContent=t('No se pudo reproducir la pista.','Could not play track.')}
+  try{await audio.play()}catch(error){if(error.name==='AbortError')return;status.textContent=t('No se pudo reproducir la pista.','Could not play track.')}
  }
  mute.onclick=()=>{audio.muted=!audio.muted}
  const stop=$('#stop-track')
  function dismiss(){
+  pendingSeek=null
   active=false
   audio.pause()
   audio.currentTime=0
@@ -69,11 +96,37 @@ function createRecord(){
  audio.onended=dismiss
  audio.onplay=()=>{active=true;place();buttons()}
  audio.onvolumechange=audio.onpause=buttons
- audio.onloadedmetadata=audio.ontimeupdate=update
- seek.oninput=()=>{audio.currentTime=Number(seek.value);update()}
+ audio.ondurationchange=audio.onloadedmetadata=audio.ontimeupdate=update
+ // Some local servers send the entire file without supporting byte ranges.
+ // Only buffer a seekable copy if the player actually tries to skip ahead.
+ seek.oninput=async()=>{
+  const time=Number(seek.value)
+  if(!online||audio.src.startsWith('blob:')||audio.seekable.length&&audio.seekable.end(0)>0){
+   audio.currentTime=time
+   update()
+   return
+  }
+  if(pendingSeek){pendingSeek.time=time;return}
+  const request=pendingSeek={time}
+  try{
+   const response=await fetch(audio.src,{cache:'force-cache'})
+   if(!response.ok)throw Error(response.status)
+   const file=await response.blob()
+   if(request!==pendingSeek)return
+   const resume=!audio.paused
+   audio.src=URL.createObjectURL(file)
+   audio.currentTime=request.time
+   if(resume)play.click()
+  }catch{
+   if(request===pendingSeek)status.textContent=t('No se pudo cambiar de posición.','Could not seek in this track.')
+  }finally{
+   if(request===pendingSeek)pendingSeek=null
+  }
+ }
  return ()=>{
   observer.disconnect()
   slot=$('#record-slot')
+  labelTrack()
   visible=false
   if(slot)observer.observe(slot)
   seek.setAttribute('aria-label',t('Posición de la canción','Seek'))

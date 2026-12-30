@@ -40,6 +40,13 @@ public final class CloudSpread {
         return .5f + (front - c.cost) * (c.narrow ? range.tunnel : range.open);
     }
 
+    /** Match exposure at the player's feet even when the third-person camera clears the cloud. */
+    public float obscurity(Vec3 eye, Vec3 feet, float front) {
+        float exposure = depth(feet, front);
+        if (exposure > 0) return Math.min(1f, .65f + .2f * exposure);
+        return Math.min(1f, depth(eye, front) / 2.5f);
+    }
+
     public CloudSpread(Level level, BlockPos origin, Range range) {
         this(origin, range, terrain(level));
     }

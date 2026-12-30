@@ -63,7 +63,7 @@ function render(){
   stopLandscape?.()
   stopLandscape=null
   $('main').innerHTML=!page||catalog?hero(t,href('libro'),firstVisit?'enter':'return')+catalogMarkup()
-   :page==='mob'?detail(mob):({libro:book,logros:achievements,config:settings,dias:calendar,instalar:install})[page]()
+   :page==='mob'?detail(mob):({libro:book,fenomenos:phenomenaPage,logros:achievements,config:settings,dias:calendar,instalar:install})[page]()
  }
  placeGuideLinks(seo)
  $('footer').innerHTML=`<div class="wrap">
@@ -80,12 +80,13 @@ function render(){
  }
  routeRecord()
  if(page==='dias')setupSpawnPreview(updateDay)
- if(page==='mob'){setupSpawnPreview(()=>updateDetail(mob));setupAccordions()}
+ if(page==='mob'){setupDossier();setupSpawnPreview(()=>updateDetail(mob));setupAccordions()}
  if(page==='logros')setupGoals()
  if(page==='config')setupSettings()
  if(page==='libro')setupBook()
  if(page==='instalar')setupInstall()
- if($('.panorama'))stopLandscape=animateBanner($('.panorama'),page)
+ if(page==='fenomenos')stopLandscape=setupPhenomena()
+ else if($('.panorama'))stopLandscape=animateBanner($('.panorama'),page)
  if(catalog){showCatalog(false);return}
  window.scrollTo(0,0)
 }

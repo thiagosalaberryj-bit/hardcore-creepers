@@ -1,6 +1,116 @@
 # Personalización de Hardcore Creepers
 
+## Configuración de fenómenos
+
+En **Mods → Hardcore Creepers → Configuración**, abrí la configuración del servidor y elegí **Fenómenos**. En un servidor dedicado editá `hardcore-creepers-server.toml` con el servidor apagado. Si ya existe una sección, cambiá sus valores sin repetir el encabezado.
+
+La 3.0.0 activa el calendario natural y los ocho fenómenos por defecto. Si tu archivo ya tenía `worldEvents = false`, se respeta ese valor. El colapso puede salir desde el día 50 si una misma persona presente sobrevivió a ambos legendarios. Deben estar habilitados ambos eventos y sus variantes. El bloqueo de sueño de El colapso viene activo en configuraciones nuevas. En archivos anteriores se respeta el valor guardado de `events.eventRules.collapse.blockSleep`. El ejemplo habilita el calendario, deja entre 6 y 9 días entre oportunidades y personaliza Bosque de sombras.
+
+```toml
+[events]
+worldEvents = true
+forest = true
+
+[events.eventCalendar]
+minDays = 6
+maxDays = 9
+legendaryRestDays = 10
+emptySeconds = 15
+
+[events.eventRules.forest]
+eventWeight = 2
+restDays = 4
+warningSeconds = 20
+durationSeconds = 180
+eventRadius = 96
+participationPercent = 60
+blockSleep = false
+protectBlocks = true
+eventBlastDamage = 1.0
+
+[events.eventRules.forest.reinforcementRules]
+extraSpawns = true
+intervalSeconds = 12
+creeperLimit = 4
+
+[events.eventRules.forest.eventRewards]
+victoryLevels = 3
+victoryLapis = 8
+rank1Levels = 5
+rank1Lapis = 16
+rank2Levels = 8
+rank2Lapis = 32
+rank3Levels = 12
+rank3Lapis = 48
+```
+
+### Calendario y actividad
+
+- **Frecuencia y descansos** usa días de Minecraft. Cada nueva fecha se sortea entre `minDays` y `maxDays`, ambos incluidos. Si el máximo es menor, se usa el mínimo. El intervalo inicial es de 5 a 10 días. Una oportunidad puede quedar pendiente hasta que haya candidatos válidos. Se conserva la fecha ya sorteada y el descanso legendario en curso.
+- **Casa, viaje y cuevas** corresponde a `[events.eventActivity]`. Los valores iniciales son 128 bloques desde la cama (`homeRadius`), 600 segundos en casa (`homeSeconds`) y 300 en cuevas (`caveSeconds`). Para viajar se requieren 1800 segundos (`travelSeconds`) o 1000 bloques a pie (`travelBlocks`), además de 120 segundos en el bioma (`biomeSeconds`) y dos sectores distintos.
+- **Reglas por fenómeno** permite ajustar por separado los ocho encuentros en `sand`, `forest`, `mist`, `visitors`, `depths`, `storm`, `horizon` y `collapse`.
+
+### Reglas por fenómeno
+
+| Ajuste | Efecto |
+| --- | --- |
+| `eventWeight` y `eventRadius` | Solo regionales. Peso relativo en el sorteo y radio horizontal en bloques. El historial también influye. |
+| `chancePercent` | Solo globales. Probabilidad en una ventana válida. De fábrica, 5 % por legendario y 1 % para El colapso. |
+| `warningSeconds` y `durationSeconds` | Duración del presagio y del combate en segundos. En globales, 0 para el combate usa el resto de la franja solar. Un valor positivo la acorta como máximo a ese tiempo. Visitantes termina a más tardar al amanecer. |
+| `restDays` | Descanso individual desde el inicio del combate. Los legendarios respetan además el descanso compartido. |
+| `participationPercent` y `blockSleep` | Presencia mínima para ganar y bloqueo del sueño en la zona durante el presagio y el combate. Para ganar hay que seguir vivo y presente al cierre. |
+| `eventBlastDamage` | Multiplica el daño de las explosiones de las variantes protagonistas dentro del encuentro. 1 conserva el perfil. Los rayos, el gas y el terreno mantienen sus propias reglas. |
+| `protectBlocks` | Evita los cráteres de todos los creepers del mod que exploten dentro de la zona de combate. Viene activo en Visitantes y apagado en los otros siete fenómenos. |
+| `reinforcementRules` | `extraSpawns` permite refuerzos. El intervalo entre intentos y el cupo se ajustan por separado. 0 conserva el cálculo original de cada uno. El cupo manual de Tormenta Eterna es por participante de superficie. |
+| `eventRewards` | Premio único de victoria y costos por nivel en niveles de experiencia y lapislázuli. Los créditos gratuitos se usan antes de pagar I. El colapso tiene dos niveles. |
+
+En Tormenta de arena, Bosque de sombras y Niebla tóxica, el radio acompaña a cada participante por biomas de la misma familia. La arena cubre desiertos, sabanas y badlands. El bosque incluye taigas, cerezos y bosques azotados por el viento. La niebla alcanza selvas, pantanos y manglares. Los ríos normales y congelados mantienen el encuentro activo al cruzarlos, incluida la música. Por sí solos no inician eventos. Al salir de la región se deja de acumular tiempo. Podés volver en menos de 30 segundos. Si nadie vuelve, el evento se cancela. Visitantes conserva el centro en la cama y Oscuridad profunda requiere permanecer en la cueva.
+
+Los refuerzos regionales tienen un cupo local independiente de las cuevas profundas. Buscan suelo transitable a una altura próxima al jugador. Las apariciones naturales de otros monstruos se reducen durante el combate dentro de la región.
+
+Al empezar el presagio quedan fijados el radio, la duración, la participación mínima y la regla de sueño. Al recargar una partida se conservan esos datos. Desactivar un encuentro cancela el episodio sin perder el historial. Los precios se consultan al servidor. La simulación `/hc5_events test` conserva sus tiempos breves y no da premios.
+
+### La noche del horizonte
+
+Con los valores iniciales, el presagio dura 45 segundos y se puede fijar la reaparición en una cama sin saltar la noche. En configuraciones existentes se respetan `warningSeconds` y `blockSleep` de `[events.eventRules.horizon]`. Usá 45 y `true` para adoptar estos valores en un mundo que ya tenía las reglas de prueba.
+
+En `reinforcementRules`, un intervalo de 0 programa tres oleadas. Un intervalo positivo fija los segundos entre intentos. El límite automático es de ocho Singularidades cercanas por grupo. Cada oleada intenta incorporar hasta cuatro dentro del cupo disponible.
+
+En esa misma sección, `ordinaryMonsterLimit` limita los demás monstruos desde el presagio. De forma predeterminada se aceptan hasta 10 cerca del jugador y se descarta el 75 % de sus intentos naturales. `singularityDepth` admite apariciones hasta 20 bloques por debajo de la superficie en cada columna. Las Singularidades más profundas no consumen cupo de refuerzos. Se mantienen las criaturas existentes y los generadores.
+
+Con **Dominio gravitatorio** en la pechera, usá **Bestiario → Fenómenos → La noche del horizonte → Encantar** para apagar o activar el imán. El alcance adicional para bloques se mantiene.
+
+## Daño directo de los eventos
+
+Cada encuentro aplica el multiplicador de su fila a la explosión de sus variantes contra jugadores. El ajuste del servidor `eventBlastDamage` multiplica ese resultado. Los valores de la tabla dejan intactos los ataques secundarios, el terreno y la penetración del escudo.
+
+| Evento | Variantes | Vanilla | Avanzado | Hardcore |
+|---|---|---:|---:|---:|
+| Tormenta de arena | Demoledor y Kamikaze | ×1,10 | ×1,15 | ×1,25 |
+| Bosque de sombras | Acechador y Emboscador | ×1,05 | ×1,10 | ×1,20 |
+| Niebla tóxica | Corruptor y Cazador | ×1,05 | ×1,10 | ×1,15 |
+| Visitantes | Fantasma | ×1,05 | ×1,10 | ×1,15 |
+| Oscuridad profunda | Flashbang y Fantasma | ×1,05 | ×1,10 | ×1,15 |
+| La Tormenta Eterna | Tempestad | ×1,10 | ×1,15 | ×1,20 |
+| La noche del horizonte | Singularidad | ×1,10 | ×1,20 | ×1,30 |
+| El Colapso | Tempestad y Singularidad | ×1,10 | ×1,15 | ×1,20 |
+
+Fuera de su evento, en Hardcore se aplica un 5 % extra a Emboscador, Kamikaze y Fantasma, un 10 % a Demoledor, Cazador y Tempestad y un 15 % a Singularidad. Cuando la variante protagoniza un evento, el factor de la tabla reemplaza ese extra. El perfil Personalizado conserva sus ajustes.
+
+La Tormenta Eterna mantiene su aumento de potencia del 10 %, que también amplía el alcance. El Colapso tiene curvas propias por distancia y carga. Como referencia, con los ajustes predeterminados de Hardcore en Difícil, el Singularidad cargado a un bloque quita 26 corazones el día 50 y unos 29,47 el día 150 con netherita, cuatro piezas antiexplosiones IV y Baluarte V levantado. Es el daño de una explosión frontal sin cobertura.
+
+### Protección contra explosiones
+
+Para las explosiones de las once variantes, cada nivel de Protección contra explosiones aporta 4 puntos porcentuales de reducción adicional, con un máximo del 64 %. Si reemplazás piezas de Protección IV por piezas de Protección contra explosiones IV, el daño que recibís con el mismo escudo y la misma cobertura cambia así.
+
+| Piezas antiexplosiones IV | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| Reducción adicional | 0 % | 16 % | 32 % | 48 % | 64 % |
+| Daño restante si antes perdías 10 corazones | 10 | 8,4 | 6,8 | 5,2 | 3,6 |
+
 ## Bloqueo frontal
+
+Con los valores predeterminados, un escudo levantado de frente deja pasar el 50 % del daño del Acechador y el 90 % del Demoledor. Con Baluarte V pasa el 25 % y el 65 % del daño, respectivamente. Si el archivo conserva los antiguos valores de `shieldBlock` (65 para Acechador y 5 para Demoledor), los tres perfiles predefinidos usan 50 y 10 al jugar. Personalizado conserva los valores del archivo.
 
 En `hardcore-creepers-server.toml`, cada variante admite `shieldBlock` entre 0 y 100 en su sección de habilidades. Se aplica en todos los perfiles. Por ejemplo, con el siguiente ajuste el Corruptor conserva un 70 % de daño antes de la armadura frente a un escudo normal y un 45 % frente a Baluarte V.
 
@@ -76,8 +186,9 @@ La sección `[progression]` controla el modo automático. Los niveles manuales d
 | `appearanceCap` | 500 | Limita la frecuencia base de especiales según el día equivalente de la curva de dificultad. El calendario sigue avanzando. Una vez habilitadas las especiales, la curva de referencia comienza en el 7 %. |
 | `progressionRate` | 1.0 | Velocidad entre 0 y 100, con precisión de milésimas. 0 pausa, 0.5 avanza a la mitad y 2 duplica la velocidad. Solo afecta al avance futuro. |
 | `minimumNormal` | 9.0 | Porcentaje mínimo de normales donde sean elegibles. |
-| `newVariantWeight` | 2.0 | Multiplicador del peso relativo de cada nueva especial. 1 desactiva la bonificación. |
-| `bonusDays` | 2 | Días de bonificación contando el día de desbloqueo. 0 la desactiva. |
+| `debutDay` | true | Favorece a las variantes el día del estreno. Con `false` se usa el multiplicador durante el plazo configurado. |
+| `newVariantWeight` | 2.0 | Multiplicador del peso relativo en el modo anterior. 1 desactiva la bonificación en ambos modos. |
+| `bonusDays` | 2 | Días de bonificación en el modo anterior, contando el desbloqueo. 0 la desactiva en ambos modos. |
 | `studyKills` | 3 | Bajas totales para estudiar cada variante, de 2 a 1000. Se aplica a los contadores existentes. |
 | `notifications` | true | Avisos de desbloqueo, descubrimiento y maestría. |
 
@@ -164,7 +275,7 @@ El Tempestad puede acumular cinco cargas de velocidad de 0,02 cada una. Tras cin
   El humo se expande en 0,7 segundos. Cuenta las curvas y combina los dos alcances según el terreno. Con los valores predeterminados, recorrer 32 bloques por un túnel consume la mitad del alcance. Si desemboca en una sala abierta, quedan hasta 16 bloques más. El olor se lava con agua y permite que los enemigos te detecten hasta a 100 bloques.
 
   Para usar exactamente los valores de un archivo anterior, elegí el perfil **Personalizado**. Los perfiles Vanilla, Avanzado y Hardcore actualizan las combinaciones antiguas de 6 bloques con Hambre III y 9 o 16 bloques con Hambre IV a 32 bloques con Hambre IV.
-- **Flashbang** permite ajustar el radio y la duración del cegamiento con pitido. Poner su duración en 0 desactiva ambos.
+- **Flashbang** permite ajustar el radio y la duración del cegamiento con zumbido. Poner su duración en 0 desactiva ambos.
 - Cada efecto de proximidad o de la nube tiene su propio nivel y duración en segundos. Nivel 0 lo desactiva. Nivel 1 equivale al nivel I. Un segundo equivale a 20 ticks a velocidad normal.
 
 Ejemplo para aplicar Veneno III durante nueve segundos, sin ceguera.
@@ -186,15 +297,21 @@ effectLevel = 0
 
 Abrí **Ajustes del mundo → Variante → Habilidades → Romper bloques**. Desactivá la opción para evitar que esa variante destruya bloques al explotar. El daño, el empuje y las habilidades siguen activos. Activarla respeta `mobGriefing` y el límite de 2,5 bloques del Acechador. El Flashbang siempre conserva el terreno y no tiene este interruptor.
 
-En **Ajustes del mundo → Variante**, desactivá **Aparición natural**. La ficha y los logros exclusivos se ocultan. Por ejemplo, quitar Tempestad deja 10 fichas y 40 logros. También cuentan como desactivadas las variantes con peso base cero o con los tres pesos de clima en cero. La hora, el día, el bioma y la dimensión actuales no cambian la lista.
+Para cuidar el terreno en un encuentro específico, activá **Proteger bloques** en la regla de ese fenómeno. Con `protectBlocks = true` importa el centro de la explosión durante el combate. En los regionales debe estar dentro de la zona activa y en los globales se protege todo el Overworld. El presagio, otras dimensiones y la TNT conservan las reglas habituales. Los pulsos de Horizonte y El colapso siguen levantando terreno de forma temporal y lo devuelven al terminar.
+
+Con `protectBlocks = false`, una explosión solo puede romper bloques si tanto `mobGriefing` como `terrainDamage` lo permiten. Los Fantasmas marcados por Visitantes siempre conservan el terreno, incluso tras salir de la zona o terminar el encuentro.
+
+En **Ajustes del mundo → Variante**, desactivá **Aparición natural**. La ficha y los logros exclusivos se ocultan. Por ejemplo, quitar solo Tempestad con el calendario activo deja 10 fichas de variantes y 51 logros. También cuentan como desactivadas las variantes con peso base cero o con los tres pesos de clima en cero. La hora, el día, el bioma y la dimensión actuales no cambian la lista.
 
 El descubrimiento, los objetivos de grupo y el museo se adaptan automáticamente. Volvé a habilitar la variante para recuperar su ficha y sus logros. El servidor conserva las bajas, los premios pendientes y las marcas de cobro. Ya no se usa el interruptor de maestría de la 2.0.1. NeoForge puede retirar esa clave al actualizar la configuración.
 
 ## Imagen y sonido locales
 
-En **Esc → Mods → Hardcore Creepers → Configurar → Imagen y sonido locales → Flashbang**, activá **Destello oscuro del Flashbang** y ajustá **Volumen del pitido** entre 0 y 1. Podés hacerlo sin editar archivos.
+En `hardcore-creepers-client.toml`, con `stormClouds = true`, la opción `stormCloudDepth` permite comparar las tres capas de nubes de La Tormenta Eterna con el cielo anterior. Usá `true` para las nubes con volumen o `false` para las texturas planas. El Colapso conserva su propia apertura.
 
-En el TOML de cliente, cada variante tiene controles para la explosión. Los avisos de combate, el pitido, los rayos y la zona persistente siguen siendo independientes.
+En **Esc → Mods → Hardcore Creepers → Configurar → Imagen y sonido locales → Flashbang**, activá **Destello oscuro del Flashbang** y ajustá **Volumen del zumbido** entre 0 y 1. Podés hacerlo sin editar archivos.
+
+En el TOML de cliente, cada variante tiene controles para la explosión. Los avisos de combate, el zumbido, los rayos y la zona persistente siguen siendo independientes.
 
 | Campo | Rango | Uso |
 |---|---|---|
@@ -205,8 +322,16 @@ En el TOML de cliente, cada variante tiene controles para la explosión. Los avi
 | `cameraShake` | 0 a 1 | Solo en `[demoledor]`. Temblor local al explotar cerca, con valor inicial 0. |
 | `explosionVolume` | 0 a 1 | Multiplicador de volumen de la detonación. 0 la silencia. |
 | `darkFlash` | true o false | Solo en `[flashbang]`. Con `true`, la pantalla se oscurece y las partículas usan tonos oscuros en lugar del color personalizado. El valor inicial es `false`. |
-| `ringingVolume` | 0 a 1 | Solo en `[flashbang]`. 0 silencia el pitido posterior y 1 mantiene el volumen original. No cambia el aviso de persecución. |
+| `ringingVolume` | 0 a 1 | Solo en `[flashbang]`. 0 silencia el zumbido posterior y 1 mantiene el volumen original. El latido doble del Flashbang se regula con el volumen de criaturas hostiles. |
 
 Para evitar el destello blanco, activá **Imagen y sonido locales → Flashbang → Destello oscuro del Flashbang** antes de entrar al mundo. La pantalla se cubre durante el mismo tiempo y se desvanece en el último segundo. El ajuste solo afecta al Flashbang en tu cliente. Los relámpagos y otras fuentes de luz siguen activos.
 
 Los multiplicadores predeterminados valen 1. Para probar una calavera verde, usá `particleColor = "49FF70"` en `[corruptor]` del archivo de cliente. Volvé a `"default"` para restaurar el violeta.
+
+### Imagen y sonido de los fenómenos
+
+Entrá en **Imagen y sonido locales → Fenómenos · Imagen y sonido**. Los cambios se guardan en `[eventPresentation]` de `config/hardcore-creepers-client.toml` y solo afectan a tu cliente. Podés ocultar los temporizadores, reducir el movimiento del cielo y suavizar los destellos de los eventos. Este último ajuste deja activos otros destellos del juego. El Flashbang tiene su propio control.
+
+Cada uno de los ocho eventos muestra los controles que usa. Las intensidades y los volúmenes van de 0 a 100, con 100 como valor original. En **La tormenta eterna**, por ejemplo, podés ocultar las nubes, reducir la lluvia y bajar el ambiente sin perder los avisos sonoros. El volumen general de los fenómenos afecta tanto al ambiente como a los avisos. En 0 silencia ambos. Los cambios visuales mantienen las señales de peligro y las reglas del servidor siguen vigentes.
+
+Los ocho fenómenos tienen pistas instrumentales propias. La de **El colapso** dura diez minutos y tiene cuatro movimientos. Para escucharlas, subí **Música** en Minecraft. En **Fenómenos · Imagen y sonido** ajustá el volumen general y **Música del evento** dentro de cada ficha. Cada pista regional tiene 15 segundos de aviso y tres minutos de combate. Si volvés a la región, la música retoma la posición del reloj del evento. Las pistas se desvanecen al terminar. Silenciarlas deja activos los avisos.

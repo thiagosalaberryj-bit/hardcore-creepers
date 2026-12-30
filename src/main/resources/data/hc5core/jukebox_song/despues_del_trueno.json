@@ -1,0 +1,6 @@
+{
+  "sound_event": "hc5core:music.despues_del_trueno",
+  "description": {"translate":"item.hc5core.despues_del_trueno.desc"},
+  "length_in_seconds": 160,
+  "comparator_output": 13
+}

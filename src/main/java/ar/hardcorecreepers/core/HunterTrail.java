@@ -70,15 +70,17 @@ public final class HunterTrail {
         sniffEnd = 0;
         attempts++;
         nextSniff = now + INTERVAL;
-        if (player.distanceToSqr(mob) <= RANGE * RANGE && prints != null) {
+        boolean prey = CorruptorGas.prey(mob,player);
+        int range = prey ? 32 : RANGE;
+        if (player.distanceToSqr(mob) <= range * range && prints != null) {
             for (var print : prints) {
                 Vec3 point = print.point();
                 if (now - print.tick() < 6 || point.distanceToSqr(clue) < 2.25
-                    || mob.distanceToSqr(point) > RANGE * RANGE) continue;
+                    || mob.distanceToSqr(point) > range * range) continue;
                 BlockPos pos = BlockPos.containing(point);
                 if (!mob.level().hasChunkAt(pos) || !mob.isWithinRestriction(pos)) break;
                 var path = mob.getNavigation().createPath(pos, 0);
-                if (path != null && path.canReach() && mob.getRandom().nextFloat() < CHANCE_PERCENT / 100f) {
+                if (path != null && path.canReach() && mob.getRandom().nextFloat() < (prey ? .75f : CHANCE_PERCENT / 100f)) {
                     clue = point;
                     prints.clear();
                     extension = Math.min(Core.hunterMemoryTicks(), INTERVAL);

@@ -49,8 +49,10 @@ public final class Bestiary extends Item {
             .displayItems((parameters, output) -> {
                 output.accept(BOOK.get());
                 output.accept(Collectibles.DISC.get());
+                output.accept(Collectibles.THUNDER_DISC.get());
                 output.accept(Collectibles.painting());
                 output.accept(Diploma.ITEM.get());
+                output.accept(Diploma.CERTIFICATE.get());
                 Trophies.display(output);
             }).build());
     private static final String JOURNAL = "hc5core:bestiary";
@@ -68,6 +70,7 @@ public final class Bestiary extends Item {
         modBus.addListener(Bestiary::network);
         var bus = NeoForge.EVENT_BUS;
         BestiaryGoals.register(bus, settings);
+        bus.addListener(EventBook::anvil);
         bus.addListener(Bestiary::watch);
         bus.addListener(EventPriority.LOWEST, Bestiary::death);
         bus.addListener(Bestiary::effect);
@@ -96,17 +99,47 @@ public final class Bestiary extends Item {
         @Override public Type<Refresh> type() { return TYPE; }
     }
 
+    private record SealViewed() implements CustomPacketPayload {
+        static final Type<SealViewed> TYPE = new Type<>(ResourceLocation.parse("hc5core:seal_viewed"));
+        @Override public Type<SealViewed> type() { return TYPE; }
+    }
+
+    public static void sealViewed() { PacketDistributor.sendToServer(new SealViewed()); }
+
     // Negative goal ids request just the collectible, never the original payout.
     private record Claim(int id) implements CustomPacketPayload {
         static final Type<Claim> TYPE = new Type<>(ResourceLocation.parse("hc5core:claim_goal"));
         @Override public Type<Claim> type() { return TYPE; }
     }
 
+    private record EventAction(int event, int slot, int revision, int rank) implements CustomPacketPayload {
+        static final Type<EventAction> TYPE = new Type<>(ResourceLocation.parse("hc5core:event_action"));
+        @Override public Type<EventAction> type() { return TYPE; }
+    }
+
+    public static void eventAction(WorldEvent event, int slot, int revision, int rank) {
+        PacketDistributor.sendToServer(new EventAction(event.packetId(), slot, revision, rank));
+    }
+
     private static void network(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("3");
+        var registrar = event.registrar("4");
+        registrar.playToServer(EventAction.TYPE, StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, EventAction::event, ByteBufCodecs.VAR_INT, EventAction::slot,
+            ByteBufCodecs.VAR_INT, EventAction::revision, ByteBufCodecs.VAR_INT, EventAction::rank, EventAction::new),
+            (request, ctx) -> {
+                if (!(ctx.player() instanceof ServerPlayer player) || !player.isHolding(BOOK.get())) return;
+                int tick = player.server.getTickCount();
+                if (tick - lastClaim.getOrDefault(player, -10) < 3) return;
+                lastClaim.put(player, tick);
+                boolean ok = EventBook.submit(player, profiles, request.event(), request.slot(), request.revision(), request.rank());
+                var data = snapshot(player);
+                data.putBoolean("eventFailed", !ok);
+                PacketDistributor.sendToPlayer(player, new Pages(data));
+            });
         registrar.playToServer(Claim.TYPE, ByteBufCodecs.VAR_INT.map(Claim::new, Claim::id), (request, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer player) || !player.isHolding(BOOK.get())
-                || request.id() == 0 || request.id() < -GoalSettings.COUNT || request.id() > GoalSettings.COUNT) return;
+                || request.id() == 0 || request.id() < -GoalSettings.COUNT && request.id() != -57
+                || request.id() > GoalSettings.COUNT && EventGoal.find(request.id()) == null) return;
             int tick = player.server.getTickCount();
             if (tick - lastClaim.getOrDefault(player, -10) < 3) return;
             lastClaim.put(player, tick);
@@ -123,6 +156,9 @@ public final class Bestiary extends Item {
             (packet, ctx) -> BestiaryScreen.receive(packet.data()));
         registrar.playToServer(Refresh.TYPE, StreamCodec.unit(new Refresh()), (packet, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player && player.isHolding(BOOK.get())) send(player, false);
+        });
+        registrar.playToServer(SealViewed.TYPE, StreamCodec.unit(new SealViewed()), (packet, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) Chronicler.viewed(player);
         });
     }
 
@@ -151,6 +187,7 @@ public final class Bestiary extends Item {
     static CompoundTag snapshot(ServerPlayer player) {
         var data = BestiaryPages.create(player, profiles, journal(player));
         data.put("goals", BestiaryGoals.snapshot(player));
+        data.put("events", EventBook.snapshot(player, profiles, Core.read(player.server.getScoreboard(), "#calendar_day", 1)));
         return data;
     }
 
@@ -184,8 +221,8 @@ public final class Bestiary extends Item {
     }
 
     // Distinguish Tempestad from natural lightning without making it a melee hit.
-    private static final class StormHit extends DamageSource {
-        StormHit(Creeper storm) { super(storm.damageSources().lightningBolt().typeHolder()); }
+    private static final class StormHit extends EventImpact {
+        StormHit(Creeper storm,float minimum) { super(storm.damageSources().lightningBolt(),minimum); }
     }
 
     public static void stormHit(ServerPlayer victim, Creeper storm, boolean newCharge) {
@@ -193,7 +230,16 @@ public final class Bestiary extends Item {
         int cooldown = victim.invulnerableTime;
         try {
             victim.invulnerableTime = 0;
-            if (victim.hurt(new StormHit(storm), 6f) && newCharge) SurvivalChallenges.struck(victim, storm);
+            // Reserve the stronger hit for a real pursuit charge, never the repeated fuse pulses.
+            boolean hit;
+            if (EternalStorm.active(storm)) {
+                var state=WorldEvents.get(victim.server);
+                var bolt=new StormHit(storm,StormRules.strikeFloor(state.natural.stormPhase()));
+                hit=state.storm.strike(victim,bolt,newCharge ? 10f : 6.9f);
+            } else {
+                hit=victim.hurt(new StormHit(storm,0),GlobalCombat.collapse(storm) ? GlobalCombat.creeperDamage(6f) : 6f);
+            }
+            if (hit && newCharge) SurvivalChallenges.struck(victim, storm);
         } finally {
             victim.invulnerableTime = cooldown;
         }

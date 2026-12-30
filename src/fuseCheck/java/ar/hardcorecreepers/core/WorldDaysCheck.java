@@ -9,9 +9,35 @@ public final class WorldDaysCheck {
         check(WorldDays.replacementDays(next, next + WorldDays.WEEK, 1) == 7, "replacement restarts cooldown");
         check(WorldDays.replacementDays(8L * WorldDays.LENGTH, 0, 3) == 1, "legacy award on day three");
         check(WorldDays.replacementDays(9L * WorldDays.LENGTH, 0, 3) == 0, "legacy replacement on day ten");
+        eventPace();
+        debutDays();
+        double[] sand = {.6,.1,0,.1,0,.2};
+        double[] forest = {.5,.2,.1,0,.2};
+        WorldDays.pair(forest,1,2,.09);
+        check(Math.abs(forest[1]-.35)<1e-8 && Math.abs(forest[2]-.35)<1e-8 && forest[3]==0, "forest pair");
+        WorldDays.sand(sand);
+        check(java.util.Arrays.equals(sand,new double[]{0,0,0,1.0/3,0,2.0/3}), "exclusive sandstorm");
+        double[] veto = {.1,.3,0,.6,0,0};
+        WorldDays.sand(veto);
+        check(veto[3]==1 && veto[5]==0, "storm respects veto");
+        veto[3]=0;
+        WorldDays.sand(veto);
+        check(java.util.Arrays.stream(veto).sum()==0, "no substitutes");
+        check(ThreatOutline.behindCover(7, 7, 36, -3), "close pursuit");
+        check(!ThreatOutline.behindCover(7, 7, 25, -4), "under house");
+        check(!ThreatOutline.behindCover(7, 8, 4, 1), "other player");
+        check(!ThreatOutline.behindCover(0, 0, 4, 1), "idle");
+        check(!ThreatOutline.behindCover(7, 7, 37, 0), "far");
         String[] ids = {"normal", "acechador", "emboscador", "demoledor", "flashbang", "kamikaze",
             "cazador", "corruptor", "fantasma", "tempestad", "singularidad"};
         int[] days = {1, 3, 4, 6, 8, 10, 12, 15, 18, 21, 24};
+        int[] sharesOnDebut = {0, 50, 50, 25, 35, 35, 25, 25, 20, 15, 10};
+        for (int i = 1; i < ids.length; i++) {
+            double[] roll = {.81, .1, .09};
+            WorldDays.debut(roll, new double[]{0, 0, WorldDays.debutShare(ids[i])}, .09);
+            check(Math.abs(roll[2] - sharesOnDebut[i] / 100.0) < 1e-10, "share " + ids[i]);
+            check(Math.abs(roll[0] + roll[1] + roll[2] - 1) < 1e-10, "normalized " + ids[i]);
+        }
         for (int i = 0; i < days.length; i++) check(WorldDays.unlock(ids[i]) == days[i], ids[i]);
         int[][] levels = {{1,0}, {5,10}, {10,25}, {15,40}, {20,55}, {30,75}, {50,100},
             {75,150}, {100,200}, {150,250}};
@@ -62,6 +88,57 @@ public final class WorldDaysCheck {
         double[] none = {0, 0};
         WorldDays.normalize(none, .15);
         check(none[0] == 0 && none[1] == 0, "empty pool");
+    }
+
+    private static void debutDays() {
+        double[] weights = {.8, .09, .11, 0};
+        WorldDays.debut(weights, new double[]{0, .5, 0, .35}, .09);
+        check(weights[1] == .5 && weights[3] == 0, "debut and local exclusion");
+        double[] pair = {.8, .1, .1};
+        WorldDays.debut(pair, new double[]{0, .5, .5}, .09);
+        check(pair[0] == .5 && pair[1] == .25 && pair[2] == .25, "shared debut");
+        double[] capped = {.85, .1, .05};
+        WorldDays.debut(capped, new double[]{0, .5, 0}, .8);
+        check(capped[0] >= .8 && Math.abs(capped[1] - .2) < 1e-9, "protect normal");
+        double[] high = {0, .6, .4};
+        WorldDays.debut(high, new double[]{0, .15, 0}, .09);
+        check(high[1] == .6 && high[0] == 0, "do not lower a naturally common variant");
+    }
+
+    private static void eventPace() {
+        var partial = new EventPace(0,0,0).add(false, 6000, 50000);
+        check(!partial.ready(false), "500 blocks is half a trip");
+        var atHome = partial.add(true, 12000, 80000);
+        check(atHome.ready(true) && !atHome.ready(false), "home and travel are independent");
+        var trip = atHome.consume(true).add(false, 6000, 50000);
+        check(trip.ready(false) && !trip.ready(true), "500 + 500 blocks");
+        check(!trip.consume(false).ready(false), "single opportunity");
+        check(!partial.add(false, 29999, 0).ready(false), "before 30 minutes");
+        check(partial.add(false, 30000, 0).ready(false), "30 active minutes");
+        check(EventPace.inside(128,0) && !EventPace.inside(128,1), "horizontal radius");
+        check(!EventPace.canStart(5 * 24000L + 13000,5,true)
+            && !EventPace.canStart(6 * 24000L,6,false)
+            && EventPace.canStart(6 * 24000L,5,true), "hold opportunity until daytime");
+        var random = new java.util.Random(20261217);
+        long day = 0;
+        for (int i=0; i<10000; i++) {
+            long next = EventPace.nextDay(day, random.nextInt(6));
+            check(next - day >= 5 && next - day <= 10, "calendar spacing");
+            check(!EventPace.canStart((next - 1) * 24000, next, true)
+                && EventPace.canStart(next * 24000, next, true), "one roll, calendar days");
+            day = next;
+        }
+        System.out.println("Event calendar: 10000 eligible intervals, mean " + day / 10000.0 + " Minecraft days");
+        check(day > 74000 && day < 76000, "average calendar spacing");
+        double[] weights = {.75,.1,.05,.1,0};
+        EventPace.favor(weights,3,.09);
+        check(weights[3] == .4 && weights[4] == 0 && weights[1] == 2*weights[2], "event odds");
+        double[] floor = {.7,.1,.1,.1};
+        EventPace.favor(floor,3,.7);
+        check(floor[0] >= .7 && Math.abs(java.util.Arrays.stream(floor).sum()-1)<1e-9, "normal floor");
+        double[] disabled = {.8,.2,0};
+        EventPace.favor(disabled,2,.09);
+        check(disabled[0] == .8 && disabled[2] == 0, "disabled event variant");
     }
 
     private static void check(boolean ok, String message) {

@@ -7,6 +7,9 @@ function commandList(){
  }
  add(0,'/hc5_profile',t('Abrí el menú de perfiles de este mundo.','Open the profile menu for this world.'))
  guide.presets.forEach((p,i)=>add(0,'/hc5_profile '+p.id,t('Guardá este perfil en el mundo','Save this world profile')+' · '+$('[data-profile="'+i+'"]').textContent))
+ add(6,'/hc5_events status',t('Consultá el calendario, la próxima oportunidad, la actividad y el encuentro actual.','Check the calendar, next opportunity, activity and current event.'))
+ add(6,'/hc5_events stop',t('Cancelá el fenómeno o la prueba en curso sin conceder victorias.','Cancel the current event or test without awarding victories.'))
+ for(const {id} of guide.events)add(6,'/hc5_events test '+id,guide[lang].phenomena[id].name+' · '+t('Prueba breve sin premios. Requiere el calendario natural apagado y estar en el mundo normal.','Brief test without rewards. Disable the natural calendar and enter the Overworld first.'))
  const basic={
   estado:t('Consultá el día, la dificultad, el modo manual y el escalado de daño.','Check the day, difficulty, manual mode and damage scaling.'),
   diagnostico:t('Actualizá los cálculos y consultá el progreso en ticks.','Recalculate difficulty and inspect progress in ticks.'),
@@ -67,14 +70,14 @@ function copyLine(value){
  return `<div class="command"><code>${value}</code><button class="button">${t('Copiar','Copy')}</button></div>`
 }
 function commandGuide(){
- const topics=[t('Mundo y perfiles','World and profiles'),t('Progresión','Progression'),t('Laboratorio','Laboratory'),t('Aparición y explosiones','Spawns and explosions'),t('Pruebas de IA','AI tests'),t('Sonidos','Sounds')]
+ const topics=[t('Mundo y perfiles','World and profiles'),t('Progresión','Progression'),t('Laboratorio','Laboratory'),t('Aparición y explosiones','Spawns and explosions'),t('Pruebas de IA','AI tests'),t('Sonidos','Sounds'),t('Fenómenos','Phenomena')]
  return `<h2>${t('Buscar un comando','Find a command')}</h2>
  <p>${t('Filtrá por tema o escribí una acción. Pegá el comando en el chat de Minecraft.','Filter by topic or type an action. Paste the command into Minecraft chat.')}</p>
  <section class="panel manual">
  <div class="filters"><select id="topic" aria-label="${t('Tema','Topic')}"><option value="">${t('Todos los comandos','All commands')}</option>${topics.map((topic,i)=>`<option value="${i}">${topic}</option>`).join('')}</select>${search(t('Buscar comando','Find command'))}</div>
  <label class="pick"><span id="match-count"></span><select id="action"></select></label>
  <div id="instruction" aria-live="polite"></div>
- <p class="note">${t('En tu partida individual podés elegir el perfil. Para las funciones y las pruebas de IA necesitás trucos habilitados o permisos de operador de nivel 2.','Single-player owners can choose their profile. Functions and AI tests require cheats or operator level 2.')}</p>
+ <p class="note">${t('En tu partida individual podés elegir el perfil. Para las funciones, las pruebas de IA y los comandos de fenómenos necesitás trucos habilitados o permisos de operador de nivel 2.','Single-player owners can choose their profile. Functions, AI tests and event commands require cheats or operator level 2.')}</p>
  </section>
  <details><summary>${t('Ejemplo de prueba con Tempestad','Example test with '+entries.tempestad[0])}</summary>
  <ol><li>${t('Creá una partida de prueba con comandos y buscá una zona despejada. Ejecutá','Create a test world with cheats enabled and find an open area. Run')} <code>/function hc5:lab/preparar</code>.</li>

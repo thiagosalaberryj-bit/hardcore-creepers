@@ -55,6 +55,11 @@ public final class Trophies {
 
     static boolean challenge(int id) { return BestiaryRoster.challenge(id); }
 
+    // Every trophy shares the same north-facing plinth, independent of its figure.
+    static net.minecraft.world.level.block.state.BlockState pedestal() {
+        return BASES.get(Variant.NORMAL).get().defaultBlockState();
+    }
+
     static Variant variant(int goal) { return BestiaryRoster.variant(goal); }
 
     static ItemStack prize(ServerPlayer player, int goal) {

@@ -63,3 +63,8 @@ nav .active{color:#b5ef70}
  .brand img{width:40px}
 }
 @media(max-height:480px){:root{--bar:54px}.brand img{width:36px}}
+@media(min-width:1041px) and (max-width:1199px){
+ header .wrap{gap:18px;width:96%}
+ nav{gap:14px}
+ .tools{padding-left:14px}
+}

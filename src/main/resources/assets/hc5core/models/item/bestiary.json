@@ -42,6 +42,23 @@
     {"predicate":{"custom_model_data":38},"model":"hc5core:item/goals/38"},
     {"predicate":{"custom_model_data":41},"model":"hc5core:item/goals/41"},
     {"predicate":{"custom_model_data":42},"model":"hc5core:item/goals/42"},
-    {"predicate":{"custom_model_data":43},"model":"hc5core:item/goals/43"}
+    {"predicate":{"custom_model_data":43},"model":"hc5core:item/goals/43"},
+    {"predicate":{"custom_model_data":44},"model":"hc5core:item/goals/44"},
+    {"predicate":{"custom_model_data":45},"model":"hc5core:item/goals/45"},
+    {"predicate":{"custom_model_data":46},"model":"hc5core:item/goals/46"},
+    {"predicate":{"custom_model_data":47},"model":"hc5core:item/goals/47"},
+    {"predicate":{"custom_model_data":48},"model":"hc5core:item/goals/48"},
+    {"predicate":{"custom_model_data":49},"model":"hc5core:item/goals/49"},
+    {"predicate":{"custom_model_data":50},"model":"hc5core:item/goals/50"},
+    {"predicate":{"custom_model_data":52},"model":"hc5core:item/goals/52"},
+    {"predicate":{"custom_model_data":53},"model":"hc5core:item/goals/53"},
+    {"predicate":{"custom_model_data":54},"model":"hc5core:item/goals/54"},
+    {"predicate":{"custom_model_data":55},"model":"hc5core:item/goals/55"},
+    {"predicate":{"custom_model_data":56},"model":"hc5core:item/goals/56"},
+    {"predicate":{"custom_model_data":57},"model":"hc5core:item/goals/57"},
+    {"predicate":{"custom_model_data":58},"model":"hc5core:item/goals/58"},
+    {"predicate":{"custom_model_data":59},"model":"hc5core:item/goals/59"},
+    {"predicate":{"custom_model_data":60},"model":"hc5core:item/goals/60"},
+    {"predicate":{"custom_model_data":100},"model":"hc5core:item/goals/100"}
   ]
 }

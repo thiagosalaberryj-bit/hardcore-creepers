@@ -1,7 +1,118 @@
 {
+  "collapse.island": {"sounds":[{"name":"hc5core:impact_island","attenuation_distance":32}]},
+  "music.collapse": {"sounds":[{"name":"hc5core:music/collapse","stream":true}]},
+  "music.sand": {"sounds":[{"name":"hc5core:music/sand","stream":true}]},
+  "music.forest": {"sounds":[{"name":"hc5core:music/forest","stream":true}]},
+  "music.mist": {"sounds":[{"name":"hc5core:music/mist","stream":true}]},
+  "music.visitors": {"sounds":[{"name":"hc5core:music/visitors","stream":true}]},
+  "music.depths": {"sounds":[{"name":"hc5core:music/depths","stream":true}]},
+  "music.horizon": {
+    "sounds": [{"name":"hc5core:music/horizon","stream":true}]
+  },
+  "music.horizon2": {"sounds":[{"name":"hc5core:music/horizon2","stream":true}]},
+  "music.horizon3": {"sounds":[{"name":"hc5core:music/horizon3","stream":true}]},
+  "music.horizon4": {"sounds":[{"name":"hc5core:music/horizon4","stream":true}]},
+  "singularity.charge": {"subtitle":"subtitles.hc5core.singularity.charge","sounds":["hc5core:singularity/charge"]},
+  "event.horizon.orbit": {"sounds":["hc5core:horizon/orbit"]},
+  "event.horizon.well": {"sounds":["hc5core:horizon/well"]},
+  "music.storm2": {"sounds":[{"name":"hc5core:music/storm2","stream":true}]},
+  "music.storm3": {"sounds":[{"name":"hc5core:music/storm3","stream":true}]},
+  "music.storm4": {"sounds":[{"name":"hc5core:music/storm4","stream":true}]},
+  "music.storm5": {"sounds":[{"name":"hc5core:music/storm5","stream":true}]},
+  "music.storm6": {"sounds":[{"name":"hc5core:music/storm6","stream":true}]},
+  "music.storm": {
+    "sounds": [{"name":"hc5core:music/storm","stream":true}]
+  },
+  "event.collapse.pulse_lead": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:collapse/pulse_lead"]},
+  "event.collapse.pulse": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":[{"name":"hc5core:collapse/pulse","volume":0.72,"preload":true}]},
+  "event.collapse.rift": {
+    "subtitle": "subtitles.hc5core.horizon.drone",
+    "sounds": [{"name":"hc5core:collapse/rift","stream":true}]
+  },
+  "event.horizon.drone": {
+    "subtitle": "subtitles.hc5core.horizon.drone",
+    "sounds": [{"name":"hc5core:horizon/rift","stream":true}]
+  },
+  "event.horizon.pulse2": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/pulse2"]},
+  "event.horizon.pulse3": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/pulse3"]},
+  "event.horizon.release": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/release"]},
+  "event.horizon.pulse": {
+    "subtitle": "subtitles.hc5core.horizon.pulse",
+    "sounds": ["hc5core:horizon/pulse"]
+  },
+  "event.sand.wind": {
+    "subtitle": "subtitles.entity.breeze.whirl",
+    "sounds": [{"type":"event","name":"minecraft:entity.breeze.whirl"}]
+  },
+  "event.forest.leaves": {
+    "subtitle": "subtitles.block.generic.break",
+    "sounds": [{"type":"event","name":"minecraft:block.azalea_leaves.break"}]
+  },
+  "event.forest.attack": {
+    "subtitle": "subtitles.entity.fox.aggro",
+    "sounds": [{"type":"event","name":"minecraft:entity.fox.aggro"}]
+  },
+  "event.visitors.glass": {
+    "subtitle": "subtitles.block.generic.hit",
+    "sounds": [{"type":"event","name":"minecraft:block.glass.hit"}]
+  },
+  "event.visitors.door": {
+    "subtitle": "subtitles.block.door.toggle",
+    "sounds": [{"type":"event","name":"minecraft:block.wooden_door.close"}]
+  },
+  "event.visitors.cross": {
+    "subtitle": "subtitles.particle.soul_escape",
+    "sounds": [{"type":"event","name":"minecraft:particle.soul_escape"}]
+  },
+  "storm.static": {
+    "subtitle": "subtitles.hc5core.storm.tension",
+    "sounds": [{"name":"hc5core:storm/static","attenuation_distance":24}]
+  },
+  "storm.tempest": {
+    "subtitle": "subtitles.hc5core.storm.tempest",
+    "sounds": [
+      {"name":"minecraft:item/trident/thunder1","attenuation_distance":48},
+      {"name":"minecraft:item/trident/thunder2","attenuation_distance":48}
+    ]
+  },
+  "storm.ground": {
+    "subtitle": "subtitles.hc5core.storm.strike",
+    "sounds": [{"name": "hc5core:storm/ground", "attenuation_distance": 52}]
+  },
+  "storm.distant": {
+    "subtitle": "subtitles.hc5core.storm.roll",
+    "sounds": [{"name": "hc5core:storm/ground", "attenuation_distance": 64}]
+  },
+  "storm.strike": {
+    "subtitle": "subtitles.hc5core.storm.strike",
+    "sounds": [{"name": "hc5core:storm/strike", "attenuation_distance": 52}]
+  },
+  "storm.roll": {
+    "subtitle": "subtitles.hc5core.storm.roll",
+    "sounds": [{"name": "hc5core:storm/roll", "attenuation_distance": 64}]
+  },
+  "storm.tension": {
+    "subtitle": "subtitles.hc5core.storm.tension",
+    "sounds": [{"name": "hc5core:storm/tension", "attenuation_distance": 24}]
+  },
+  "depths.hollow": {
+    "subtitle": "subtitles.hc5core.depths.hollow",
+    "sounds": ["hc5core:depths/hollow"]
+  },
+  "depths.answer": {
+    "subtitle": "subtitles.hc5core.depths.answer",
+    "sounds": ["hc5core:depths/answer1", "hc5core:depths/answer2"]
+  },
+  "depths.rubble": {
+    "subtitle": "subtitles.hc5core.depths.rubble",
+    "sounds": ["hc5core:depths/rubble"]
+  },
   "corruptor.hiss": {
     "subtitle": "subtitles.hc5core.corruptor.hiss",
     "sounds": [{"name": "hc5core:corruptor/hiss", "attenuation_distance": 30}]
+  },
+  "music.despues_del_trueno": {
+    "sounds": [{"name": "hc5core:music/despues_del_trueno", "stream": true}]
   },
   "music.ultimo_siseo": {
     "sounds": [{"name": "hc5core:music/ultimo_siseo", "stream": true}]
@@ -9,7 +120,9 @@
   "flashbang.warning": {
     "subtitle": "subtitles.hc5core.flashbang.warning",
     "sounds": [
-      "hc5core:flashbang/warning"
+      "hc5core:flashbang/warning",
+      "hc5core:flashbang/warning2",
+      "hc5core:flashbang/warning3"
     ]
   },
   "flashbang.ringing": {

@@ -59,6 +59,78 @@ final class WorldDays {
         return points[points.length - 1][1];
     }
 
+    static double debutShare(String id) {
+        return switch (id) {
+            case "acechador", "emboscador" -> .50;
+            case "flashbang", "kamikaze" -> .35;
+            case "demoledor", "cazador", "corruptor" -> .25;
+            case "fantasma" -> .20;
+            case "tempestad" -> .15;
+            case "singularidad" -> .10;
+            default -> 0;
+        };
+    }
+
+    static void sand(double[] weights) {
+        boolean kamikaze = weights[5] > 0, demolisher = weights[3] > 0;
+        java.util.Arrays.fill(weights, 0);
+        if (kamikaze) weights[5] = demolisher ? 2.0/3 : 1;
+        if (demolisher) weights[3] = kamikaze ? 1.0/3 : 1;
+    }
+
+    // The normal floor takes precedence over the 70% target. Never revive a blocked variant.
+    static void visitors(double[] weights, double minimum) {
+        if (weights[6] <= 0) return;
+        double others = 0;
+        for (int i=1; i<weights.length; i++) if (i!=6) others+=weights[i];
+        if (others+weights[0]<=0) return;
+        double normal = weights[0]==0 ? 0 : Math.max(minimum,.3*weights[0]/(others+weights[0]));
+        weights[0]=normal;
+        weights[6]=Math.min(.7,1-normal);
+        if (others>0) for (int i=1; i<weights.length; i++)
+            if (i!=6) weights[i]*=Math.max(0,1-normal-weights[6])/others;
+    }
+
+    // Split the unreserved portion proportionally, preserving zero weights.
+    static void pair(double[] weights, int first, int second, double minimum) {
+        pair(weights, first, second, minimum, .35);
+    }
+
+    static void pair(double[] weights, int first, int second, double minimum, double target) {
+        double rest = 0;
+        for (int i = 0; i < weights.length; i++) if (i != first && i != second) rest += weights[i];
+        int count = (weights[first] > 0 ? 1 : 0) + (weights[second] > 0 ? 1 : 0);
+        if (count == 0) return;
+        double share = rest > 0 ? target : 1.0 / count;
+        for (int i = 0; i < weights.length; i++) {
+            if (weights[i] == 0) continue;
+            if (i == first || i == second) weights[i] = share;
+            else weights[i] *= (1 - share * count) / rest;
+        }
+        normalize(weights, minimum);
+    }
+
+    // Input is the normalized local distribution. Only borrow from non-debut rolls,
+    // and preserve the original ratios above the guaranteed Normal share.
+    static void debut(double[] weights, double[] targets, double minimum) {
+        double featured = 0, requested = 0, available = Math.max(0, weights[0] - minimum);
+        for (int i = 1; i < weights.length; i++) {
+            if (targets[i] == 0) available += weights[i];
+            else if (weights[i] > 0) {
+                featured += weights[i];
+                requested += Math.max(0, targets[i] - weights[i]);
+            }
+        }
+        double extra = Math.min(.5 - featured, Math.min(requested, available));
+        if (extra <= 0) return;
+        double take = extra / available;
+        weights[0] -= Math.max(0, weights[0] - minimum) * take;
+        for (int i = 1; i < weights.length; i++) {
+            if (targets[i] == 0) weights[i] *= 1 - take;
+            else if (weights[i] > 0) weights[i] += Math.max(0, targets[i] - weights[i]) * (extra / requested);
+        }
+    }
+
     // The minimum applies only where Normal is eligible. A zero total means no conversion.
     static void normalize(double[] weights, double minimum) {
         double specials = 0;

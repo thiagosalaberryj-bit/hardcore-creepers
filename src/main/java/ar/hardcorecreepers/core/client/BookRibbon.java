@@ -5,12 +5,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
-/** The same three bookmarks fit along the top edge on narrow screens. */
+/** Bookmarks fit along the top edge on narrow screens. */
 final class BookRibbon extends Button {
     enum Section {
         GUIDE("guide", 0xff346540, new int[]{0xff,0x99,0x99,0xe7,0xc3,0xc3,0xdb,0xff}),
         GOALS("goals", 0xffae6c14, new int[]{0x3e,0x7f,0x55,0x3e,0x08,0x08,0x3e}),
-        RECORD("record", 0xff96372b, new int[]{0x01,0x01,0x05,0x15,0x15,0x55,0x55});
+        RECORD("record", 0xff96372b, new int[]{0x01,0x01,0x05,0x15,0x15,0x55,0x55}),
+        EVENTS("events", 0xff634087, new int[]{0x3c,0x76,0xe7,0xcf,0xf3,0xe7,0x6e,0x3c});
 
         final Component title;
         final int color;

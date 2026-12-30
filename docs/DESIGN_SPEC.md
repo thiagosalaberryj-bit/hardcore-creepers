@@ -229,17 +229,20 @@ El Core gestiona las descargas, la mecha real y la sobrecarga del Tempestad. El 
 - Nombre blanco, 1 HP y velocidad base de 0,75. Su alcance de seguimiento es de 128 bloques.
 - Con IA por variante detecta y sigue a los jugadores aunque estén ocultos. Conserva la preferencia por jugadores en combate y necesita ver al objetivo para encender la mecha.
 - En creativo se puede oír el aviso a 12 bloques o menos con visión directa cuando el Flashbang no está siguiendo a un jugador de supervivencia. El creativo conserva la inmunidad al destello.
-- El aviso empieza al detectar a un jugador visible aunque el creeper todavía esté buscando una ruta. Puede continuar hasta 2 segundos si pierde la vista del jugador. Se repite cada 2 s a más de 60 bloques, cada segundo entre 41 y 60 bloques, cada 0,5 s a más de 20 y hasta 40 bloques y cada 0,2 s a 20 bloques o menos. El volumen sube de 0,25 a 60 bloques o más hasta 1,4 a quemarropa. La mezcla usa el control de criaturas hostiles.
-- Mecha de 5 ticks y potencia 1. Al detonar, aplica pantalla blanca y un pitido continuo durante 5 segundos a jugadores en supervivencia expuestos hasta a 5 bloques del centro.
-- El destello aparece de golpe sobre toda la pantalla, incluido el chat, y se desvanece en el último segundo. El pitido dura todo el efecto. Una nueva detonación que renueva el efecto extiende el mismo tono. El terreno queda intacto.
+- Al detectar a un jugador visible, el Flashbang emite un latido doble direccional con tres variaciones. Este sonido reemplaza el siseo de su mecha. Puede seguir sonando hasta dos segundos después de perderlo de vista. El intervalo baja con la distancia. Por encima de 60 bloques son 42 ticks. A partir de 60, 40, 26, 14 y 6 bloques son 30, 22, 15, 10 y 6 ticks respectivamente. Suben el volumen y el tono conforme se acerca. Lo regula el control de criaturas hostiles.
+- Mecha de 5 ticks y potencia 1. Al detonar, aplica pantalla blanca y un zumbido grave durante 5 segundos a jugadores en supervivencia expuestos hasta a 5 bloques del centro.
+- El destello se desvanece en el último segundo. El zumbido dura todo el efecto. El terreno queda intacto. El destello oculta el mundo y la interfaz. Dentro y fuera de Oscuridad profunda, los Fantasmas a la vista hasta 16 bloques del jugador tienen un contorno celeste. Hilo de almas añade contornos negros al resto de los creepers visibles a esa distancia. Con destello oscuro, el Fantasma conserva el celeste y los demás usan blanco.
 
 ## 8. Sonidos seleccionados
 
 | Variante/uso | Evento | Volumen | Pitch |
 |---|---|---:|---:|
-| Flashbang, aviso de persecución | `hc5core:flashbang.warning` | 0,25–1,4 | 1 |
-| Flashbang, pitido del efecto | `hc5core:flashbang.ringing` | 0,7 | 1 |
+| Flashbang, aviso de persecución | `hc5core:flashbang.warning` | 0,32–0,88 | 0,80–1,07 |
+| Flashbang, zumbido del efecto | `hc5core:flashbang.ringing` | 0,7 | 1 |
 | Flashbang, detonación | `hc5core:flashbang.explosion` | Volumen de explosión vanilla | Variación vanilla compensada en el recurso |
+| Oscuridad profunda, aire y goteos | `hc5core:depths.hollow` | 0,37 y 0,18 en el apagón | 1 |
+| Oscuridad profunda, eco de la excavación | `hc5core:depths.answer` | 1 | 0,89–1,06 |
+| Oscuridad profunda, desprendimiento | `hc5core:depths.rubble` | 0,82 | 0,89–1,06 |
 
 Las demás variantes usan la mecha y la explosión normales del creeper, junto con los sonidos de Minecraft que acompañan sus habilidades.
 

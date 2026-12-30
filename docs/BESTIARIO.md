@@ -1,4 +1,4 @@
-# Bestiario de creepers · 2.1.0
+# Bestiario de creepers · 3.0.0 · El último presagio
 
 El libro se adapta a las [variantes habilitadas](PERSONALIZACION.md#protección-de-bloques-y-maestría). Las que todavía no se desbloquearon conservan su lugar. Las desactivadas desaparecen del índice, el diario y los logros exclusivos, aunque ya las hayas estudiado. Al habilitarlas de nuevo recuperás el historial y los premios pendientes. Los premios cobrados no se repiten.
 
@@ -6,13 +6,30 @@ Poné **un libro y una pólvora** en dos casillas cualesquiera del inventario o 
 
 ![Resumen del mundo e índice del bestiario](../assets/bestiario/indice.png)
 
-En esta prueba el día 15 ya se desbloquearon ocho variantes. El indicador de la esquina superior izquierda corresponde a Improved Mobs, que lleva su propio contador.
+En **Desbloqueadas** ves las que pueden aparecer de forma natural. El día 1 solo aparece el Normal. El Acechador se suma el día 3.
+
+## Cuadros y premios de fenómenos
+
+![El colapso en el marcador violeta del bestiario](../assets/bestiario/colapso.png)
+
+En **Fenómenos**, elegí el evento y pulsá **Retirar cuadro**. Cada encuentro presenciado suma una copia aunque mueras. Podés retirar varias seguidas. Si las agotaste, **Reponer cuadro** se habilita 7 días del mundo después del último retiro o reposición de ese paisaje. Necesitás espacio y no llevar ese mismo paisaje encima. Otro encuentro te da una copia inmediata aunque siga corriendo el plazo.
+
+Las partidas que ya registraban retiros sin guardar la fecha permiten la primera reposición de inmediato. Reponer no consume encuentros futuros. La espera es independiente para cada persona, mundo y paisaje.
+
+**Cada victoria te da una aplicación gratis de nivel I** del poder de ese evento, también en Horizonte. Las aplicaciones se acumulan hasta que las uses en una pieza compatible. Si ganaste dos veces, podés encantar dos piezas gratis en **Fenómenos → Encantar**. Subir a II o III cuesta niveles y lapislázuli. Impacto sísmico llega a II. Los ocho poderes se aplican desde el libro. No se obtienen por mesa, yunque, comercio, pesca ni botín aleatorio. El premio adicional de la primera victoria se cobra una sola vez.
+
+En **Logros → Fenómenos** se consultan las ocho victorias, los cuatro retos de dominio y **Cronista del fin**. También podés abrir la lista con **Logros de fenómenos** al pie del índice de Fenómenos. Los tres retos ocultos están en **Logros → Secretos**. Podés cobrar la victoria desde cualquiera de las dos fichas una sola vez. Los poderes, las reliquias y los cuadros se retiran desde el fenómeno. La tecla L abre los avances de Minecraft.
+
+Para ganar un fenómeno, jugá en Supervivencia en el mundo normal. Con los ajustes iniciales, participá en al menos la mitad del combate sin morir y quedate en la zona hasta el final. Las tres victorias globales dan una reliquia cada una. Comparten la base y la placa dorada de los trofeos de creeper. La placa indica el dueño y el día de su primera victoria. Para reponer una reliquia perdida que no esté colocada, invalidá la copia anterior en su ficha.
+
+**Cronista del fin** cuenta una victoria por tipo habilitado y posible. Si desactivás un fenómeno, se conserva el historial. Al ganar el logro se fija tu colección. Colgá el certificado en una pared y hacé clic derecho con la mano vacía para consultar tus primeras victorias. [Consultar el premio y sus requisitos](LOGROS_Y_RECOMPENSAS.md#cronista-del-fin).
 
 ## Marcadores
 
 - **Verde · Bestiario.** Vuelve a la ficha que estabas leyendo. La tecla Inicio y el botón inferior Bestiario vuelven al índice.
-- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Con todas las variantes hay 43 logros, con 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos y 3 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
+- **Dorado · Logros.** Elegí una categoría y pulsá un título para consultar su objetivo, avance y premio. Las flechas cambian de categoría o de ficha. Con todas las variantes y los ocho eventos habilitados hay 59 logros. Hay 7 de Descubrimiento, 11 de Combate, 11 de Supervivencia, 11 Desafíos, 13 de Fenómenos y 6 secretos. Abrí un secreto para ver su pista desde el inicio. Al completarlo se revelan el título, la condición y el premio.
 - **Rojo · Estadísticas.** Muestra tus bajas, muertes, encuentros, la variante que más derrotaste y el progreso del libro. Los totales muestran las variantes habilitadas. El desglose de bajas y muertes de cada variante se revela al estudiarla. Pulsá una fila para abrir su ficha.
+- **Violeta · Fenómenos.** Permite consultar el historial de cada encuentro, retirar cuadros y reliquias, cobrar premios y encantar equipo.
 
 Cada ficha muestra cuatro iconos en una sola fila. Al elegir Atributos, Habilidades, Hábitat o Diario se despliega su nombre y los otros tres quedan compactos. Las barras de dificultad y progreso usan los mismos segmentos que las de atributos.
 
@@ -28,7 +45,7 @@ Para «Desde la otra punta» cuenta la distancia desde donde lanzaste el proyect
 
 Al estudiar todas las variantes habilitadas podés cobrar un diploma de maestría para colgar en una pared. Conserva los datos de quien lo ganó, incluso si otro jugador lo coloca. Si lo perdés, entrá a **Logros → Descubrimiento → Experto en explosivos → Reponer diploma** con un espacio libre y el bestiario en la mano. El botón aparece a los 7 días del mundo desde el cobro o la última reposición, cuando no llevás un diploma en el inventario y el servidor admite objetos y premios. Los niveles no se repiten. Si antes recibiste el libro firmado, también podés pedir tu diploma.
 
-El cuadro, el disco y cada trofeo tienen su propio plazo de 7 días. El libro muestra los días restantes en la página del logro. **Reponer objeto** entrega solamente la pieza, incluso si el premio original incluía otros materiales.
+El cuadro Foto de familia, los dos discos, el certificado y cada trofeo tienen su propio plazo de 7 días. El libro muestra los días restantes en la página del logro. **Reponer objeto** entrega solamente la pieza, incluso si el premio original incluía otros materiales.
 
 ### Supervivencia y desafíos
 
@@ -52,15 +69,15 @@ Cuando la configuración desactiva una táctica necesaria, el destello, la oscur
 
 [Video con sonido (12 s)](../assets/bestiario/explosiones/singularidad.mp4)
 
-**Aparición.** A partir del día 24 de juego puede reemplazar a un creeper en la superficie o bajo tierra en el mundo normal. Tiene un peso base de 0,5 y una afinidad de 3× en cuevas de espeleotemas, picos rocosos y colinas de grava azotadas por el viento. Durante sus dos primeros días el peso de introducción se duplica. Estos pesos son relativos y se normalizan con las demás variantes. No tiene preferencia por lluvia o tormenta.
+**Aparición.** A partir del día 24 de juego puede reemplazar a un creeper en la superficie o bajo tierra en el mundo normal. Tiene un peso base de 0,5 y una afinidad de 3× en cuevas de espeleotemas, picos rocosos y colinas de grava azotadas por el viento. Con la bonificación de estreno activa, el día 24 tiene una probabilidad mínima del 10 % en los biomas donde aparece con los valores predeterminados. Estos pesos son relativos y se normalizan con las demás variantes. No tiene preferencia por lluvia o tormenta.
 
 **Probabilidad de que un creeper sea Singularidad** con tiempo despejado. La partida elige la variante cuando aparece un creeper.
 
 | Día y perfil | Llanuras | Cuevas de espeleotemas |
 | --- | ---: | ---: |
-| 24 · Vanilla | 3,79 % | 11,43 % |
-| 24 · Avanzado | 5,10 % | 14,69 % |
-| 24 · Hardcore | 6,23 % | 17,31 % |
+| 24 · Vanilla | 10 % | 10 % |
+| 24 · Avanzado | 10 % | 10 % |
+| 24 · Hardcore | 10 % | 10 % |
 | 26 · Avanzado | 2,90 % | 8,60 % |
 | 50 · Avanzado | 4,24 % | 11,16 % |
 
@@ -70,40 +87,42 @@ Cuando la configuración desactiva una táctica necesaria, el destello, la oscur
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Vanilla | 32,4 | 16,2 | 6 | 0,67× | 12 bloques |
 | Avanzado | 44,28 | 22,14 | 7 | 1,40× | 14 bloques |
-| Hardcore | 54 | 27 | 8 | 2,80× | 16 bloques |
+| Hardcore | 54 | 27 | 8 | 3,22× | 16 bloques |
 | Personalizado sin ajustes | 54 | 27 | 8 | 2,80× | 16 bloques |
 
-Su velocidad base es 0,29 y tiene 40 bloques de alcance de seguimiento. La resistencia al empuje es del 85 %. El perfil de la variante añade cero penetración de cobertura y cero pólvora extra. La atracción solo afecta a jugadores vivos y visibles que estén dentro del radio y fuera de creativo, espectador o vuelo.
+Su velocidad base es 0,29 y tiene 40 bloques de alcance de seguimiento. La resistencia al empuje es del 85 %. El perfil de la variante añade cero penetración de cobertura y cero pólvora extra. La atracción solo afecta a jugadores vivos que estén dentro del radio y fuera de creativo, espectador o vuelo.
 
 **Combate**
 
-Al verte a 12 bloques prende una mecha de 5 segundos. Los pulsos se superponen y se aceleran de 0,4 a 0,2 segundos entre comienzos. Tras medio segundo empieza a atraerte en un radio de 16 bloques y renueva Lentitud III. El campo te arrastra en espiral sobre el suelo con gravedad base 0,17. El giro se reduce al pasar de 5,5 a 2,5 bloques de distancia horizontal. Más cerca, el tirón apunta al centro. Vos controlás la cámara durante todo el recorrido. Un muro interrumpe el tirón y la Lentitud restante dura hasta medio segundo. Por defecto la mecha sigue encendida aunque te alejes. Consultá **Atributos → Detalles → Mecha cancelable** para comprobarlo en tu mundo. El cuerpo pasa del 40 % al 210 % si hay espacio. Cuando se termina la mecha, ya no podés atacar al creeper. Se corta la atracción y tenés 1,9 segundos para alejarte. Durante los primeros 0,55 segundos el creeper se encoge hasta desaparecer. Recién entonces se abre el agujero negro durante 0,65 segundos, queda abierto 0,45 y se comprime en los últimos 0,25. Al cerrarse, la explosión causa daño una vez y empuja hacia afuera. A las tres espirales que rodean el disco violeta se suman dos corrientes que giran sobre el suelo y suben hacia el centro. Las partículas más lejanas dejan estelas que marcan el giro. El alcance visual de las partículas es independiente del radio de daño. La onda luminosa se expande a ras del suelo y deja polvo cósmico flotando sobre el cráter. Las estrellas y el polvo se apagan sin causar más daño. Con las partículas al mínimo se ve una sola onda y se omite el polvo.
+Si te ve a 8 bloques o menos, enciende una mecha de 5 segundos. Su cuerpo crece del 40 % al 210 % si tiene espacio. El campo de 16 bloques te atrae en espiral y renueva Lentitud III. La gravedad atraviesa paredes y Fuerza G impide saltar. Usá una perla para salir. La cobertura reduce el daño de la explosión. Por defecto la mecha sigue encendida aunque te alejes. Consultá **Atributos → Detalles → Mecha cancelable** para comprobarlo en tu mundo.
+
+Cuando se termina la mecha, ya no podés atacar al creeper. El tirón continúa durante la contracción. El cuerpo se encoge hasta desaparecer y aparece un agujero negro. Al cerrarse, la explosión causa daño una vez y empuja hacia afuera. La onda luminosa se expande a ras del suelo y deja polvo cósmico flotando sobre el cráter. Las estrellas y el polvo se apagan sin causar más daño. Con las partículas al mínimo se ve una sola onda y se omite el polvo.
 
 El daño depende de la distancia hasta el centro de la explosión en el momento del impacto. El suelo y la cobertura pueden cambiar el resultado. Para tu equipo, consultá la estimación en **Atributos**.
 
-**Corazones de daño por distancia** en el día 24, con Minecraft en dificultad Normal, a la misma altura, sin armadura, escudo, efectos, cobertura ni escalado adicional. El jugador de prueba tenía vida ampliada para medir el impacto completo.
+**Corazones de daño por distancia** en el día 24, con Minecraft en dificultad Normal, a la misma altura, sin armadura, escudo, efectos, cobertura ni escalado adicional. Los valores son estimaciones de la explosión directa fuera de eventos, con los ajustes iniciales del servidor. Incluyen el multiplicador adicional del 15 % de Hardcore para Singularidad.
 
 | Distancia en bloques | Vanilla | Avanzado | Hardcore |
 | ---: | ---: | ---: | ---: |
-| 1 | 25,1 | 62,1 | 143,8 |
-| 3 | 18,8 | 48,8 | 116,9 |
-| 5 | 13,3 | 36,9 | 92,4 |
-| 8 | 6,6 | 21,7 | 60,2 |
-| 10 | 3,1 | 13,3 | 41,8 |
-| 12 | 0,3 | 6,3 | 25,9 |
-| 14 | 0,0 | 0,7 | 12,4 |
-| 16 | 0,0 | 0,0 | 1,4 |
+| 1 | 48,5 | 68,8 | 101,1 |
+| 3 | 36,4 | 51,6 | 80,0 |
+| 5 | 23,0 | 34,6 | 61,3 |
+| 8 | 15,9 | 26,5 | 46,6 |
+| 10 | 12,5 | 20,8 | 36,2 |
+| 12 | 9,5 | 15,5 | 26,6 |
+| 14 | 0,0 | 6,8 | 11,2 |
+| 16 | 0,0 | 0,0 | 2,0 |
 | 17 | 0,0 | 0,0 | 0,0 |
 
 El radio de daño es el doble de la potencia efectiva. En Personalizado depende de la configuración del servidor. A más de 12, 14 y 16 bloques respectivamente ya no hay daño directo en los perfiles de la tabla. El campo de atracción predeterminado alcanza 16 bloques en los tres.
 
 Para avistar a Singularidad, miralo con línea de visión a 32 bloques o menos. La primera baja personal desbloquea las estadísticas y la tercera completa el estudio. Sus tres objetivos aparecen junto a los de las demás variantes. Buscá **Horizonte de sucesos** en Desafíos, **Velocidad de escape** en Supervivencia y **Órbita imposible** en Combate. Para obtener el trofeo estudiá la variante y después derrotala con espada en el último quinto de la mecha. El arco y la perla tienen desafíos propios. [Ver los premios](LOGROS_Y_RECOMPENSAS.md#singularidad).
 
-El nuevo multiplicador de daño base es 2,8. Si tu servidor ya guardó `damageMultiplier = 1.65`, lo conserva hasta que lo cambies. El servidor puede cambiar el día, la vida, la escala inicial y la mecha en `[singularidad]`. En `[singularidad.abilities]`, la opción `cancelableFuse` permite que la IA apague la mecha antes del colapso. El encendido forzado se mantiene. También podés ajustar `triggerDistance`, `abilityRange`, `gravity`, `slowLevel` y `finalScale`. Las estadísticas del libro respetan el perfil y la configuración del servidor. La maestría y el museo pasan a exigir once variantes para los logros nuevos. Los premios ya registrados se conservan.
+El nuevo multiplicador de daño base es 2,8. Si tu servidor ya guardó `damageMultiplier = 1.65`, lo conserva hasta que lo cambies. El servidor puede cambiar el día, la vida, la escala inicial y la mecha en `[singularidad]`. En `[singularidad.abilities]`, la opción `cancelableFuse` permite que la IA apague la mecha antes del colapso. El encendido forzado se mantiene. El encendido por proximidad (`triggerDistance`) admite entre 3 y 8 bloques, con 8 por defecto. En El colapso se activa a 5 bloques y el campo crece de 16 a 32. En La noche del horizonte crece hasta 24. También podés ajustar `abilityRange`, `gravity`, `slowLevel` y `finalScale`. Las estadísticas del libro respetan el perfil y la configuración del servidor. La maestría y el museo pasan a exigir once variantes para los logros nuevos. Los premios ya registrados se conservan.
 
 ## Inventario creativo
 
-Buscá la pestaña **Hardcore Creepers** por el icono del bestiario. Contiene el libro, el disco, el cuadro, el diploma sin datos personales, los once trofeos y el Tempestad dorado. Si hay varias páginas, usá las flechas del inventario. Los objetos de muestra no otorgan logros ni reemplazan el cobro personal de premios.
+Buscá la pestaña **Hardcore Creepers** por el icono del bestiario. Contiene el libro, los dos discos, el cuadro Foto de familia, el diploma y el certificado sin datos personales, los once trofeos y el Tempestad dorado. Si hay varias páginas, usá las flechas del inventario. Los objetos de muestra no otorgan logros ni reemplazan el cobro personal de premios.
 
 ## Trofeos
 
@@ -117,13 +136,15 @@ Las cantidades grandes se abrevian sin redondear hacia arriba. Apuntá al trofeo
 
 ### Premios secretos
 
-El cuadro ya incluye la [vidriera animada](../assets/bestiario/foto-familia-animada.gif). Cada retrato lleva el nombre de la variante en el idioma del jugador (español o inglés). Los cuadros ya colocados se actualizan solos. Si usabas el paquete de prueba, desactivalo para que se vea el diseño nuevo.
+El cuadro ya incluye la [vidriera animada](../assets/bestiario/foto-familia-animada.gif). Cada retrato lleva el nombre de la variante en el idioma del jugador (español o inglés). Los cuadros ya colocados se actualizan solos.
 
 A dos segundos del final de «Punto de fuga», el tocadiscos reproduce el sonido de activación del creeper de Minecraft con su tono habitual. El volumen sigue el de los discos. La descarga contiene solo la música. [Escuchá «Punto de fuga» en MP3](../assets/musica/Punto-de-fuga-final.mp3).
 
 El cuadro [Foto de familia](../assets/bestiario/foto-familia-animada.gif) necesita una pared de cuatro bloques de ancho y dos de alto. Muestra los once rostros con el Tempestad en el centro y cinco variantes a cada lado. Al recuperarlo en supervivencia conserva el dibujo. El Tempestad dorado comparte las bajas del común y se cuenta aparte de la colección de once. Al apuntarle se ve [el nombre del dueño y la cifra exacta](../assets/bestiario/propietario.png).
 
 El volumen del disco se ajusta en el control de tocadiscos y bloques musicales del menú de sonidos. Para sustituir solo este tema con un paquete de recursos, usá `assets/hc5core/sounds/music/ultimo_siseo.ogg` en formato OGG Vorbis mono. La duración registrada es de 164,5 segundos.
+
+El segundo disco, **«Después del trueno»**, es un tema instrumental de 2 min 40 s compuesto para el tocadiscos. El colapso tiene su propia música.
 
 ### Opciones del servidor
 
@@ -151,18 +172,35 @@ El primer amanecer cuenta como día 1. Minecraft genera los creepers como siempr
 
 ### Frecuencia de especiales
 
-En Avanzado, en llanuras con cielo despejado y valores predeterminados, estos son los porcentajes por sorteo de variante. Los días intermedios se interpolan de forma lineal. A partir del día 50 se mantiene el último valor. El espacio para aparecer y las reglas de Minecraft también influyen en los encuentros.
+En Avanzado, en llanuras con cielo despejado y valores predeterminados, estos son los porcentajes por sorteo fuera de los eventos. Incluyen la bonificación en los días de estreno. A partir del día 50 se mantiene el último valor. El espacio para aparecer y las reglas de Minecraft también influyen en los encuentros.
 
 | Día de juego | Normales | Especiales |
 |---|---:|---:|
 | 1 y 2 | 100 % | 0 % |
-| 3 | 93 % | 7 % |
-| 6 | 80 % | 20 % |
-| 21 | 50 % | 50 % |
+| 3 | 50 % | 50 % |
+| 6 | 64,11 % | 35,89 % |
+| 21 | 45,18 % | 54,82 % |
 | 30 | 28 % | 72 % |
 | 50 en adelante | 9 % | 91 % |
 
-En todos los perfiles, cada especial nueva tiene el doble de peso relativo durante sus primeros dos días. El Tempestad recibe además un multiplicador de dos durante las tormentas. El resultado depende del bioma, el perfil y el resto de los candidatos. La fecha indica la primera oportunidad de encontrarlo.
+En todos los perfiles, cada variante especial tiene una bonificación el día de su estreno. Las tormentas eléctricas duplican el peso de Tempestad. El resultado depende del bioma, el perfil y las demás variantes disponibles.
+
+### Durante un fenómeno
+
+En [Progresión](https://hardcore-creepers-wiki.vercel.app/es/dias/) elegí un fenómeno para ver qué creepers aparecen en la zona de combate. Los porcentajes describen el reparto entre los creepers que pueden aparecer con espacio suficiente.
+
+| Fenómeno | Qué cambia en la zona |
+|---|---|
+| Bosque de sombras | Acechador y Emboscador tienen un 35 % cada uno antes de reservar el mínimo de normales. |
+| Tormenta de arena | Dos de cada tres son Kamikazes y uno es Demoledor, en promedio. |
+| Niebla tóxica | Corruptor y Cazador tienen un 35 % cada uno antes de reservar el mínimo de normales. |
+| Visitantes | El 70 % son Fantasmas. |
+| Oscuridad profunda | Flashbang y Fantasma tienen un 40 % cada uno antes de reservar el mínimo de normales. |
+| La tormenta eterna | Solo aparecen Tempestades. El rayo final llega a 6 bloques. |
+| La noche del horizonte | Solo aparecen Singularidades, hasta 20 bloques por debajo de la superficie. |
+| El colapso | La mitad son Tempestades y la otra mitad, Singularidades. El rayo final llega a 6,75 bloques y puede cargar el núcleo de Singularidad. |
+
+En la [ficha de Singularidad](https://hardcore-creepers-wiki.vercel.app/es/mob/singularidad/) elegí **El colapso** y activá **Singularidad cargada por un rayo**. Mové el control de distancia para ver cuántos corazones perderías a cielo abierto con tu equipo.
 
 ## Tu diario
 
@@ -174,7 +212,7 @@ En todos los perfiles, cada especial nueva tiene el doble de peso relativo duran
 | Derrotado | Conseguí la primera baja | Atributos, habilidades, consejo, hábitat y progreso del estudio |
 | Estudiado | Alcanzá tres bajas en total | Bajas y muertes, primer y último encuentro |
 
-El servidor comprueba la vista dos veces por segundo. Una baja a distancia también identifica al creeper. Si te mata antes de que lo veas, registra el encuentro. Las explosiones fijas de prueba quedan fuera del diario. Se cuentan los ataques letales atribuibles a la variante, incluidas las cargas del Tempestad y la descomposición de la nube del Corruptor. Una caída posterior a un empujón puede quedar registrada por Minecraft como caída.
+El servidor comprueba la vista dos veces por segundo. Una baja a distancia también identifica al creeper. Si te mata antes de que lo veas, registra el encuentro. Se cuentan los ataques letales atribuibles a la variante, incluidas las cargas del Tempestad y la descomposición de la nube del Corruptor. Una caída posterior a un empujón puede quedar registrada por Minecraft como caída.
 
 Las fichas estudiadas reciben detalles dorados. Al completar las once se reconoce la maestría en la portada y con un aviso. El porcentaje suma tres etapas por ficha, 33 en total. Cada etapa cuenta una vez. Las once fichas incluyen al Normal y a las diez variantes especiales. Desactivar variantes o limitar la progresión puede impedir llegar al 100 % por vía natural.
 
@@ -195,9 +233,9 @@ La información se consulta al abrir el libro y se actualiza cada dos segundos. 
 
 Después de derrotar a una variante, sus barras comparan vida, velocidad, potencia y duración inicial de la mecha con el valor más alto de cada atributo entre las once variantes del mundo. Una barra de mecha larga significa más tiempo para reaccionar. En **Detalles** siguen disponibles el tamaño, la detección, la cancelación de la mecha, el multiplicador de daño y la penetración. En **Diario** la barra de bajas refleja el requisito de estudio del servidor.
 
-**Daño estimado** calcula la explosión directa a 3, 5 y 8 bloques, en terreno abierto y a la misma altura. Hacé clic en **Tu equipo** para comparar sin armadura ni protección de encantamientos. Conservás el efecto de Resistencia en ambos casos. Cambiar la vista deja tu equipo puesto.
+**Daño estimado** calcula la explosión directa habitual a 3, 5 y 8 bloques, en terreno abierto y a la misma altura. Hacé clic en **Tu equipo** para comparar sin armadura ni protección de encantamientos. Conservás el efecto de Resistencia en ambos casos. Cambiar la vista deja tu equipo puesto.
 
-Todas las fichas usan las columnas **Distancia**, **Daño** y **Te quedan**. En pantallas estrechas el primer encabezado indica la unidad en bloques. El daño se expresa en corazones, redondeado a una décima. **Te quedan** indica la vida roja restante tras consumir primero la absorción. **Letal** se calcula antes del redondeo. Si tenés un escudo en la mano, la ficha muestra el porcentaje de bloqueo frontal con Baluarte incluido. La estimación aplica el bloqueo antes de la armadura. Tocá la línea del equipo para comparar sin armadura ni escudo. El cálculo excluye tótems, rayos, nubes, caídas y cambios externos al cálculo del mod.
+Todas las fichas usan las columnas **Distancia**, **Daño** y **Te quedan**. En pantallas estrechas el primer encabezado indica la unidad en bloques. El daño se expresa en corazones, redondeado a una décima. **Te quedan** indica la vida roja restante tras consumir primero la absorción. **Letal** se calcula antes del redondeo. Si tenés un escudo en la mano, la ficha muestra el porcentaje de bloqueo frontal con Baluarte incluido. La estimación aplica el bloqueo antes de la armadura. Tocá la línea del equipo para comparar sin armadura ni escudo. El cálculo excluye los [multiplicadores propios de los fenómenos](PERSONALIZACION.md#daño-directo-de-los-eventos), los tótems, rayos, nubes, caídas y cambios externos al cálculo del mod.
 
 ![Ficha del Emboscador con daño estimado y vida restante](../assets/bestiario/atributos.png)
 

@@ -7,13 +7,12 @@ const number=n=>n.toLocaleString(lang==='es'?'es-AR':'en-US',{maximumFractionDig
 const online=location.protocol==='https:'||location.protocol==='http:'
 if(online)document.querySelector('base').href='/'
 const href=(page,language=lang)=>online?guide.routes[language+'/'+page].path:`#${language}/${page}`
-const img=(id,alt='',cls='pixel')=>`<img class="${cls}" src="media/${id}.png" alt="${alt}">`
+const img=(id,alt='',cls='pixel')=>`<img class="${cls}" src="${guide.images[id]}" alt="${alt}">`
 const link=(page,text,cls='')=>`<a class="${cls}" href="${href(page)}">${text}</a>`
-function title(name,copy,art='bestiary'){
+function title(name,art='bestiary'){
  return `<section class="intro">
  <div class="banner"><canvas class="panorama" aria-hidden="true"></canvas>
- <div class="banner-text">${img(art)}<h1>${name}</h1></div></div>
- <p>${copy}</p></section>`
+ <div class="banner-text">${img(art)}<h1>${name}</h1></div></div></section>`
 }
 const search=label=>`<div class="search">${icon('search')}<input type="search" placeholder="${label}" aria-label="${label}" maxlength="80" autocomplete="off"><button class="clear-query" type="button" aria-label="${t('Borrar búsqueda','Clear search')}"><svg aria-hidden="true" viewBox="0 0 16 16"><path stroke="currentColor" stroke-width="3" d="M3 3l10 10M3 13L13 3"/></svg></button></div>`
 document.addEventListener('click',event=>{

@@ -1,0 +1,25 @@
+{
+  "parent": "hc5core:events/root",
+  "display": {
+    "icon": {
+      "id": "hc5core:bestiary",
+      "components": {
+        "minecraft:custom_model_data": 49
+      }
+    },
+    "title": {
+      "translate": "hc5core.book.goal.49.name"
+    },
+    "description": {
+      "translate": "hc5core.book.goal.49.task"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

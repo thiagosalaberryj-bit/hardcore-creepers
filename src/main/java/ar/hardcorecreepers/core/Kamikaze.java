@@ -84,12 +84,19 @@ public final class Kamikaze {
             level.sendParticles(ParticleTypes.FLAME, c.getX(), c.getY() + .1, c.getZ(), 5, .3, .05, .3, .025);
             return;
         }
-        if (age == 1) c.playSound(SoundEvents.FIRECHARGE_USE, 1, 1.5f);
+        if (age == 1) {
+            c.playSound(SoundEvents.FIRECHARGE_USE, 1, 1.5f);
+            Sandstorm.tornado(level, c);
+        }
         double dy = Math.max(-3, altitude(age) - altitude(age - 1));
         // If the target was in the air or the ground disappeared, keep falling vertically.
         c.move(MoverType.SELF, (age <= duration ? stride : Vec3.ZERO).add(0, dy, 0));
         c.fallDistance = 0;
         flame(level, c.position());
+    }
+
+    public static void afterLanding(Creeper c) {
+        if (c.level() instanceof ServerLevel level) Sandstorm.landed(level, c);
     }
 
     public boolean landed(Creeper c) {

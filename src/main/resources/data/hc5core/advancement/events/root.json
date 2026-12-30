@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "hc5core:bestiary",
+      "components": {
+        "minecraft:custom_model_data": 100
+      }
+    },
+    "title": {
+      "translate": "hc5core.book.category.5"
+    },
+    "description": {
+      "translate": "hc5core.book.event.goalRoot"
+    },
+    "frame": "goal",
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "show_toast": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

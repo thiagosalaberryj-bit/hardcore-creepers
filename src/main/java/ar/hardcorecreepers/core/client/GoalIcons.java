@@ -2,18 +2,21 @@ package ar.hardcorecreepers.core.client;
 
 import ar.hardcorecreepers.core.Bestiary;
 import ar.hardcorecreepers.core.Collectibles;
+import ar.hardcorecreepers.core.EventGoal;
+import java.util.Arrays;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 
-/** UI-only stacks. The three secrets share the same lock. */
+/** UI-only stacks. All secrets share the same lock. */
 final class GoalIcons {
-    private static final ItemStack[] CACHE = new ItemStack[44];
+    private static final int LAST_ID = Arrays.stream(EventGoal.values()).mapToInt(g -> g.id).max().orElse(43);
+    private static final ItemStack[] CACHE = new ItemStack[LAST_ID + 1];
 
     static ItemStack at(int goal) {
-        int id = Math.clamp(goal, 0, 43);
+        int id = goal >= 0 && goal < CACHE.length ? goal : 0;
         if (CACHE[id] == null) {
             var icon = switch (id) {
                 case 38 -> Collectibles.DISC.toStack();

@@ -7,7 +7,7 @@ const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke
 }[name]}"/></svg>`
 
 function headerMarkup(t,href,languageHref,active){
- const pages={'':t('Bestiario','Bestiary'),libro:t('El libro','The book'),dias:t('Progresión','Progression'),logros:t('Logros','Achievements'),config:t('Ajustes','Settings'),instalar:t('Instalación','Install')}
+ const pages={'':t('Bestiario','Bestiary'),libro:t('El libro','The book'),dias:t('Progresión','Progression'),fenomenos:t('Fenómenos','Phenomena'),logros:t('Logros','Achievements'),config:t('Ajustes','Settings'),instalar:t('Instalación','Install')}
   const links=Object.entries(pages).map(([k,n])=>`<a href="${href(k||"bestiario")}"${k===active?' class="active" aria-current="page"':''}>${n}</a>`).join('')
   const external=`<a class="external" href="${site}">CurseForge ${icon('exit')}</a>`
   const langLink=`<a class="lang" href="${languageHref}" aria-label="${t('Read in English','Leer en español')}">${icon('globe')}${t('EN','ES')}</a>`

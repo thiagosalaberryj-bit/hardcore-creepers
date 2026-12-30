@@ -26,6 +26,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
@@ -74,6 +75,7 @@ public final class GasMist {
                 return;
             }
             volume = .85f * strength * BlastPreferences.of(Variant.CORRUPTOR).volume();
+            if (MistVisuals.active()) volume *= BlastPreferences.EVENTS.mist.warning();
         }
     }
 
@@ -197,18 +199,26 @@ public final class GasMist {
     }
 
     // Block sightlines to the sky and distant terrain when looking out of the core, in any direction.
-    private static float inside(Camera camera) {
+    static float inside(Camera camera) {
         if (clouds.isEmpty() || camera.getFluidInCamera() != FogType.NONE) return 0;
         var eye = camera.getPosition();
+        var viewer = camera.getEntity();
+        var feet = viewer != null && viewer.isAlive() && !viewer.isSpectator() ? viewer.position() : eye;
         float amount = 0;
         for (var sound : clouds.values()) {
-            float blend = sound.depth(eye) / 2.5f;
-            amount = Math.max(amount, sound.strength * Mth.clamp(blend, 0, 1));
+            if (sound.gone()) continue;
+            float front = CorruptorGas.spread(sound.cloud.level().getGameTime() - sound.started);
+            amount = Math.max(amount, sound.strength * sound.field.obscurity(eye, feet, front));
         }
         return amount;
     }
 
-    @SubscribeEvent
+    // Vanilla celestial bodies and cloud layers are drawn separately from terrain fog.
+    public static boolean hidesSky(Camera camera) {
+        return inside(camera)>=.75f;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void color(ViewportEvent.ComputeFogColor event) {
         float f = inside(event.getCamera());
         if (f <= 0) return;
@@ -217,12 +227,14 @@ public final class GasMist {
         event.setBlue(Mth.lerp(f, event.getBlue(), .39f));
     }
 
-    @SubscribeEvent
+    // Regional fog cancels RenderFog to commit its distances. Tighten those distances last.
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void fog(ViewportEvent.RenderFog event) {
         float f = inside(event.getCamera());
         float far = event.getFarPlaneDistance();
         if (f <= 0 || far <= 0) return;
         float limit = Math.min(far, 1 / Mth.lerp(f, 1 / far, 1 / 4.8f));
+        event.setFogShape(com.mojang.blaze3d.shaders.FogShape.SPHERE);
         event.setFarPlaneDistance(limit);
         event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), limit * .26f));
         event.setCanceled(true);

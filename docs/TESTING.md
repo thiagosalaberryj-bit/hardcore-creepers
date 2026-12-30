@@ -1,22 +1,11 @@
 # Laboratorio y pruebas
 
-Para la versión 2.1.0, usá `build/libs/hardcore-creepers-2.1.0.jar`. El [laboratorio de IA](IA.md) incluye los escenarios y los controles para volver al comportamiento anterior.
+Para compilar la versión de desarrollo y ejecutar los controles automáticos usá `.\gradlew.bat --offline --console=plain build`. El JAR queda en `build/libs/`. La tarea `checkCompatibility` recorre las 2048 combinaciones de variantes.
 
-## Bestiario adaptable de la 2.0.2
+## Verificación antes de publicar
 
-La tarea `checkCompatibility` recorre las 2048 combinaciones de variantes. El [informe de pruebas del modpack](pruebas/2.0.2-modpack.md) detalla la actualización desde la 2.0.1 y la recuperación de logros.
-
-## Compatibilidad de la 2.0.1 con la 2.0.0
-
-Pruebas locales del 16 de diciembre de 2026 con Minecraft 1.21.1, NeoForge 21.1.265 y Java 21. Se usaron un servidor dedicado local, un cliente con un auxiliar de pruebas y copias de un mundo de prueba sin Improved Mobs. El JAR final tiene SHA-256 `dd72be0ab4787bb645b4e397e931df001d63a877946e5aacdcf81498a3648058`. Después de las sesiones solo se agregaron dos textos de configuración por idioma. Se cotejaron las 108 clases del JAR con las probadas.
-
-1. Abrí el mundo con la 2.0.0 en ambos lados. Anotá los datos del diario, los trofeos colocados, los niveles y los premios cobrados. Guardá una copia para cada prueba.
-2. Actualizá solo el servidor, solo el cliente y después ambos. En los tres casos coincidió el contenido del bestiario salvo la hora del último encuentro. Se conservaron el perfil Avanzado, día 32, dificultad 69, 30 bajas, el trofeo colocado con 29 bajas y 17 niveles. Repetir el cobro del trofeo no entregó niveles. La actualización mantuvo los 56 valores de cliente y 374 de servidor de la prueba.
-3. En versiones mixtas, NeoForge registró advertencias de corrección de claves durante la sincronización. Ambas conexiones funcionaron. Usá la misma versión en ambos lados para que coincidan los textos de los objetivos adaptados. El cliente 2.0.0 sigue mostrando el requisito de once variantes.
-4. Con ambos lados en la 2.0.1 y `mobGriefing` activo, una explosión de Normal eliminó el bloque central de tierra. Con `terrainDamage = false` en `[normal.abilities]`, ese bloque se conservó. Con solo Normal habilitado y `adaptiveMastery = true`, el estudio y el trofeo ya registrados permitieron completar la maestría y el museo. Los premios siguieron registrados al reabrir.
-5. Aplicá el efecto `hc5core:flashed` durante seis segundos. Se verificaron la pantalla blanca original y la oscura con `darkFlash`. El cliente registró volumen 0,7 con el valor inicial y ninguna instancia del pitido con `ringingVolume = 0.0`, incluso con el efecto activo. No se midió el audio físico.
-
-La tarea `checkCompatibility` de Gradle comprueba el orden de las variantes y la corrección de configuraciones en memoria. Ver también las [pruebas de la 2.0.1 con el modpack completo](pruebas/2.0.1-modpack.md).
+- Guardá capturas, videos y mezclas de prueba en `build/muestras/`. Los archivos de `assets/` se usan en la distribución, la wiki y la documentación pública.
+- Antes de actualizar un mundo, hacé una copia. Compará el progreso, el perfil, el diario, los trofeos y los premios cobrados antes y después de la migración. Usá la misma versión en cliente y servidor y verificá que los premios no se dupliquen al reconectar.
 
 ## Laboratorio
 
@@ -49,7 +38,7 @@ Para sonidos existen `/function hc5:lab/sonido/fantasma`, `cazador`, `demoledor`
 2. Anotá el progreso con `/function hc5:diagnostico`. Cambiá de perfil y volvé a consultar el progreso. El contador debe conservar el avance anterior. Reiniciá el mundo y verificá el perfil activo.
 3. En un mundo de pruebas plano, prepará el laboratorio, elegí el perfil y usá **Equipo**. Comprobá la vida máxima y la armadura. Cambiar el perfil por sí solo conserva tu vida. Volvé a usar **Equipo** en cada prueba.
 
-## Bestiario de la 2.0.0
+## Bestiario
 
 Pruebas locales de desarrollo en Minecraft 1.21.1 con NeoForge 21.1.265 y Java 21. Se verificó el aislamiento con jugadores simulados y después con dos clientes independientes.
 
@@ -105,14 +94,6 @@ Anotar variante, dificultad, escalado ON/OFF, Core presente/ausente, posición/d
 
 La potencia no implica un cráter uniforme: la resistencia y disposición del terreno importan. Para medir destrucción, usar terreno comparable y la opción del laboratorio correspondiente, separada de la arena protegida.
 
-## Etapa 7 · Balance y rendimiento
+## Intocable
 
-[Pruebas finales y alcance de las mediciones](pruebas/etapa-7-final.md). Para repetir la verificación de Intocable, derrotá diez normales seguidos sin sufrir daño de creepers. Comprobá que el logro sigue pendiente. Derrotá a un especial y cobrá el premio una vez. En otra partida, sufrí daño de creeper entre el especial y los diez normales para verificar que se pierde la racha. Los logros ya obtenidos conservan el premio registrado.
-
-## Etapa 7.1 · Multijugador y migración
-
-[Resultados y procedimiento](pruebas/etapa-7-1.md). Se verificaron dos migraciones de la 1.5.0 a la 2.0.0 y dos clientes locales simultáneos con y sin Improved Mobs.
-
-## Etapa 7.2 · Rendimiento y supervivencia
-
-[Resultados y procedimiento](pruebas/etapa-7-2.md) · [Mediciones por fase](pruebas/etapa-7-2.csv). Se compararon dos versiones con hasta 132 creepers, dos clientes y detonaciones simultáneas. La prueba de Hardcore se hizo en un mundo aparte sin Improved Mobs.
+Para comprobar la racha, derrotá diez normales seguidos sin sufrir daño de creepers. Comprobá que el logro sigue pendiente. Derrotá a un especial y cobrá el premio una vez. En otra partida, sufrí daño de creeper entre el especial y los diez normales para verificar que se pierde la racha. Los logros ya obtenidos conservan el premio registrado.

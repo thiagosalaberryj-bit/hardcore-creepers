@@ -3,7 +3,7 @@ function tuningGuide(){
  <p>${t('Elegí qué cambiar y copiá la línea que aparece abajo. El generador usa los valores predeterminados. El perfil Personalizado aplica los del archivo sin ajustes adicionales.','Choose a setting and copy the line below. The generator starts with default values. The Custom profile uses file values without further adjustments.')}</p>
  <section class="panel tuning">
  <div class="conditions">
- <label>${t('Variante o sistema','Variant or system')}<select id="subject">${monsters.map(m=>`<option value="${m.id}">${entries[m.id][0]}</option>`).join('')}<option value="progression">${t('Progresión','Progression')}</option><option value="achievements">${t('Logros','Achievements')}</option></select></label>
+ <label>${t('Variante o sistema','Variant or system')}<select id="subject">${monsters.map(m=>`<option value="${m.id}">${entries[m.id][0]}</option>`).join('')}<option value="progression">${t('Progresión','Progression')}</option><option value="events">${t('Fenómenos','Phenomena')}</option><option value="achievements">${t('Logros','Achievements')}</option></select></label>
  <label>${t('Ajuste','Setting')}<select id="setting"></select></label>
  </div>
  <div id="setting-value"></div><div id="toml" aria-live="polite"></div>
@@ -20,10 +20,20 @@ function tuningFields(id){
   progressionRate:[t('Ritmo del calendario · 0 lo pausa','Calendar rate · 0 pauses it'),1,0,100],
   difficultyCap:[t('Tope de puntos de dificultad','Difficulty point cap'),250,0,250,1],
   minimumNormal:[t('Mínimo de normales (%)','Minimum normal share (%)'),9,0,100],
+  debutDay:[t('Bonificación de estreno','First-day boost'),true],
   newVariantWeight:[t('Peso de nuevas variantes','New variant weight'),2,1,100],
   bonusDays:[t('Días de bonificación','Bonus days'),2,0,1000,1],
   studyKills:[t('Bajas para completar el estudio','Kills to complete research'),3,2,1000,1],
   notifications:[t('Avisos al desbloquear','Unlock notifications'),true]
+ }
+ if(id==='events')return {
+  worldEvents:[t('Calendario natural','Natural calendar'),true],
+  'eventCalendar.minDays':[t('Días mínimos','Minimum days'),5,1,3650,1],
+  'eventCalendar.maxDays':[t('Días máximos','Maximum days'),10,1,3650,1],
+  ...Object.fromEntries(guide.events.flatMap(({id})=>{
+   const name=guide[lang].phenomena[id].name
+   return [[id,[name,true]],['eventRules.'+id+'.protectBlocks',[name+t(' · Proteger bloques',' · Protect blocks'),id==='visitors']]]
+  }))
  }
  if(id==='achievements')return {
   rewards:[t('Recompensas','Rewards'),true],items:[t('Objetos','Items'),true],trophies:[t('Trofeos','Trophies'),true],

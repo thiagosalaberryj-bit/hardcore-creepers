@@ -1,0 +1,25 @@
+{
+  "parent": "hc5core:events/storm",
+  "display": {
+    "icon": {
+      "id": "hc5core:bestiary",
+      "components": {
+        "minecraft:custom_model_data": 55
+      }
+    },
+    "title": {
+      "translate": "hc5core.book.goal.55.name"
+    },
+    "description": {
+      "translate": "hc5core.book.goal.55.task"
+    },
+    "frame": "goal",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -38,7 +38,7 @@ public final class Bulwark {
         var creeper = Core.managedExplosion(event.getDamageSource());
         var shield = event.getEntity().getUseItem();
         if (creeper == null || creeper.level().isClientSide || !shield.is(Items.SHIELD)) return;
-        int blocked = percent(Core.combat(creeper).shieldBlock.get(), level(shield, creeper.level()));
+        int blocked = percent(Core.shieldBlock(creeper), level(shield, creeper.level()));
         event.setBlockedDamage(event.getBlockedDamage() * (blocked / 100f));
     }
 

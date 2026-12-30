@@ -6,7 +6,7 @@ function settings(){
   ['files',t('Archivos','Files'),'M1 2h6v2h8v10H1zM3 6v6h10V6z',fileSettings()]
  ]
  return `<article class="wrap article reading settings">
- ${title(t('Ajustes','Settings'),t('Probá los ajustes acá y aplicalos en Minecraft con el menú, un comando o el archivo TOML.','Preview settings here, then apply them in Minecraft through the menu, a command or a TOML file.'),'goal4')}
+ ${title(t('Ajustes','Settings'),'goal4')}
  <div class="settings-tabs" role="tablist" aria-label="${t('Ajustes','Settings')}">
  ${sections.map(([id,label,path],i)=>`<button role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">
  <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="${path}"/></svg>${label}</button>`).join('')}
@@ -64,6 +64,8 @@ function gameSettings(){
  <p>${t('Activalo para oscurecer la pantalla y atenuar las partículas.','Turn it on to darken the screen and dim particles.')}</p>
  <h4>${t('Volumen del pitido','Ringing volume')}</h4>
  <p>${t('Elegí 0 para silenciarlo o 1 para mantener el volumen original. El destello se ajusta por separado.','Choose 0 for silence or 1 for the original volume. The overlay works independently.')}</p>
+ <h4>${t('Fenómenos · Imagen y sonido','Events · Visuals and sound')}</h4>
+ <p>${t('Reducí los destellos del evento, detené el movimiento del cielo o bajá las partículas. Para conservar los avisos sonoros, bajá solo la música o el ambiente.','Reduce event flashes, stop sky drift or lower particles. To keep warning sounds, lower just the event music or ambience.')}</p>
  <p class="note">${t('Volvé con Aceptar para guardar.','Confirm as you leave each menu to save.')}</p>
  </section>
  <section class="panel">
@@ -73,6 +75,8 @@ function gameSettings(){
  <p>${t('Desactivala para retirar la variante de las apariciones naturales y ocultar su ficha en el libro.','Turn it off to stop natural spawns and hide the entry in the book.')}</p>
  <h4>${t('Habilidades → Romper bloques','Abilities → Break blocks')}</h4>
  <p>${t('Desactivalo para proteger las construcciones. El Flashbang siempre conserva los bloques. El Corruptor los conserva por defecto, salvo que tu archivo ya permita romperlos.','Turn it off to protect builds. Flashbang always leaves blocks intact. The Corruptor does too by default, unless your file already enables block damage.')}</p>
+ <h4>${t('Fenómenos','Phenomena')}</h4>
+ <p>${t('El calendario viene activo. Podés apagar cada fenómeno por separado. Activá la protección de bloques para evitar cráteres en la zona del combate. Visitantes ya la incluye.','The calendar starts enabled. Toggle events individually. Enable block protection to prevent craters in the combat area. Visitors includes this protection by default.')}</p>
  </section></div>
  <details><summary>${t('¿Qué pasa con el progreso al ocultar una variante?','What happens to progress when I hide a variant?')}</summary>
  <p>${t('Se ocultan la silueta y los logros exclusivos. El diario, la maestría y el museo se ajustan solos. Las variantes de días futuros siguen en el índice. Al reactivar la variante recuperás su historial y premios pendientes. Los premios cobrados siguen marcados.','Its silhouette and exclusive achievements disappear. The journal, mastery and museum adjust automatically. Future unlocks remain in the index. Re-enable the variant to restore its history and pending rewards. Claimed rewards stay claimed.')}</p>
@@ -87,6 +91,11 @@ function fileSettings(){
  <p>${t('En','Under')} <code>[flashbang]</code> ${t('podés usar','you can set')} <code>darkFlash = true</code> ${t('y','and')} <code>ringingVolume = 0.0</code>.</p></li>
  <li>${t('Valores predeterminados del servidor','Server defaults')}<br><code>config/hardcore-creepers-server.toml</code></li>
  <li>${t('Copia propia dentro de la carpeta del mundo','World-specific copy inside the world directory')}<br><code>serverconfig/hardcore-creepers-server.toml</code></li></ul>
+ </details>
+ <details><summary>${t('Calendario de fenómenos','Event calendar')}</summary>
+ <p>${t('En','Under')} <code>[events]</code>, <code>worldEvents = false</code> ${t('pausa el calendario y conserva el historial. Ajustá el intervalo de 5 a 10 días en','pauses the calendar and preserves history. Adjust the 5–10 day interval under')} <code>[events.eventCalendar]</code>.</p>
+ <p>${t('En','Under')} <code>[events.eventRules.storm]</code>, <code>protectBlocks = true</code> ${t('protege el terreno de las explosiones de creepers del mod durante La tormenta eterna. Se mantienen las restricciones de cada variante y de','protects terrain from modded creeper blasts during The Eternal Storm. Variant restrictions still apply, as does')} <code>mobGriefing</code>.</p>
+ ${link('fenomenos',t('Ver los ocho encuentros','Explore all eight encounters')+icon('arrow'),'plain')}
  </details>
  <details><summary>${t('Gas del Corruptor','Corruptor gas')}</summary>
  <p>${t('Elegí Corruptor en el generador. Los ajustes del gas se guardan en','Select the Corruptor in the generator. Gas settings are stored under')} <code>[corruptor.abilities]</code>.</p>
@@ -115,19 +124,24 @@ function setupProfiles(){
   let capDay=1
   while(capDay<150&&difficultyAt(capDay,preset)<preset.cap)capDay++
   const command='/hc5_profile '+preset.id
-  $('#profile').innerHTML=`<div class="profile-overview"><div class="health">${i===3?t('Valores de tu mundo','Your world settings'):`<span>♥</span> ${t('Pensado para','Designed for')} ${(i+1)*10} ${t('corazones','hearts')}`}</div>
+  $('#profile').innerHTML=`<div class="profile-overview"><div class="health">${i===3?t('Valores de tu mundo','Your world settings'):`<span>♥</span> ${t('Vida recomendada','Suggested health')} ${(i+1)*10} ${t('corazones','hearts')}`}</div>
    ${copyLine(command)}</div>
-   <p class="note">${t('Pegá el comando en el chat de tu mundo o usalo como operador del servidor.','Paste the command in your own world’s chat or run it as a server operator.')}</p>
+   <p class="note">${t('El perfil ajusta a los creepers. Tu vida y tu armadura se mantienen. Para cambiarlo, usá el comando en tu mundo o como operador del servidor.','Profiles adjust creepers and leave your health and armor unchanged. Run the command in your world or as a server operator.')}</p>
    <dl>${[[t('Ritmo de dificultad','Difficulty rate'),Math.round(preset.rate*100)+'%'],[t('Tope de dificultad','Difficulty cap'),preset.cap+' · '+day(capDay)],[t('Duración de efectos','Effect duration'),Math.round(preset.duration*100)+'%']].map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-   <h3>${t('Cambios máximos por progreso','Maximum changes over time')}</h3>
+   <h3>${t('Crecimiento máximo de los creepers','Maximum creeper growth')}</h3>
    ${growthSummary(i,true)}
+   <p class="note">${t('Cada variante crece desde el día de su estreno hasta el tope del perfil. Flashbang conserva 1 PV. Las mechas de un segundo o menos mantienen su duración. El daño indicado corresponde al crecimiento progresivo.','Each variant grows from its debut until the profile cap. Flashbang stays at 1 HP. Fuses of one second or less keep their length. Damage here refers to progressive growth.')}</p>
+   <details><summary>${t('Daño extra durante los fenómenos','Extra damage during events')}</summary>
+   <p>${t('El porcentaje se aplica a la explosión de las variantes protagonistas y reemplaza su bonificación habitual de Hardcore.','These percentages apply to featured variants’ blasts and replace their usual Hardcore bonus.')}</p>
+   <dl class="event-stats">${guide.events.map(e=>`<dt>${guide[lang].phenomena[e.id].name}</dt><dd>+${e.blast[i]}%</dd>`).join('')}</dl>
+   </details>
    ${i===3?`<p class="note">${t('Valores de la simulación. Configurá cada porcentaje en [progression].','Simulation values. Set each percentage in [progression].')}</p>`:''}
 `
  })
 }
 
 function setupAccordions(){
- for(const details of document.querySelectorAll('details')){
+ for(const details of document.querySelectorAll('details:not(.world-options)')){
   const summary=details.querySelector('summary')
   let animation,opening=details.open
   summary.onclick=e=>{

@@ -294,7 +294,7 @@ def render(sig,path,mp3=False):
     subprocess.run([ff,'-v','error','-y','-f','f32le','-ar',str(R),'-ac','2','-i','-',
                     '-metadata','title=Punto de fuga','-metadata','artist=Hardcore Creepers',*fmt,str(path)],
                    input=sig.astype('<f4').tobytes(),check=True)
-render(master,'assets/musica/Punto-de-fuga.mp3',True)
+render(master,'build/muestras/Punto-de-fuga.mp3',True)
 render(master,'release-local/Punto-de-fuga.wav')
 for name,sig in [('01-Bateria',drums),('02-Bajo',low),('03-Armonia',keys),('04-Melodia',line),('05-Efectos',fx)]:
     render(sig*.42,'release-local/Punto-de-fuga-pistas/'+name+'.wav')

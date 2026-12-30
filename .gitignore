@@ -18,6 +18,17 @@ world_the_end/
 backups/
 release-local/
 
+# Local prototypes and media previews. The wiki uses bestiario/explosiones/.
+/conceptos/
+/prototypes/
+/assets/bestiario/avisos/
+/assets/bestiario/*.mp4
+/assets/bestiario/*.mp3
+/assets/bestiario/*.wav
+/assets/musica/versiones/
+/assets/musica/Punto-de-fuga.mp3
+/assets/musica/Punto-de-fuga-respuestas.mp3
+
 # IDE / operating system
 .codex-attachments/
 .idea/

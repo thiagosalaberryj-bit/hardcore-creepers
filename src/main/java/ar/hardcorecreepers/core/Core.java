@@ -1,7 +1,10 @@
 package ar.hardcorecreepers.core;
 
+import net.minecraft.server.level.ServerLevel;
+
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,8 +50,13 @@ public final class Core {
 
     public static boolean visibleAdvancement(ResourceLocation id) {
         String prefix = "bestiary/goal_";
-        if (!id.getNamespace().equals("hc5core") || !id.getPath().startsWith(prefix) || !profiles.spec.isLoaded())
-            return true;
+        if (!id.getNamespace().equals("hc5core") || !profiles.spec.isLoaded()) return true;
+        if (id.getPath().startsWith("events/")) {
+            var goal = EventGoal.find(id);
+            if (goal == EventGoal.CHRONICLER) return EventGoal.chroniclerPossible(profiles);
+            return goal == null || EventGoal.available(profiles).contains(goal.event);
+        }
+        if (!id.getPath().startsWith(prefix)) return true;
         String number = id.getPath().substring(prefix.length());
         if (!number.matches("[1-9][0-9]?")) return true;
         int goal = Integer.parseInt(number);
@@ -64,9 +72,11 @@ public final class Core {
     public Core(ModContainer container, IEventBus modBus) {
         Bestiary.register(modBus, profiles);
         Trophies.register(modBus);
+        StormCore.register(modBus);
         Diploma.register(modBus);
         Collectibles.register(modBus);
         Flashbang.register(modBus);
+        GForce.EFFECTS.register(modBus);
         CorruptorGas.registerContent(modBus);
         Singularity.SOUNDS.register(modBus);
         modBus.addListener(HunterAlert::register);
@@ -79,6 +89,10 @@ public final class Core {
         container.registerConfig(ModConfig.Type.CLIENT, BlastPreferences.SPEC, "hardcore-creepers-client.toml");
         modBus.addListener(this::reload);
         var bus = NeoForge.EVENT_BUS;
+        WorldEvents.register(bus, profiles);
+        Wind.register(modBus, bus);
+        SpectralVeil.register(bus);
+        ToxicTrail.register(bus);
         bus.addListener(this::registerCommands);
         bus.addListener(this::start);
         bus.addListener(this::login);
@@ -91,6 +105,8 @@ public final class Core {
         bus.addListener(Bulwark::loot);
         bus.addListener(Kamikaze::trailTick);
         bus.addListener(CorruptorGas::tick);
+        bus.addListener(CorruptorGas::effect);
+        bus.addListener(CorruptorGas::damaged);
         bus.addListener(ScentTargetGoal::join);
         bus.addListener(this::drops);
         bus.addListener(this::mount);
@@ -102,6 +118,10 @@ public final class Core {
 
     static CombatSettings combat(Creeper creeper) {
         return profiles.combat(CreeperBlast.fromTags(creeper.getTags(), 1).variant());
+    }
+
+    static int shieldBlock(Creeper creeper) {
+        return profiles.shieldBlock(CreeperBlast.Variant.of(creeper.getTags()));
     }
 
     public static boolean cancelable(Creeper creeper) {
@@ -151,17 +171,29 @@ public final class Core {
         event.getDrops().add(drop);
     }
 
+    private static WorldEvent encounterAt(ServerLevel level, BlockPos pos) {
+        var global = GlobalCombat.event(level);
+        return global != null ? global : WorldEvents.localAt(level, pos);
+    }
+
     private void detonate(ExplosionEvent.Detonate event) {
         var explosion = event.getExplosion();
         if (!(explosion.getDirectSourceEntity() instanceof Creeper creeper)
             || !creeper.getTags().contains("hc5_ready")) return;
 
         var settings = combat(creeper);
-        if (!settings.terrainDamage()) {
+        var encounter = event.getLevel() instanceof ServerLevel level
+            ? encounterAt(level, BlockPos.containing(explosion.center())) : null;
+        // The event can only remove affected blocks. It never grants permission to break them.
+        if (!settings.terrainDamage() || Visitors.protectedGhost(creeper)
+            || !event.getLevel().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+            || encounter != null && profiles.events.forEvent(encounter).protectBlocks.get()) {
             event.getAffectedBlocks().clear();
         } else if (creeper.getTags().contains("hc4_acechador")) {
             event.getAffectedBlocks().removeIf(pos -> Vec3.atCenterOf(pos).distanceToSqr(explosion.center()) > 6.25);
         }
+        if (creeper.getTags().contains("hc4_demoledor") && event.getLevel() instanceof ServerLevel level)
+            Sandstorm.cloud(level, creeper);
         if (creeper.getTags().contains("hc4_flashbang")) {
             Flashbang.detonate(event.getLevel(), explosion, settings, profiles.balance);
         }
@@ -247,7 +279,7 @@ public final class Core {
                 }))));
     }
 
-    private static boolean fits(Creeper creeper, double baseScale) {
+    static boolean fits(Creeper creeper, double baseScale) {
         // Preview the attribute changes in profile/apply without resizing the live creeper.
         var scale = new AttributeInstance(Attributes.SCALE, attribute -> {});
         scale.replaceFrom(creeper.getAttribute(Attributes.SCALE));
@@ -267,6 +299,7 @@ public final class Core {
         profiles.balance = Balance.load(event.getServer());
         syncProfiles(event.getServer(), true);
         progression.start(event.getServer());
+        WorldEvents.resume(event.getServer());
     }
 
     private void translateLegacyName(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
@@ -295,8 +328,13 @@ public final class Core {
         if (server.getScoreboard().getObjective(SYSTEM) == null) return;
         write(server.getScoreboard(), "#core", 1);
         progression.update(server);
+        WorldEvents.tick(server, profiles);
         boolean force = profilesChanged;
         profilesChanged = false;
+        if (force) {
+            EventBook.invalidateQuotes();
+            for (var player : server.getPlayerList().getPlayers()) EventGoal.sync(player, profiles);
+        }
         syncProfiles(server, force);
     }
 
@@ -326,6 +364,18 @@ public final class Core {
         return null;
     }
 
+    public static float playerBlast(Creeper c, float power, double distance, float raw, float collapseBase) {
+        var variant = CreeperBlast.Variant.of(c.getTags());
+        boolean collapse = collapseBase > 0;
+        if (profiles.balance == Balance.CUSTOM || variant == CreeperBlast.Variant.FLASHBANG
+                || !c.getTags().contains("hc4_managed")) {
+            return collapse ? GlobalCombat.blastDamage(raw, collapseBase, power) : raw;
+        }
+        var board = c.getServer().getScoreboard();
+        int day = read(board, "#growth_damage", 1) == 1 ? Progression.day(board) : 1;
+        return BlastCurves.damage(profiles, variant, day, power, distance, raw, collapse, power > collapseBase * 1.5f);
+    }
+
     private void damage(LivingDamageEvent.Pre event) {
         Creeper creeper = managedExplosion(event.getSource());
         if (creeper == null || creeper.getServer() == null) return;
@@ -333,7 +383,21 @@ public final class Core {
         int fallback = creeper.getTags().contains("hc4_normal") ? 150 : 100;
         int base = read(board, creeper, "hc5.base", fallback);
         double multiplier = base / 100.0;
-        event.setNewDamage((float) (event.getNewDamage() * multiplier));
+        var variant = CreeperBlast.Variant.of(creeper.getTags());
+        WorldEvent encounter = null;
+        if (event.getEntity() instanceof ServerPlayer player)
+            multiplier *= GlobalCombat.blastArmorFactor(GlobalCombat.blastLevels(player));
+        if (creeper.level() instanceof net.minecraft.server.level.ServerLevel level
+            && !creeper.getTags().contains("hc4_test") && !creeper.getTags().contains("hc5_ai_demo")) {
+            encounter = encounterAt(level, creeper.blockPosition());
+            if (encounter != null && encounter.variants().contains(variant.getSerializedName())) {
+                multiplier *= profiles.events.forEvent(encounter).blastDamage.get();
+            }
+        }
+        if (event.getEntity() instanceof ServerPlayer)
+            multiplier *= BlastCurves.bonus(profiles.balance, variant, encounter);
+        double damage = event.getNewDamage() * multiplier;
+        event.setNewDamage(event.getEntity() instanceof ServerPlayer ? BlastCurves.finalHit(damage) : (float)damage);
     }
 
     private void mount(EntityMountEvent event) {

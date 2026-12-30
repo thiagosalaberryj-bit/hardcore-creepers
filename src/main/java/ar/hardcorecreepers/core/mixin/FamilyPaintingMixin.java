@@ -16,11 +16,12 @@ abstract class FamilyPaintingMixin {
     @Inject(method="dropItem", at=@At("HEAD"), cancellable=true)
     private void hc5$familyPortrait(Entity breaker, CallbackInfo ci) {
         var painting = (Painting)(Object)this;
-        if (!painting.getVariant().is(Collectibles.FAMILY)) return;
+        var artwork = Collectibles.artwork(painting);
+        if (artwork.isEmpty()) return;
         ci.cancel();
         if (!painting.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) return;
         painting.playSound(net.minecraft.sounds.SoundEvents.PAINTING_BREAK, 1, 1);
         if (!(breaker instanceof Player player && player.hasInfiniteMaterials()))
-            painting.spawnAtLocation(Collectibles.painting());
+            painting.spawnAtLocation(artwork);
     }
 }

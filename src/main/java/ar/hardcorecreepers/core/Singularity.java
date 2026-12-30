@@ -20,6 +20,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
@@ -32,21 +36,87 @@ public final class Singularity {
     private static final Holder<SoundEvent> COLLAPSE = SOUNDS.register("singularity.collapse", SoundEvent::createVariableRangeEvent);
     public static final Holder<SoundEvent> IMPACT = SOUNDS.register("singularity.impact", SoundEvent::createVariableRangeEvent);
     private static final String REMAINING = "hc5core:collapse_ticks";
+    private static final String CHARGED = "hc5core:electromagnetic_episode";
+    private static final String RUNNER = "hc5core:offbeat_runner";
+    private static final String EPISODE = "hc5core:offbeat_episode";
     private static final int SHRINK_TICKS = 11;
     private static final int HORIZON_TICKS = 27;
     public static final int OPEN_TICKS = 13;
     public static final int CLOSE_TICKS = 5;
     private static final int COLLAPSE_TICKS = SHRINK_TICKS + HORIZON_TICKS;
     private static final ResourceLocation GROWTH = ResourceLocation.parse("hc5core:collapse");
+    private static final AttributeModifier PURSUIT = new AttributeModifier(
+        ResourceLocation.parse("hc5core:collapse_pursuit"), .06, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final Map<Creeper, Singularity> active = new WeakHashMap<>();
     private static final Map<ServerPlayer, Escape> escapes = new WeakHashMap<>();
     private record Escape(Vec3 center, int radius, long tick, ResourceLocation dimension) {}
     private final Map<ServerPlayer, Long> pulled = new WeakHashMap<>();
     private double progress;
-    private int nextPulse;
+    private int radius;
+    private boolean pulsed;
+
+    public static boolean charged(Creeper c) {
+        var tag = c.getPersistentData();
+        return tag.contains(CHARGED) && GlobalCombat.collapse(c)
+            && tag.getLong(CHARGED) == WorldEvents.get(c.getServer()).natural.serial();
+    }
+
+    /** Only actual Tempestad strikes call this. Its cosmetic satellite bolts cannot charge a field. */
+    public static void absorb(ServerLevel level, Vec3 hit) {
+        if (GlobalCombat.event(level) != WorldEvent.COLLAPSE) return;
+        for (var entry : active.entrySet()) {
+            var c = entry.getKey();
+            int radius = entry.getValue().radius;
+            if (c == null || !c.isAlive() || c.level() != level || !GlobalCombat.collapse(c)
+                || c.distanceToSqr(hit) > radius * radius || charged(c)) continue;
+            c.getPersistentData().putLong(CHARGED, WorldEvents.get(level.getServer()).natural.serial());
+            level.playSound(null, c.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.HOSTILE, 3f, .55f);
+            for (var p : level.players()) if (p.distanceToSqr(c) <= 64 * 64)
+                p.sendSystemMessage(Component.translatable("hc5core.events.charged"));
+            sparks(level, c);
+        }
+    }
+
+    private static void sparks(ServerLevel level, Creeper c) {
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.getX(), c.getY()+1.65, c.getZ(), 28, 1, 1, 1, .15);
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, c.getX(), c.getY()+1.65, c.getZ(), 9, .7, .7, .7, .06);
+    }
 
     private static boolean valid(ServerPlayer p) {
         return p.isAlive() && !p.isCreative() && !p.isSpectator() && !p.getAbilities().flying;
+    }
+
+    private static void beginEscape(Creeper c, ServerLevel level, ServerPlayer player) {
+        var clock = WorldEvents.get(level.getServer()).natural;
+        if (!clock.records() || !clock.participating(player.getUUID())) return;
+        int radius = GlobalCombat.radius(WorldEvent.COLLAPSE, 0, 0);
+        if (level.getEntitiesOfClass(Creeper.class, c.getBoundingBox().inflate(radius),
+            other -> other != c && other.isAlive() && other.getTags().contains("hc4_tempestad")
+                && GlobalCombat.collapse(other) && c.distanceToSqr(other) <= radius * radius).isEmpty()) return;
+        var data = c.getPersistentData();
+        data.putUUID(RUNNER, player.getUUID());
+        data.putLong(EPISODE, clock.serial());
+    }
+
+    private static void clearEscape(CompoundTag data) {
+        data.remove(RUNNER);
+        data.remove(EPISODE);
+    }
+
+    // Track the same runner through contraction and detonation.
+    private static void checkEscape(Creeper c, ServerLevel level, int radius) {
+        var data = c.getPersistentData();
+        if (!data.hasUUID(RUNNER)) return;
+        var state = WorldEvents.get(level.getServer());
+        var clock = state.natural;
+        if (clock.serial() == data.getLong(EPISODE) && GlobalCombat.collapse(c)
+                && level.getPlayerByUUID(data.getUUID(RUNNER)) instanceof ServerPlayer p && valid(p)) {
+            // Offbeat accepts solid cover even though the vortex still pulls through walls.
+            if (p.distanceToSqr(c) <= radius * radius && p.hasLineOfSight(c)) return;
+            clock.markSecret(p.getUUID(), EventGoal.OFFBEAT);
+            state.setDirty();
+        }
+        clearEscape(data);
     }
 
     public static boolean collapsing(Creeper c) {
@@ -57,8 +127,14 @@ public final class Singularity {
     // so reloading the chunk neither resets the fuse nor skips straight to damage.
     public static boolean hold(Creeper c, ServerLevel world, int power) {
         var data = c.getPersistentData();
+        checkEscape(c, world, GlobalCombat.radius(WorldEvent.COLLAPSE, 0, 1));
+        var event=GlobalCombat.event(c);
+        int radius=GlobalCombat.radius(event,Core.combat(c).range(),1);
+        for (var p:world.players()) if (valid(p) && p.distanceToSqr(c)<=radius*radius)
+            attract(c,p,event,radius,1,false,Core.combat(c).gravity.get());
         if (collapsing(c)) {
             int ticks = data.getInt(REMAINING) - 1;
+            if (ticks % 4 == 0 && charged(c)) sparks(world, c);
             data.putInt(REMAINING, ticks);
             if (ticks >= HORIZON_TICKS && !c.isInvisible()) {
                 // Shrink from the actual grown size, even under a low ceiling. Each step
@@ -73,7 +149,7 @@ public final class Singularity {
             if (ticks == HORIZON_TICKS) {
                 c.setInvisible(true);
                 world.sendParticles(CreeperBlast.HORIZON.get(), c.getX(), c.getY() + 1.65, c.getZ(),
-                    0, power, HORIZON_TICKS, 0, 1);
+                    0, power, HORIZON_TICKS, charged(c) ? -1.75 : GlobalCombat.collapse(c) ? 1.75 : 0, 1);
             }
             return ticks > 0;
         }
@@ -97,20 +173,50 @@ public final class Singularity {
         return true;
     }
 
+    private static void attract(Creeper c, ServerPlayer p, WorldEvent event, int radius, double t, boolean pulse, double gravity) {
+        GForce.apply(p);
+        Vec3 offset=c.position().subtract(p.position());
+        double distance=offset.length();
+        if (distance<.6) return;
+        double factor=GlobalCombat.pullFactor(event,distance,radius,t);
+        double force=gravity*(.60+.90*t)*factor*(pulse?1.8:1);
+        Vec3 dir=offset.normalize().yRot(GlobalCombat.turn(distance,t));
+        if (Math.abs(offset.y)<.5) dir=dir.multiply(1,0,1);
+        double impulse=Math.max(0,Math.min(force,.39*factor-p.getDeltaMovement().dot(dir)));
+        Vec3 pull=dir.scale(impulse);
+        if (offset.y>.5 && p.getDeltaMovement().y<.25) pull=pull.add(0,.095,0);
+        if (pull.lengthSqr()==0) return;
+        if (event==null) {
+            p.push(pull.x,pull.y,pull.z);
+            p.hurtMarked=true;
+        } else WorldEvents.get(p.server).pull(p,pull);
+    }
+
     public static void tick(Creeper c, ServerLevel world, int elapsed, int limit) {
         var scale = c.getAttribute(Attributes.SCALE);
         var settings = Core.combat(c);
         boolean enabled = Core.tacticsEnabled(c);
+        var event = GlobalCombat.event(c);
+        boolean collapse = event == WorldEvent.COLLAPSE;
+        var speed = c.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null && speed.hasModifier(PURSUIT.id()) != (enabled && collapse)) {
+            if (enabled && collapse) speed.addTransientModifier(PURSUIT);
+            else speed.removeModifier(PURSUIT.id());
+        }
+        int trigger = collapse ? 5 : settings.triggerDistance.get();
         if (enabled && !c.isIgnited() && c.getTarget() instanceof ServerPlayer target && valid(target)
-            && c.distanceToSqr(target) <= Math.pow(settings.triggerDistance.get(), 2) && c.hasLineOfSight(target)) {
+            && c.distanceToSqr(target) <= trigger * trigger && c.hasLineOfSight(target)) {
+            if (collapse && elapsed == 0 && !active.containsKey(c)) beginEscape(c, world, target);
             c.setSwellDir(1);
             if (!Core.cancelable(c)) c.ignite();
         }
         if (!enabled || !c.isIgnited() && c.getSwellDir() <= 0) {
+            clearEscape(c.getPersistentData());
+            c.getPersistentData().remove(CHARGED);
             if (scale != null) scale.removeModifier(GROWTH);
             active.remove(c);
             if (enabled && c.tickCount % 8 == 0)
-                world.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL,
+                world.sendParticles(ParticleTypes.REVERSE_PORTAL,
                     c.getX(), c.getY(.5), c.getZ(), 4, .25, .25, .25, .025);
             return;
         }
@@ -126,30 +232,29 @@ public final class Singularity {
             if (world.noCollision(c, AABB.ofSize(c.position().add(0, .85 * size, 0), .6 * size, 1.7 * size, .6 * size)))
                 scale.addOrUpdateTransientModifier(new AttributeModifier(GROWTH, add, AttributeModifier.Operation.ADD_VALUE));
         }
-        // Overlap the original pulse so the field sounds continuous as it accelerates.
-        if (elapsed >= field.nextPulse && (elapsed == 0 || limit - elapsed >= 4)) {
-            world.playSound(null, c.blockPosition(), PULSE.value(), SoundSource.HOSTILE, 1.3f, (float)(.8 + .5 * t));
-            field.nextPulse = elapsed + (int)Math.round(8 - 4 * t);
-        }
-        int radius = settings.range();
-        if (elapsed % 3 == 0)
-            PacketDistributor.sendToPlayersTrackingEntity(c, new GravityWave(c.getId(), radius, elapsed, (float)t));
-        if (elapsed < Math.min(10, limit / 5)) return;
-        for (ServerPlayer p : world.getEntitiesOfClass(ServerPlayer.class, c.getBoundingBox().inflate(radius), Singularity::valid)) {
-            if (p.distanceToSqr(c) > radius * radius || !c.hasLineOfSight(p)) continue;
-            Vec3 offset = c.position().subtract(p.position()).multiply(1, 0, 1);
-            if (offset.lengthSqr() > .36) {
-                double force = settings.gravity.get() * (.60 + .90 * t);
-                Vec3 inward = offset.normalize();
-                // Bend the existing pull without adding speed. Ease back to radial inside sword reach.
-                double turn = Math.clamp((offset.length() - 2.5) / 3, 0, 1) * (.66 + .24 * t);
-                Vec3 pull = inward.yRot((float)turn);
-                double impulse = Math.min(force, .39 - p.getDeltaMovement().dot(pull));
-                if (impulse > 0) {
-                    p.push(pull.x * impulse, 0, pull.z * impulse);
-                    p.hurtMarked = true;
-                }
+        boolean horizon = event == WorldEvent.HORIZON;
+        int radius = field.radius = GlobalCombat.radius(event, settings.range(), t);
+        checkEscape(c, world, radius);
+        if (charged(c) && elapsed % 5 == 0) sparks(world, c);
+        boolean expanding = horizon || collapse;
+        if (elapsed % 3 == 0 || expanding && t >= 1)
+            PacketDistributor.sendToPlayersTrackingEntity(c, new GravityWave(c.getId(), radius, elapsed, (float)t,
+                charged(c) ? GravityWave.CHARGED : collapse ? GravityWave.COLLAPSE : horizon ? GravityWave.HORIZON : GravityWave.NORMAL));
+        boolean pulse = horizon && !field.pulsed;
+        if (pulse) field.pulsed = true;
+        if (horizon) {
+            for (var shot : world.getEntitiesOfClass(Projectile.class, c.getBoundingBox().inflate(radius))) {
+                if (shot instanceof net.minecraft.world.entity.projectile.ThrownEnderpearl || shot.onGround() || shot.getDeltaMovement().lengthSqr() < .001
+                    || shot.distanceToSqr(c) > radius * radius || !c.hasLineOfSight(shot)) continue;
+                var velocity = shot.getDeltaMovement();
+                var inward = c.getBoundingBox().getCenter().subtract(shot.position()).normalize();
+                shot.setDeltaMovement(velocity.normalize().add(inward.scale(.06 * t)).normalize().scale(velocity.length()));
+                shot.hasImpulse = true;
             }
+        }
+        for (var p:world.players()) {
+            if (!valid(p) || p.distanceToSqr(c)>radius*radius) continue;
+            attract(c,p,event,radius,t,pulse,settings.gravity.get());
             if (elapsed % 4 == 0 || !p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN))
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, settings.slowLevel.get() - 1, false, false, true), c);
             if (SurvivalChallenges.allowed(p, c)) field.pulled.put(p, world.getGameTime());
@@ -178,7 +283,7 @@ public final class Singularity {
             var field = entry.getValue();
             if (c == null || !c.isAlive() || c.level() != p.level() || field.progress < .5
                 || !field.affected(p) || !SurvivalChallenges.allowed(p, c)) continue;
-            int radius = Core.combat(c).range();
+            int radius = field.radius;
             if (p.distanceToSqr(c) <= radius * radius && c.distanceToSqr(event.getTargetX(), event.getTargetY(), event.getTargetZ()) > radius * radius) {
                 escapes.put(p, new Escape(c.position(), radius, p.level().getGameTime(), p.level().dimension().location()));
                 return;
