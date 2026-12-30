@@ -164,6 +164,10 @@ def verify(path):
     with ZipFile(path) as jar:
         require(jar.testzip() is None and len(set(jar.namelist())) == len(jar.namelist()), "Invalid ZIP")
         paths = set(jar.namelist())
+        parents = {path.rpartition("/")[0] + "/" for path in paths if not path.endswith("/")}
+        for directory in paths:
+            if directory.endswith("/"):
+                require(any(parent.startswith(directory) for parent in parents), f"Empty directory {directory}")
         for source in RES.rglob("*"):
             if source.is_file():
                 entry = source.relative_to(RES).as_posix()

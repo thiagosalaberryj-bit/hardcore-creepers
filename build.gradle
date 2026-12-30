@@ -18,6 +18,8 @@ tasks.named('processResources') {
     }
 }
 tasks.named('jar', Jar) {
+    // Git does not track empty directories left by older resource layouts.
+    includeEmptyDirs = false
     from('LICENSE') { into 'META-INF' }
     // Test clients add Java sources with init scripts. Gradle may retain individual
     // nested classes after switching back to a normal build in the same directory.
