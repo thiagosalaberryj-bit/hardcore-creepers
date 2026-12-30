@@ -1,6 +1,5 @@
 function install(){
- return `<article class="wrap article reading">${title(t('Instalación','Installation'),'Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21')}
- <aside>${t('Archivo de esta versión','File for this version')} <code>hardcore-creepers-${guide.version}.jar</code> ${t('para NeoForge.','for NeoForge.')}</aside>
+ return `<article class="wrap article reading">${title(t('Instalación','Installation'))}
  <details class="release-notes">
  <summary>${guide.version} · ${t('El último presagio','The Last Omen')}</summary>
  <p>${t('Cinco fenómenos regionales y tres globales se suman al calendario. Abrí el marcador violeta del bestiario para consultar victorias, retirar cuadros y aplicar ocho poderes a tu equipo.','Five regional and three global events join the calendar. Open the purple bookmark in your bestiary to review wins, collect paintings and apply eight powers to your gear.')}</p>
@@ -23,11 +22,13 @@ const installChecks=checklist('install')
 let installMode='new'
 function setupInstall(){
  setupAccordions()
+ const jar=`<code>hardcore-creepers-${guide.version}.jar</code>`
+ const versions='Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21'
  const steps={
-  profile:[t('Crear el perfil','Create a profile'),t('Usá las versiones de Minecraft, NeoForge y Java indicadas arriba.','Use the Minecraft, NeoForge and Java versions listed above.')],
+  profile:[t('Crear el perfil','Create a profile'),versions],
   backup:[t('Guardar una copia','Make a backup'),t('Cerrá el juego y el servidor. Hacé una copia del mundo antes de cambiar los archivos.','Close the game and server. Back up your world before changing files.')],
-  add:[t('Instalar el mod','Install the mod'),t('En CurseForge buscá Hardcore Creepers en Añadir contenido o copiá el JAR a la carpeta mods.','In CurseForge, search for Hardcore Creepers under Add Content or place the JAR in mods.')],
-  replace:[t('Reemplazar el JAR','Replace the JAR'),t('Reemplazá el JAR anterior en mods. Si tenías el datapack ZIP por separado, retiralo de la copia.','Replace the previous JAR in mods. If you used a separate datapack ZIP, remove it from the copy.')],
+  add:[t('Instalar el mod','Install the mod'),t('En CurseForge buscá Hardcore Creepers en Añadir contenido o copiá '+jar+' a la carpeta mods.','In CurseForge, search for Hardcore Creepers under Add Content or place '+jar+' in mods.')],
+  replace:[t('Reemplazar el JAR','Replace the JAR'),t('En mods, sustituí el archivo anterior por '+jar+'. Si tenías el datapack ZIP por separado, retiralo de la copia.','Replace the previous file in mods with '+jar+'. If you used a separate datapack ZIP, remove it from the copy.')],
   match:[t('Revisar versiones','Check versions'),t('En multijugador, usá la misma versión en cliente y servidor. Si jugás con Improved Mobs, podés usar la versión 1.16.1 con TenshiLib 2.4.0 para NeoForge.','In multiplayer, use the same version on the client and server. If you play with Improved Mobs, you can use version 1.16.1 with TenshiLib 2.4.0 for NeoForge.')],
   test:[t('Abrir el bestiario','Open the bestiary'),t('Entrá al mundo, fabricá el libro y abrilo con clic derecho.','Enter your world, craft the book and right-click to open it.')],
   verify:[t('Probar la copia','Test the copy'),t('Se conservan tu perfil y el tiempo acumulado. En mundos avanzados pueden desbloquearse variantes de inmediato. Abrí el libro y revisá el día y la dificultad antes de salir.','Your profile and elapsed time carry over. Older worlds may unlock variants immediately. Open the book and check the day and difficulty before heading out.')]
@@ -44,7 +45,7 @@ function setupInstall(){
   ids=keys.map(key=>mode+'-'+key)
   $('.steps').innerHTML=keys.map((key,i)=>{
    const [label,copy]=steps[key]
-   return `<li><label><input type="checkbox" data-step="${ids[i]}" ${installChecks.has(ids[i])?'checked':''}><span><strong>${label}</strong>${copy}</span></label></li>`
+   return `<li><label><input type="checkbox" data-step="${ids[i]}" ${installChecks.has(ids[i])?'checked':''}><span><strong>${label}</strong>${mode==='upgrade'&&key==='match'?versions+'<br>':''}${copy}</span></label></li>`
   }).join('')
   update()
  }

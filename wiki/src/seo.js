@@ -14,12 +14,11 @@ function wikiSeo(routes,key,origin,offline=false){
   trail.map(({slug,label},i)=>`<li>${i===trail.length-1?`<span aria-current="page">${escape(label)}</span>`:anchor(slug,label)}</li>`).join('')
  }</ol></div>`:''
  const related={
-  '':['instalar','libro','bestiario','dias','fenomenos','logros','config'],
-  instalar:['libro','config'],libro:['bestiario','fenomenos','logros'],bestiario:['libro','dias','logros'],
+  instalar:['libro','config'],libro:['bestiario','fenomenos','logros'],
   mob:['dias','config','logros'],dias:['bestiario','fenomenos','config'],fenomenos:['dias','logros','config'],config:['dias','fenomenos','instalar'],logros:['libro','fenomenos','config']
  }[page]
- const label=page?(es?'Seguí explorando':'Explore further'):(es?'Wiki oficial de Hardcore Creepers':'Official Hardcore Creepers Wiki')
- const links=`<section class="wrap guide-links"><h2>${label}</h2><ul>${related.map(slug=>`<li>${anchor(slug)}</li>`).join('')}</ul></section>`
+ const label=es?'Seguí explorando':'Explore further'
+ const links=related?`<section class="wrap guide-links"><h2>${label}</h2><ul>${related.map(slug=>`<li>${anchor(slug)}</li>`).join('')}</ul></section>`:''
  if(!origin)return {crumbs,links}
  const home=origin+'/',website=home+'#website',url=origin+current.path
  const graph=[]

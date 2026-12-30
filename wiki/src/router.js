@@ -80,12 +80,13 @@ function render(){
  }
  routeRecord()
  if(page==='dias')setupSpawnPreview(updateDay)
- if(page==='mob'){setupSpawnPreview(()=>updateDetail(mob));setupAccordions()}
+ if(page==='mob'){setupDossier();setupSpawnPreview(()=>updateDetail(mob));setupAccordions()}
  if(page==='logros')setupGoals()
  if(page==='config')setupSettings()
  if(page==='libro')setupBook()
  if(page==='instalar')setupInstall()
- if($('.panorama'))stopLandscape=animateBanner($('.panorama'),page)
+ if(page==='fenomenos')stopLandscape=setupPhenomena()
+ else if($('.panorama'))stopLandscape=animateBanner($('.panorama'),page)
  if(catalog){showCatalog(false);return}
  window.scrollTo(0,0)
 }

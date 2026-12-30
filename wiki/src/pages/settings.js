@@ -6,7 +6,7 @@ function settings(){
   ['files',t('Archivos','Files'),'M1 2h6v2h8v10H1zM3 6v6h10V6z',fileSettings()]
  ]
  return `<article class="wrap article reading settings">
- ${title(t('Ajustes','Settings'),t('Probá los ajustes acá y aplicalos en Minecraft con el menú, un comando o el archivo TOML.','Preview settings here, then apply them in Minecraft through the menu, a command or a TOML file.'),'goal4')}
+ ${title(t('Ajustes','Settings'),'goal4')}
  <div class="settings-tabs" role="tablist" aria-label="${t('Ajustes','Settings')}">
  ${sections.map(([id,label,path],i)=>`<button role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">
  <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="${path}"/></svg>${label}</button>`).join('')}
@@ -124,19 +124,24 @@ function setupProfiles(){
   let capDay=1
   while(capDay<150&&difficultyAt(capDay,preset)<preset.cap)capDay++
   const command='/hc5_profile '+preset.id
-  $('#profile').innerHTML=`<div class="profile-overview"><div class="health">${i===3?t('Valores de tu mundo','Your world settings'):`<span>♥</span> ${t('Pensado para','Designed for')} ${(i+1)*10} ${t('corazones','hearts')}`}</div>
+  $('#profile').innerHTML=`<div class="profile-overview"><div class="health">${i===3?t('Valores de tu mundo','Your world settings'):`<span>♥</span> ${t('Vida recomendada','Suggested health')} ${(i+1)*10} ${t('corazones','hearts')}`}</div>
    ${copyLine(command)}</div>
-   <p class="note">${t('Pegá el comando en el chat de tu mundo o usalo como operador del servidor.','Paste the command in your own world’s chat or run it as a server operator.')}</p>
+   <p class="note">${t('El perfil ajusta a los creepers. Tu vida y tu armadura se mantienen. Para cambiarlo, usá el comando en tu mundo o como operador del servidor.','Profiles adjust creepers and leave your health and armor unchanged. Run the command in your world or as a server operator.')}</p>
    <dl>${[[t('Ritmo de dificultad','Difficulty rate'),Math.round(preset.rate*100)+'%'],[t('Tope de dificultad','Difficulty cap'),preset.cap+' · '+day(capDay)],[t('Duración de efectos','Effect duration'),Math.round(preset.duration*100)+'%']].map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-   <h3>${t('Cambios máximos por progreso','Maximum changes over time')}</h3>
+   <h3>${t('Crecimiento máximo de los creepers','Maximum creeper growth')}</h3>
    ${growthSummary(i,true)}
+   <p class="note">${t('Cada variante crece desde el día de su estreno hasta el tope del perfil. Flashbang conserva 1 PV. Las mechas de un segundo o menos mantienen su duración. El daño indicado corresponde al crecimiento progresivo.','Each variant grows from its debut until the profile cap. Flashbang stays at 1 HP. Fuses of one second or less keep their length. Damage here refers to progressive growth.')}</p>
+   <details><summary>${t('Daño extra durante los fenómenos','Extra damage during events')}</summary>
+   <p>${t('El porcentaje se aplica a la explosión de las variantes protagonistas y reemplaza su bonificación habitual de Hardcore.','These percentages apply to featured variants’ blasts and replace their usual Hardcore bonus.')}</p>
+   <dl class="event-stats">${guide.events.map(e=>`<dt>${guide[lang].phenomena[e.id].name}</dt><dd>+${e.blast[i]}%</dd>`).join('')}</dl>
+   </details>
    ${i===3?`<p class="note">${t('Valores de la simulación. Configurá cada porcentaje en [progression].','Simulation values. Set each percentage in [progression].')}</p>`:''}
 `
  })
 }
 
 function setupAccordions(){
- for(const details of document.querySelectorAll('details')){
+ for(const details of document.querySelectorAll('details:not(.world-options)')){
   const summary=details.querySelector('summary')
   let animation,opening=details.open
   summary.onclick=e=>{

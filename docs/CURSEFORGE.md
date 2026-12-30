@@ -6,11 +6,11 @@
 
 ## English
 
-**3.0.0 · The Last Omen** · Dodge whirlwinds in the desert and watch the sky for falling islands. Survive The Eternal Storm and The Event Horizon to unlock a chance at The Collapse from day 50. [Explore all eight phenomena](https://hardcore-creepers-wiki.vercel.app/en/fenomenos/).
-
 A heartbeat quickens underground. Gold sparks drift between the spruce trees. A hiss is only one of the ways you’ll know a creeper is nearby.
 
 **Hardcore Creepers adds ten special variants alongside the normal creeper.** Each has its own warning signs, pursuit tactics and explosion. The first two days give you time to prepare. On day three, the Stalker joins the hunt.
+
+**3.0.0 · The Last Omen** brings eight world events. In the desert, a Kamikaze’s leap leaves a whirlwind behind. Under a violet sky, entire islands rise around you. Watch where they land. [Find out what each warning means](https://hardcore-creepers-wiki.vercel.app/en/fenomenos/).
 
 ### Your field guide
 
@@ -52,11 +52,28 @@ A raised shield facing the blast blocks all of a normal creeper’s impact and 3
 
 ### Five regional and three global events
 
-The calendar waits 5 to 10 in-game days between opportunities. Travel, explore caves or spend the night at home. To win, take part in at least half the fight without dying and stay in the area until it ends.
+The calendar checks for an opportunity every 5 to 10 in-game days. Where you spend that time matters. A Flashbang can reveal a Phantom during a cave blackout. At home, watch the windows after dark. To win, take part in at least half the fight without dying and stay in the area until it ends.
 
-[Open your bestiary](https://hardcore-creepers-wiki.vercel.app/en/libro/) at the purple bookmark. Each event you witness earns a painting. Each win adds a free level I use of a power for your gear. Free uses stack. Each global event also has a relic for your first win.
+**The Eternal Storm** can strike from day 24. **The Event Horizon** can open from day 27. From day 50, **The Collapse** can bring both dangers together if one player present has won both events. If lightning turns a Singularity’s core blue, take cover.
+
+Even if you die, you can claim a painting of every event you witness. Your first victory in each global event also unlocks a relic with your name and the day you won.
 
 ![The Collapse under the bestiary’s purple bookmark](https://hardcore-creepers-wiki.vercel.app/media/colapso-en.png)
+
+### Eight enchantments for your gear
+
+Every win gives you **one free level I use** of that event’s enchantment. Free uses stack. Open the purple bookmark in your bestiary, pick the event, select **Enchant** and choose a compatible item. Spend XP and lapis lazuli to upgrade **Seismic Impact to level II** and the other seven enchantments to **level III**.
+
+- **Stride** · Leggings · *Forest of Shadows* — Step up full blocks and sprint faster.
+- **Gale** · Boots · *Sandstorm* — Jump again in midair to gain height or clear a ravine.
+- **Toxic Trail** · Sword or axe · *Toxic Mist* — A fully charged hit makes your target leave a poisonous trail.
+- **Spectral Veil** · Chestplate · *Visitors* — Regain absorption hearts by defeating hostiles.
+- **Soul Thread** · Helmet · *Deep Darkness* — Follow soul flames back to the cave entrance.
+- **Storm Chain** · Bow or crossbow · *The Eternal Storm* — A fully charged shot chains lightning between enemies.
+- **Gravity Well** · Chestplate · *The Event Horizon* — Reach farther to interact with blocks and pull in items and XP.
+- **Seismic Impact** · Boots · *The Collapse* — With charged boots, sneak just before landing from a fall of at least seven blocks to absorb the fall and release a shockwave.
+
+[Watch all eight enchantments in action](https://hardcore-creepers-wiki.vercel.app/en/libro/#powers)
 
 ### 59 achievements and 11 trophies
 
@@ -84,11 +101,11 @@ Back up your world before updating. Your profile and elapsed time carry over, so
 
 ## Español
 
-**3.0.0 · El último presagio** · Esquivá remolinos en el desierto y vigilá las islas que caen del cielo. Sobreviví a La tormenta eterna y La noche del horizonte para que pueda ocurrir El colapso a partir del día 50. [Explorá los ocho fenómenos](https://hardcore-creepers-wiki.vercel.app/es/fenomenos/).
-
 Un latido se acelera bajo tierra. Entre los abetos aparecen chispas doradas. El siseo es solo una de las señales de que hay un creeper cerca.
 
 **Hardcore Creepers agrega diez variantes especiales al creeper normal.** Cada una tiene sus propias señales, su forma de perseguirte y su explosión. Tenés dos días para prepararte. Al tercero, el Acechador se suma a la cacería.
+
+**3.0.0 · El último presagio** trae ocho fenómenos al mundo. En el desierto, cada salto del Kamikaze deja un remolino. Bajo el cielo violeta, islas enteras se levantan a tu alrededor. Fijate dónde van a caer. [Reconocé las señales de cada encuentro](https://hardcore-creepers-wiki.vercel.app/es/fenomenos/).
 
 ### Tu guía de campo
 
@@ -130,11 +147,28 @@ De frente, el escudo bloquea todo el impacto de un creeper normal y el 30 % del 
 
 ### Cinco fenómenos regionales y tres globales
 
-El calendario deja pasar de 5 a 10 días del mundo entre oportunidades. Viajá, explorá cuevas o pasá la noche en casa. Para ganar, participá en al menos la mitad del combate sin morir y quedate en la zona hasta el final.
+El calendario deja pasar de 5 a 10 días del mundo entre oportunidades. El lugar importa. En las cuevas, un Flashbang puede delatar a un Fantasma durante un apagón. En casa, vigilá las ventanas al anochecer. Para ganar, participá en al menos la mitad del combate sin morir y quedate en la zona hasta el final.
 
-[Abrí el bestiario](https://hardcore-creepers-wiki.vercel.app/es/libro/) en el marcador violeta. Cada encuentro presenciado te da un cuadro. Cada victoria suma una aplicación gratis de nivel I de un poder para tu equipo. Los usos se acumulan. Tu primera victoria en cada evento global también desbloquea una reliquia.
+**La tormenta eterna** puede empezar desde el día 24 y **La noche del horizonte**, desde el 27. A partir del día 50, **El colapso** puede reunir ambos peligros si un mismo jugador presente ganó los dos encuentros. Si un rayo vuelve celeste el núcleo de una Singularidad, buscá cobertura.
+
+Podés llevarte un cuadro de cada fenómeno que presencies, incluso si morís. La primera victoria en cada fenómeno global también desbloquea una reliquia con tu nombre y el día en que ganaste.
 
 ![El colapso en el marcador violeta del bestiario](https://hardcore-creepers-wiki.vercel.app/media/colapso.png)
+
+### Ocho encantamientos para tu equipo
+
+Cada victoria te da **un uso gratis de nivel I** del encantamiento de ese fenómeno. Los usos se acumulan. Abrí el marcador violeta del bestiario, elegí el fenómeno, pulsá **Encantar** y seleccioná una pieza compatible. Con experiencia y lapislázuli podés mejorar **Impacto sísmico hasta el nivel II** y los otros siete hasta el **III**.
+
+- **Zancada** · Pantalones · *Bosque de sombras* — Subí bloques sin saltar y corré más rápido.
+- **Vendaval** · Botas · *Tormenta de arena* — Saltá otra vez en el aire para ganar altura o cruzar un barranco.
+- **Estela tóxica** · Espada o hacha · *Niebla tóxica* — Un golpe cargado hace que tu objetivo deje un rastro venenoso.
+- **Velo espectral** · Pechera · *Visitantes* — Recuperá corazones de absorción al derrotar enemigos.
+- **Hilo de almas** · Casco · *Oscuridad profunda* — Seguí las llamas de alma para volver a la entrada de la cueva.
+- **Cadena de tormenta** · Arco o ballesta · *La tormenta eterna* — Un disparo a plena carga encadena rayos entre enemigos.
+- **Dominio gravitatorio** · Pechera · *La noche del horizonte* — Interactuá con bloques más lejanos y atraé objetos y experiencia.
+- **Impacto sísmico** · Botas · *El colapso* — Con las botas cargadas, agachate justo antes de aterrizar tras caer siete bloques o más para absorber la caída y lanzar una onda de choque.
+
+[Mirá los ocho encantamientos en acción](https://hardcore-creepers-wiki.vercel.app/es/libro/#powers)
 
 ### 59 logros y 11 trofeos
 

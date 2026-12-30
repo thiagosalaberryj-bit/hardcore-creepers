@@ -81,7 +81,7 @@ function applyEncounterOdds(pool,{id,needs}){
  const adjust=share<9?91/(100-share):1
  for(const [key,p] of pool)pool.set(key,key==='normal'?Math.max(9,share):(needs.includes(key)?target:p*remaining/rest)*adjust)
 }
-function attributes(m,d=worldDay,index=selectedProfile){
+function attributes(m,d=worldDay,index=selectedProfile,event=activeEncounter(d)){
  const profile=guide.presets[index],difficulty=difficultyAt(d,profile),normal=m.id==='normal'
  const health=normal||m.id==='flashbang'?1:['fantasma','acechador'].includes(m.id)?(1+profile.health)/2:profile.health
  const [hpGain,damageGain,speedGain,fuseCut]=index===3?customGrowth:profile.growth
@@ -99,7 +99,6 @@ function attributes(m,d=worldDay,index=selectedProfile){
   if(m.id==='demoledor')factor=[.58,.83][index]
   else if(['singularidad','tempestad','kamikaze','corruptor','cazador'].includes(m.id))factor=[.75,.9][index]
  }
- const event=activeEncounter(d)
  const featured=event?.needs.includes(m.id)
  const collapse=featured&&event.id==='collapse'
  const energized=collapse&&m.id==='singularidad'&&charged
@@ -107,9 +106,7 @@ function attributes(m,d=worldDay,index=selectedProfile){
  let power=basePower
  if(featured&&event.id==='storm')power*=1.1
  if(collapse)power=Math.min(64,energized?Math.max(24,power*3):power*(m.id==='tempestad'?1.25:1.5))
- const baseDamage=Math.round(Math.round(m.damage*100)*m.hits[index])
- const bonus=featured?1+event.blast[index]/100:index===2?m.bonus:1
- const damage=Math.round(baseDamage*(1+(scaleHits?damageGain*step:0)))/100*bonus
+ const {bonus,damage}=blastScale(m,index,event,scaleHits?damageGain*step:0)
  const pursuit=collapse&&m.id==='singularidad'?1.06:1
  return {hp,speed:speed*pursuit,power,basePower,damage,fuse,difficulty,progress,m,d,index,collapse,energized,bonus}
 }
@@ -224,21 +221,39 @@ function shieldControl(){
  ${picker('protection',t('Encantamiento','Enchantment'),enchantments,protection,-1)}
  </div><p id="armor-note" class="note"></p>`
 }
-function shieldPercent(m){
- return shieldLevel<0?0:Math.min(100,m.block+5*shieldLevel)
+function shieldPercent(m,level=shieldLevel){
+ return level<0?0:Math.min(100,m.block+5*level)
 }
-function simulation(){
- return `${profileChoices()}<div class="row"><label for="day">${t('Día de juego','In-game day')}</label><output for="day" id="value"></output></div>
+function simulation(context){
+ const calendar=context==='calendar'
+ const slider=`<div class="row"><label for="day">${t('Día de juego','In-game day')}</label><output for="day" id="value"></output></div>
  <input id="day" type="range" min="1" max="150" value="${worldDay}">
- <div class="ticks">${monsters.map(m=>`<button data-day="${m.day}" title="${entries[m.id][0]}" aria-label="${day(m.day)} · ${entries[m.id][0]}">${m.day}</button>`).join('')}</div>
- <label class="shield-picker">${t('Fenómeno activo','Active phenomenon')}
+`
+ const ticks=`<div class="ticks">${monsters.map(m=>`<button data-day="${m.day}" title="${entries[m.id][0]}" aria-label="${day(m.day)} · ${entries[m.id][0]}">${m.day}</button>`).join('')}</div>`
+ const options=` <label class="shield-picker">${t('Fenómeno activo','Active phenomenon')}
  <select id="encounter"><option value="">${t('Sin fenómeno','No event')}</option>${guide.events.map(e=>`<option value="${e.id}" ${e.id===encounterId?'selected':''}>${guide[lang].phenomena[e.id].name} · ${day(e.day)}</option>`).join('')}</select></label>
  <div id="encounter-info" aria-live="polite"></div>
- <div id="charge-setting" hidden><label class="pending"><input type="checkbox" id="charged" ${charged?'checked':''}>${t('Singularidad cargada por un rayo','Lightning-charged Singularity')}</label></div>
  <div id="depth-setting" hidden><label class="pending"><input type="checkbox" id="underground" ${underground?'checked':''}>${t('A más de 20 bloques bajo la superficie','Over 20 blocks below the surface')}</label></div>
+ ${calendar?'':`<div class="battle-options"><div id="charge-setting" hidden><label class="pending"><input type="checkbox" id="charged" ${charged?'checked':''}>${t('Singularidad cargada por un rayo','Lightning-charged Singularity')}</label></div>
  <label class="pending scaling"><input type="checkbox" id="scaling" ${scaleHits?'checked':''}>${t('Daño progresivo','Progressive damage')}</label>
  <div class="tune-growth" hidden><p class="note">${t('Ajustá los porcentajes máximos de Personalizado. Para aplicarlos al mundo usá la sección [progression] del servidor.','Set Custom percentage limits. Use the server’s [progression] section to apply them to a world.')}</p>
- ${growthLabels().map((name,i)=>`<label>${name} <output></output><input type="range" data-gain="${i}" min="0" max="${[200,200,100,50][i]}" value="${customGrowth[i]}"></label>`).join('')}</div>`
+ ${growthLabels().map((name,i)=>`<label>${name} <output></output><input type="range" data-gain="${i}" min="0" max="${[200,200,100,50][i]}" value="${customGrowth[i]}"></label>`).join('')}</div></div>`}`
+ if(!context)return profileChoices()+slider+ticks+options
+ return `${slider}
+ <details class="world-options" ${matchMedia('(min-width: 881px)').matches?'open':''}>
+ <summary><span>${t('Condiciones','Conditions')}<small id="condition-summary"></small></span></summary>
+ ${profileChoices()}${calendar?ticks:''}${options}
+ ${calendar?spawnControls()+`<p class="note">${t('Los días numerados marcan estrenos. Elegir un fenómeno adelanta el calendario si hace falta.','Numbered days mark debuts. Selecting an event advances the day if necessary.')}</p>`:''}
+ </details>`
+}
+function describeConditions(){
+ const summary=$('#condition-summary')
+ if(!summary)return
+ const values=[$('[data-profile="'+selectedProfile+'"]').textContent]
+ if($('.calendar'))values.push($('#biome').selectedOptions[0].textContent,$('#weather').selectedOptions[0].textContent)
+ const event=activeEncounter()
+ if(event)values.push(guide[lang].phenomena[event.id].name)
+ summary.textContent=values.join(' · ')
 }
 function setupSimulation(update){
  const range=$('#day')
@@ -249,10 +264,11 @@ function setupSimulation(update){
   if(event)range.value=Math.max(+range.value,event.day)
   refresh()
  }
- $('#charged').onchange=$('#underground').onchange=refresh
+ $('#underground').onchange=refresh
+ if($('#charged'))$('#charged').onchange=$('#scaling').onchange=refresh
  if($('#shield'))for(const el of document.querySelectorAll('.equipment select'))el.onchange=refresh
  function refresh(){
-  $('.tune-growth').hidden=selectedProfile!==3
+  if($('.tune-growth'))$('.tune-growth').hidden=selectedProfile!==3
   for(const input of document.querySelectorAll('[data-gain]')){
    const i=+input.dataset.gain
    customGrowth[i]=+input.value
@@ -261,11 +277,14 @@ function setupSimulation(update){
   worldDay=Number(range.value)
   const event=activeEncounter()
   if(!event)encounterId=select.value=''
-  charged=$('#charged').checked
+  if($('#charged'))charged=$('#charged').checked
   underground=$('#underground').checked
-  $('#charge-setting').hidden=event?.id!=='collapse'||!$('#shield')
+  const mob=$('.dossier')?.dataset.mob
+  if($('#charge-setting'))$('#charge-setting').hidden=event?.id!=='collapse'||(!!mob&&mob!=='singularidad')
   $('#depth-setting').hidden=event?.id!=='horizon'||!$('#biome')
-  $('#encounter-info').innerHTML=event?`${img('event-'+event.id)}<span>${event.needs.map(id=>entries[id][0]).join(' · ')}<br><b>${t('Daño de explosión','Blast damage')} +${event.blast[selectedProfile]}%</b> · ${link('fenomenos',t('Ver fenómenos','Event guide'))}</span>`:''
+  const boosted=event&&(!mob||event.needs.includes(mob))
+  const note=boosted&&$('#shield')?`<b>${t('Daño de explosión','Blast damage')} +${event.blast[selectedProfile]}%</b>`:''
+  $('#encounter-info').innerHTML=event?`${img('event-'+event.id)}<span>${event.needs.map(id=>entries[id][0]).join(' · ')}<br>${note} ${link('fenomenos',t('Guía del fenómeno','Event guide'))}</span>`:''
   if($('#shield')){
    shieldLevel=+$('#shield').value
    gameDifficulty=+$('#difficulty').value
@@ -275,13 +294,14 @@ function setupSimulation(update){
    protection=+$('#protection').value
    $('#armor-note').textContent=protection>0?t('Piezas con Protección IV restantes','Remaining Protection IV pieces')+' · '+(4-protection)+' · '+t('Reducción adicional','Extra reduction')+' '+protection*16+'%':''
   }
-  scaleHits=$('#scaling').checked
+  if($('#scaling'))scaleHits=$('#scaling').checked
+  describeConditions()
   $('#value').textContent=day(worldDay)
   for(const button of document.querySelectorAll('[data-day]'))pressed(button,+button.dataset.day===worldDay)
   update()
  }
  for(const input of document.querySelectorAll('[data-gain]'))input.oninput=refresh
- range.oninput=$('#scaling').onchange=refresh
+ range.oninput=refresh
  document.querySelectorAll('[data-day]').forEach(button=>button.onclick=()=>{range.value=button.dataset.day;refresh()})
  setupChoices(refresh)
 }
@@ -291,10 +311,10 @@ function updateDetail(m){
  $('#variant-odds').textContent=rounded(chance,2)+'%'
  $('#odds-context').textContent=day(worldDay)+' · '+$('[data-profile="'+selectedProfile+'"]').textContent+' · '+(worldDay<m.day?
   t('Disponible desde el día ','Available from day ')+m.day:
-  t('Por cada creeper que aparece con los ajustes predeterminados.','Per creeper spawn with default settings.'))
+  encounterId==='horizon'&&underground?t('A esta profundidad no aparecen creepers.','Creepers cannot spawn at this depth.'):t('Por cada creeper que aparece con los ajustes predeterminados.','Per creeper spawn with default settings.'))
  $('#metrics').innerHTML=growthTable(m)
  const follow=m.id==='acechador'&&selectedProfile!==3?Math.min(48,m.range):m.range
- const blocks=n=>number(n)+t(' bloques',' blocks')
+ const blocks=n=>number(n)+(n===1?t(' bloque',' block'):t(' bloques',' blocks'))
  const details=[...statsFor(m).slice(2,4),[t('Radio de daño','Blast radius'),blocks(2*stats.power)],
   [t('Seguimiento','Follow range'),blocks(follow)],[t('Resistencia al empuje','Knockback resistance'),rounded(m.resist*100)+'%']]
  $('#fixed').innerHTML=details.map(([label,value])=>`<dt>${label}</dt><dd>${value}</dd>`).join('')
@@ -319,8 +339,12 @@ function updateDetail(m){
   const distance=+slider.value
   const loss=equippedHit(stats,distance)
   $('#distance-value').textContent=blocks(distance)
-  $('#impact').textContent=distance>stats.power*2?t('Fuera del radio de la explosión.','Outside the blast radius.'):
-   t('Daño estimado','Estimated damage')+' · '+pv(loss)+' ('+rounded(loss/2,2)+' ♥)'
+  const impact=$('#impact'),outside=distance>stats.power*2
+  impact.querySelector('strong').textContent=pv(loss)
+  impact.querySelector('small').textContent=outside
+   ?t('Fuera del radio de la explosión','Outside the blast radius')
+   :rounded(loss/2,2)+' ♥'
+  impact.classList.toggle('outside',outside)
  }
  slider.oninput()
  $('#shield-note').textContent=shieldLevel<0?t('Con un escudo normal bloquearías el ','A plain shield would block ')+m.block+'%.':

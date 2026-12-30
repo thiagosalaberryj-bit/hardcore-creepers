@@ -85,18 +85,19 @@ export function publishPages(data,template,out){
   if(id){
    const [, ,skill,tip]=entries[id]
    const mob=data.monsters.find(m=>m.id===id)
-   content=`<p>${t('Día','Day')} ${mob.day} · ${escape(skill)}</p><p>${escape(tip)}</p><video controls preload="none" poster="media/${id}.webp" src="media/${id}.mp4"></video>`
+   const challenge=goals.find(g=>g.id===mob.goal)
+   content=`<p>${t('Día','Day')} ${mob.day} · ${escape(skill)}</p><p>${escape(tip)}</p><video controls preload="none" poster="media/${id}.webp" src="media/${id}.mp4"></video><h2>${escape(challenge.name)}</h2><p>${escape(challenge.task)}</p><p>${escape(challenge.reward)}</p>`
   }else if(page==='fenomenos')content=phenomenaContent(data,language,t,slug=>routes[language+'/'+slug].path)
   else if(page==='logros'){
-   content=goals.toSorted((a,b)=>a.position-b.position).map(g=>g.hint?`<p>${escape(g.hint)}</p>`:`<h2>${escape(g.name)}</h2><p>${escape(g.task)}</p>`).join('')
+   content=goals.toSorted((a,b)=>a.position-b.position).map(g=>g.hint?`<p>${g.position} · ${escape(g.hint)}</p>`:`<h2>${g.position} · ${escape(g.name)}</h2><p>${escape(g.task)}</p>`).join('')
   }else if(page==='libro')content=`<p>${t('Derrotá tres veces a una variante para estudiarla y abrir su desafío. Si perdés el libro, conservás el progreso.','Defeat a variant three times to study it and unlock its challenge. Losing the book does not erase your progress.')}</p>`
-  else if(page==='instalar')content=`<h2>Hardcore Creepers ${data.version} · ${t('El último presagio','The Last Omen')}</h2><p>${t('Hacé una copia del mundo e instalá el mismo JAR en cliente y servidor. Conservá tus archivos TOML. El calendario de fenómenos viene activo. Si tu archivo ya tenía worldEvents = false, se mantiene apagado.','Back up your world and install the same JAR on client and server. Keep your TOML files. Natural events are on by default. A saved worldEvents = false keeps them off.')}</p>`
+  else if(page==='instalar')content=`<h2>Hardcore Creepers ${data.version} · ${t('El último presagio','The Last Omen')}</h2><p>${t('Hacé una copia del mundo e instalá el mismo JAR en cliente y servidor. El calendario de fenómenos viene activo. Si ya lo habías desactivado en tu mundo, seguirá apagado.','Back up your world and install the same JAR on client and server. Natural events are on by default. If you turned them off, they stay off.')}</p>`
   else if(page==='config')content=`<h2>${t('Accesibilidad desde el juego','Accessibility in game')}</h2><p>${t('Esc → Mods → Hardcore Creepers → Configurar → Imagen y sonido locales → Flashbang. Activá el destello oscuro o ajustá el volumen del pitido.','Esc → Mods → Hardcore Creepers → Config → Local visuals and audio → Flashbang. Enable the dark overlay or adjust the ringing volume.')}</p><h2>${t('Comandos','Commands')}</h2><ul>`+data.functions.map(f=>`<li><code>/function hc5:${escape(f)}</code></li>`).join('')+'</ul>'
   else if(page==='dias')content='<ol>'+data.monsters.toSorted((a,b)=>a.day-b.day).map(m=>`<li>${t('Día','Day')} ${m.day} · ${link('mob/'+m.id)}</li>`).join('')+'</ol>'
   else if(!page)content=''
   else content=data.monsters.map(m=>`<h2>${link('mob/'+m.id)}</h2><p>${t('Día','Day')} ${m.day} · ${escape(entries[m.id][1])}</p>`).join('')
   const heading=page?`<h1>${escape(name)}</h1>`:''
-  const article=`<article class="wrap article">${crumbs}${heading}<p>${escape(description)}</p>${content}</article>${links}`
+  const article=`<article class="wrap article">${crumbs}${heading}${content}</article>${links}`
   // Paint the valley before the deferred catalog scripts arrive. Keep the
   // static guide below the fold for readers without JavaScript.
   const intro=page?'':hero(t,routes[language+'/libro'].path,'enter')+
@@ -106,7 +107,8 @@ export function publishPages(data,template,out){
   const depth=path.split('/').filter(Boolean).length
   const html=template.replace('{{language}}',language).replace('{{base}}','../'.repeat(depth)||'index.html')
    .replace('{{metadata}}',()=>meta.join('\n')).replace('{{header}}',()=>header)
-   .replace('{{landscape}}',()=>page?'<script defer src="valley.js"></script>':`<script>${valley}</script>`)
+   .replace('{{landscape}}',()=>page?'<script defer src="valley.js?v={{revision}}"></script>':`<script>${valley}</script>`)
+   .replaceAll('{{revision}}',data.revision)
    .replace('{{article}}',()=>intro+article)
   const dir=out+path.slice(1)
   mkdirSync(dir,{recursive:true})

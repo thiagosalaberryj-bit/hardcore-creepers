@@ -8,6 +8,7 @@ import ar.hardcorecreepers.core.CreeperBlast.Variant;
 import ar.hardcorecreepers.core.BestiaryRoster;
 import ar.hardcorecreepers.core.EventGoal;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.stream.IntStream;
 import ar.hardcorecreepers.core.client.BookRibbon.Section;
 import com.mojang.blaze3d.platform.Lighting;
@@ -69,10 +70,11 @@ public final class BestiaryScreen extends Screen {
     private static final int SECRETS = 4, PHENOMENA = 5;
     private static final int[][] CATEGORIES = {
         {1,2,3,4,5,6,7},
-        {8,9,10,11,12,13,14,15,16,17,43},
-        {18,19,20,21,22,23,24,25,26,27,42},
-        {28,29,30,31,32,33,34,35,36,37,41},
-        {38,39,40}
+        {8,14,16,15,9,17,43,10,11,12,13},
+        {22,18,25,19,21,20,23,42,24,26,27},
+        {28,29,30,31,37,33,32,35,34,36,41},
+        {38,39,40,58,59,60},
+        {45,44,53,46,47,48,54,49,55,50,52,56,57}
     };
     private BestiaryRoster roster;
     private Variant[] order;
@@ -84,12 +86,12 @@ public final class BestiaryScreen extends Screen {
         roster = new BestiaryRoster(goals.contains("roster") ? goals.getInt("roster") : (1 << ORDER.length) - 1);
         order = Arrays.stream(ORDER).filter(roster::includes).toArray(Variant[]::new);
         int mask = goals.getInt("eventMask");
-        int[][] filtered = new int[PHENOMENA + 1][];
-        for (int i = 0; i < CATEGORIES.length; i++)
-            filtered[i] = Arrays.stream(CATEGORIES[i]).filter(roster::visible).toArray();
-        filtered[SECRETS] = IntStream.concat(Arrays.stream(filtered[SECRETS]), EventGoal.bookIds(mask, true)).toArray();
-        filtered[PHENOMENA] = EventGoal.bookIds(mask, false).toArray();
-        categoryIds = IntStream.range(0, filtered.length).filter(i -> filtered[i].length > 0).toArray();
+        var events = new BitSet();
+        EventGoal.bookIds(mask, false).forEach(events::set);
+        EventGoal.bookIds(mask, true).forEach(events::set);
+        int[][] filtered = Arrays.stream(CATEGORIES).map(ids -> Arrays.stream(ids)
+            .filter(id -> id <= 43 ? roster.visible(id) : events.get(id)).toArray()).toArray(int[][]::new);
+        categoryIds = IntStream.of(0, 1, 2, 3, PHENOMENA, SECRETS).filter(i -> filtered[i].length > 0).toArray();
         categories = Arrays.stream(categoryIds).mapToObj(i -> filtered[i]).toArray(int[][]::new);
         page = tab = sheet = goal = category = 0;
         details = false;
@@ -399,7 +401,7 @@ public final class BestiaryScreen extends Screen {
     }
 
     void eventGoalsLink() {
-        int index = Arrays.binarySearch(categoryIds, PHENOMENA);
+        int index = IntStream.range(0, categoryIds.length).filter(i -> categoryIds[i] == PHENOMENA).findFirst().orElse(-1);
         if (index < 0) return;
         link(right, 201, span, tr("event.goals"), false, () -> {
             section = Section.GOALS;
@@ -457,7 +459,7 @@ public final class BestiaryScreen extends Screen {
                     : a.contains("studyFirst") ? tr("studyLock")
                     : a.isEmpty() ? Component.literal("—") : Component.literal(a.getInt("progress") + "/" + a.getInt("target"));
                 addRenderableWidget(new Link(right, top + 33 + row * spacing, span, spacing, goalName(i),
-                    status, earned(a) ? a.getBoolean("paid") ? GREEN : RED : FADED, i % 2 == 0, () -> selectGoal(index), i));
+                    status, earned(a) ? a.getBoolean("paid") ? GREEN : RED : FADED, row % 2 == 0, () -> selectGoal(index), i));
             }
         } else {
             if (award(goal).getBoolean("canReplace")) {

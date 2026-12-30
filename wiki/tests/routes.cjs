@@ -69,9 +69,10 @@ async function test(){
    if(key.endsWith('/fenomenos'))assert.equal((html.match(/data-encounter=/g)||[]).length,8)
    if(key.endsWith('/instalar'))assert.match(html,key.startsWith('es/')?/El último presagio/:/The Last Omen/)
   }
-  const links=html.match(/<section class="wrap guide-links">(.*?)<\/section>/)[1]
+  const links=html.match(/<section class="wrap guide-links">(.*?)<\/section>/)?.[1]||''
   const targets=[...links.matchAll(/href="([^"]+)"/g)].map(m=>m[1])
-  assert.ok(targets.length>=(key.slice(3)?2:6))
+  if(!key.slice(3)||key.endsWith('/bestiario'))assert.equal(links,'')
+  else assert.ok(targets.length>=2)
   assert.ok(targets.every(p=>p.startsWith('/'+key.slice(0,2)+'/')&&paths.has(p)&&p!==path))
   assert.ok(sitemap.includes('<loc>'+origin+path+'</loc>'))
   assert.ok(html.includes('<title>'+title+'</title>'))
@@ -97,7 +98,7 @@ async function test(){
   for(const prefix of ['/','/en/']){
    let resume
    const waiting=new Promise(resolve=>{resume=resolve})
-   await page.route('**/data.js',async r=>{await waiting;await r.fallback()})
+   await page.route('**/data.js*',async r=>{await waiting;await r.fallback()})
    const loaded=page.goto(origin+prefix,{waitUntil:'load'})
    await page.locator('#valley').waitFor()
    await page.waitForFunction(()=>document.querySelector('#valley').getContext('2d').getImageData(0,0,1,1).data[3]===255)
@@ -125,7 +126,7 @@ async function test(){
    }),true,'Transparent bestiary icon')
    assert.ok(await hero.evaluate(el=>el.isConnected))
    assert.equal(await page.locator('.card').count(),11)
-   await page.unroute('**/data.js')
+   await page.unroute('**/data.js*')
   }
   await page.goto(origin+'/#es/mob/tempestad')
   await page.waitForURL(origin+'/es/mob/tempestad/')
@@ -157,11 +158,11 @@ async function test(){
   await page.waitForURL(origin+'/en/fenomenos/')
   await page.locator('.brand').click()
   assert.equal(await page.locator('.crumbs').count(),0)
-  assert.equal(await page.locator('.guide-links a').count(),7)
+  assert.equal(await page.locator('.guide-links a').count(),0)
   await page.locator('.explore').click()
   await page.waitForURL(origin+'/en/bestiario/')
   assert.deepEqual(await page.locator('.crumbs li').allTextContents(),['Home','Bestiary'])
-  assert.equal(await page.locator('.guide-links').count(),1)
+  assert.equal(await page.locator('.guide-links').count(),0)
   await page.locator('.card').first().click()
   await page.waitForURL(origin+'/en/mob/normal/')
   assert.deepEqual(errors,[])

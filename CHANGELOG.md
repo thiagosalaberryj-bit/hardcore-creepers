@@ -6,6 +6,8 @@ Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente
 
 ## 3.0.0 — El último presagio
 
+Cuando el suelo se levante, mirá dónde va a caer. Si un rayo de Tempestad alcanza a una Singularidad, su núcleo violeta se vuelve celeste. Es tu señal para buscar cobertura.
+
 **Ocho fenómenos del mundo, ocho encantamientos y 16 logros nuevos.** El calendario natural viene activo en configuraciones nuevas. Si ya habías apagado el calendario, seguirá desactivado. Podés cambiarlo en la [configuración del mundo](docs/PERSONALIZACION.md#configuración-de-fenómenos).
 
 ### Cuándo puede empezar cada fenómeno
@@ -28,9 +30,15 @@ El calendario deja pasar entre 5 y 10 días del mundo y busca una oportunidad se
 - El mundo conserva el calendario, la participación y el tiempo hasta los refuerzos al recargar. El servidor puede ajustar la frecuencia, el radio, el descanso, el sueño, los refuerzos, los precios y los premios de cada encuentro.
 - Durante Visitantes, las explosiones dejan tu casa intacta. Podés proteger las construcciones en cualquier otro fenómeno. Las islas de gravedad siguen levantándose y vuelven a su sitio.
 
+### Cómo encantar tu equipo
+
+Cada victoria te da **un uso gratis de nivel I** del encantamiento de ese fenómeno. Los usos se acumulan. Abrí el marcador violeta del bestiario, elegí el fenómeno, pulsá **Encantar** y seleccioná una pieza compatible. Con experiencia y lapislázuli podés mejorar **Impacto sísmico hasta el nivel II** y los otros siete hasta el **III**.
+
+[Mirá los ocho encantamientos en acción](https://hardcore-creepers-wiki.vercel.app/es/libro/#powers)
+
 ### Gravedad y tormentas
 
-- **Singularidad** atrae en remolino, se teletransporta más rápido y pierde el siseo de activación. Fuerza G impide saltar dentro de su remolino. La gravedad atraviesa paredes. Podés escapar con una perla.
+- **Singularidad** atrae en remolino, se teletransporta más rápido y pierde el siseo de activación. Fuerza G impide saltar dentro de su remolino. La gravedad atraviesa paredes. Podés escapar con una perla. Cortar la línea de visión con cobertura sólida también cuenta para el desafío de escape.
 - En Horizonte y El colapso, los pozos del suelo crecen de 3 a 5 bloques de radio. Sus centros quedan separados al menos 12 bloques. Solo hace daño el núcleo de un bloque tras el aviso inicial de 5 segundos. Desde el centro podés saltar hacia donde mirás si una Singularidad no te tiene atrapado.
 - Los pulsos elevan criaturas, jugadores e islas con colisión por todos sus lados. En El colapso, las islas flotan unos 20 segundos y caen en distinto orden. Pueden aplastarte. El terreno recupera los bloques levantados. Para recargar Impacto sísmico, caminá 16 bloques o acertá tres golpes a plena carga contra enemigos.
 - En El colapso, Tempestad puede avanzar hasta 3 bloques al teletransportarse y deja marcas de futuros rayos lejos de la explosión. Singularidad se mueve más rápido, se activa a 5 bloques y amplía su campo de 16 a 32. Una descarga directa de Tempestad carga el núcleo y cambia el estallido de violeta a celeste eléctrico.
@@ -46,12 +54,12 @@ En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/es/bestiario/
 
 ### Bestiario, logros y coleccionables
 
-- El bestiario registra intentos, muertes y victorias. **Cada victoria** suma una aplicación gratis de nivel I del encantamiento correspondiente. Los usos se acumulan. Podés mejorar el poder desde el libro con niveles y lapislázuli. Los premios únicos respetan los cobros anteriores.
-- Hay **59 logros** en total, antes 43. Se suman ocho victorias, cuatro retos de dominio, tres secretos y el logro 57, **Cronista del fin**. El libro y los avances comparten el progreso. Se corrigieron los requisitos de disparos, cruces de remolinos, rutas, destellos y golpes a varios objetivos.
+- El bestiario registra intentos, muertes y victorias. Los premios únicos respetan los cobros anteriores.
+- Hay **59 logros** en total, antes 43. Se suman ocho victorias, cuatro retos de dominio, tres secretos y **Cronista del fin**. El libro y los avances comparten el progreso. Se corrigieron los requisitos de disparos, cruces de remolinos, rutas, destellos y golpes a varios objetivos.
 - Ganá una vez cada fenómeno habilitado y posible para recibir 20 niveles, 64 lapislázulis y un certificado con tu nombre y las fechas de tus primeras victorias. El diario conserva el historial aunque cambie la configuración.
 - Presenciar un fenómeno desbloquea su cuadro incluso si morís. Cada paisaje tiene su propio plazo de reposición de 7 días del mundo.
 - La primera victoria en cada fenómeno global desbloquea una reliquia. Sobre la base de piedra de los trofeos flotan una nube con lluvia y rayos, el disco violeta de Horizonte o el núcleo azul de El colapso. La placa dorada conserva tu nombre y el día de la victoria.
-- El logro 60, **A contratiempo**, da el disco **Después del trueno**. Sus 2 min 40 s combinan campanas, cuerdas y percusión con los pulsos y crujidos de El colapso. Al escapar de la Singularidad también cuenta cortar su línea de visión con cobertura sólida.
+- Uno de los nuevos logros secretos te da el disco **Después del trueno**. Sus 2 min 40 s combinan campanas, cuerdas y percusión con los pulsos y crujidos de El colapso.
 - Las islas recuperan el terreno al llegar al borde de la simulación. Se corrigió un caso en que podía quedar una colisión invisible tras volver a cargar la zona.
 - El día que se desbloquea una variante, recibís un aviso y se favorece su aparición donde sea posible. El libro señala el estreno y la probabilidad local. Podés configurar los contornos de Cazador y Kamikaze.
 
@@ -61,8 +69,16 @@ En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/es/bestiario/
 - La tormenta eterna cubre el cielo con tres capas de nubes móviles que cambian con las fases. En El colapso, las nubes pasan delante de la grieta y del agujero negro. Podés ajustar nubes, destellos, partículas y audio en el cliente.
 - Se corrigió el balanceo lateral del cielo al caminar o correr en Arena, Niebla, Visitantes, Tormenta, Horizonte y El colapso. La cámara conserva su movimiento normal. La niebla densa del Corruptor también oculta los cielos especiales.
 
+### La nueva guía de fenómenos
+
+- [Consultá el calendario](https://hardcore-creepers-wiki.vercel.app/es/fenomenos/) para ver qué variantes participan en cada encuentro, cuánto dura el combate y qué cuesta mejorar cada poder. En los cuadros y emblemas de los dos encuentros de gravedad, buscá las islas bajo el disco violeta y el núcleo azul entre las nubes.
+- [Compará las probabilidades de aparición](https://hardcore-creepers-wiki.vercel.app/es/dias/) según el día, el bioma y el clima. En las fichas de daño podés mover la distancia y ver el impacto en puntos de vida y corazones.
+- [Abrí la guía del libro](https://hardcore-creepers-wiki.vercel.app/es/libro/) para ver los ocho encantamientos en acción y escuchar los dos discos. En [Logros](https://hardcore-creepers-wiki.vercel.app/es/logros/) podés marcar los que ya completaste en tu navegador y dejar los secretos para el final.
+
 <details>
 <summary>English · 3.0.0 — The Last Omen</summary>
+
+When the ground rises, watch where it’s going to land. If a Tempest strikes a Singularity with lightning, its violet core turns cyan. That’s your cue to take cover.
 
 **Eight world events, eight enchantments and 16 new achievements.** The natural calendar starts enabled in new configurations. If you turned the calendar off, it stays off. You can change this in [world settings](docs/PERSONALIZACION.md#configuración-de-fenómenos).
 
@@ -86,9 +102,15 @@ The calendar waits 5–10 in-game days, then looks for the right time, biomes, p
 - The calendar, participation and reinforcement timers persist across reloads. Server settings cover frequency, radius, cooldowns, sleep, reinforcements, costs and rewards.
 - During Visitors, blasts leave your home intact. You can protect buildings in any other event too. Gravity islands still rise and return to their original positions.
 
+### How to enchant your gear
+
+Every win gives you **one free level I use** of that event’s enchantment. Free uses stack. Open the purple bookmark in your bestiary, pick the event, select **Enchant** and choose a compatible item. Spend XP and lapis lazuli to upgrade **Seismic Impact to level II** and the other seven enchantments to **level III**.
+
+[See the eight enchantments in action](https://hardcore-creepers-wiki.vercel.app/en/libro/#powers)
+
 ### Gravity and storms
 
-- Singularities pull you into a vortex, teleport faster and no longer hiss on activation. G-Force prevents jumping inside the vortex. Gravity pulls through walls. Ender pearls still work.
+- Singularities pull you into a vortex, teleport faster and no longer hiss on activation. G-Force prevents jumping inside the vortex. Gravity pulls through walls. Ender pearls still work. Breaking line of sight behind solid cover also counts toward the escape challenge.
 - Ground wells in both gravity events grow from 3 to 5 blocks in radius and stay at least 12 blocks apart. Only the one-block core deals damage after the initial 5-second warning. Jump from the center to escape in the direction you face unless a Singularity is holding you.
 - Pulses lift players, mobs and islands with collision on all sides. In The Collapse, islands hover for about 20 seconds and fall at different times. They can crush you. Lifted terrain is restored. Recharge Seismic Impact by walking 16 blocks or landing three fully charged hits on hostiles.
 - In The Collapse, Tempests can blink up to 3 blocks forward and mark future strikes away from their blast. Faster Singularities trigger at 5 blocks and expand their field from 16 to 32. A direct Tempest strike charges the core, turning the violet burst electric cyan.
@@ -100,12 +122,12 @@ In the [interactive wiki](https://hardcore-creepers-wiki.vercel.app/en/bestiario
 - Blast damage for all 11 variants now accounts for day, range and cover across Vanilla, Advanced and Hardcore, with progression through day 150. The bestiary estimates ordinary blast damage with your current gear and shows local spawn odds during events. [Event multipliers](docs/PERSONALIZACION.md#daño-directo-de-los-eventos) replace the usual Hardcore bonus for featured variants. Lightning, gas and terrain damage have separate rules.
 - Replacing Protection IV with **Blast Protection IV** reduces remaining blast damage by **16%, 32%, 48% or 64%** with one through four pieces, equally for all variants.
 - Frontal shields let through 50% of Stalker damage and 90% of Demolisher damage. Bulwark V brings those numbers down to 25% and 65%. Presets recognize old defaults. Custom keeps your settings.
-- The bestiary tracks attempts, deaths and wins. **Every win** banks a free level I application. Upgrade powers with experience and lapis. Previously claimed one-time rewards stay claimed.
+- The bestiary tracks attempts, deaths and wins. Previously claimed one-time rewards stay claimed.
 - **59 achievements**, up from 43, include eight event victories, four mastery challenges, three new secrets and **End Chronicler**. The bestiary and advancements share progress. Fixed credit for shots, whirlwind crossings, cave routes, flashes and multi-target hits.
 - Win each enabled and attainable event once to earn 20 levels, 64 lapis lazuli and a personal certificate with the dates of your first victories. Your journal keeps its history when the settings change.
 - Witness each event to unlock its painting, even if you die. Each painting has a separate seven-day replacement timer.
 - Your first victory in each global event unlocks a miniature rain cloud with lightning, the violet disk of The Event Horizon or the blue core of The Collapse. Each floats above a stone trophy base with a gold plaque recording your name and the day.
-- Achievement 60, **Offbeat**, awards the original 2:40 record **After the Thunder**. Bells, strings and percussion weave in the pulses and cracks of The Collapse. Breaking line of sight behind solid cover now counts as an escape from the Singularity.
+- One of the new secret achievements awards the original 2:40 record **After the Thunder**. Bells, strings and percussion weave in the pulses and cracks of The Collapse.
 - Floating islands restore the terrain at the simulation boundary. Fixed an invisible collision that could persist after a chunk reloaded.
 - Variants get an unlock notice and a debut-day spawn boost. The bestiary shows debuts and local odds. Hunter and Kamikaze outlines are configurable.
 
@@ -114,6 +136,12 @@ In the [interactive wiki](https://hardcore-creepers-wiki.vercel.app/en/bestiario
 - Each event has its own music. Global events share a phase display and countdown. Music, sky openings and pulses follow the event clock. Music stops when you leave the world.
 - The Eternal Storm covers the sky with three moving cloud layers that evolve with each phase. In The Collapse, clouds pass in front of the rift and black hole. Client options cover clouds, flashes, particles and audio.
 - Fixed sideways sky sway when walking or sprinting in all six custom skies while preserving normal camera movement. Dense Corruptor fog also hides event skies.
+
+### The new event guide
+
+- [Check the calendar](https://hardcore-creepers-wiki.vercel.app/en/fenomenos/) for featured creepers, combat times and upgrade costs. Look for the floating islands beneath the violet disk and the blue core behind the clouds in the two gravity events’ artwork.
+- [Compare spawn chances](https://hardcore-creepers-wiki.vercel.app/en/dias/) by day, biome and weather. Move the distance slider in a creeper’s damage tab to see the impact in health points and hearts.
+- [Open the book guide](https://hardcore-creepers-wiki.vercel.app/en/libro/) to see all eight enchantments in action and listen to both records. [Track achievements](https://hardcore-creepers-wiki.vercel.app/en/logros/) in your browser with secrets listed last.
 
 </details>
 
