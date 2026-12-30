@@ -13,6 +13,6 @@ Mantener Java 21, Minecraft 1.21.1, NeoForge 21.1.265, MIT, perfiles, balance e 
 | 5. Rendimiento | Banco aislado y analizador en BENCHMARKS.md. Descartar el piloto con error de capas de mundo plano. Solo incluir corridas completas y válidas. |
 | 6. Documentación | Portadas, guías de desarrollo, pruebas, compatibilidad, arquitectura, políticas y changelog actualizados. El badge de Build depende de la primera ejecución remota de main. |
 | 7. Comunidad | Cuatro plantillas de issues, PR, Dependabot y propuestas de etiquetas e hitos en ROADMAP.md. Sin cambios en plataformas externas. |
-| 8. Versiones | Pendiente, solo preparación |
+| 8. Versiones | Prepare release solo genera archivos. La vista previa de 3.0.0 funciona y preparar el tag repetido se rechaza. Ver RELEASING.md. |
 | 9. Reutilización | Ver REUSE.md. Mantener los componentes internos mientras no haya un consumidor externo concreto. |
 | 10. Verificación | Pendiente |

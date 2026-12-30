@@ -31,6 +31,8 @@ El proyecto usa Minecraft Java 1.21.1, NeoForge 21.1.265 y JDK 21. Mantené los 
 
 ## Versiones
 
+La [guía de preparación](docs/RELEASING.md) describe la validación del candidato, los controles de duplicados y las notas para cada destino. Publicar corresponde al mantenedor autorizado.
+
 Cada JAR que se distribuye con cambios lleva una versión nueva en `build.gradle`. Para correcciones compatibles se incrementa el último número. El [registro público](CHANGELOG.md) comienza en 1.0.0 y ordena las versiones estables desde la más reciente.
 
 ### Formato del changelog y de GitHub Releases

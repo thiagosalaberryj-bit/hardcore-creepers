@@ -31,6 +31,8 @@ python3 tools/verify.py
 
 El archivo de salida es `build/libs/hardcore-creepers-<versión>.jar`. Para probar sin red una vez poblada la caché, agregá `--offline`. Si falla por dependencias, repetí con acceso a los repositorios de Gradle y NeoForge. Ante errores de bytecode compará el JDK declarado por el Wrapper y el IDE. Una prueba desde cero se hace en un checkout descartable. La tarea `clean` borra todo `build/`, que puede contener grabaciones, mediciones e instancias locales.
 
+Después de compilar, `python -m unittest discover -s tools` ejecuta las pruebas de los validadores. En Linux podés usar `python3`. Para preparar notas bilingües y comprobar duplicados consultá [RELEASING.md](RELEASING.md).
+
 ## Ciclo de desarrollo
 
 1. Creá una rama de trabajo y reproducí el problema. Acotá el cambio al código y datos relacionados. Si cambia una fórmula compartida, compará el bestiario, la simulación de la wiki y los valores publicados en el servidor.
