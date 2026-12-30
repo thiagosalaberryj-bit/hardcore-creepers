@@ -1,8 +1,12 @@
 # Contribuir a Hardcore Creepers
 
+Podés colaborar en español o inglés. Leé el [código de conducta](CODE_OF_CONDUCT.md), la [hoja de ruta](docs/ROADMAP.md) y la [guía de desarrollo](docs/DEVELOPMENT.md). Para posibles vulnerabilidades usá el [canal privado](SECURITY.md).
+
+**English.** Bug reports and pull requests in English are welcome. Use JDK 21, the Gradle Wrapper and a disposable world. Include reproduction steps, results and anything left untested. Keep saved identifiers stable and credit third-party assets.
+
 ## Reportar un problema o proponer una mejora
 
-En GitHub, abrí **Issues → New issue** y elegí la plantilla de problema o de propuesta. Buscá primero si hay un reporte similar. Si encontrás uno, agregá tu caso ahí.
+En GitHub, abrí **Issues → New issue** y elegí la plantilla de error, incompatibilidad, rendimiento o propuesta. Buscá primero si hay un reporte similar. Si encontrás uno, agregá tu caso ahí.
 
 - Para un problema, indicá las versiones de Hardcore Creepers, Minecraft y NeoForge, los pasos para reproducirlo y qué esperabas que pasara. Si usás Improved Mobs o cambiaste el TOML de alguna variante, incluí la versión o el ajuste relevante.
 - Para una propuesta, describí qué te gustaría cambiar y qué aportaría al juego.
@@ -10,14 +14,14 @@ En GitHub, abrí **Issues → New issue** y elegí la plantilla de problema o de
 ## Enviar un pull request
 
 1. Hacé un **fork** del repositorio y creá una rama para tu cambio.
-2. Probá el cambio en un mundo descartable. Para compilar usá JDK 21 y el Gradle Wrapper del proyecto. [Compilación en Windows](README.md#compilar-en-windows)
+2. Probá el cambio en un mundo descartable. Seguí las [instrucciones para Windows y Linux](docs/DEVELOPMENT.md). Incluí un caso de regresión que falle sin el arreglo cuando sea posible.
 3. Subí tu rama al fork y abrí un **pull request** hacia la rama principal del proyecto. Contá qué cambiaste, cómo lo probaste y qué issue está relacionado, si hay uno.
 
 El mantenedor puede revisar el PR, pedir cambios e incorporarlo al proyecto desde GitHub.
 
 ## Detalles técnicos
 
-El proyecto usa Minecraft Java 1.21.1, NeoForge 21.1.265 y JDK 21. [Compilación en Windows](README.md#compilar-en-windows)
+El proyecto usa Minecraft Java 1.21.1, NeoForge 21.1.265 y JDK 21. Mantené los commits centrados en un cambio verificable. No reformatees archivos ajenos al cambio. Revisá los avisos de licencia y la procedencia de recursos antes de incluirlos.
 
 - `src/main/` contiene el mod Java y sus metadatos. `src/main/resources/data/` contiene las variantes, habilidades, probabilidades y funciones del laboratorio que Gradle incluye en el JAR.
 - Consultá el [diseño](docs/DESIGN_SPEC.md) y la [arquitectura](docs/ARCHITECTURE.md) antes de cambiar el comportamiento. Conservá los ID persistidos y probá cualquier migración sobre una copia del mundo.

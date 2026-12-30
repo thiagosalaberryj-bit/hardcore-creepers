@@ -4,6 +4,14 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
+## Sin publicar · Unreleased
+
+- Se agregan controles de compilación, recursos, datapack y wiki, pruebas de perfiles y migración y un banco aislado para comparar servidores.
+- Se acotan las búsquedas de vecinos y las consultas de olor. No se cambian los radios, el balance ni los identificadores guardados.
+- Se documentan compilación, compatibilidad, participación y preparación de versiones.
+
+**English.** Added build and wiki checks, profile and migration tests, a dedicated server benchmark and contributor documentation. Limited redundant neighbor and scent lookups while retaining existing ranges and save identifiers.
+
 ## 3.0.0 — El último presagio
 
 2026-12-30 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.0.0) · [Wiki](https://hardcore-creepers-wiki.vercel.app/)

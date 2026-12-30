@@ -50,6 +50,8 @@ Al publicar el JAR, actualizá el aviso en [install.js](src/pages/install.js), v
 
 ## Compilación y pruebas
 
+Para instalar solo las herramientas de prueba usá `npm ci --prefix wiki/tests --ignore-scripts`. Ejecutá los comandos desde la raíz con Chrome instalado. La [guía de desarrollo](../docs/DEVELOPMENT.md#wiki) indica el orden de ejecución de CI.
+
 La compilación reúne los scripts y estilos para que la carpeta de salida funcione también sin servidor. Extrae del mod los dos idiomas, el calendario, los atributos, los biomas preferidos, las funciones públicas, los iconos y el orden del libro. El listado de 59 logros muestra solo las pistas de los seis secretos. La sección del libro presenta los discos «Punto de fuga» y «Después del trueno» sin revelar cómo conseguirlos. Los interruptores de variantes y eventos simulan una partida nueva. La extracción de datos lee también las curvas de daño, las bonificaciones de estreno y los poderes de los ocho fenómenos. Editá las fuentes dentro de `wiki/` porque cada compilación regenera los archivos de `build/wiki/`.
 
 Con Playwright y Chrome instalados, ejecutá `node wiki/tests/smoke.cjs` después de compilar. La prueba admite una ruta alternativa al HTML como argumento y la variable `WIKI_BROWSER` para elegir el canal del navegador. Comprueba ambos idiomas, cinco anchos de pantalla, el título, la navegación, la búsqueda, la progresión, el comparador, las fichas, los marcadores del libro, los perfiles, las listas de instalación y logros, las pistas, la música y el video.

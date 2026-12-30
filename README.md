@@ -3,6 +3,13 @@
 </h1>
 
 <p align="center">
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml"><img src="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml/badge.svg?branch=main" alt="Compilación de main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/thiagosalaberryj-bit/hardcore-creepers" alt="Licencia MIT"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/latest"><img src="https://img.shields.io/github/v/release/thiagosalaberryj-bit/hardcore-creepers" alt="Última versión"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases"><img src="https://img.shields.io/github/downloads/thiagosalaberryj-bit/hardcore-creepers/total" alt="Descargas de archivos en GitHub Releases"></a>
+</p>
+
+<p align="center">
   <a href="https://hardcore-creepers-wiki.vercel.app/en/"><img src="assets/curseforge/wiki-en.png" alt="Wiki oficial en inglés"></a>
   <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/wiki-es.png" alt="Wiki oficial en español"></a>
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers"><img src="assets/curseforge/github.png" alt="Repositorio en GitHub"></a>
@@ -86,6 +93,12 @@ Abrí **Esc → Mods → Hardcore Creepers → Configurar**. En multijugador, ca
 - **Dificultad.** Con `/hc5_profile` elegí Vanilla, Avanzado, Hardcore o Personalizado. Los tres primeros están pensados para jugadores con 10, 20 y 30 corazones respectivamente.
 
 En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/) podés ver las once explosiones, comparar el daño con distintas armaduras, encantamientos y escudos, y consultar los logros de tu mundo. Elegí un fenómeno en [Progresión](https://hardcore-creepers-wiki.vercel.app/es/dias/) para ver qué creepers aparecen durante el combate.
+
+## Compilar y colaborar
+
+Usá JDK 21 y el Gradle Wrapper incluido. Ejecutá `.\gradlew.bat build` en PowerShell o `./gradlew build` en Linux. El JAR queda en `build/libs/`. Con Python 3.11 o posterior, `python tools/verify.py` comprueba los recursos empaquetados y escribe `SHA256SUMS.txt`.
+
+[Desarrollo](docs/DEVELOPMENT.md) · [Contribuir](CONTRIBUTING.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Pruebas](docs/TESTING.md) · [Rendimiento](docs/BENCHMARKS.md) · [Compatibilidad](docs/COMPATIBILITY.md) · [Hoja de ruta](docs/ROADMAP.md) · [Seguridad](SECURITY.md)
 
 <p align="center">
   <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/night.png" width="100%" alt="Hardcore Creepers"></a>

@@ -11,8 +11,8 @@ Mantener Java 21, Minecraft 1.21.1, NeoForge 21.1.265, MIT, perfiles, balance e 
 | 3. Calidad | Acotadas búsquedas de vecinos y olor, aislado el reloj legado y eliminada repetición en JavaExec. Sin cambios de radios ni tiempos. |
 | 4. Pruebas | ProfileCheck pasó antes y después de las optimizaciones. Incluye ahora reloj legado y rastreo. Pendientes pruebas con jugadores reales. |
 | 5. Rendimiento | Banco aislado y analizador en BENCHMARKS.md. Descartar el piloto con error de capas de mundo plano. Solo incluir corridas completas y válidas. |
-| 6. Documentación | Pendiente |
+| 6. Documentación | Portadas, guías de desarrollo, pruebas, compatibilidad, arquitectura, políticas y changelog actualizados. El badge de Build depende de la primera ejecución remota de main. |
 | 7. Comunidad | Pendiente |
 | 8. Versiones | Pendiente, solo preparación |
-| 9. Reutilización | Pendiente |
+| 9. Reutilización | Ver REUSE.md. Mantener los componentes internos mientras no haya un consumidor externo concreto. |
 | 10. Verificación | Pendiente |

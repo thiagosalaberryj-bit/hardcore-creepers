@@ -1,6 +1,21 @@
 # Laboratorio y pruebas
 
-Para compilar la versión de desarrollo y ejecutar los controles automáticos usá `.\gradlew.bat --offline --console=plain build`. El JAR queda en `build/libs/`. La tarea `checkCompatibility` recorre las 2048 combinaciones de variantes.
+Para una primera compilación seguí [Desarrollo](DEVELOPMENT.md). El JAR queda en `build/libs/`. Ejecutá `./gradlew check` para las pruebas del mod o `./gradlew build` para incluir el empaquetado. En Windows reemplazá `./gradlew` por `.\gradlew.bat`.
+
+## Qué demuestra cada prueba
+
+| Nivel | Cómo ejecutarla | Alcance y límite |
+|---|---|---|
+| Unitarias | `./gradlew checkStormFuse checkWorldDays checkBestiaryStats` | Reinicios y cadencia de Tempestad, progresión, ventanas de reposición, probabilidades y cálculos del libro sin arrancar Minecraft. |
+| Integración de código | `./gradlew checkCompatibility` | ConfigSpec y TOML, NBT del calendario, 2048 máscaras de variantes, logros y premios. ProfileCheck evalúa once fichas, 7200 distribuciones combinando cuatro perfiles, cuatro biomas, tres estados del clima y 150 días, pistas, reloj antiguo y terreno sintético. No se conecta a un servidor. |
+| Datos y paquete | `./gradlew build` y `python tools/verify.py` | Idiomas, trofeos, iconos y coleccionables, claves JSON únicas, funciones literales y macros de variante, sonido, modelos, mixins, versiones, clases de producción, licencia y SHA-256. La sintaxis completa de comandos depende del motor. |
+| Navegador | [Comandos de wiki](DEVELOPMENT.md#wiki) | Playwright en Chrome. Rutas, SEO, navegación, medios, comparador y controles con cinco anchos. No ejecuta Java. |
+| Dentro del juego, automatizada | [Servidor de ensayos](BENCHMARKS.md) | Carga NeoForge, verifica mods, etiquetas, PV máximos, mecha y potencia publicados, presencia de ticks y número de explosiones. Jugadores simulados sin clientes de red. |
+| Manual | Secciones siguientes y [compatibilidad](COMPATIBILITY.md) | Sesión de cliente, efectos visuales, exposición y daño real, dos conexiones, migración de mundos históricos, reconexiones e inventarios. Registrar versión, entorno, pasos, observado y pendiente. |
+
+Gradle ejecuta programas Java en `src/fuseCheck` que lanzan `AssertionError` al fallar. La tarea estándar `test` sola queda sin fuentes. Se mantiene este mecanismo para evitar dos infraestructuras paralelas. JUnit sería útil al necesitar selección por caso, parámetros e informes XML. GameTest es apropiado para estructuras pequeñas y repetibles, por ejemplo un túnel en ángulo o una pared con dos pisos. Falta implementar esas estructuras. El banco dedicado aporta el ciclo real de servidor, sin instalar clases de prueba en el JAR.
+
+Los protocolos siguientes incluyen observaciones de versiones previas. Para la evidencia de esta rama consultá [seguimiento](TRACKING.md). Diferenciá un cálculo de daño del impacto medido. Repetí el cobro de un premio con inventario lleno, luego con espacio y al reconectar. Comprobá el saldo de XP y que la primera operación fallida no consuma el premio.
 
 ## Verificación antes de publicar
 

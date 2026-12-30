@@ -1,5 +1,37 @@
 # Arquitectura de Hardcore Creepers
 
+El servidor decide qué aparece, a quién afecta y qué se conserva. El cliente muestra datos autorizados y aplica sus preferencias locales. El libro y la wiki tienen ciclos distintos de actualización.
+
+```mermaid
+flowchart TD
+    Config[TOML y perfil del mundo] --> Profiles[VariantProfiles]
+    Clock[Tiempo del Overworld] --> Progression
+    Progression --> Profiles
+    Progression --> WorldEvents
+    Profiles --> Storage[hc4:variant_profiles]
+    Profiles --> Roll[Distribución local]
+    Roll --> Functions[Funciones hc4 y hc5]
+    Storage --> Functions
+    Functions --> Entities[Etiquetas, atributos y mecha]
+    Entities --> AI[Metas de IA y mixins]
+    AI --> Damage[Explosión y daño en servidor]
+    Damage --> Book[Bestiario y objetivos]
+    WorldEvents --> Book
+    Book --> Client[Datos del jugador y pantalla]
+    Book --> Rewards[Inventario, experiencia y trofeos]
+```
+
+El generador de la wiki lee fuentes Java y datos en tiempo de compilación. Ante cambios de nombres o de formato revisá `wiki/build.mjs` y `wiki/src/stats.js`. Las fórmulas mostradas en el navegador requieren comparación con el juego.
+
+## Coste de cada tick
+
+- `Core.tick` comprueba el marcador, actualiza el reloj y delega al calendario. `syncProfiles` reutiliza la revisión mientras no cambien los puntos, el ajuste de daño o la configuración.
+- `hc4:tick` reserva la ruta de respaldo para la ausencia de la autoridad Java. Cada cinco ticks activa escaneos por jugador, cada veinte comprueba clasificación, equipo y revisión. Las marcas de época evitan repetir habilidades sobre un mismo individuo.
+- `CreeperMixin` conecta mecha, explosión y avisos con las clases de variante. En `CreeperTactics`, el desvío del Normal usa solo el primer vecino válido del recorrido del motor. `ScentTargetGoal` busca cada 20 ticks y conserva la primera coincidencia en caso de empate. Solo entre 100 y 128 bloques necesita saber si Niebla amplía el alcance para admitir al objetivo.
+- El coste inicial de `CloudSpread` se paga una vez por nube. El frente se actualiza durante 14 ticks. Después se revisa olor cada cinco y se aplican pulsos cada veinte. Compartir la grilla entre explosiones cambiaría el resultado cuando cambia el terreno.
+
+Para evaluar componentes fuera de este mod consultá [reutilización](REUSE.md). El [protocolo de medición](BENCHMARKS.md) separa los escenarios de IA, explosiones y gas.
+
 ## Código y datos
 
 Gradle reúne el código Java de `src/main/` y las funciones de `src/main/resources/data/` en el JAR. Java calcula y persiste la progresión, registra la configuración y aplica el daño original. Las funciones empaquetadas distribuyen las variantes, aplican sus atributos, ejecutan sus habilidades y ofrecen el laboratorio.
