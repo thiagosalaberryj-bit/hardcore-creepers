@@ -160,6 +160,7 @@ public final class CompatibilityCheck {
         checkGasRange(32, 96);
         checkGasRange(12, 24);
         checkGasRange(16, 16);
+        ProfileCheck.run();
         // Gradle's JsonSlurper accepts some malformed objects that the game rejects.
         for (String locale : new String[]{"es_ar", "en_us"}) {
             String path = "/assets/hc5core/lang/" + locale + ".json";
