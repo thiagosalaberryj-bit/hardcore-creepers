@@ -13,7 +13,8 @@ def summarize(folder):
     ticks = int(ticks)
     if mode not in {"control", "mod", "control-im", "mod-im"} or ticks < 40:
         raise ValueError(f"Invalid run {folder}")
-    errors = [s for s in (folder / "logs/latest.log").read_text(encoding="utf-8").splitlines() if "/ERROR]" in s]
+    log = (folder / "logs/latest.log").read_text(encoding="utf-8")
+    errors = [line for line in log.splitlines() if "/ERROR]" in line or "/FATAL]" in line]
     if errors:
         raise ValueError(errors[:3])
     groups = defaultdict(list)
