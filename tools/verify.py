@@ -76,8 +76,12 @@ def metadata(jar, name, docs):
 
 
 def functions(jar, docs, languages):
-    scripts = {p.split("/")[1] + ":" + p.split("/", 3)[3][:-11]: jar.read(p).decode()
-               for p in jar.namelist() if re.fullmatch(r"data/[^/]+/function/.+\.mcfunction", p)}
+    scripts = {}
+    for path in jar.namelist():
+        if path.endswith(".mcfunction"):
+            match = re.fullmatch(r"data/([^/]+)/function/(.+)\.mcfunction", path)
+            require(match, f"Invalid 1.21.1 function path {path}")
+            scripts[f"{match[1]}:{match[2]}"] = jar.read(path).decode()
     for entry in ("load", "tick"):
         values = docs[f"data/minecraft/tags/function/{entry}.json"]["values"]
         require("hc4:" + entry in values and set(values) <= scripts.keys(), entry)
@@ -102,14 +106,24 @@ def functions(jar, docs, languages):
     return len(scripts)
 
 
-def resources(jar, docs):
+def translations(docs):
     en = docs[ASSETS + "lang/en_us.json"]
     es = docs[ASSETS + "lang/es_ar.json"]
     require(en.keys() == es.keys(), f"Translation keys {en.keys() ^ es.keys()}")
     for key, value in en.items():
-        require(value.strip() and es[key].strip() and value.count("%s") == es[key].count("%s"), key)
+        require(value.strip() and es[key].strip(), key)
+        for token in ("%s", "%%"):
+            require(value.count(token) == es[key].count(token), f"Placeholder {token} in {key}")
+    for source in Path("src/main/java").rglob("*.java"):
+        for key in re.findall(r'translatable\(\s*"(hc5core\.[\w.]+)"\s*[,)]', source.read_text("utf-8")):
+            require(key in en, f"{source} missing {key}")
     for region in "es mx cl ec uy ve".split():
         require(docs[f"{ASSETS}lang/es_{region}.json"] == es, region)
+    return en
+
+
+def resources(jar, docs):
+    en = translations(docs)
     paths = set(jar.namelist())
 
     def resource(ref, folder, suffix):
@@ -125,6 +139,15 @@ def resources(jar, docs):
             if isinstance(item, str) or item.get("type", "file") == "file":
                 resource(item if isinstance(item, str) else item["name"], "sounds", ".ogg")
     for path, obj in docs.items():
+        if path.startswith("data/"):
+            for key in re.findall(r'"translate": "(hc5core\.[\w.]+)"', json.dumps(obj)):
+                require(key in en, f"{path} missing {key}")
+        if path.startswith("data/hc5core/advancement/") and obj.get("parent", "").startswith("hc5core:"):
+            parent = obj["parent"].split(":")[1]
+            require(f"data/hc5core/advancement/{parent}.json" in paths, f"{path} missing parent {parent}")
+        if path.startswith(ASSETS + "blockstates/"):
+            for state in obj["variants"].values():
+                resource(state["model"], "models", ".json")
         if path.startswith(ASSETS + "models/"):
             resource(obj.get("parent", ""), "models", ".json")
             for texture in obj.get("textures", {}).values():
@@ -140,6 +163,7 @@ def verify(path):
     require(path.name == f"hardcore-creepers-{name}.jar", path)
     with ZipFile(path) as jar:
         require(jar.testzip() is None and len(set(jar.namelist())) == len(jar.namelist()), "Invalid ZIP")
+        paths = set(jar.namelist())
         for source in RES.rglob("*"):
             if source.is_file():
                 entry = source.relative_to(RES).as_posix()
@@ -148,6 +172,15 @@ def verify(path):
                 if entry == MOD:
                     expected = expected.replace(b"${modVersion}", name.encode())
                 require(jar.read(entry) == expected, f"Stale {entry}")
+        for source in Path("src/main/java").rglob("*.java"):
+            entry = source.relative_to("src/main/java").with_suffix(".class").as_posix()
+            require(entry in paths, f"Class missing from JAR: {entry}")
+        for entry in paths:
+            if entry.endswith(".png"):
+                data = jar.read(entry)
+                require(data.startswith(b"\x89PNG\r\n\x1a\n") and data[-8:-4] == b"IEND", entry)
+            if entry.endswith(".ogg"):
+                require(jar.read(entry).startswith(b"OggS"), entry)
         docs = {}
         for entry in jar.namelist():
             if entry.endswith((".json", ".mcmeta")):

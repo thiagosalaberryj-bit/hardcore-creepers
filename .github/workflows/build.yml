@@ -22,7 +22,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-      - run: ./gradlew --console=plain build
+      - run: ./gradlew --console=plain -Pbench=control build benchmarkClasses
       - run: python -m unittest discover -s tools
       - run: python tools/verify.py
       - run: cd build/libs && sha256sum -c SHA256SUMS.txt

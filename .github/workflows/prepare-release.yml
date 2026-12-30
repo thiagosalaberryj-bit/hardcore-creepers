@@ -44,7 +44,7 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: python tools/release.py "$VERSION" --check-only --releases "$RUNNER_TEMP/releases.txt"
-      - run: ./gradlew --console=plain build
+      - run: ./gradlew --console=plain -Pbench=control build benchmarkClasses
       - run: python -m unittest discover -s tools
       - name: Prepare local files
         env:
