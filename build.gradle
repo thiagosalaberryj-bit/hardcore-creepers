@@ -241,3 +241,5 @@ def checkCollectibles = tasks.register('checkCollectibles') {
 tasks.named('check') {
     dependsOn javaChecks, checkLanguage, checkGoalIcons, checkTrophies, checkCollectibles
 }
+
+if (providers.gradleProperty('bench').isPresent()) apply from: 'gradle/benchmark.gradle'
