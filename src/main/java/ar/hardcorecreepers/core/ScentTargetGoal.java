@@ -30,26 +30,33 @@ final class ScentTargetGoal extends Goal {
             m.targetSelector.addGoal(1, new ScentTargetGoal(m));
     }
 
-    private boolean scented(ServerPlayer p) {
-        double range = CorruptorGas.prey(mob,p) ? 128 : RANGE;
-        return p.level() == mob.level() && p.isAlive() && !p.isSpectator() && !p.isCreative()
-            && p.hasEffect(CorruptorGas.SCENT) && !p.isInWater() && mob.distanceToSqr(p) <= range * range
-            && mob.canAttack(p);
+    private double scentDistanceSqr(ServerPlayer p) {
+        if (p.level() != mob.level() || !p.isAlive() || p.isSpectator() || p.isCreative()
+            || !p.hasEffect(CorruptorGas.SCENT) || p.isInWater()) return Double.POSITIVE_INFINITY;
+        double distance = mob.distanceToSqr(p);
+        // Only the outer band needs the local Mist event lookup.
+        if (distance > 128 * 128 || (distance > RANGE * RANGE && !CorruptorGas.prey(mob, p)))
+            return Double.POSITIVE_INFINITY;
+        return mob.canAttack(p) ? distance : Double.POSITIVE_INFINITY;
     }
 
     @Override public boolean canUse() {
         if (mob.tickCount < nextSearch) return false;
         nextSearch = mob.tickCount + 20;
         tracked = null;
+        double nearest = Double.POSITIVE_INFINITY;
         for (var player : ((ServerLevel) mob.level()).players()) {
-            if (scented(player) && (tracked == null || mob.distanceToSqr(player) < mob.distanceToSqr(tracked)))
+            double distance = scentDistanceSqr(player);
+            if (distance < nearest) {
+                nearest = distance;
                 tracked = player;
+            }
         }
         return tracked != null;
     }
 
     @Override public boolean canContinueToUse() {
-        return tracked != null && scented(tracked) && mob.getTarget() == tracked;
+        return tracked != null && mob.getTarget() == tracked && Double.isFinite(scentDistanceSqr(tracked));
     }
 
     @Override public void start() {

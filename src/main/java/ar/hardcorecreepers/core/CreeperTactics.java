@@ -1,6 +1,7 @@
 package ar.hardcorecreepers.core;
 
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -104,9 +106,10 @@ public final class CreeperTactics extends Goal {
                 nextCheck = now + 24;
                 // Only the second creeper steps aside. A solitary normal keeps its original AI.
                 if (d < 6 || d > 14) yield false;
-                var group = mob.level().getEntitiesOfClass(Creeper.class,
+                var group = new ArrayList<Creeper>(1);
+                mob.level().getEntities(EntityTypeTest.forClass(Creeper.class),
                     mob.getBoundingBox().inflate(1.6, 1, 1.6), other -> other.getId() < mob.getId()
-                    && other.isAlive() && other.getTarget() == p);
+                    && other.isAlive() && other.getTarget() == p, group, 1);
                 if (group.isEmpty()) yield false;
                 double offset = group.getFirst().position().subtract(mob.position()).dot(across) > 0 ? -2 : 2;
                 yield route(mob.position().add(forward.scale(4)).add(across.scale(offset)), 1, 10, "split");

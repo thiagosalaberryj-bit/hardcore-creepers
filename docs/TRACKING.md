@@ -8,8 +8,8 @@ Mantener Java 21, Minecraft 1.21.1, NeoForge 21.1.265, MIT, perfiles, balance e 
 |---|---|
 | 1. Auditoría | Hecha. Build inicial offline y generador wiki correctos. Ver AUDIT.md. |
 | 2. CI | Build y Wiki en push y PR. Ejecutar también tools/verify.py después de build. Falta observar GitHub Actions en un remoto autorizado. |
-| 3. Calidad | Pendiente, empezar con pruebas de caracterización |
-| 4. Pruebas | Pendiente |
+| 3. Calidad | Acotadas búsquedas de vecinos y olor, aislado el reloj legado y eliminada repetición en JavaExec. Sin cambios de radios ni tiempos. |
+| 4. Pruebas | ProfileCheck pasó antes y después de las optimizaciones. Incluye ahora reloj legado y rastreo. Pendientes pruebas con jugadores reales. |
 | 5. Rendimiento | Pendiente, conservar datos reales y control sin mod |
 | 6. Documentación | Pendiente |
 | 7. Comunidad | Pendiente |

@@ -22,6 +22,8 @@ final class ProfileCheck {
         variants(profiles);
         chances(profiles);
         gas();
+        migration();
+        tracking();
 
         config.set("cazador.spawning.spawnWeight", 0.0);
         config.set("kamikaze.enabled", false);
@@ -103,6 +105,36 @@ final class ProfileCheck {
             > profiles.chances(30, plains, false)[8], "storm favors Tempest");
         check(Arrays.stream(profiles.chances(150, context("the_nether", "nether_wastes", 0), true))
             .allMatch(w -> w == 0), "no implicit Nether conversion");
+    }
+
+    private static void migration() {
+        var fresh = new Progression.LegacyProgress(-1, false, -1, 0, 0);
+        check(fresh.calendarTicks(0, true, 25) == 216000, "new world starts on day ten");
+        var prototype = new Progression.LegacyProgress(-1, false, 0, 0, 45);
+        check(prototype.calendarTicks(0, true, 0) == 2400000, "prototype difficulty");
+        check(prototype.calendarTicks(0, false, 0) == 1333334, "manual legacy baseline");
+        var capped = new Progression.LegacyProgress(-1, false, 1, 700, 250);
+        check(capped.calendarTicks(0, true, 0) == 13334034, "time above stat cap");
+        var shifted = new Progression.LegacyProgress(100, false, -1, 0, 0);
+        check(shifted.calendarTicks(0, true, 0) == 1333434, "pre-zero clock");
+        var saved = new Progression.LegacyProgress(1333434, true, -1, 0, 0);
+        check(saved.calendarTicks(0, true, 0) == 1333434, "never add offset twice");
+        check(saved.calendarTicks(2000000, true, 0) == 2000000, "preserve older world time");
+        check(saved.calendarTicks(Long.MAX_VALUE, true, 0) == Integer.MAX_VALUE, "scoreboard saturation");
+    }
+
+    private static void tracking() {
+        var trail = new HunterTrail();
+        var player = new java.util.UUID(0, 1);
+        trail.seen(player, Vec3.ZERO, 100);
+        check(!trail.follow(new java.util.UUID(0, 2), Vec3.ZERO, 101, 60, true), "wrong player");
+        check(!trail.follow(player, new Vec3(8.01, 0, 0), 101, 60, true), "teleport");
+        check(trail.follow(player, new Vec3(8, 0, 0), 102, 60, false), "sneaking at boundary");
+        check(trail.follow(player, new Vec3(9, 0, 0), 159, 60, true), "last tick of memory");
+        check(trail.clue().equals(Vec3.ZERO), "unconfirmed trail cannot reveal target");
+        check(!trail.follow(player, new Vec3(9, 0, 0), 160, 60, true), "expired memory");
+        trail.clear();
+        check(trail.clue() == null && !trail.follow(player, Vec3.ZERO, 161, 100, true), "abandoned");
     }
 
     private static void gas() {
