@@ -9,10 +9,19 @@ Mantener Java 21, Minecraft 1.21.1, NeoForge 21.1.265, MIT, perfiles, balance e 
 | 1. Auditoría | Hecha. Build inicial offline y generador wiki correctos. Ver AUDIT.md. |
 | 2. CI | Build y Wiki en push y PR. Ejecutar también tools/verify.py después de build. Falta observar GitHub Actions en un remoto autorizado. |
 | 3. Calidad | Acotadas búsquedas de vecinos y olor, aislado el reloj legado y eliminada repetición en JavaExec. Sin cambios de radios ni tiempos. |
-| 4. Pruebas | ProfileCheck pasó antes y después de las optimizaciones. Incluye ahora reloj legado y rastreo. Pendientes pruebas con jugadores reales. |
-| 5. Rendimiento | Banco aislado y analizador en BENCHMARKS.md. Descartar el piloto con error de capas de mundo plano. Solo incluir corridas completas y válidas. |
+| 4. Pruebas | ProfileCheck pasó antes y después de las optimizaciones. Incluye reloj legado y rastreo. Verificados daño y gas en dedicado con y sin Improved Mobs. Pendientes jugadores reales y mundos históricos. |
+| 5. Rendimiento | Completadas cuatro configuraciones de 30 casos y 40 ticks medidos por caso. Ver [CSV](benchmarks/2026-12-30.csv) y [metodología](BENCHMARKS.md). Falta repetición independiente. |
 | 6. Documentación | Portadas, guías de desarrollo, pruebas, compatibilidad, arquitectura, políticas y changelog actualizados. El badge de Build depende de la primera ejecución remota de main. |
 | 7. Comunidad | Cuatro plantillas de issues, PR, Dependabot y propuestas de etiquetas e hitos en ROADMAP.md. Sin cambios en plataformas externas. |
 | 8. Versiones | Prepare release solo genera archivos. La vista previa de 3.0.0 funciona y preparar el tag repetido se rechaza. Ver RELEASING.md. |
 | 9. Reutilización | Ver REUSE.md. Mantener los componentes internos mientras no haya un consumidor externo concreto. |
-| 10. Verificación | Pendiente |
+| 10. Verificación | Build local y exportación de Git en Windows con SHA idéntico, verificaciones Gradle, Python, actionlint, wiki y pruebas dedicadas. [Informe comparativo](AUDIT.md#comparación-con-la-rama-de-trabajo). |
+
+## Retomar desde el 30 de diciembre de 2026
+
+El JAR local conserva el nombre 3.0.0. Su SHA-256 de desarrollo es `876c8b2f7a5869763dd4d2388e46615d9b5c062c4f14e5e74926be60e725ee41`. No reemplazar la versión publicada. Se guardaron datos brutos locales en `build/oss-evidence.zip`, fuera de Git. El CSV resumido sí está versionado.
+
+1. Seguir la [guía local](DEVELOPMENT.md) y repetir los controles pertinentes tras cualquier cambio. La primera compilación del checkout exportado ejecutó 15 tareas. Los ensayos de integración requieren el EULA ya aceptado y, para mod-im, ambos JAR opcionales.
+2. Priorizar una copia de un mundo 2.1.0 y otra anterior al calendario. Guardar y reabrir dos veces. Revisar premios, trofeos, dificultad y cobros en inventario lleno con dos clientes reales.
+3. Investigar los picos de detonaciones y construcción de campos de gas. Repetir pares con orden alternado y ventanas mayores antes de optimizar. Documentar la carga externa y considerar otra CPU.
+4. Con autorización del mantenedor, observar la CI remota, verificar la recepción privada de reportes y revisar la procedencia audiovisual. No se enviaron cambios, candidaturas ni publicaciones externas.
