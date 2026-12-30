@@ -1,5 +1,7 @@
 # Gradle and Java build products
 .gradle/
+node_modules/
+__pycache__/
 build/
 out/
 *.class

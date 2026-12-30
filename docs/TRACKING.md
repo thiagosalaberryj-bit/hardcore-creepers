@@ -7,7 +7,7 @@ Mantener Java 21, Minecraft 1.21.1, NeoForge 21.1.265, MIT, perfiles, balance e 
 | Etapa | Estado y evidencia |
 |---|---|
 | 1. Auditoría | Hecha. Build inicial offline y generador wiki correctos. Ver AUDIT.md. |
-| 2. CI | Pendiente |
+| 2. CI | Build y Wiki en push y PR. Ejecutar también tools/verify.py después de build. Falta observar GitHub Actions en un remoto autorizado. |
 | 3. Calidad | Pendiente, empezar con pruebas de caracterización |
 | 4. Pruebas | Pendiente |
 | 5. Rendimiento | Pendiente, conservar datos reales y control sin mod |
