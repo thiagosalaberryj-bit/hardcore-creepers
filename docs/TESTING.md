@@ -18,6 +18,19 @@ Gradle ejecuta programas Java en `src/fuseCheck` que lanzan `AssertionError` al 
 
 Los protocolos siguientes incluyen observaciones de versiones previas. Para la evidencia de esta rama consultá [seguimiento](TRACKING.md). Diferenciá un cálculo de daño del impacto medido. Repetí el cobro de un premio con inventario lleno, luego con espacio y al reconectar. Comprobá el saldo de XP y que la primera operación fallida no consuma el premio.
 
+## Verificación automática en servidor dedicado
+
+Con los [requisitos del banco](BENCHMARKS.md#reproducción), ejecutá cada comando en una instancia nueva. El primero usa el JAR de producción y el segundo añade Improved Mobs y TenshiLib locales.
+
+```sh
+./gradlew -Pbench=mod -PserverChecks runBenchmark
+./gradlew -Pbench=mod-im -PserverChecks runBenchmark
+```
+
+Se prueban las once funciones de variante. Una vaca con 200 PV recibe un impacto fijo de tipo explosión de 10 PV por variante. Se contrasta la pérdida real con el porcentaje publicado en el perfil. Esto aísla los multiplicadores posteriores a la armadura. No mide la curva de exposición ni el daño final a un jugador equipado. El ensayo de gas crea una nube marcada en un mundo plano. A los cinco ticks el observador a 32 bloques debe seguir sin Olor. A los veinte debe tenerlo y el de 33 debe seguir fuera.
+
+El comando falla si hay errores del servidor o falta `checks.csv` en la carpeta del ensayo. Compará la columna de pérdida de PV de ambas corridas. El modo de verificación no genera muestras de rendimiento. CI compila las clases del banco sin arrancar un mundo ni aceptar el EULA.
+
 ## Verificación antes de publicar
 
 - Guardá capturas, videos y mezclas de prueba en `build/muestras/`. Los archivos de `assets/` se usan en la distribución, la wiki y la documentación pública.

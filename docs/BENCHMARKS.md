@@ -41,6 +41,8 @@ Cada instancia imprime `Benchmark` y la ruta única bajo `build/oss-bench/`. Con
 - **BLAST** enciende todas las mechas de normales a la vez, sin IA y con invulnerabilidad para evitar que se maten entre sí. Se cuentan los eventos de detonación. **GAS** suma una nube por cada diez creepers o fracción, hasta 20. El control crea las mismas entidades de nube sin la lógica del Corruptor. La medición aísla la propagación, sin explosión previa.
 - Se descartan entidades de la tanda y se usa una nueva JVM por modo. El orden de casos es fijo. La semilla no fija cada decisión de IA, el recolector ni el planificador del sistema.
 
+TenshiLib consulta los canales de la conexión durante el ingreso. En las dos configuraciones que lo incluyen, el banco conecta el transporte compartido de FakePlayer a un canal Netty en memoria. No hay tráfico ni negociación con un cliente real. Esta adaptación se limita a las fuentes de ensayo. Para comprobar la ruta de daño y el alcance del gas por separado usá [las pruebas de servidor](TESTING.md#verificación-automática-en-servidor-dedicado).
+
 ## Interpretación
 
 `mean_mspt`, `p95_mspt` por rango más cercano y `max_mspt` salen del arreglo de tiempos de tick del servidor, en milisegundos. El evento Post lee el índice del tick actual después de su registro. `tps` divide los ticks por el intervalo de reloj monotónico. Ventanas cortas pueden superar levemente 20 por temporización. `cpu_pct_one_core` compara tiempo de CPU del proceso con tiempo real y puede superar 100. `peak_heap_mib` es el máximo muestreado de heap usado antes o después de GC, sin memoria nativa ni GPU. El observador y el arranque en caliente influyen en la medición.

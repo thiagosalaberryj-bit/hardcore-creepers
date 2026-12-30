@@ -2,6 +2,7 @@ package ar.hardcorecreepers.bench;
 
 import com.mojang.authlib.GameProfile;
 import com.sun.management.OperatingSystemMXBean;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
@@ -34,6 +35,7 @@ public final class ServerBenchmark {
     private enum Scenario { NORMAL, MIXED, CHASE, BLAST, GAS }
 
     private final String mode = System.getProperty("hcbench.mode");
+    private final ServerChecks checks = Boolean.getBoolean("hcbench.checks") ? new ServerChecks() : null;
     private final int samples = Integer.getInteger("hcbench.ticks");
     private final OperatingSystemMXBean os = ManagementFactory.getPlatformMXBean(OperatingSystemMXBean.class);
     private final List<Creeper> creepers = new ArrayList<>();
@@ -69,15 +71,25 @@ public final class ServerBenchmark {
         command(level, "weather clear");
         command(level, "forceload add -48 -48 47 47");
         y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-        Files.writeString(output, "mode,scenario,count,tick,ns,elapsed_ns,cpu_ns,heap_bytes,explosions,pursuing\n",
+        if (checks == null) Files.writeString(output, "mode,scenario,count,tick,ns,elapsed_ns,cpu_ns,heap_bytes,explosions,pursuing\n",
             StandardOpenOption.CREATE_NEW);
+    }
+
+    static FakePlayer simulatedPlayer(ServerLevel level, GameProfile profile) {
+        var player = new FakePlayer(level, profile);
+        // TenshiLib queries negotiated channels on join. NeoForge's fake players
+        // share a single dummy connection with no transport. Keep it in memory.
+        var connection = player.connection.getConnection();
+        if (ModList.get().isLoaded("tenshilib") && connection.channel() == null)
+            new EmbeddedChannel(connection);
+        return player;
     }
 
     private void prepare(ServerLevel level, Scenario test, int count) {
         explosions = pursuing = 0;
         if (test == Scenario.CHASE) {
             for (int i = 0; i < 2; i++) {
-                var player = new FakePlayer(level, new GameProfile(new UUID(1, i), "Bench" + i));
+                var player = simulatedPlayer(level, new GameProfile(new UUID(1, i), "Bench" + i));
                 player.moveTo(i == 0 ? -8 : 8, y, 14);
                 targets.add(player);
             }
@@ -179,6 +191,13 @@ public final class ServerBenchmark {
             var level = server.overworld();
             if (server.getTickCount() == 20) initialize(level);
             if (server.getTickCount() < 100) return;
+            if (checks != null) {
+                if (checks.tick(level, y, server.getTickCount() - 100, TYPES)) {
+                    finished = true;
+                    server.halt(false);
+                }
+                return;
+            }
             var test = Scenario.values()[scenario];
             int count = COUNTS[size];
             if (step == -20) prepare(level, test, count);

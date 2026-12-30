@@ -3,6 +3,8 @@ def mode = providers.gradleProperty('bench').get()
 if (!(mode in ['control', 'mod', 'control-im', 'mod-im'])) throw new GradleException("Unknown bench mode: $mode")
 def withMod = mode.startsWith('mod')
 def improved = mode.endsWith('-im')
+def checks = providers.gradleProperty('serverChecks').isPresent()
+if (checks && !withMod) throw new GradleException('Server checks require -Pbench=mod or -Pbench=mod-im')
 def directory = layout.projectDirectory.dir("build/oss-bench/${mode}-${UUID.randomUUID()}")
 def sampleTicks = providers.gradleProperty('sampleTicks').getOrElse('60').toInteger()
 if (sampleTicks < 40 || sampleTicks > 1200) throw new GradleException('Use 40 to 1200 sample ticks')
@@ -23,6 +25,7 @@ neoForge {
             programArgument '--nogui'
             jvmArgument '-Xmx3G'
             systemProperty 'hcbench.mode', mode
+            systemProperty 'hcbench.checks', checks.toString()
             systemProperty 'hcbench.ticks', sampleTicks.toString()
         }
     }
@@ -64,7 +67,7 @@ simulation-distance=5
 tasks.named('runBenchmark') {
     dependsOn prepare
     doLast {
-        if (!directory.file('complete.txt').asFile.isFile())
+        if (!directory.file(checks ? 'checks.csv' : 'complete.txt').asFile.isFile())
             throw new GradleException("Incomplete benchmark in $directory")
         def errors = directory.file('logs/latest.log').asFile.readLines().findAll { it.contains('/ERROR]') || it.contains('/FATAL]') }
         if (errors) throw new GradleException("Server errors: ${errors.take(5)}")
