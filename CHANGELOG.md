@@ -6,6 +6,8 @@ Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente
 
 ## 3.0.0 — El último presagio
 
+2026-12-30 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.0.0) · [Wiki](https://hardcore-creepers-wiki.vercel.app/)
+
 Cuando el suelo se levante, mirá dónde va a caer. Si un rayo de Tempestad alcanza a una Singularidad, su núcleo violeta se vuelve celeste. Es tu señal para buscar cobertura.
 
 **Ocho fenómenos del mundo, ocho encantamientos y 16 logros nuevos.** El calendario natural viene activo en configuraciones nuevas. Si ya habías apagado el calendario, seguirá desactivado. Podés cambiarlo en la [configuración del mundo](docs/PERSONALIZACION.md#configuración-de-fenómenos).
