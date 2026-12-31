@@ -9,7 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
-/** Shared two-line display. Keep the vanilla action bar free for escape prompts. */
+/** Regional clocks use one line, global phases two. Keep the action bar free for escape prompts. */
 @EventBusSubscriber(modid="hc5core",value=Dist.CLIENT)
 public final class PhaseClock {
     private static ClientLevel world;
@@ -31,16 +31,35 @@ public final class PhaseClock {
         return Component.translatable("hc5core.events."+key,args);
     }
 
-    static void show(WorldEvent owner,int phase,int count,Component title,int left,int pulse) {
+    private static boolean update(WorldEvent owner,int left) {
         var level=Minecraft.getInstance().level;
-        if(level==null || left<1) { clear(owner); return; }
+        if(level==null || left<1) { clear(owner); return false; }
         world=level;
         event=owner;
         updated=level.getGameTime();
-        name=phase==0 ? title : text("phaseTitle",phase,count,title);
         seconds=left;
+        return true;
+    }
+
+    private static Component countdown(String key,int left) {
+        return text(key,left/60,(left%60<10?"0":"")+left%60);
+    }
+
+    static Component regionalTime(WorldEvent owner,int left) {
+        return countdown(owner.id()+"Clock",left);
+    }
+
+    static void regional(WorldEvent owner,int left) {
+        if(!update(owner,left)) return;
+        name=null;
+        timer=regionalTime(owner,left);
+    }
+
+    static void show(WorldEvent owner,int phase,int count,Component title,int left,int pulse) {
+        if(!update(owner,left)) return;
+        name=phase==0 ? title : text("phaseTitle",phase,count,title);
         String key=phase==0?"dangerIn":phase==count?"stormEnd":"stormNext";
-        var line=text(key,left/60,(left%60<10?"0":"")+left%60).copy();
+        var line=countdown(key,left).copy();
         if(pulse>=0) line.append("   ·   ").append(pulse==0?text("pulseNow"):text("pulseIn",pulse));
         timer=line;
     }
@@ -70,10 +89,10 @@ public final class PhaseClock {
         if(world==null || mc.level!=world || !BlastPreferences.EVENTS.timers.get()
             || world.getGameTime()-updated>=40) return;
         int x=g.guiWidth()/2;
-        int w=Math.max(mc.font.width(name),mc.font.width(timer))/2+7;
+        int w=Math.max(name==null?0:mc.font.width(name),mc.font.width(timer))/2+7;
         int y=EventTitle.clockY(g.guiHeight(),x-w,mc.gui.getChat().getWidth());
-        g.fill(x-w,y-4,x+w,y+23,0x9009111d);
-        g.drawCenteredString(mc.font,name,x,y,0xffa7efff);
+        g.fill(x-w,name==null?y+8:y-4,x+w,y+23,0x9009111d);
+        if(name!=null) g.drawCenteredString(mc.font,name,x,y,0xffa7efff);
         g.drawCenteredString(mc.font,timer,x,y+12,seconds<=10?0xffffcc63:0xffffffff);
     }
 }

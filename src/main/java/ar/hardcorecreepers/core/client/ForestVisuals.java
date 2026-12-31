@@ -5,7 +5,6 @@ import static ar.hardcorecreepers.core.BlastPreferences.EVENTS;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -28,8 +27,6 @@ public final class ForestVisuals {
 
     static void receive(int seconds) {
         ttl = seconds > 0 ? 50 : 0;
-        if (ttl > 0 && EVENTS.timers.get()) Minecraft.getInstance().player.displayClientMessage(
-            Component.translatable("hc5core.events.forestClock", seconds/60, (seconds%60<10 ? "0" : "")+seconds%60),true);
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
