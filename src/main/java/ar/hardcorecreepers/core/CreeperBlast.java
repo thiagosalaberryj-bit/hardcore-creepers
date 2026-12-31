@@ -63,7 +63,7 @@ public record CreeperBlast(Variant variant, float power, int burst) implements P
         });
 
     public static final Supplier<SimpleParticleType> HORIZON = TYPES.register("event_horizon",
-        () -> new SimpleParticleType(true) {});
+        () -> new SimpleParticleType(true));
 
     static void register(IEventBus modBus) {
         TYPES.register(modBus);

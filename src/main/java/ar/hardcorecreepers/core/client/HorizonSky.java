@@ -60,8 +60,8 @@ public final class HorizonSky {
             PhaseClock.clear(ar.hardcorecreepers.core.WorldEvent.HORIZON);
             closing=opening();
             if (phase==4 && left<=1) {
-                mc.gui.setSubtitle(Component.translatable("hc5core.events.gravityRestored"));
-                mc.gui.setTitle(Component.translatable("hc5core.events.horizonClosed"));
+                EventTitle.show(Component.translatable("hc5core.events.horizonClosed"),
+                    Component.translatable("hc5core.events.gravityRestored"), 10, 70, 20);
                 HorizonEffects.dawn();
             }
         }
@@ -101,8 +101,8 @@ public final class HorizonSky {
             if (change) {
                 stopRift();
                 if (stage==1 && elapsed<2) {
-                    mc.gui.setSubtitle(Component.translatable("hc5core.events.lookSouth"));
-                    mc.gui.setTitle(Component.translatable("hc5core.events.lookUp"));
+                    EventTitle.show(Component.translatable("hc5core.events.lookUp"),
+                        Component.translatable("hc5core.events.lookSouth"), 10, 70, 20);
                 }
                 mc.player.displayClientMessage(name.copy().withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE)
                     .append(Component.literal(" · ").append(Component.translatable("hc5core.events.horizonGuide"+stage))

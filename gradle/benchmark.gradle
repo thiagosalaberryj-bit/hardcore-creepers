@@ -1,0 +1,81 @@
+// Opt in explicitly. Never add the instrumentation or its classes to a normal run.
+def mode = providers.gradleProperty('bench').get()
+if (!(mode in ['control', 'mod', 'control-im', 'mod-im'])) throw new GradleException("Unknown bench mode: $mode")
+def withMod = mode.startsWith('mod')
+def improved = mode.endsWith('-im')
+def checks = providers.gradleProperty('serverChecks').isPresent()
+def profile = providers.gradleProperty('benchProfile').isPresent()
+if (checks && profile) throw new GradleException('Profile benchmark windows separately from server checks')
+if (checks && !withMod) throw new GradleException('Server checks require -Pbench=mod or -Pbench=mod-im')
+def directory = layout.projectDirectory.dir("build/oss-bench/${mode}-${UUID.randomUUID()}")
+def sampleTicks = providers.gradleProperty('sampleTicks').getOrElse('60').toInteger()
+if (sampleTicks < 40 || sampleTicks > 1200) throw new GradleException('Use 40 to 1200 sample ticks')
+sourceSets.create('benchmark')
+neoForge.addModdingDependenciesTo(sourceSets.benchmark)
+neoForge {
+    mods {
+        hcbench { sourceSet sourceSets.benchmark }
+    }
+    runs {
+        client { loadedMods = [mods.hc5core] }
+        server { loadedMods = [mods.hc5core] }
+        benchmark {
+            server()
+            sourceSet = sourceSets.benchmark
+            loadedMods = [mods.hcbench]
+            gameDirectory = directory
+            programArgument '--nogui'
+            jvmArgument '-Xmx3G'
+            if (profile) {
+                jvmArgument '-XX:StartFlightRecording=filename=benchmark.jfr,settings=profile,dumponexit=true'
+                systemProperty 'hcbench.profile', 'true'
+            }
+            systemProperty 'hcbench.mode', mode
+            systemProperty 'hcbench.checks', checks.toString()
+            systemProperty 'hcbench.ticks', sampleTicks.toString()
+        }
+    }
+}
+def prepare = tasks.register('prepareBenchmark') {
+    if (withMod) dependsOn tasks.named('jar')
+    doLast {
+        def eula = file('run/eula.txt')
+        if (!eula.isFile() || !eula.readLines().any { it.trim() == 'eula=true' })
+            throw new GradleException('Requires a previously accepted run/eula.txt. See docs/BENCHMARKS.md')
+        def modsDir = directory.dir('mods').asFile
+        if (!modsDir.mkdirs()) throw new GradleException("Expected a new instance: $directory")
+        copy { from eula; into directory }
+        if (withMod) copy { from tasks.jar.archiveFile; into modsDir }
+        if (improved) {
+            ['improvedmobs-1.21.1-1.16.1-neoforge.jar','tenshilib-1.21.1-2.4.0-neoforge.jar'].each { name ->
+                def dependency = file("run/mods/$name")
+                if (!dependency.isFile()) throw new GradleException("Missing $dependency")
+                copy { from dependency; into modsDir }
+            }
+        }
+        directory.file('server.properties').asFile.text = '''server-ip=127.0.0.1
+server-port=0
+online-mode=true
+white-list=true
+level-type=minecraft:flat
+generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}]}
+level-seed=20261230
+generate-structures=false
+spawn-monsters=true
+spawn-animals=false
+difficulty=normal
+view-distance=5
+simulation-distance=5
+'''
+        println "Benchmark: $directory"
+    }
+}
+tasks.named('runBenchmark') {
+    dependsOn prepare
+    doLast {
+        if (!directory.file(checks ? 'checks.csv' : 'complete.txt').asFile.isFile())
+            throw new GradleException("Incomplete benchmark in $directory")
+        def errors = directory.file('logs/latest.log').asFile.readLines().findAll { it.contains('/ERROR]') || it.contains('/FATAL]') }
+        if (errors) throw new GradleException("Server errors: ${errors.take(5)}")
+    }
+}

@@ -28,16 +28,24 @@ public final class HunterTrail {
     }
 
     void seen(Player player, int now) {
+        seen(player.getUUID(), player.position(), now);
+    }
+
+    void seen(UUID id, Vec3 position, int now) {
         clear();
-        target = player.getUUID();
-        previous = clue = player.position();
+        target = id;
+        previous = clue = position;
         seenAt = now;
     }
 
     Vec3 clue() { return clue; }
 
     int remaining(int now) {
-        return Math.max(0, Core.hunterMemoryTicks() + extension - (now - seenAt));
+        return remaining(now, Core.hunterMemoryTicks());
+    }
+
+    private int remaining(int now, int memory) {
+        return Math.max(0, memory + extension - (now - seenAt));
     }
 
     boolean searching(Player player, int now) {
@@ -45,12 +53,19 @@ public final class HunterTrail {
     }
 
     boolean follow(Player player, int now) {
-        if (!searching(player, now) || player.distanceToSqr(previous) > 64) return false;
-        previous = player.position();
+        return follow(player.getUUID(), player.position(), now, Core.hunterMemoryTicks(),
+            player.onGround() && !player.isShiftKeyDown() && !player.isPassenger());
+    }
+
+    // A footprint is a candidate, never a confirmed clue until a successful sniff.
+    boolean follow(UUID id, Vec3 position, int now, int memory, boolean leavesPrint) {
+        if (!id.equals(target) || remaining(now, memory) == 0 || position.distanceToSqr(previous) > 64)
+            return false;
+        previous = position;
+        if (prints == null && !leavesPrint) return true;
         if (prints == null) prints = new ArrayDeque<>();
         while (!prints.isEmpty() && now - prints.getLast().tick() > 60) prints.removeLast();
-        if (player.onGround() && !player.isShiftKeyDown() && !player.isPassenger()
-            && (prints.isEmpty() || previous.distanceToSqr(prints.getFirst().point()) >= .64))
+        if (leavesPrint && (prints.isEmpty() || previous.distanceToSqr(prints.getFirst().point()) >= .64))
             prints.addFirst(new Print(previous, now));
         return true;
     }

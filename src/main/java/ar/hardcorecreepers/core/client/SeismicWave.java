@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -129,7 +130,7 @@ final class SeismicWave {
             float s=c.size*(float)Math.min(1,arc*2.8);
             pose.scale(s,s*.61f,s*.87f);
             pose.translate(-.5,-.5,-.5);
-            mc.getBlockRenderer().renderSingleBlock(c.material,pose,sink,c.light,OverlayTexture.NO_OVERLAY);
+            mc.getBlockRenderer().renderSingleBlock(c.material,pose,sink,c.light,OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
             pose.popPose();
         }
     }

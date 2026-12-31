@@ -34,16 +34,9 @@ final class Progression {
         boolean automatic = Core.read(board, "#override", -1) == -1;
         boolean first = Core.read(board, "#daily_calendar", 0) == 0;
         if (first) {
-            // Preserve the elapsed time of existing saves. Earlier profiles slowed the clock.
-            if (ticks < 0) {
-                int initial = profiles.initialDifficulty.get();
-                if (Core.read(board, "#cap_active", -1) >= 0 || Core.read(board, "#d", 0) > 0) {
-                    ticks = migratePrototype(board, automatic, initial);
-                } else ticks = (WorldDays.dayAt(initial) - 1) * WorldDays.LENGTH;
-            } else if (Core.read(board, "#progress_from_zero", 0) == 0) {
-                ticks = Math.min(ticks, MAX_TICKS - ticksAt(LEGACY_START)) + ticksAt(LEGACY_START);
-            }
-            ticks = Math.clamp(Math.max(dayTime, ticks), 0, Integer.MAX_VALUE);
+            ticks = new LegacyProgress(ticks, Core.read(board, "#progress_from_zero", 0) != 0,
+                Core.read(board, "#cap_active", -1), Core.read(board, "#cap_ticks", 0),
+                Core.read(board, "#d", 0)).calendarTicks(dayTime, automatic, profiles.initialDifficulty.get());
             Core.write(board, "#progress_from_zero", 1);
             Core.write(board, "#daily_calendar", 1);
         } else if (automatic && !server.getPlayerList().getPlayers().isEmpty()) {
@@ -100,14 +93,23 @@ final class Progression {
         return manual < 0 ? Core.read(board, "#calendar_day", 1) : WorldDays.dayAt(manual);
     }
 
-    private static int migratePrototype(Scoreboard board, boolean automatic, int initial) {
-        if (Core.read(board, "#cap_active", 0) == 1) {
-            int elapsed = Math.clamp(Core.read(board, "#cap_ticks", 0), 0, MAX_TICKS - ticksAt(STAT_CAP));
-            return ticksAt(STAT_CAP) + elapsed;
+    // Only used on first load. Missing scores distinguish new worlds from older clocks.
+    record LegacyProgress(int ticks, boolean fromZero, int capActive, int capTicks, int difficulty) {
+        int calendarTicks(long dayTime, boolean automatic, int initial) {
+            int elapsed;
+            if (ticks >= 0) {
+                int offset = ticksAt(LEGACY_START);
+                elapsed = fromZero ? ticks : Math.min(ticks, MAX_TICKS - offset) + offset;
+            } else if (capActive == 1) {
+                int cap = ticksAt(STAT_CAP);
+                elapsed = cap + Math.clamp(capTicks, 0, MAX_TICKS - cap);
+            } else if (capActive >= 0 || difficulty > 0) {
+                elapsed = ticksAt(automatic ? Math.clamp(difficulty, 0, STAT_CAP) : LEGACY_START);
+            } else {
+                elapsed = (WorldDays.dayAt(initial) - 1) * WorldDays.LENGTH;
+            }
+            return Math.clamp(Math.max(dayTime, elapsed), 0, Integer.MAX_VALUE);
         }
-        int previous = automatic ? Core.read(board, "#d", 0) : LEGACY_START;
-        if (previous == 0 && Core.read(board, "#cap_active", -1) == -1) return ticksAt(initial);
-        return ticksAt(Math.clamp(previous, 0, STAT_CAP));
     }
 
     private static int ticksAt(int difficulty) {

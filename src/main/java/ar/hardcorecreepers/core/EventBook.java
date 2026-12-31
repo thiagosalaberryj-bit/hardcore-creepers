@@ -32,7 +32,7 @@ final class EventBook {
     static void anvil(AnvilUpdateEvent event) {
         if (event.getRight().isEmpty() || !(event.getPlayer() instanceof ServerPlayer p)) return;
         for (var e : WorldEvent.values()) {
-            if (event.getRight().getEnchantments().getLevel(power(p, e)) > 0
+            if (event.getRight().getTagEnchantments().getLevel(power(p, e)) > 0
                 || event.getRight().getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
                     net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY).getLevel(power(p, e)) > 0) {
                 event.setCanceled(true);
@@ -127,7 +127,7 @@ final class EventBook {
             for (int i = 0; i < items.size(); i++) {
                 var stack = items.get(i);
                 if (stack.isEmpty() || !power.value().isSupportedItem(stack)) continue;
-                int rank = stack.getEnchantments().getLevel(power);
+                int rank = stack.getTagEnchantments().getLevel(power);
                 var piece = new CompoundTag();
                 page.put("slot" + i, piece);
                 piece.putInt("rank", rank);
@@ -218,7 +218,7 @@ final class EventBook {
             if (quote == null || quote.revision != revision || slot < 0 || slot >= quote.items.size()) return false;
             var stack = inv.getItem(slot);
             var power = power(p, e);
-            int current = stack.getEnchantments().getLevel(power);
+            int current = stack.getTagEnchantments().getLevel(power);
             if (stack.isEmpty() || !ItemStack.matches(stack, quote.items.get(slot))
                 || !power.value().isSupportedItem(stack) || current != rank
                 || current < 0 || current >= maxRank(options, power)) return false;
@@ -228,7 +228,7 @@ final class EventBook {
             if (p.experienceLevel < cost.xp() || inv.countItem(Items.LAPIS_LAZULI) < cost.lapis()) return false;
             var upgraded = stack.copy();
             net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(upgraded, ench -> ench.set(power, next));
-            if (upgraded.getEnchantments().getLevel(power) != next) return false;
+            if (upgraded.getTagEnchantments().getLevel(power) != next) return false;
             if (cost.xp() == 0) {
                 String key = "used_" + e.id();
                 history.putInt(key, history.getInt(key) + 1);

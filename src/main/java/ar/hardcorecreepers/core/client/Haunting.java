@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -39,8 +38,6 @@ public final class Haunting {
         if (seconds<=0) { ttl=0; shade=focus=null; return; }
         if (ttl==0) { age=scene=0; next=32; }
         ttl=50;
-        if (EVENTS.timers.get()) Minecraft.getInstance().player.displayClientMessage(Component.translatable("hc5core.events.visitorsClock",
-            seconds/60,(seconds%60<10 ? "0" : "")+seconds%60),true);
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e) { reset(); }

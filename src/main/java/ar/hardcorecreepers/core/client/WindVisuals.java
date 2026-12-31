@@ -16,7 +16,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -41,22 +40,30 @@ public final class WindVisuals {
 
     public static float intensity() { return strength > 0 ? strength * EVENTS.sand.atmosphere() : 0; }
 
+    static WorldEvent regionalEvent(int kind) {
+        return switch(kind) {
+            case Wind.WEATHER -> WorldEvent.SAND;
+            case Wind.FOREST -> WorldEvent.FOREST;
+            case Wind.MIST -> WorldEvent.MIST;
+            case Wind.VISITORS -> WorldEvent.VISITORS;
+            case Wind.DEPTHS -> WorldEvent.DEPTHS;
+            default -> null;
+        };
+    }
+
     public static void receive(int kind, int value, Vec3 pos) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
+        var region = regionalEvent(kind);
+        if (region != null && value > 0 && EVENTS.timers.get()) {
+            mc.player.displayClientMessage(PhaseClock.regionalTime(region, value), true);
+        }
         if (kind == Wind.SEISMIC) {
             SeismicVisuals.progress(value, (int)pos.x, pos.y > 0);
         } else if (kind == Wind.SHOCK) {
             SeismicVisuals.shock(pos,value);
         } else if (kind == Wind.REGIONAL_SCORE) {
-            var event=switch(value) {
-                case Wind.WEATHER -> WorldEvent.SAND;
-                case Wind.FOREST -> WorldEvent.FOREST;
-                case Wind.MIST -> WorldEvent.MIST;
-                case Wind.VISITORS -> WorldEvent.VISITORS;
-                case Wind.DEPTHS -> WorldEvent.DEPTHS;
-                default -> null;
-            };
+            var event=regionalEvent(value);
             if (event!=null) EventMusic.regional(event,(int)pos.x,(long)pos.y);
         } else if (kind == Wind.LIFT) {
             HorizonEffects.suspend(value,pos);
@@ -91,11 +98,8 @@ public final class WindVisuals {
         } else if (kind == Wind.FOREST) {
             ForestVisuals.receive(value);
         } else if (kind == Wind.WEATHER) {
-            int seconds = value;
-            ttl = seconds > 0 ? 50 : 0;
+            ttl = value > 0 ? 50 : 0;
             if (ttl == 0) puffs.removeIf(p -> p.kind != Wind.GALE);
-            else if (EVENTS.timers.get()) mc.player.displayClientMessage(Component.translatable("hc5core.events.sandClock",
-                seconds/60, (seconds%60 < 10 ? "0" : "") + seconds%60), true);
         } else {
             if (kind == Wind.GALE && value == mc.player.getId()) rising = 8;
             if (puffs.size() < 32) puffs.add(new Puff(mc.level, kind, pos));
@@ -129,7 +133,7 @@ public final class WindVisuals {
             var power=p.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(ToxicTrail.POWER);
             for (int i=0;i<net.minecraft.world.entity.player.Inventory.getSelectionSize();i++) {
                 var item=p.getInventory().getItem(i);
-                if (item.getEnchantments().getLevel(power)>0) item.setPopTime(5);
+                if (item.getTagEnchantments().getLevel(power)>0) item.setPopTime(5);
             }
         }
         boolean down = mc.screen == null && mc.options.keyJump.isDown();

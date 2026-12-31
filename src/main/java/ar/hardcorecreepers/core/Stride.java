@@ -15,7 +15,7 @@ public final class Stride {
         var legs = p.getItemBySlot(EquipmentSlot.LEGS);
         if (legs.isEmpty() || !legs.isEnchanted()) return 0;
         var power = p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(POWER);
-        return Math.min(3, legs.getEnchantments().getLevel(power));
+        return Math.min(3, legs.getTagEnchantments().getLevel(power));
     }
 
     public static int bonusPercent(int rank) {

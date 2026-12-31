@@ -3,6 +3,13 @@
 </h1>
 
 <p align="center">
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml"><img src="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml/badge.svg?branch=main" alt="Build on main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/thiagosalaberryj-bit/hardcore-creepers" alt="License MIT"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/latest"><img src="https://img.shields.io/github/v/release/thiagosalaberryj-bit/hardcore-creepers" alt="Latest release"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases"><img src="https://img.shields.io/github/downloads/thiagosalaberryj-bit/hardcore-creepers/total" alt="GitHub release asset downloads"></a>
+</p>
+
+<p align="center">
   <a href="https://hardcore-creepers-wiki.vercel.app/en/"><img src="assets/curseforge/wiki-en.png" alt="Official wiki in English"></a>
   <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/wiki-es.png" alt="Official wiki in Spanish"></a>
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers"><img src="assets/curseforge/github.png" alt="GitHub repository"></a>
@@ -23,7 +30,11 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [3.0.0 · The Last Omen](CHANGELOG.md)
+## [3.0.1 · Maintenance update](CHANGELOG.md)
+
+Regional timers appear just above the hotbar. The Collapse and The Event Horizon announcements now fit narrow screens. This update preserves 3.0.0 game balance and world data.
+
+### The Last Omen
 
 When the sky opens to the south, keep an eye on the ground. Pulses lift islands of terrain, and a Tempest’s lightning can charge a Singularity. If its core turns from violet to cyan, find cover.
 
@@ -86,6 +97,12 @@ Open **Esc → Mods → Hardcore Creepers → Config**. In multiplayer, each pla
 - **Difficulty.** Use `/hc5_profile` to select Vanilla, Advanced, Hardcore or Custom. The first three profiles target players with 10, 20 and 30 hearts respectively.
 
 The [interactive wiki](https://hardcore-creepers-wiki.vercel.app/en/) lets you watch all eleven explosions, compare damage across armor sets, enchantments and shields, and explore achievements for your world. Pick an event in [Progression](https://hardcore-creepers-wiki.vercel.app/en/dias/) to see which creepers appear during combat.
+
+## Build and contribute
+
+Use JDK 21 and the checked-in Gradle Wrapper. Run `.\gradlew.bat build` in PowerShell or `./gradlew build` on Linux. Find the JAR in `build/libs/`. Run `python tools/verify.py` with Python 3.11+ to validate the packaged resources and write `SHA256SUMS.txt`.
+
+[Development](docs/DEVELOPMENT.md) · [Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Tests](docs/TESTING.md) · [Benchmarks](docs/BENCHMARKS.md) · [Compatibility](docs/COMPATIBILITY.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md)
 
 <p align="center">
   <a href="https://hardcore-creepers-wiki.vercel.app/en/"><img src="assets/curseforge/night.png" width="100%" alt="Hardcore Creepers"></a>

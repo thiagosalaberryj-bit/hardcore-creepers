@@ -1,10 +1,9 @@
 function install(){
  return `<article class="wrap article reading">${title(t('Instalación','Installation'))}
  <details class="release-notes">
- <summary>${guide.version} · ${t('El último presagio','The Last Omen')}</summary>
- <p>${t('Cinco fenómenos regionales y tres globales se suman al calendario. Abrí el marcador violeta del bestiario para consultar victorias, retirar cuadros y aplicar ocho poderes a tu equipo.','Five regional and three global events join the calendar. Open the purple bookmark in your bestiary to review wins, collect paintings and apply eight powers to your gear.')}</p>
- <p>${t('Los mundos nuevos empiezan con el calendario de fenómenos activo. Si lo desactivaste en tu mundo, seguirá apagado al actualizar.','New worlds start with the event calendar enabled. If you turned it off in your world, it stays off after the update.')}</p>
- <p>${t('El daño directo y los escudos cambiaron. Antes de salir revisá la estimación del bestiario con tu equipo actual.','Direct damage and shields have changed. Check the bestiary estimate with your current gear before setting out.')}</p>
+ <summary>${guide.version} · ${t('Actualización de mantenimiento','Maintenance update')}</summary>
+ <p>${t('Los cinco fenómenos regionales muestran el tiempo sobre la barra de acceso rápido. Los avisos de El colapso y La noche del horizonte se ajustan al ancho de pantalla.', 'All five regional timers appear above the hotbar. The Collapse and The Event Horizon announcements fit the screen width.')}</p>
+ <p>${t('Se redujeron cálculos repetidos durante el rastreo. Se mantienen el balance, la configuración y los datos de tus mundos de 3.0.0.', 'Tracking now avoids repeated calculations. Game balance, settings and world data from 3.0.0 are preserved.')}</p>
  <div class="actions">${link('config',t('Ver ajustes','View settings')+icon('arrow'),'plain')}
  ${link('libro',t('Fabricar el libro','Craft the book')+icon('arrow'),'plain')}
  ${link('fenomenos',t('Ver los fenómenos','Explore phenomena')+icon('arrow'),'plain')}

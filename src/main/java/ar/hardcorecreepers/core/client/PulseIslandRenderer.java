@@ -3,6 +3,8 @@ package ar.hardcorecreepers.core.client;
 import ar.hardcorecreepers.core.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.texture.*;
@@ -19,7 +21,7 @@ public final class PulseIslandRenderer extends EntityRenderer<PulseIsland> {
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(RisingBlock.ISLAND.get(),PulseIslandRenderer::new);
     }
-    @Override public ResourceLocation getTextureLocation(PulseIsland e) { return TextureAtlas.LOCATION_BLOCKS; }
+    @Override public ResourceLocation getTextureLocation(PulseIsland e) { return InventoryMenu.BLOCK_ATLAS; }
 
     @Override public void render(PulseIsland e,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         var renderer=Minecraft.getInstance().getBlockRenderer();
@@ -32,7 +34,7 @@ public final class PulseIslandRenderer extends EntityRenderer<PulseIsland> {
         for(int i=0;i+3<cells.length;i+=4) {
             pose.pushPose();
             pose.translate(cells[i]-.5,3+cells[i+1],cells[i+2]-.5);
-            renderer.renderSingleBlock(Block.stateById(cells[i+3]),pose,buffers,light,OverlayTexture.NO_OVERLAY);
+            renderer.renderSingleBlock(Block.stateById(cells[i+3]),pose,buffers,light,OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
             pose.popPose();
         }
         pose.popPose();

@@ -49,7 +49,7 @@ public final class Seismic {
     public static int rank(Player p, ItemStack boots) {
         if (boots.isEmpty() || !boots.isEnchanted()) return 0;
         var power = p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(POWER);
-        return Math.min(2, boots.getEnchantments().getLevel(power));
+        return Math.min(2, boots.getTagEnchantments().getLevel(power));
     }
     private static int rank(ServerPlayer p) { return rank(p,p.getItemBySlot(EquipmentSlot.FEET)); }
     private static CompoundTag history(ServerPlayer p) { return WorldEvents.get(p.server).natural.player(p.getUUID()); }

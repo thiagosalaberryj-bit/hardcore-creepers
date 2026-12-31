@@ -1,15 +1,24 @@
+import org.apache.tools.ant.filters.FixCrLfFilter
+
 plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'ar.hardcorecreepers'
-version = '3.0.0'
+version = '3.0.1'
 def modVersion = version.toString()
 base { archivesName = 'hardcore-creepers' }
 tasks.named('processResources') {
     from('assets/hardcore-creepers-logo.png')
     inputs.property('modVersion', modVersion)
     filesMatching('META-INF/neoforge.mods.toml') { expand modVersion: modVersion }
+    // Switching from an older branch can leave unchanged shaders in CRLF despite .gitattributes.
+    def shaderEol = 'lf'
+    inputs.property('shaderEol', shaderEol)
+    filteringCharset = 'UTF-8'
+    filesMatching(['**/*.fsh', '**/*.vsh', '**/*.glsl']) {
+        filter(FixCrLfFilter, eol: FixCrLfFilter.CrLf.newInstance(shaderEol), fixlast: false)
+    }
     ['es_es','es_mx','es_cl','es_ec','es_uy','es_ve'].each { locale ->
         from('src/main/resources/assets/hc5core/lang/es_ar.json') {
             into 'assets/hc5core/lang'
@@ -18,6 +27,8 @@ tasks.named('processResources') {
     }
 }
 tasks.named('jar', Jar) {
+    // Git does not track empty directories left by older resource layouts.
+    includeEmptyDirs = false
     from('LICENSE') { into 'META-INF' }
     // Test clients add Java sources with init scripts. Gradle may retain individual
     // nested classes after switching back to a normal build in the same directory.
@@ -81,29 +92,24 @@ def checkLanguage = tasks.register('checkLanguage') {
 sourceSets {
     fuseCheck { compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath }
 }
-def checkCompatibility = tasks.register('checkCompatibility', JavaExec) {
+def javaChecks = ['Compatibility', 'StormFuse', 'WorldDays', 'BestiaryStats'].collect { suite ->
+    tasks.register("check${suite}", JavaExec) {
+        group = 'verification'
+        dependsOn tasks.named('fuseCheckClasses')
+        def main = sourceSets.main
+        classpath = sourceSets.fuseCheck.output + (suite == 'Compatibility' ? main.runtimeClasspath : main.output)
+        mainClass = "ar.hardcorecreepers.core.${suite}Check"
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    }
+}
+tasks.register('migrationWorlds', JavaExec) {
+    group = 'verification'
+    description = 'Generate isolated scoreboard fixtures for dedicated server migration tests'
     dependsOn tasks.named('fuseCheckClasses')
     classpath = sourceSets.fuseCheck.output + sourceSets.main.runtimeClasspath
-    mainClass = 'ar.hardcorecreepers.core.CompatibilityCheck'
+    mainClass = 'ar.hardcorecreepers.core.MigrationWorlds'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
-}
-def checkStormFuse = tasks.register('checkStormFuse', JavaExec) {
-    dependsOn tasks.named('fuseCheckClasses')
-    classpath = sourceSets.fuseCheck.output + sourceSets.main.output
-    mainClass = 'ar.hardcorecreepers.core.StormFuseCheck'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
-}
-def checkWorldDays = tasks.register('checkWorldDays', JavaExec) {
-    dependsOn tasks.named('fuseCheckClasses')
-    classpath = sourceSets.fuseCheck.output + sourceSets.main.output
-    mainClass = 'ar.hardcorecreepers.core.WorldDaysCheck'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
-}
-def checkBestiaryStats = tasks.register('checkBestiaryStats', JavaExec) {
-    dependsOn tasks.named('fuseCheckClasses')
-    classpath = sourceSets.fuseCheck.output + sourceSets.main.output
-    mainClass = 'ar.hardcorecreepers.core.BestiaryStatsCheck'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    args layout.buildDirectory.get().asFile.absolutePath
 }
 def checkGoalIcons = tasks.register('checkGoalIcons') {
     def root = file('src/main/resources/assets/hc5core')
@@ -252,4 +258,8 @@ def checkCollectibles = tasks.register('checkCollectibles') {
         }
     }
 }
-tasks.named('check') { dependsOn checkLanguage, checkStormFuse, checkWorldDays, checkBestiaryStats, checkGoalIcons, checkTrophies, checkCollectibles, checkCompatibility }
+tasks.named('check') {
+    dependsOn javaChecks, checkLanguage, checkGoalIcons, checkTrophies, checkCollectibles
+}
+
+if (providers.gradleProperty('bench').isPresent()) apply from: 'gradle/benchmark.gradle'

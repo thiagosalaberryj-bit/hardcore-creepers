@@ -1,6 +1,177 @@
 # Laboratorio y pruebas
 
-Para compilar la versión de desarrollo y ejecutar los controles automáticos usá `.\gradlew.bat --offline --console=plain build`. El JAR queda en `build/libs/`. La tarea `checkCompatibility` recorre las 2048 combinaciones de variantes.
+Para una primera compilación seguí [Desarrollo](DEVELOPMENT.md). El JAR queda en `build/libs/`. Ejecutá `./gradlew check` para las pruebas del mod o `./gradlew build` para incluir el empaquetado. En Windows reemplazá `./gradlew` por `.\gradlew.bat`.
+
+## Qué demuestra cada prueba
+
+| Nivel | Cómo ejecutarla | Alcance y límite |
+|---|---|---|
+| Unitarias | `./gradlew checkStormFuse checkWorldDays checkBestiaryStats` | Reinicios y cadencia de Tempestad, progresión, ventanas de reposición, probabilidades y cálculos del libro sin arrancar Minecraft. |
+| Integración de código | `./gradlew checkCompatibility` | ConfigSpec y TOML, NBT del calendario, 2048 máscaras de variantes, logros y premios. ProfileCheck evalúa once fichas, 7200 distribuciones combinando cuatro perfiles, cuatro biomas, tres estados del clima y 150 días, pistas, reloj antiguo y terreno sintético. No se conecta a un servidor. |
+| Datos y paquete | `./gradlew build` y `python tools/verify.py` | Idiomas, trofeos, iconos y coleccionables, claves JSON únicas, funciones literales y macros de variante, sonido, modelos, mixins, versiones, clases de producción, licencia y SHA-256. La sintaxis completa de comandos depende del motor. |
+| Navegador | [Comandos de wiki](DEVELOPMENT.md#wiki) | Playwright en Chrome. Rutas, SEO, navegación, medios, comparador y controles con cinco anchos. No ejecuta Java. |
+| Herramientas | `python -m unittest discover -s tools` después del build | Rechazo de datos corruptos, funciones ausentes, versiones incompatibles, traducciones incompletas, notas sin ambos idiomas y releases duplicadas. |
+| Dentro del juego, automatizada | [Servidor de ensayos](BENCHMARKS.md) | Carga NeoForge, verifica mods, etiquetas, PV máximos, mecha y potencia publicados, presencia de ticks y número de explosiones. Jugadores simulados sin clientes de red. |
+| Manual | Secciones siguientes y [compatibilidad](COMPATIBILITY.md) | Sesión de cliente, efectos visuales, exposición y daño real, dos conexiones, migración de mundos históricos, reconexiones e inventarios. Registrar versión, entorno, pasos, observado y pendiente. |
+
+Gradle ejecuta programas Java en `src/fuseCheck` que lanzan `AssertionError` al fallar. La tarea estándar `test` sola queda sin fuentes. Se mantiene este mecanismo para evitar dos infraestructuras paralelas. JUnit sería útil al necesitar selección por caso, parámetros e informes XML. GameTest es apropiado para estructuras pequeñas y repetibles, por ejemplo un túnel en ángulo o una pared con dos pisos. Falta implementar esas estructuras. El banco dedicado aporta el ciclo real de servidor, sin instalar clases de prueba en el JAR.
+
+Los protocolos siguientes incluyen observaciones de versiones previas. Para la evidencia de esta rama consultá [seguimiento](TRACKING.md). Diferenciá un cálculo de daño del impacto medido. Repetí el cobro de un premio con inventario lleno, luego con espacio y al reconectar. Comprobá el saldo de XP y que la primera operación fallida no consuma el premio.
+
+## Contraste del simulador con el servidor
+
+Ejecutá desde la raíz con Java 21 y Node 24. El workflow Build repite el contraste, mientras que Wiki conserva sus controles de navegador independientes.
+
+```sh
+./gradlew checkCompatibility
+node wiki/build.mjs
+node wiki/tests/parity.cjs
+```
+
+El primer comando escribe `build/verification/wiki.tsv` con el mismo perfil y las mismas funciones que usa el mod. El último ejecuta las fórmulas de la wiki con los datos generados. Compara dificultad, vida, velocidad, mecha, multiplicador de daño y potencia para las once variantes desde sus desbloqueos hasta el día 150. Se revisan 6156 conjuntos de atributos y 4800 distribuciones completas en cuatro perfiles, cuatro biomas, tiempo despejado y tormenta. La tolerancia absoluta es inferior a 10⁻⁸. Se usa el escalado de daño, sin fenómenos activos ni ajustes del usuario. La prueba no sustituye las mediciones de impactos ni cubre los modificadores de cada evento.
+
+Los casos de integración también comprueban el peso cero en un bioma nativo, identificadores de otro namespace, caídas de tres y cuatro bloques, un techo desde ambos pisos, la recarga en el último segundo del aviso y la cancelación persistente sin premios.
+
+## Mundos mínimos de migración
+
+Ejecutá `./gradlew migrationWorlds` (Windows, `.\gradlew.bat migrationWorlds`). Cada ejecución crea un directorio nuevo `build/migration-…`. Sus tres subcarpetas contienen únicamente un `world/data/scoreboard.dat` sintético por escenario. No hay datos de jugadores, terreno, mods, licencia del servidor ni credenciales.
+
+1. En tres instalaciones descartables de NeoForge 21.1.265 con el mismo JAR y configuración inicial, copiá el directorio `world` correspondiente antes del primer inicio. Nunca lo superpongas a una partida existente. Usá un servidor privado en loopback, nivel llamado `world` y sin jugadores conectados. El servidor generará el resto del mundo.
+2. Una vez iniciado, consultá desde la consola `scoreboard players get #progress_ticks hc4.sys` y repetí para `#calendar_day`, `#daily_calendar` y `#progress_from_zero`. Guardá con `save-all flush` y cerrá con `stop`.
+3. Volvé a iniciar cada instalación conservando su mundo. Los dos últimos marcadores deben valer 1 y los dos primeros deben coincidir con la tabla en ambos arranques.
+
+| Escenario | Entrada sintética | Ticks | Día |
+|---|---|---:|---:|
+| `offset` | 100 ticks del reloj anterior, sin marca de origen | 1333434 | 56 |
+| `cap` | Límite anterior activo y 700 ticks adicionales | 13334034 | 556 |
+| `current` | Calendario ya convertido con 1333434 ticks | 1333434 | 56 |
+
+Se verificaron los seis arranques en copias de los tres escenarios con el JAR de `49ca50e`. Se comparó el NBT de cada guardado y se comprobó que las entradas originales permanecieran intactas. Estos casos separan la migración del reloj de las [51 cargas de copias históricas](#migración-y-multijugador-del-pr-2), que también incluyen datos de jugadores.
+
+## Verificación automática en servidor dedicado
+
+Con los [requisitos del banco](BENCHMARKS.md#reproducción), ejecutá cada comando en una instancia nueva. El primero usa el JAR de producción y el segundo añade Improved Mobs y TenshiLib locales.
+
+```sh
+./gradlew -Pbench=mod -PserverChecks runBenchmark
+./gradlew -Pbench=mod-im -PserverChecks runBenchmark
+```
+
+Se prueban las once funciones de variante. Una vaca con 200 PV recibe un impacto fijo de tipo explosión de 10 PV por variante. Se contrasta la pérdida real con el porcentaje publicado en el perfil. Esto aísla los multiplicadores posteriores a la armadura. No mide la curva de exposición ni el daño final a un jugador equipado. El ensayo de gas crea una nube marcada en un mundo plano. A los cinco ticks el observador a 32 bloques debe seguir sin Olor. A los veinte debe tenerlo y el de 33 debe seguir fuera.
+
+El comando falla si hay errores del servidor o falta `checks.csv` en la carpeta del ensayo. Compará la columna de pérdida de PV de ambas corridas. El modo de verificación no genera muestras de rendimiento. CI compila las clases del banco sin arrancar un mundo ni aceptar el EULA.
+
+## Migración y multijugador del PR 2
+
+El 30 de diciembre de 2026 se probó el [JAR de Actions](https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/runs/52870848026) de la revisión `fad2dc4` en Windows 11, Minecraft 1.21.1, NeoForge 21.1.265 y Java 21. SHA-256 del JAR de desarrollo `902db2d94296f292301d3b4e641c7182707ceee2d7b730195edf7f36572340ba`. Estos ensayos con clientes instrumentados se ejecutaron localmente, fuera de CI. Los mundos y los datos de jugadores son privados.
+
+### Protocolo de migración
+
+1. Con el juego cerrado, identificá la versión de `hc5core` en `fml.LoadingModList` de `level.dat`. Anotá versiones de dependencias y calculá hashes de los archivos originales. Copiá el mundo y la configuración a una instancia aislada. Comprobá la copia antes de abrirla.
+2. Usá la misma versión en ambos lados y verificá los [datos persistentes](COMPATIBILITY.md#partidas-existentes). Registrá tiempo del mundo, `#progress_ticks`, `#progress_from_zero`, `#daily_calendar`, `#calendar_day`, `#override` y perfil. Compará el inventario, nivel de XP, diario, logros y trofeos disponibles.
+3. Guardá, cerrá y reabrí dos veces. Confirmá en cada carga el guardado de todas las dimensiones y el cierre del proceso. En automático con jugadores conectados, descontá el tiempo jugado al comparar. El ajuste inicial del reloj debe ocurrir una sola vez. Ante una diferencia, probá el JAR de referencia sobre otra copia del original.
+
+En dedicado se probaron nueve partidas de ensayo de 1.0.0, 1.0.1, 1.0.2-dev, 2.1.0, 2.2.0 y 2.2.0-dev, sin jugadores conectados. Cuatro incluían Improved Mobs. En las 27 cargas se conservaron los archivos de jugadores. Los marcadores comprobados quedaron estables tras la primera carga. Las copias 2.1.0 y 2.2.0 conservaron el perfil avanzado y los días 9 y 55.
+
+**Caso especial.** Un guardado de desarrollo 2.2.0-dev tenía 768 000 ticks y día 33, sin las dos marcas del reloj actual. La conversión histórica añadió 1 333 334 ticks y dejó el calendario en el día 88. El JAR de referencia 3.0.0 produjo el mismo resultado y el PR mantuvo el día 88 en las dos reaperturas. También coincidieron las comparaciones con la referencia en una copia de 1.0.0 y otra de 2.1.0. No extrapolar este caso a todas las partidas de esa versión.
+
+En un ensayo de 1.0.0 con cero ticks de progreso y el modo automático activo, ambas compilaciones recalcularon la dificultad `#d` de 40 a 0 al convertir el reloj al día 1. El día, el perfil y el modo de dificultad deben compararse junto con el contador de ticks antes de diagnosticar una pérdida de progreso.
+
+### Partidas con servidor integrado
+
+Se encontraron nueve guardados locales de CurseForge con Hardcore Creepers. Dos eran idénticos por hash de todos los archivos. Se probaron las ocho partidas distintas con Improved Mobs y el conjunto de mods instalado en su instancia. En 24 cargas se conservaron el inventario, el nivel de XP, el diario y los logros persistidos del jugador local. Los perfiles ya elegidos y el modo manual o automático se mantuvieron. Los hashes de los originales de ambos grupos se comprobaron al finalizar.
+
+| Versión guardada | Copias distintas | Día del calendario tras migrar y tras ambos reinicios |
+|---|---:|---|
+| 1.0.0 | 2 | 2 y 24 |
+| 1.0.2-dev | 2 | 1 en ambas |
+| 1.5.0-dev | 1 | 1 |
+| 2.0.0 | 2 | 2 y 24 |
+| 2.1.0 | 1 | 21, perfil Hardcore |
+
+Se conservaron todos los IDs de mods registrados en esas partidas. En cuatro de ellas también habían cambiado versiones de otros mods desde el último guardado. Hubo errores de recursos de Pride, Dreams Menu y Essential, de sesión de Essential con perfiles de prueba y de carga de dos avances del espacio `minecraft`. No se certifica la compatibilidad de todo el paquete. Se descartaron los intentos sin cierre confirmado del cliente o detenidos por un aviso de actualización. Para el recuento se exigió guardado explícito, cierre del servidor integrado y salida normal del cliente.
+
+### Dos clientes en un servidor local
+
+Se ejecutó el siguiente escenario en dos copias independientes de un servidor 2.1.0, primero sin mods opcionales y luego con Improved Mobs 1.16.1 y TenshiLib 2.4.0. Dos procesos de Minecraft, uno en español y otro en inglés, se conectaron por TCP a `127.0.0.1` con identidades de prueba. Se usaron los paquetes normales del bestiario y se contrastaron las respuestas con los datos guardados.
+
+1. Reuní a ambos jugadores con un libro cada uno. El primero tenía 58 bajas de Normal, dos muertes registradas, cuatro logros, un trofeo y seis niveles. El segundo tenía un diario nuevo. Ambos recibieron el perfil avanzado, día 9 y requisito de siete bajas para estudiar. Los dos diarios permanecieron separados.
+2. Con todas las ranuras ocupadas y sin espacio para apilar pólvora, intentá cobrar el logro 9. El servidor lo rechazó y mantuvo el premio pendiente y los seis niveles. Al liberar una ranura entregó 16 unidades de pólvora y cinco niveles una sola vez. Rechazó tanto la repetición como la solicitud del segundo jugador sin el logro.
+3. Separá a los jugadores 256 bloques y volvé a reunirlos. Se comprobó que cada cliente dejara de ver al otro y volviera a verlo. Reconectá al primero mientras el segundo sigue conectado. Repetí el cobro y verificá el estado en disco tras reiniciar el servidor.
+4. Volvé a conectar al primer jugador. En ambos modos, los premios 1 y 28 cobrados en 2.1.0 y el 9 cobrado tras migrar siguieron bloqueados. Al morir y reaparecer con `keepInventory=true` conservó el diario, el trofeo, 11 niveles y 16 unidades de pólvora.
+
+### Reconexión simultánea
+
+Se hicieron [seis ensayos](benchmarks/2026-12-30-sync.csv), tres por configuración. En cada copia del mundo migrado ambos clientes salieron al menú, esperaron a que el servidor registrara ambas bajas e iniciaron la conexión en el primer tick de cliente a partir de una hora común. Se exigió que los dos intentos comenzaran con un máximo de 100 ms de diferencia y antes del primer ingreso registrado por NeoForge.
+
+Pasaron los seis. Los intentos comenzaron con **3 a 37 ms de diferencia**. Los eventos `PlayerLoggedInEvent` se separaron entre 140 y 205 ms (3 o 4 ticks). Desde que el cliente inició la reconexión hasta su evento transcurrieron entre 358 y 612 ms. Las columnas `send_gap_ms` y `server_gap_ms` usan el reloj común del equipo y distinguen inicio de la acción y recepción del evento. La [medición de latencia durante la partida](BENCHMARKS.md#dos-clientes-conectados-por-tcp) se hizo por separado.
+
+Ambos clientes volvieron a verse. Antes y después de reconectar se compararon perfil, día, bajas de Normal (58 y 0), niveles (11 y 0), pólvora (16 y 0) y trofeos (1 y 0). Se rechazó el intento de cobrar de nuevo el logro 9 y la solicitud del segundo jugador. Se contrastaron inventarios, niveles, diarios y logros guardados con los de la copia de partida inicial.
+
+### Revisión visual local
+
+En capturas a 820 × 480 y escala de interfaz 2, la portada del bestiario en español mostró 9 % de progreso y la inglesa 0 %. Se comprobó que el indicador de Improved Mobs cambiara según la instalación. Se revisaron los avisos del laboratorio en los dos idiomas. Para observar los efectos del calendario hay que salir del modo de pruebas.
+
+En otra copia, sin Improved Mobs y con partículas completas, se usó el [comando de partículas](#animaciones-de-explosión) para revisar la calavera violeta del Corruptor, la columna de humo del Demoledor, las chispas de Tempestad y las almas del Fantasma. El comando no prueba el daño ni las habilidades.
+
+Se aceleró el calendario exclusivamente en esa copia. Se ajustó la probabilidad de los tres eventos globales al 100 % y se redujeron a 6 s el aviso y a 25 s el combate de los dos primeros. Los dos jugadores estaban en supervivencia con resistencia. Se observaron la lluvia y las fases de La tormenta eterna, el horizonte y los cambios de fase de La noche del horizonte, el presagio y la primera fase de El colapso. Se confirmó el tipo de cada episodio en el guardado. No se evaluaron las probabilidades predeterminadas, el audio ni el final de El colapso en esa sesión. Los [cinco encuentros regionales](#cinco-encuentros-regionales) se probaron por separado.
+
+**Avisos de eventos.** A 820 × 480 con escala 2 se recortaban el título y la instrucción de evacuación de El colapso. El reloj tapaba parte del texto. La primera corrección dejó visible el título, pero al iniciar La noche del horizonte una notificación de logro lo cubría parcialmente. `EventTitle` ajusta cada línea al ancho de la interfaz y deja espacio para el logro. El reloj se desplaza en las pantallas bajas y cuando coincide con la columna del chat. El cambio se limita al cliente.
+
+Para reproducir la comprobación, usá una copia descartable con el calendario activo y los requisitos de los fenómenos cumplidos.
+
+1. Dejá visibles el chat y el temporizador. Usá un cliente en español y otro en inglés. Compará 820 × 480 y 1366 × 768 con escala 1 y 2.
+2. Observá el presagio de El colapso y el inicio y cierre de La noche del horizonte. Capturá cada título mientras hay mensajes en el chat y volvé a mirar cuando se desvanezca. En las copias locales se acortaron los avisos a 7 segundos y los combates a 12 para ver el logro de un evento al comenzar el siguiente.
+3. Comprobá que se lean las instrucciones completas y que ni el reloj ni el aviso de logro tapen los textos. Con los temporizadores desactivados, verificá por separado que las indicaciones de peligro se mantengan.
+
+`checkCompatibility` incluye `EventTitleCheck`. Comprueba los márgenes con cinco anchos de texto, seis anchos de interfaz y alturas de 240 a 720 píxeles de interfaz. La prueba de geometría se complementa con las capturas de los clientes.
+
+Se comprobó el ajuste de los títulos en español e inglés, en ambas resoluciones y escalas. La prueba en pantalla amplia también mostró que los fondos del reloj y el chat podían tocarse. Se probó desplazar el reloj según el chat. En 3.0.1 se conserva la posición original de las fases globales a 112 píxeles de interfaz del borde inferior.
+
+El JAR posterior a la corrección tiene SHA-256 `59250c975c32fad47649dff9b3d9d2d77605cdb825c31f30d7e827d74071ab6c`. Frente al usado en las migraciones cambiaron seis entradas de clases del cliente, incluidas las clases internas de `EventTitle`. No cambiaron las funciones, las traducciones ni el código de persistencia. Las 51 cargas históricas corresponden al JAR anterior.
+
+### Cinco encuentros regionales
+
+El 31 de diciembre de 2026 se reprodujo un problema en los cinco encuentros. Al iniciar el combate, el chat ocultaba el tiempo restante de la barra de acción. El prototipo de `a96ede6` dibujaba una sola línea en un panel propio. La versión 3.0.1 utiliza la barra de acción nativa para los cinco contadores, como en 3.0.0. Comprobá que el texto quede centrado sobre la barra de acceso rápido y no salte hacia arriba al cambiar la altura del chat. Los mensajes del juego pueden ocupar temporalmente esa misma zona. `EventTitleCheck` comprueba las cinco señales, la clave de traducción y el formato de minutos y segundos. También descarta señales de música, oscurecimiento y otros efectos.
+
+Para repetir la prueba, usá un mundo plano descartable con dos clientes en supervivencia, uno en `es_ar` y otro en `en_us`. Se usaron un servidor dedicado en el mismo equipo, 820 × 480, escala 2, chat predeterminado, partículas completas y el mod sin Improved Mobs. Una herramienta local de prueba alternó la opción del temporizador y tomó capturas.
+
+1. Activá el calendario normal, desactivá los tres eventos globales y dejá habilitadas las variantes regionales. En la copia se redujeron a 2 s los tiempos de casa, viaje, bioma y cueva, a 6 s el aviso y a 22 s el combate. Para aislar la parte visual se usaron resistencia, aparición natural de criaturas desactivada y `mobGriefing=false`.
+2. Prepará cada entorno con los dos jugadores presentes. En la prueba se cambiaron los biomas con `/fillbiome`, los jugadores pasaron de X negativa a positiva dentro del mismo bioma y se avanzó el día con `/time set` para superar el descanso. El comando de laboratorio `/hc5_events test` solo permite comprobar los avisos.
+3. Compará el entorno previo con el aviso, el inicio con mensajes de chat, la cuenta regresiva y el cierre. Durante el combate ocultá el reloj unos segundos y volvé a activarlo. Comprobá que se mantengan los efectos y que el reloj vuelva con el tiempo restante.
+
+| Día del calendario | Entorno | Observación durante el encuentro |
+|---|---|---|
+| 35 | Desierto con cactus | Tormenta de arena tiñó de naranja el cielo y levantó polvo. |
+| 50 | Bosque con copas bajas | Bosque de sombras oscureció el fondo y se vieron hojas y destellos. |
+| 65 | Pantano con agua | Niebla tóxica redujo la visibilidad con una bruma violeta. |
+| 80 | Cueva cubierta con pilares y antorchas | Oscuridad profunda atenuó la iluminación y dejó un fondo azulado. |
+| 95 | Refugio de noche con cama, punto de reaparición y ventanal | En Visitantes se vieron partículas celestes tras el vidrio. |
+
+En las dos pasadas se verificó el aviso en el calendario guardado, dos participantes en dos muestras de combate y el cierre de cada episodio sin reloj residual. Con la corrección, en los cinco casos se leía el tiempo con el chat visible en ambos idiomas. Al desactivar el reloj se conservó el ambiente y al reactivarlo apareció el tiempo actualizado. Se observaron los avisos finales de supervivencia y logro. Este ensayo no midió la frecuencia natural, el audio ni todas las interacciones con enemigos, fuentes alternativas o ajustes de accesibilidad.
+
+El JAR corregido tiene SHA-256 `2e576f864d6193e05248566e3a1ca5f67dd56c14978a0225606bd969b9980349`. Frente al anterior (`59250c97…`) solo cambiaron doce entradas de clases del cliente. Se repitieron las comprobaciones de daño y gas en servidor con y sin Improved Mobs. El ensayo visual usó dos clientes en un equipo y no cubre una conexión por Internet.
+
+### Accesibilidad y chat alto
+
+El 31 de diciembre se repitió el protocolo regional en 820 × 480 con fuente Unicode y contraste alto. Se usaron `es_mx` y `es_uy`, escalas solicitadas 2 y 1 y escala efectiva 2 en ambos clientes. Se fijaron el ancho y la escala del chat al máximo y la altura sin enfocar al 100 % y al 75 %. Se activaron los destellos suaves y el cielo estático y se desactivaron las siluetas y los ojos de la cueva. Los efectos de campo de visión, oscuridad e inclinación por daño se ajustaron a cero.
+
+Para reproducirlo, enviá veinte líneas cortas consecutivas desde la consola durante el combate. En el JAR de `49ca50e` el reloj de Tormenta de arena quedó oculto en los dos clientes. Al disiparse los mensajes volvió a verse. Una revisión experimental reservaba la altura del chat multiplicada por su escala. En pantallas pequeñas desplazaba el contador a la esquina superior aunque el chat estuviera vacío. Esta disposición se descartó antes de publicar 3.0.1.
+
+Con el JAR experimental (SHA-256 `205d7f2f8bf5ef18294c88c76a2d93bf36a70880f6305f40a0a04a24ec7c3fdf`) se leyó el reloj por encima de los mensajes en los cinco encuentros en ambos clientes. Con el chat al máximo apareció a la izquierda y con el 75 % quedó centrado. Al reactivarlo se vio el tiempo actualizado. El calendario registró a ambos jugadores durante las cinco peleas y el cierre de cada episodio. Se conservaron en local 16 capturas del caso inicial y 80 de la repetición. Las imágenes no permiten evaluar la percepción del audio o de los destellos. Faltan fuentes de terceros y una réplica independiente.
+
+### Ensayo de contribución desde un clon local
+
+Se clonó `main` en un repositorio local separado y luego en otro directorio de trabajo sin objetos compartidos. Desde ahí se obtuvo la rama del PR como `upstream/codex/oss-quality`. Se comprobó la base común, sin copiar mundos, archivos de trabajo ni tokens de GitHub. Se usaron el caché local de Gradle y `npm ci --offline --prefix wiki/tests --ignore-scripts` antes de las pruebas de navegador. Sin instalar primero Playwright, `routes.cjs` falla por dependencia ausente.
+
+Pasaron la compilación, las pruebas de Python, el verificador del JAR y las 38 rutas de la wiki con navegación a cinco anchos. Se detectó y corrigió una [diferencia del JAR al cambiar de rama](AUDIT.md#controles-específicos-y-pendientes). El ensayo local no comprueba el tratamiento de permisos de GitHub para PR externos.
+
+Para completar la prueba con un fork, usá una contribución real sobre una rama que ya incluya los workflows. El cambio puede limitarse a documentación o pruebas.
+
+1. El colaborador sigue la [guía de contribución](../CONTRIBUTING.md#enviar-un-pull-request). Antes de abrir el PR comprueba el repositorio de destino, la rama base y los archivos incluidos. No necesita acceso de escritura al repositorio original.
+2. El mantenedor revisa el diff completo, incluidos scripts de compilación y workflows. Si GitHub pide aprobación, [autoriza la ejecución](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks) solo después de revisar el código y los permisos solicitados.
+3. En **Checks** verificá que Build y Wiki correspondan al evento `pull_request` del repositorio original. En los registros de inicio comprobá los permisos de lectura de contenido. No agregues secretos ni uses `pull_request_target` para ejecutar el código externo.
+4. Descargá el artefacto de Build y verificá `SHA256SUMS.txt` antes de regenerarlo. Para comparar con una compilación local usá la revisión del checkout de Actions, que puede ser el commit de prueba que combina la rama base y el aporte. Registrá el enlace al PR, las dos ejecuciones, la revisión y la suma. No hace falta fusionar el PR para observar los checks.
 
 ## Verificación antes de publicar
 

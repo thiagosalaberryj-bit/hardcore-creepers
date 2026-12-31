@@ -1,6 +1,6 @@
 // Run after node wiki/build.mjs. Serve a simulated deployment through Playwright.
 const assert=require('node:assert/strict')
-const {readFileSync,existsSync,mkdtempSync}=require('node:fs')
+const {readFileSync,existsSync,mkdtempSync,readdirSync}=require('node:fs')
 const {dirname,resolve}=require('node:path')
 const {chromium}=require('playwright')
 const read=file=>readFileSync(file,'utf8')
@@ -10,13 +10,24 @@ const out=mkdtempSync('build/test-pages-')+'/'
 // Resolve public links against the local release, including media linked from CurseForge.
 function checkGuides(paths){
  const raw='https://raw.githubusercontent.com/thiagosalaberryj-bit/hardcore-creepers/main/'
- for(const file of ['README.md','README.en.md','docs/CURSEFORGE.md','docs/BESTIARIO.md','docs/LOGROS_Y_RECOMPENSAS.md','docs/VARIANTES.md','docs/ARCHITECTURE.md','wiki/README.md']){
-  for(const [,url] of read(file).matchAll(/(?:href="|src="|\]\()([^"\s)#]+)/g)){
+ const guides=dir=>readdirSync(dir).filter(name=>name.endsWith('.md')).map(name=>resolve(dir,name))
+ const anchors=new Map()
+ for(const file of [...guides('.'),...guides('docs'),'wiki/README.md']){
+  const prose=read(file).replace(/^(~~~|```)[^\n]*\n[\s\S]*?^\1\s*$/gm,'')
+  for(const [,url,anchor] of prose.matchAll(/(?:href="|src="|\]\()([^"\s)#]+)(?:#([^"\s)]+))?/g)){
    if(url.startsWith('https://hardcore-creepers-wiki.vercel.app/')){
     const pathname=new URL(url).pathname
     assert.ok(paths.has(pathname)||existsSync('build/wiki'+pathname),file+' → '+url)
    }else if(url.startsWith(raw))assert.ok(existsSync(url.slice(raw.length)),file+' → '+url)
-   else if(!url.includes('://'))assert.ok(existsSync(resolve(dirname(file),url)),file+' → '+url)
+   else if(!url.includes('://')){
+    const target=resolve(dirname(file),decodeURIComponent(url))
+    assert.ok(existsSync(target),file+' → '+url)
+    if(anchor&&target.endsWith('.md')){
+     if(!anchors.has(target))anchors.set(target,new Set([...read(target).matchAll(/^#+ (.+)$/gm)]
+      .map(([,title])=>title.trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu,'').replaceAll(' ','-'))))
+     assert.ok(anchors.get(target).has(decodeURIComponent(anchor)),file+' → '+url+'#'+anchor)
+    }
+   }
   }
  }
 }

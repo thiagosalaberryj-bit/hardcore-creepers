@@ -4,6 +4,49 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
+## 3.0.1 — Actualización de mantenimiento
+
+2026-12-31 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.0.1) · [Wiki](https://hardcore-creepers-wiki.vercel.app/)
+
+### Cambios en el juego
+
+- Los cinco fenómenos regionales comparten el mismo formato de cuenta regresiva en la barra de acción de Minecraft, centrada sobre la barra de acceso rápido.
+- Los títulos de El colapso y La noche del horizonte se ajustan al ancho disponible en pantallas pequeñas.
+- Los creepers dejan de buscar vecinos al encontrar el primero válido y evitan repetir cálculos de distancia al seguir el rastro de los jugadores. Se conservan los radios, los tiempos y el balance.
+- Se actualizó el registro de la partícula del horizonte y se adaptaron consultas de encantamientos y llamadas de renderizado a las API de NeoForge 21.1.265.
+
+### Verificación y mantenimiento
+
+- Se aisló el cálculo del calendario de mundos anteriores y se ampliaron las pruebas de migración, perfiles, aparición, rastreo, mechas, daño, gas, eventos, bestiario y recompensas.
+- Se incorporaron pruebas en servidor dedicado con y sin Improved Mobs, mundos mínimos de migración y un banco de rendimiento con análisis de picos mediante Java Flight Recorder.
+- GitHub Actions comprueba el mod y la wiki en cada cambio. Valida traducciones, JSON, funciones, recursos, versiones y las fórmulas del simulador frente a Java. La wiki también prueba navegación y diseño en cinco anchos de pantalla.
+- Se normalizó el empaquetado de los shaders para reproducir el mismo JAR en Windows y Linux. El proceso de versiones verifica duplicados, genera notas bilingües y adjunta una suma SHA-256.
+- Se actualizaron las guías de desarrollo, compatibilidad, seguridad y contribución, las plantillas de GitHub y la documentación de las pruebas y mediciones.
+
+**Actualización desde 3.0.0.** Hacé una copia del mundo y reemplazá el JAR en cliente y servidor. Conservá tus archivos TOML. Se mantienen Minecraft 1.21.1, Java 21 y los identificadores guardados.
+
+<details>
+<summary>English · Maintenance update</summary>
+
+### Gameplay
+
+- All five regional events use a consistent countdown format in the Minecraft action bar, centered above the hotbar.
+- The Collapse and The Event Horizon announcements fit narrow screens.
+- Creepers stop searching after finding the first valid neighbor and avoid repeated distance calculations when tracking players. Ranges, timing and balance are unchanged.
+- The horizon particle registration, enchantment queries and block rendering now use updated NeoForge 21.1.265 APIs.
+
+### Verification and maintenance
+
+- Isolated legacy calendar calculations and expanded tests for migration, profiles, spawning, tracking, fuses, damage, gas, events, bestiary entries and rewards.
+- Added dedicated server checks with and without Improved Mobs, minimal migration worlds and a benchmark suite with Java Flight Recorder support.
+- GitHub Actions checks the mod and wiki on each change. It verifies translations, JSON, functions, assets, versions and simulator formulas against Java. Browser tests cover navigation and layout at five screen widths.
+- Normalized shader packaging for reproducible Windows and Linux builds. Release tooling checks for duplicates and prepares bilingual notes and SHA-256 checksums.
+- Updated development, compatibility, security and contribution guides, GitHub templates and testing and benchmark documentation.
+
+**Upgrading from 3.0.0.** Back up your world and replace the JAR on both client and server. Keep your TOML files. Minecraft 1.21.1, Java 21 and existing save identifiers are unchanged.
+
+</details>
+
 ## 3.0.0 — El último presagio
 
 2026-12-30 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.0.0) · [Wiki](https://hardcore-creepers-wiki.vercel.app/)

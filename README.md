@@ -3,6 +3,13 @@
 </h1>
 
 <p align="center">
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml"><img src="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml/badge.svg?branch=main" alt="Compilación de main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/thiagosalaberryj-bit/hardcore-creepers" alt="Licencia MIT"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/latest"><img src="https://img.shields.io/github/v/release/thiagosalaberryj-bit/hardcore-creepers" alt="Última versión"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases"><img src="https://img.shields.io/github/downloads/thiagosalaberryj-bit/hardcore-creepers/total" alt="Descargas de archivos en GitHub Releases"></a>
+</p>
+
+<p align="center">
   <a href="https://hardcore-creepers-wiki.vercel.app/en/"><img src="assets/curseforge/wiki-en.png" alt="Wiki oficial en inglés"></a>
   <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/wiki-es.png" alt="Wiki oficial en español"></a>
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers"><img src="assets/curseforge/github.png" alt="Repositorio en GitHub"></a>
@@ -23,7 +30,11 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [3.0.0 · El último presagio](CHANGELOG.md)
+## [3.0.1 · Actualización de mantenimiento](CHANGELOG.md)
+
+Los relojes regionales aparecen sobre la barra de acceso rápido y los avisos de El colapso y La noche del horizonte se ajustan a las pantallas angostas. Esta versión conserva el balance y los mundos de 3.0.0.
+
+### El último presagio
 
 Cuando el cielo se abra al sur, mirá también el suelo. Un pulso levanta islas de terreno y los rayos de Tempestad pueden cargar a Singularidad. Si su núcleo pasa de violeta a celeste, buscá cobertura.
 
@@ -86,6 +97,12 @@ Abrí **Esc → Mods → Hardcore Creepers → Configurar**. En multijugador, ca
 - **Dificultad.** Con `/hc5_profile` elegí Vanilla, Avanzado, Hardcore o Personalizado. Los tres primeros están pensados para jugadores con 10, 20 y 30 corazones respectivamente.
 
 En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/) podés ver las once explosiones, comparar el daño con distintas armaduras, encantamientos y escudos, y consultar los logros de tu mundo. Elegí un fenómeno en [Progresión](https://hardcore-creepers-wiki.vercel.app/es/dias/) para ver qué creepers aparecen durante el combate.
+
+## Compilar y colaborar
+
+Usá JDK 21 y el Gradle Wrapper incluido. Ejecutá `.\gradlew.bat build` en PowerShell o `./gradlew build` en Linux. El JAR queda en `build/libs/`. Con Python 3.11 o posterior, `python tools/verify.py` comprueba los recursos empaquetados y escribe `SHA256SUMS.txt`.
+
+[Desarrollo](docs/DEVELOPMENT.md) · [Contribuir](CONTRIBUTING.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Pruebas](docs/TESTING.md) · [Rendimiento](docs/BENCHMARKS.md) · [Compatibilidad](docs/COMPATIBILITY.md) · [Hoja de ruta](docs/ROADMAP.md) · [Seguridad](SECURITY.md)
 
 <p align="center">
   <a href="https://hardcore-creepers-wiki.vercel.app/"><img src="assets/curseforge/night.png" width="100%" alt="Hardcore Creepers"></a>

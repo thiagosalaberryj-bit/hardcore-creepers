@@ -41,7 +41,7 @@ final class StormChain {
         var weapon=a.getWeaponItem();
         if (weapon==null || !(a.shotFromCrossbow() || weapon.is(Items.BOW) && a.isCritArrow())) return;
         var enchant=level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(CHAIN);
-        int rank=weapon.getEnchantments().getLevel(enchant);
+        int rank=weapon.getTagEnchantments().getLevel(enchant);
         if (rank<=0) return;
         a.getPersistentData().putInt(POWER,Math.min(3,rank));
         a.getPersistentData().putLong(FIRED,level.getGameTime());

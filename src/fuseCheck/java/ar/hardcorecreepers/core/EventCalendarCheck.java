@@ -1039,7 +1039,24 @@ final class EventCalendarCheck {
             "no duplicate win");
     }
 
-    private static void interruptions() {
+    private static void interruptions() throws IOException {
+        var saved = ready();
+        var resumed = new EventCalendar(saved, new Random(123), false);
+        resumed.step(morning(0), BOTH);
+        for (int i = 1; i < 15; i++) resumed.step(morning(i), BOTH);
+        saved = reload(saved);
+        resumed = new EventCalendar(saved, new Random(124), false);
+        check(resumed.step(morning(15), BOTH).phase().equals("start") && resumed.remaining() == 180,
+            "restart one second before combat");
+        int due = resumed.due();
+        check(resumed.cancel().phase().equals("cancel") && resumed.cancel() == null, "cancel once");
+        resumed = new EventCalendar(reload(saved), new Random(125), false);
+        check(resumed.current() == null && resumed.due() == due && resumed.step(morning(16), BOTH) == null,
+            "cancelled episode stays closed after reload");
+        for (var player : java.util.List.of(A, B))
+            check(!resumed.player(player).contains("wins") && !resumed.player(player).contains("learned_forest"),
+                "cancelled combat grants no rewards");
+
         var clock = new EventCalendar(ready(), new Random(123), false);
         clock.step(morning(0), BOTH);
         check(clock.step(morning(10), BOTH).phase().equals("cancel") && clock.due() == 11, "time jump");

@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -33,8 +32,6 @@ public final class DepthsVisuals {
         if (kind == Wind.DEPTHS) {
             if (value <= 0) { clear(); return; }
             ttl = 46;
-            if (EVENTS.timers.get()) mc.player.displayClientMessage(Component.translatable("hc5core.events.depthsClock",value/60,
-                (value%60<10 ? "0" : "")+value%60), true);
         } else if (kind == Wind.BLACKOUT) {
             if (darkness <= 0) darkness = value;
         }

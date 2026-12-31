@@ -7,7 +7,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.FogRenderer;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
@@ -39,8 +38,6 @@ public final class MistVisuals {
 
     static void receive(int seconds) {
         ttl = seconds > 0 ? 50 : 0;
-        if (ttl > 0 && EVENTS.timers.get()) Minecraft.getInstance().player.displayClientMessage(
-            Component.translatable("hc5core.events.mistClock",seconds/60,(seconds%60<10 ? "0" : "")+seconds%60),true);
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e) { ttl=0; strength=0; }

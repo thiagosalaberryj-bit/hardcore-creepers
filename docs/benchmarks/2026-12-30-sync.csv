@@ -1,0 +1,13 @@
+session,action,send_gap_ms,server_gap_ms,tick_gap,client_a_to_event_ms,client_b_to_event_ms
+s1-visual,leave,13,8,0,26,31
+s1-visual,join,17,194,4,612,401
+s2-im,leave,14,9,0,10,15
+s2-im,join,16,166,3,533,383
+s3-im,leave,12,9,0,18,15
+s3-im,join,37,196,4,374,533
+s4,leave,38,46,1,14,22
+s4,join,3,140,3,525,382
+s5,leave,0,12,0,23,35
+s5,join,31,146,3,358,535
+s6-im,leave,12,12,0,58,34
+s6-im,join,12,205,4,589,372

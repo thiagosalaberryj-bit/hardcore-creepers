@@ -47,7 +47,7 @@ public final class SoulThread {
     public static int rank(Player p) {
         var helmet = p.getItemBySlot(EquipmentSlot.HEAD);
         if (!helmet.isEnchanted()) return 0;
-        return helmet.getEnchantments().getLevel(p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(POWER));
+        return helmet.getTagEnchantments().getLevel(p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(POWER));
     }
 
     // Only the positions are saved. A session builds its own lookup table to trim loops in O(removed steps).
