@@ -84,7 +84,7 @@ En capturas a 820 × 480 y escala de interfaz 2, la portada del bestiario en esp
 
 En otra copia, sin Improved Mobs y con partículas completas, se usó el [comando de partículas](#animaciones-de-explosión) para revisar la calavera violeta del Corruptor, la columna de humo del Demoledor, las chispas de Tempestad y las almas del Fantasma. El comando no prueba el daño ni las habilidades.
 
-Se aceleró el calendario exclusivamente en esa copia. Se ajustó la probabilidad de los tres eventos globales al 100 % y se redujeron a 6 s el aviso y a 25 s el combate de los dos primeros. Los dos jugadores estaban en supervivencia con resistencia. Se observaron la lluvia y las fases de La tormenta eterna, el horizonte y los cambios de fase de La noche del horizonte, el presagio y la primera fase de El colapso. Se confirmó el tipo de cada episodio en el guardado. No se evaluaron las probabilidades predeterminadas, el audio, el final de El colapso ni los cinco encuentros regionales en esta sesión.
+Se aceleró el calendario exclusivamente en esa copia. Se ajustó la probabilidad de los tres eventos globales al 100 % y se redujeron a 6 s el aviso y a 25 s el combate de los dos primeros. Los dos jugadores estaban en supervivencia con resistencia. Se observaron la lluvia y las fases de La tormenta eterna, el horizonte y los cambios de fase de La noche del horizonte, el presagio y la primera fase de El colapso. Se confirmó el tipo de cada episodio en el guardado. No se evaluaron las probabilidades predeterminadas, el audio ni el final de El colapso en esa sesión. Los [cinco encuentros regionales](#cinco-encuentros-regionales) se probaron por separado.
 
 **Avisos de eventos.** A 820 × 480 con escala 2 se recortaban el título y la instrucción de evacuación de El colapso. El reloj tapaba parte del texto. La primera corrección dejó visible el título, pero al iniciar La noche del horizonte una notificación de logro lo cubría parcialmente. `EventTitle` ajusta cada línea al ancho de la interfaz y deja espacio para el logro. El reloj se desplaza en las pantallas bajas y cuando coincide con la columna del chat. El cambio se limita al cliente.
 
@@ -99,6 +99,28 @@ Para reproducir la comprobación, usá una copia descartable con el calendario a
 Se comprobó el ajuste de los títulos en español e inglés, en ambas resoluciones y escalas. La prueba en pantalla amplia también mostró que los fondos del reloj y el chat podían tocarse. Se añadió una comprobación del ancho del chat para separar ambos paneles.
 
 El JAR posterior a la corrección tiene SHA-256 `59250c975c32fad47649dff9b3d9d2d77605cdb825c31f30d7e827d74071ab6c`. Frente al usado en las migraciones cambiaron seis entradas de clases del cliente, incluidas las clases internas de `EventTitle`. No cambiaron las funciones, las traducciones ni el código de persistencia. Las 51 cargas históricas corresponden al JAR anterior.
+
+### Cinco encuentros regionales
+
+El 31 de diciembre de 2026 se reprodujo un problema en los cinco encuentros. Al iniciar el combate, el chat ocultaba el tiempo restante de la barra de acción. A partir de `a96ede6`, el cliente dibuja una sola línea en el espacio reservado para `PhaseClock`. La barra de acción queda libre. `EventTitleCheck` comprueba las cinco señales, la clave de traducción y el formato de minutos y segundos. También descarta señales de música, oscurecimiento y otros efectos.
+
+Para repetir la prueba, usá un mundo plano descartable con dos clientes en supervivencia, uno en `es_ar` y otro en `en_us`. Se usaron un servidor dedicado en el mismo equipo, 820 × 480, escala 2, chat predeterminado, partículas completas y el mod sin Improved Mobs. Una herramienta local de prueba alternó la opción del temporizador y tomó capturas.
+
+1. Activá el calendario normal, desactivá los tres eventos globales y dejá habilitadas las variantes regionales. En la copia se redujeron a 2 s los tiempos de casa, viaje, bioma y cueva, a 6 s el aviso y a 22 s el combate. Para aislar la parte visual se usaron resistencia, aparición natural de criaturas desactivada y `mobGriefing=false`.
+2. Prepará cada entorno con los dos jugadores presentes. En la prueba se cambiaron los biomas con `/fillbiome`, los jugadores pasaron de X negativa a positiva dentro del mismo bioma y se avanzó el día con `/time set` para superar el descanso. El comando de laboratorio `/hc5_events test` solo permite comprobar los avisos.
+3. Compará el entorno previo con el aviso, el inicio con mensajes de chat, la cuenta regresiva y el cierre. Durante el combate ocultá el reloj unos segundos y volvé a activarlo. Comprobá que se mantengan los efectos y que el reloj vuelva con el tiempo restante.
+
+| Día del calendario | Entorno | Observación durante el encuentro |
+|---|---|---|
+| 35 | Desierto con cactus | Tormenta de arena tiñó de naranja el cielo y levantó polvo. |
+| 50 | Bosque con copas bajas | Bosque de sombras oscureció el fondo y se vieron hojas y destellos. |
+| 65 | Pantano con agua | Niebla tóxica redujo la visibilidad con una bruma violeta. |
+| 80 | Cueva cubierta con pilares y antorchas | Oscuridad profunda atenuó la iluminación y dejó un fondo azulado. |
+| 95 | Refugio de noche con cama, punto de reaparición y ventanal | En Visitantes se vieron partículas celestes tras el vidrio. |
+
+En las dos pasadas se verificó el aviso en el calendario guardado, dos participantes en dos muestras de combate y el cierre de cada episodio sin reloj residual. Con la corrección, en los cinco casos se leía el tiempo con el chat visible en ambos idiomas. Al desactivar el reloj se conservó el ambiente y al reactivarlo apareció el tiempo actualizado. Se observaron los avisos finales de supervivencia y logro. Este ensayo no midió la frecuencia natural, el audio ni todas las interacciones con enemigos, fuentes alternativas o ajustes de accesibilidad.
+
+El JAR corregido tiene SHA-256 `2e576f864d6193e05248566e3a1ca5f67dd56c14978a0225606bd969b9980349`. Frente al anterior (`59250c97…`) solo cambiaron doce entradas de clases del cliente. Se repitieron las comprobaciones de daño y gas en servidor con y sin Improved Mobs. El ensayo visual usó dos clientes en un equipo y no cubre una conexión por Internet.
 
 ### Ensayo de contribución desde un clon local
 

@@ -8,9 +8,10 @@ Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente
 
 - Se agregan controles de compilación, recursos, datapack y wiki, pruebas de perfiles y migración y un banco aislado para comparar servidores.
 - Se acotan las búsquedas de vecinos y las consultas de olor. No se cambian los radios, el balance ni los identificadores guardados.
+- Los avisos de El colapso y La noche del horizonte se ajustan al ancho de la pantalla. Los cinco relojes regionales dejan espacio para el chat.
 - Se documentan compilación, compatibilidad, participación y preparación de versiones.
 
-**English.** Added build and wiki checks, profile and migration tests, a dedicated server benchmark and contributor documentation. Limited redundant neighbor and scent lookups while retaining existing ranges and save identifiers.
+**English.** Added build and wiki checks, profile and migration tests, a dedicated server benchmark and contributor documentation. Limited redundant neighbor and scent lookups while retaining existing ranges and save identifiers. Event notices now fit narrow screens and the five regional timers stay clear of chat.
 
 ## 3.0.0 — El último presagio
 

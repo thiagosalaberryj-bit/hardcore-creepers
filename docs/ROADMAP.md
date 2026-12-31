@@ -8,7 +8,7 @@ Estas propuestas se basan en [la auditoría](AUDIT.md). No representan issues, a
 |---|---|
 | Verificación del repositorio | Probar Build y Wiki desde un fork sin secretos y comparar el SHA del artefacto de ese PR con una compilación local del mismo commit. Confirmar un canal privado para seguridad y moderación. |
 | Regresión de mundos | Crear partidas mínimas sin datos personales para reproducir [las migraciones y los cobros](TESTING.md#migración-y-multijugador-del-pr-2). Cubrir la interrupción del calendario y repetir la [reconexión simultánea](TESTING.md#reconexión-simultánea) entre dos equipos físicos. |
-| Interfaz de eventos | Extender la [prueba de avisos](TESTING.md#revisión-visual-local) a los cinco encuentros regionales y a configuraciones con fuentes alternativas. |
+| Interfaz de eventos | Repetir la [prueba de los cinco encuentros regionales](TESTING.md#cinco-encuentros-regionales) con fuentes alternativas y alturas de chat personalizadas. Comprobar las opciones de accesibilidad. |
 | Rendimiento comparable | Repetir la matriz en otro equipo con el mismo JAR. Ampliar la [comparación con Improved Mobs](BENCHMARKS.md#apariciones-simultáneas-y-escalonadas-con-improved-mobs) a objetivos accesibles y jugadores en regiones distintas. |
 | Próxima publicación autorizada | Completar procedencia audiovisual, repetir compatibilidad y daño con Improved Mobs, validar notas y comprobar la ausencia de duplicados en cada destino. |
 
