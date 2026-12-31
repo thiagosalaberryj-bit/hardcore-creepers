@@ -6,7 +6,7 @@ Estas propuestas se basan en [la auditoría](AUDIT.md). No representan issues, a
 
 | Hito | Criterio para cerrarlo |
 |---|---|
-| Verificación del repositorio | Probar Build y Wiki desde un fork sin secretos y comparar el SHA del artefacto de ese PR con una compilación local del mismo commit. Los reportes privados estaban desactivados el 31 de diciembre. El mantenedor debe habilitarlos o designar un canal alternativo. |
+| Verificación del repositorio | Probar Build y Wiki desde un fork sin secretos y comparar el SHA del artefacto de ese PR con una compilación local del mismo commit. |
 | Regresión de mundos | Extender los [mundos mínimos](TESTING.md#mundos-mínimos-de-migración) con perfiles sintéticos de cobro y repetir la [reconexión simultánea](TESTING.md#reconexión-simultánea) entre dos equipos físicos. |
 | Interfaz de eventos | Ampliar la [prueba con Unicode y chat alto](TESTING.md#accesibilidad-y-chat-alto) con fuentes de terceros y una revisión perceptual del audio y los destellos. |
 | Rendimiento comparable | Repetir la matriz en otro equipo con el mismo JAR. Contrastar las [rutas transitables](BENCHMARKS.md#rutas-transitables-con-dos-clientes) con jugadores móviles sin reposición de objetivo. |

@@ -1,6 +1,6 @@
 # Procedencia de recursos y dependencias
 
-Revisión del 31 de diciembre de 2026 sobre el inventario de `49ca50e`. La [licencia MIT](../LICENSE) del proyecto se conserva. La presencia de un archivo en Git o de un script para procesarlo no acredita derechos sobre todos los materiales de entrada.
+Revisión del 31 de diciembre de 2026 sobre el inventario de `49ca50e`. La [licencia MIT](../LICENSE) del proyecto se conserva. El mantenedor confirmó que las pistas, los efectos, las texturas, los iconos, el logo y los videos propios se prepararon para Hardcore Creepers. Los elementos externos, como los recursos de Minecraft y la tipografía de la wiki, conservan sus condiciones de uso.
 
 | Grupo | Evidencia en el repositorio | Qué falta comprobar |
 |---|---|---|
@@ -22,4 +22,4 @@ Antes de una publicación, el mantenedor debe completar por archivo o serie los 
 
 El [build](../build.gradle) usa Java 21, el Wrapper de Gradle 9.3.1 y ModDevGradle 2.0.150 para NeoForge 21.1.265 y Minecraft 1.21.1. No se añadió una biblioteca de ejecución para las pruebas, los reportes JFR o la comparación de fórmulas. El [lockfile de la wiki](../wiki/tests/package-lock.json) identifica Playwright y Playwright Core 1.66.1 con Apache-2.0 como herramientas de desarrollo. Improved Mobs y TenshiLib se suministran localmente para la [prueba opcional](COMPATIBILITY.md). No se incluyen sus JAR en el mod.
 
-Para una revisión de distribución inspeccioná `./gradlew dependencies --configuration runtimeClasspath`, el contenido real de `build/libs/hardcore-creepers-3.0.0.jar` y los archivos publicados de la wiki. Un informe de dependencias por sí solo no determina qué se redistribuye.
+Para una revisión de distribución inspeccioná `./gradlew dependencies --configuration runtimeClasspath`, el contenido real de `build/libs/hardcore-creepers-3.0.1.jar` y los archivos publicados de la wiki. Un informe de dependencias por sí solo no determina qué se redistribuye.
