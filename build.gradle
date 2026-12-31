@@ -1,3 +1,5 @@
+import org.apache.tools.ant.filters.FixCrLfFilter
+
 plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.150'
@@ -10,6 +12,13 @@ tasks.named('processResources') {
     from('assets/hardcore-creepers-logo.png')
     inputs.property('modVersion', modVersion)
     filesMatching('META-INF/neoforge.mods.toml') { expand modVersion: modVersion }
+    // Switching from an older branch can leave unchanged shaders in CRLF despite .gitattributes.
+    def shaderEol = 'lf'
+    inputs.property('shaderEol', shaderEol)
+    filteringCharset = 'UTF-8'
+    filesMatching(['**/*.fsh', '**/*.vsh', '**/*.glsl']) {
+        filter(FixCrLfFilter, eol: FixCrLfFilter.CrLf.newInstance(shaderEol), fixlast: false)
+    }
     ['es_es','es_mx','es_cl','es_ec','es_uy','es_ve'].each { locale ->
         from('src/main/resources/assets/hc5core/lang/es_ar.json') {
             into 'assets/hc5core/lang'

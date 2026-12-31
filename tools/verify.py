@@ -175,6 +175,8 @@ def verify(path):
                 expected = source.read_bytes()
                 if entry == MOD:
                     expected = expected.replace(b"${modVersion}", name.encode())
+                elif source.suffix in {".fsh", ".vsh", ".glsl"}:
+                    expected = expected.replace(b"\r\n", b"\n")
                 require(jar.read(entry) == expected, f"Stale {entry}")
         for source in Path("src/main/java").rglob("*.java"):
             entry = source.relative_to("src/main/java").with_suffix(".class").as_posix()
