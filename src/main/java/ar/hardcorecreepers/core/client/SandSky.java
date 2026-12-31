@@ -64,9 +64,9 @@ public final class SandSky {
         RenderSystem.defaultBlendFunc();
         try {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            var view=EventSkyView.stable(event.getModelViewMatrix(),event.getCamera());
+            var view=EventSkyView.rotation(event.getModelViewMatrix());
             if (horizon>0) {
-                HorizonSky.draw(view,horizon*clear);
+                HorizonSky.draw(view,horizon*clear,event.getPartialTick().getGameTimeDeltaPartialTick(false));
                 return;
             }
             var dome = new SandSky(view, opacity,

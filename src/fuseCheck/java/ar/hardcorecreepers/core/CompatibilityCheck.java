@@ -1,6 +1,7 @@
 package ar.hardcorecreepers.core;
 
 import ar.hardcorecreepers.core.CreeperBlast.Variant;
+import ar.hardcorecreepers.core.client.OpeningCue;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -145,6 +146,34 @@ public final class CompatibilityCheck {
     }
 
     public static void main(String[] args) throws IOException {
+        var view = new org.joml.Matrix4f().rotateY(.6f).translate(2, 3, 4);
+        var sky = ar.hardcorecreepers.core.client.EventSkyView.rotation(view);
+        check(sky.equals(new org.joml.Matrix4f().rotateY(.6f)) && view.m31() == 3, "sky shares camera rotation");
+        var cue = new OpeningCue(4);
+        int presage = EventSettings.Timing.defaults(WorldEvent.HORIZON).warning();
+        var clock = new ar.hardcorecreepers.core.client.HorizonClock();
+        clock.sync(4,true);
+        check(clock.at(.5f)==80.5f && clock.at(1)==81, "sub-tick horizon motion");
+        for(int i=0;i<22;i++) clock.tick();
+        float beforeSync=clock.at(0);
+        clock.sync(5,false);
+        check(clock.at(0)==beforeSync && clock.at(.5f)>beforeSync, "no backward snap on delayed packet");
+        for(int i=0;i<20;i++) clock.tick();
+        check(Math.abs(clock.at(0)-120)<.001f, "recover phase timing gradually");
+        clock.sync(14,true);
+        check(clock.at(0)==280, "late join starts at server position");
+        check(OpeningCue.horizonTime(80,presage)==4 && OpeningCue.horizonTime(320,presage)==16,
+            "default horizon opening follows the score in real time");
+        cue.start(0);
+        check(!cue.due(OpeningCue.horizonTime(79,120)) && cue.due(OpeningCue.horizonTime(80,120))
+            && !cue.due(OpeningCue.horizonTime(81,120)), "opening once");
+        cue.start(0);
+        check(!cue.due(OpeningCue.horizonTime(34,7)) && cue.due(OpeningCue.horizonTime(35,7)),
+            "opening during the seven-second warning");
+        cue.start(2);
+        check(cue.due(5) && !cue.due(5), "opening after a skipped frame");
+        cue.start(30);
+        check(!cue.due(31), "no replay on late join");
         ar.hardcorecreepers.core.client.EventTitleCheck.run();
         checkShieldPresets();
         checkBlasts();

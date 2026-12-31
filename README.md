@@ -30,9 +30,9 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [3.0.1 · Actualización de mantenimiento](CHANGELOG.md)
+## [3.0.2 · Cielos y música de los eventos (sin publicar)](CHANGELOG.md)
 
-Los relojes regionales aparecen sobre la barra de acceso rápido y los avisos de El colapso y La noche del horizonte se ajustan a las pantallas angostas. Esta versión conserva el balance y los mundos de 3.0.0.
+El cielo acompaña el balanceo al caminar. En La noche del horizonte, las nubes se despejan y la grieta se abre con mayor fluidez. La música de los ocho eventos se detiene al pausar el mundo y mantiene un volumen similar entre eventos.
 
 ### El último presagio
 

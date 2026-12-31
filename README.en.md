@@ -30,9 +30,9 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [3.0.1 · Maintenance update](CHANGELOG.md)
+## [3.0.2 · Event skies and music (unreleased)](CHANGELOG.md)
 
-Regional timers appear just above the hotbar. The Collapse and The Event Horizon announcements now fit narrow screens. This update preserves 3.0.0 game balance and world data.
+Event skies follow camera bobbing as you walk. In The Event Horizon, clouds clear and the rift opens more smoothly. Music pauses with the world and plays at a consistent volume across all eight events.
 
 ### The Last Omen
 

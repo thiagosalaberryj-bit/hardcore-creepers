@@ -21,7 +21,6 @@
   "client": [
     "StrideAutoJumpMixin",
     "SandSkyMixin",
-    "StormViewInvoker",
     "SandCloudMixin",
     "MistLightMixin",
     "AdvancementTreeMixin",

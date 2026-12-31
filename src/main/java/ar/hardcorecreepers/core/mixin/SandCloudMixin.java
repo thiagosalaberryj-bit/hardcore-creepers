@@ -29,7 +29,8 @@ abstract class SandCloudMixin {
     private float hc5$rainVolume(float volume) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null || level.getRainLevel(1) > 0 || ar.hardcorecreepers.core.client.StormSky.rain() <= 0) return volume;
-        return volume * ar.hardcorecreepers.core.BlastPreferences.EVENTS.storm.ambient();
+        return volume * ar.hardcorecreepers.core.BlastPreferences.EVENTS.storm.ambient()
+            * ar.hardcorecreepers.core.client.EventMusic.stormEffects(false);
     }
 
     @Inject(method="doesMobEffectBlockSky", at=@At("RETURN"), cancellable=true)
@@ -37,18 +38,18 @@ abstract class SandCloudMixin {
         if (!result.getReturnValue() && GasMist.hidesSky(camera)) result.setReturnValue(true);
     }
 
-    @Inject(method="renderClouds", at=@At("HEAD"), cancellable=true)
-    private void hc5$supercell(CallbackInfo ci) {
-        if (GasMist.hidesSky(Minecraft.getInstance().gameRenderer.getMainCamera())) { ci.cancel(); return; }
-        if (ar.hardcorecreepers.core.CollapseAtmosphere.coversClouds()) { ci.cancel(); return; }
-        if (ar.hardcorecreepers.core.client.StormSky.strength()>.45f && ar.hardcorecreepers.core.BlastPreferences.EVENTS.stormClouds.get()) ci.cancel();
+    // Guard the call itself. Sodium can replace the body of renderClouds at HEAD.
+    @com.llamalad7.mixinextras.injector.v2.WrapWithCondition(method="renderLevel", at=@At(value="INVOKE",
+        target="Lnet/minecraft/client/renderer/LevelRenderer;renderClouds(Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;FDDD)V"))
+    private boolean hc5$showClouds(LevelRenderer renderer, com.mojang.blaze3d.vertex.PoseStack pose,
+            org.joml.Matrix4f view, org.joml.Matrix4f projection, float partial, double x, double y, double z) {
+        return !GasMist.hidesSky(Minecraft.getInstance().gameRenderer.getMainCamera())
+            && !ar.hardcorecreepers.core.CollapseAtmosphere.coversClouds()
+            && ar.hardcorecreepers.core.client.HorizonSky.opacity()<=0
+            && !(ar.hardcorecreepers.core.client.StormSky.strength()>.45f
+                && ar.hardcorecreepers.core.BlastPreferences.EVENTS.stormClouds.get());
     }
 
-    @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method="renderClouds",
-        at=@At(value="INVOKE",target="Lcom/mojang/blaze3d/systems/RenderSystem;getShader()Lnet/minecraft/client/renderer/ShaderInstance;"))
-    private net.minecraft.client.renderer.ShaderInstance hc5$clipClouds(net.minecraft.client.renderer.ShaderInstance shader) {
-        return ar.hardcorecreepers.core.client.HorizonRift.cloudShader(shader);
-    }
     // The distance fog can completely replace the cloud tint when viewing from low elevations.
     @Inject(method = "renderClouds", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/renderer/FogRenderer;levelFogColor()V", shift = At.Shift.AFTER))

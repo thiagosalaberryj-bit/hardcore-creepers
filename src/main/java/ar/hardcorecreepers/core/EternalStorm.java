@@ -160,8 +160,9 @@ public final class EternalStorm {
             }
             int before=presageTicks++;
             if (before%90==0 || before%20==0) for(var p:level.players()) {
-                if(before%90==0) p.playNotifySound(ROLL,SoundSource.WEATHER,.88f,.85f);
+                // Start the score before the first thunder so its mix matches the later rolls.
                 Wind.signal(p,Wind.SUPERCELL,-1,new Vec3(before%90==0?1:0,-clock.elapsed(),clock.stormPhaseElapsed()));
+                if(before%90==0) p.playNotifySound(ROLL,SoundSource.WEATHER,.88f,.85f);
             }
         } else if (announced!=-1) {
             if (next==0) for (var p:level.players()) Wind.signal(p,Wind.SUPERCELL,0,Vec3.ZERO);

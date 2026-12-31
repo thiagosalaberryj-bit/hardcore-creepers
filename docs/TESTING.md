@@ -48,6 +48,19 @@ Ejecutá `./gradlew migrationWorlds` (Windows, `.\gradlew.bat migrationWorlds`).
 
 Se verificaron los seis arranques en copias de los tres escenarios con el JAR de `49ca50e`. Se comparó el NBT de cada guardado y se comprobó que las entradas originales permanecieran intactas. Estos casos separan la migración del reloj de las [51 cargas de copias históricas](#migración-y-multijugador-del-pr-2), que también incluyen datos de jugadores.
 
+## Cielos y música de los eventos
+
+Para [#5](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/5), usá un fenómeno real en una copia del mundo. Activá las nubes, el balanceo y el volumen ambiente. Caminá frente a un punto fijo del terreno y girá la vista durante el presagio, el combate y el cierre. Repetí sin balanceo y con el cielo estático. El movimiento propio del fenómeno puede detenerse, pero la cámara debe seguir afectando a todas las capas por igual.
+
+- En El colapso, comprobá que se conserven sus propias nubes, rayos y sonido.
+- En La noche del horizonte, probá avisos de 7 y 120 segundos. Con el aviso breve la apertura se acelera y el cambio de fase debe permitir que termine el sonido. Con y sin Sodium, comprobá que las nubes desaparezcan durante el fenómeno y vuelvan al cerrar.
+- Repetí con volumen ambiente a cero y conectate con el evento avanzado. La apertura no debe volver a sonar al entrar tarde.
+- En el selector local, verificá que se respeten los avisos predeterminados. La noche del horizonte tiene 45 segundos de presagio, con la grieta en el segundo 4 y la apertura completa en el 16. El colapso tiene 30 segundos y los otros seis fenómenos, 15.
+- En cada uno de los ocho eventos, pausá el mundo en partida individual desde el selector local y desde Esc. Verificá que la música se detenga y retome desde el mismo punto, sin reiniciarse ni superponerse. Si el mundo sigue corriendo, la música debe seguir también.
+- En La tormenta eterna, escuchá la introducción completa antes del cambio de fase. Compará el primer trueno con los siguientes y comprobá que la lluvia deje oír la música. Repetí con música a cero para verificar que se conserven los avisos.
+- Con todos los controles al 100 %, compará los ocho eventos con El colapso. Cada pista debe alcanzar la misma ganancia base de 0,84. Durante los pulsos de Horizonte la música debe seguir audible. Repetí con el volumen musical de un solo evento a cero y verificá que los demás conserven el suyo.
+- Ejecutá `python tools/check_event_music.py` con FFmpeg en el PATH o con la variable `FFMPEG` apuntando al ejecutable. Compara las 16 pistas con El colapso (−13,1 LUFS integrados), admite una diferencia de 0,5 LU y verifica el pico real máximo de −0,8 dBTP, el formato estéreo a 48 kHz y la duración exacta de cada fase.
+
 ## Verificación automática en servidor dedicado
 
 Con los [requisitos del banco](BENCHMARKS.md#reproducción), ejecutá cada comando en una instancia nueva. El primero usa el JAR de producción y el segundo añade Improved Mobs y TenshiLib locales.

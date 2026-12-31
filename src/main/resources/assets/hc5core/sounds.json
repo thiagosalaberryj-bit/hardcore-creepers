@@ -31,7 +31,7 @@
   },
   "event.horizon.drone": {
     "subtitle": "subtitles.hc5core.horizon.drone",
-    "sounds": [{"name":"hc5core:horizon/rift","stream":true}]
+    "sounds": [{"name":"hc5core:horizon/rift","preload":true}]
   },
   "event.horizon.pulse2": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/pulse2"]},
   "event.horizon.pulse3": {"subtitle":"subtitles.hc5core.horizon.pulse","sounds":["hc5core:horizon/pulse3"]},
