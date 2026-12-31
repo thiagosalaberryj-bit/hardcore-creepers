@@ -6,7 +6,8 @@
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml"><img src="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml/badge.svg?branch=main" alt="Compilación de main"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/thiagosalaberryj-bit/hardcore-creepers" alt="Licencia MIT"></a>
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/latest"><img src="https://img.shields.io/github/v/release/thiagosalaberryj-bit/hardcore-creepers" alt="Última versión"></a>
-  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases"><img src="https://img.shields.io/github/downloads/thiagosalaberryj-bit/hardcore-creepers/total" alt="Descargas de archivos en GitHub Releases"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhardcore-creepers-wiki.vercel.app%2Fapi%2Fgithub-downloads%2F&amp;label=Descargas%20GitHub%20(.jar)&amp;logo=github" alt="Descargas de archivos JAR en GitHub Releases"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers"><img src="https://img.shields.io/curseforge/dt/1864734?label=Descargas%20CurseForge&amp;color=f16436&amp;logo=curseforge" alt="Descargas del mod en CurseForge"></a>
 </p>
 
 <p align="center">
@@ -30,7 +31,7 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [3.0.2 · Cielos y música de los eventos](CHANGELOG.md)
+## [3.0.2 · Cielos y música de los eventos](CHANGELOG.md#302--cielos-y-música-de-los-eventos)
 
 El cielo acompaña el balanceo al caminar. En La noche del horizonte, las nubes se despejan y la grieta se abre con mayor fluidez. La música de los ocho eventos se detiene al pausar el mundo y mantiene un volumen similar entre eventos.
 
