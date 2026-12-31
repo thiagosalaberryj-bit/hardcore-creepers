@@ -2,7 +2,7 @@ import org.apache.tools.ant.filters.FixCrLfFilter
 
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.150'
+    id 'net.neoforged.moddev' version '2.0.152'
 }
 group = 'ar.hardcorecreepers'
 version = '3.0.1'
