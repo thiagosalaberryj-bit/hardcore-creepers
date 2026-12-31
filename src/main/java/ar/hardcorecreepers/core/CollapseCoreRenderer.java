@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
@@ -55,7 +56,7 @@ public final class CollapseCoreRenderer implements BlockEntityRenderer<StormCore
         // slightly more height than the single-word names of creeper variants.
         pose.scale(1.05f,1.125f,1);
         pose.translate(-.5,0,-.5);
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(Trophies.pedestal(),pose,buffers,light,overlay);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(Trophies.pedestal(),pose,buffers,light,overlay, ModelData.EMPTY, null);
         pose.popPose();
         if (offset.lengthSqr()<16*16) {
             inscription(pose,buffers,event,be.info.getString("name"),be.info.getInt("day"),light);

@@ -3,6 +3,8 @@ package ar.hardcorecreepers.core.client;
 import ar.hardcorecreepers.core.RisingBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.texture.*;
@@ -18,11 +20,11 @@ public final class RisingBlockRenderer extends EntityRenderer<RisingBlock> {
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(RisingBlock.TYPE.get(),RisingBlockRenderer::new);
     }
-    @Override public ResourceLocation getTextureLocation(RisingBlock e) { return TextureAtlas.LOCATION_BLOCKS; }
+    @Override public ResourceLocation getTextureLocation(RisingBlock e) { return InventoryMenu.BLOCK_ATLAS; }
     @Override public void render(RisingBlock e,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
         pose.pushPose();
         pose.translate(-.5,0,-.5);
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(e.material(),pose,buffers,light,OverlayTexture.NO_OVERLAY);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(e.material(),pose,buffers,light,OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
         pose.popPose();
     }
 }

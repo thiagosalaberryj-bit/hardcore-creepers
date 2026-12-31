@@ -131,7 +131,7 @@ public final class WindVisuals {
             var power=p.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(ToxicTrail.POWER);
             for (int i=0;i<net.minecraft.world.entity.player.Inventory.getSelectionSize();i++) {
                 var item=p.getInventory().getItem(i);
-                if (item.getEnchantments().getLevel(power)>0) item.setPopTime(5);
+                if (item.getTagEnchantments().getLevel(power)>0) item.setPopTime(5);
             }
         }
         boolean down = mc.screen == null && mc.options.keyJump.isDown();

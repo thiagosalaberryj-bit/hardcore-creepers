@@ -33,7 +33,7 @@ final class GravityMastery {
         var armor = p.getItemBySlot(EquipmentSlot.CHEST);
         if (!armor.isEnchanted()) return 0;
         var power = p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(POWER);
-        int rank = armor.getEnchantments().getLevel(power);
+        int rank = armor.getTagEnchantments().getLevel(power);
         return rank == 0 ? 0 : 2 + 2 * Math.min(3, rank);
     }
 

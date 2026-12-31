@@ -38,7 +38,7 @@ public final class SpectralVeil {
         var armor = p.getItemBySlot(EquipmentSlot.CHEST);
         if (!armor.isEnchanted()) return 0;
         var power = p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(POWER);
-        return Math.min(3,armor.getEnchantments().getLevel(power));
+        return Math.min(3,armor.getTagEnchantments().getLevel(power));
     }
 
     public static int hearts(int rank) {

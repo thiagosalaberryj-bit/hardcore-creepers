@@ -76,7 +76,7 @@ public final class ToxicTrail {
         var stack=p.getMainHandItem();
         if (!stack.isEnchanted()) return;
         var power=p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(POWER);
-        int rank=Math.min(3,stack.getEnchantments().getLevel(power));
+        int rank=Math.min(3,stack.getTagEnchantments().getLevel(power));
         if (rank>0 && power.value().isSupportedItem(stack)) attacks.put(p,new Attack(p.tickCount,m.getId(),rank));
     }
 

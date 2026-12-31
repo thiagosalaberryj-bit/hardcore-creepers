@@ -139,7 +139,7 @@ public final class Wind {
         var boots = p.getItemBySlot(EquipmentSlot.FEET);
         if (boots.isEmpty() || !boots.isEnchanted()) return 0;
         var power = p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(POWER);
-        return Math.min(3, boots.getEnchantments().getLevel(power));
+        return Math.min(3, boots.getTagEnchantments().getLevel(power));
     }
 
     private static boolean eligible(ServerPlayer p) {
