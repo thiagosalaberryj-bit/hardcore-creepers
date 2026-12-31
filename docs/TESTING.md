@@ -18,6 +18,36 @@ Gradle ejecuta programas Java en `src/fuseCheck` que lanzan `AssertionError` al 
 
 Los protocolos siguientes incluyen observaciones de versiones previas. Para la evidencia de esta rama consultá [seguimiento](TRACKING.md). Diferenciá un cálculo de daño del impacto medido. Repetí el cobro de un premio con inventario lleno, luego con espacio y al reconectar. Comprobá el saldo de XP y que la primera operación fallida no consuma el premio.
 
+## Contraste del simulador con el servidor
+
+Ejecutá desde la raíz con Java 21 y Node 24. El workflow Build repite el contraste, mientras que Wiki conserva sus controles de navegador independientes.
+
+```sh
+./gradlew checkCompatibility
+node wiki/build.mjs
+node wiki/tests/parity.cjs
+```
+
+El primer comando escribe `build/verification/wiki.tsv` con el mismo perfil y las mismas funciones que usa el mod. El último ejecuta las fórmulas de la wiki con los datos generados. Compara dificultad, vida, velocidad, mecha, multiplicador de daño y potencia para las once variantes desde sus desbloqueos hasta el día 150. Se revisan 6156 conjuntos de atributos y 4800 distribuciones completas en cuatro perfiles, cuatro biomas, tiempo despejado y tormenta. La tolerancia absoluta es inferior a 10⁻⁸. Se usa el escalado de daño, sin fenómenos activos ni ajustes del usuario. La prueba no sustituye las mediciones de impactos ni cubre los modificadores de cada evento.
+
+Los casos de integración también comprueban el peso cero en un bioma nativo, identificadores de otro namespace, caídas de tres y cuatro bloques, un techo desde ambos pisos, la recarga en el último segundo del aviso y la cancelación persistente sin premios.
+
+## Mundos mínimos de migración
+
+Ejecutá `./gradlew migrationWorlds` (Windows, `.\gradlew.bat migrationWorlds`). Cada ejecución crea un directorio nuevo `build/migration-…`. Sus tres subcarpetas contienen únicamente un `world/data/scoreboard.dat` sintético por escenario. No hay datos de jugadores, terreno, mods, licencia del servidor ni credenciales.
+
+1. En tres instalaciones descartables de NeoForge 21.1.265 con el mismo JAR y configuración inicial, copiá el directorio `world` correspondiente antes del primer inicio. Nunca lo superpongas a una partida existente. Usá un servidor privado en loopback, nivel llamado `world` y sin jugadores conectados. El servidor generará el resto del mundo.
+2. Una vez iniciado, consultá desde la consola `scoreboard players get #progress_ticks hc4.sys` y repetí para `#calendar_day`, `#daily_calendar` y `#progress_from_zero`. Guardá con `save-all flush` y cerrá con `stop`.
+3. Volvé a iniciar cada instalación conservando su mundo. Los dos últimos marcadores deben valer 1 y los dos primeros deben coincidir con la tabla en ambos arranques.
+
+| Escenario | Entrada sintética | Ticks | Día |
+|---|---|---:|---:|
+| `offset` | 100 ticks del reloj anterior, sin marca de origen | 1333434 | 56 |
+| `cap` | Límite anterior activo y 700 ticks adicionales | 13334034 | 556 |
+| `current` | Calendario ya convertido con 1333434 ticks | 1333434 | 56 |
+
+Se verificaron los seis arranques en copias de los tres escenarios con el JAR de `49ca50e`. Se comparó el NBT de cada guardado y se comprobó que las entradas originales permanecieran intactas. Estos casos separan la migración del reloj de las [51 cargas de copias históricas](#migración-y-multijugador-del-pr-2), que también incluyen datos de jugadores.
+
 ## Verificación automática en servidor dedicado
 
 Con los [requisitos del banco](BENCHMARKS.md#reproducción), ejecutá cada comando en una instancia nueva. El primero usa el JAR de producción y el segundo añade Improved Mobs y TenshiLib locales.

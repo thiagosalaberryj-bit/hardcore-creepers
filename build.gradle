@@ -102,6 +102,15 @@ def javaChecks = ['Compatibility', 'StormFuse', 'WorldDays', 'BestiaryStats'].co
         javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     }
 }
+tasks.register('migrationWorlds', JavaExec) {
+    group = 'verification'
+    description = 'Generate isolated scoreboard fixtures for dedicated server migration tests'
+    dependsOn tasks.named('fuseCheckClasses')
+    classpath = sourceSets.fuseCheck.output + sourceSets.main.runtimeClasspath
+    mainClass = 'ar.hardcorecreepers.core.MigrationWorlds'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    args layout.buildDirectory.get().asFile.absolutePath
+}
 def checkGoalIcons = tasks.register('checkGoalIcons') {
     def root = file('src/main/resources/assets/hc5core')
     def goals = file('src/main/resources/data/hc5core/advancement/bestiary')
