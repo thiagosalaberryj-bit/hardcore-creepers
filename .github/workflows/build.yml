@@ -31,6 +31,11 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - run: ./gradlew --console=plain -Pbench=control build benchmarkClasses
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Compare wiki formulas with the JVM
+        run: node wiki/build.mjs && node wiki/tests/parity.cjs
       - run: python -m unittest discover -s tools
       - run: python tools/verify.py
       - run: cd build/libs && sha256sum -c SHA256SUMS.txt

@@ -15,12 +15,14 @@ import net.neoforged.fml.config.InMemoryConfig;
 final class ProfileCheck {
     private static final Variant[] VARIANTS = Variant.values();
 
-    static void run() {
+    static void run() throws java.io.IOException {
         var profiles = new VariantProfiles();
         var config = CommentedConfig.inMemory();
         InMemoryConfig.load(profiles.spec, config);
         variants(profiles);
         chances(profiles);
+        WikiReference.write(profiles);
+        biomeOverrides();
         gas();
         migration();
         tracking();
@@ -107,6 +109,24 @@ final class ProfileCheck {
             .allMatch(w -> w == 0), "no implicit Nether conversion");
     }
 
+    private static void biomeOverrides() {
+        var builder = new net.neoforged.neoforge.common.ModConfigSpec.Builder();
+        var spawning = new SpawnWeights(builder, "emboscador");
+        var config = CommentedConfig.inMemory();
+        config.set("spawning.biomeWeights", java.util.List.of("minecraft:forest=0", "example:grove=2.5"));
+        InMemoryConfig.load(builder.build(), new TomlParser().parse(new TomlWriter().writeToString(config)));
+        spawning.reload();
+        var nativeForest = context("overworld", "forest", 0);
+        var foreignForest = new SpawnWeights.Context(nativeForest.dimension(),
+            ResourceLocation.parse("example:forest"), false, false);
+        var grove = new SpawnWeights.Context(nativeForest.dimension(),
+            ResourceLocation.parse("example:grove"), false, false);
+        var book = spawning.preferredBiomes();
+        check(spawning.at(nativeForest) == 0 && !book.contains("minecraft:forest"), "explicit zero overrides affinity");
+        check(spawning.at(foreignForest) == 1 && !book.contains("example:forest"), "namespace isolation");
+        check(spawning.at(grove) == 2.5 && book.contains("example:grove"), "external affinity in book and roll");
+    }
+
     private static void migration() {
         var fresh = new Progression.LegacyProgress(-1, false, -1, 0, 0);
         check(fresh.calendarTicks(0, true, 25) == 216000, "new world starts on day ten");
@@ -148,6 +168,17 @@ final class ProfileCheck {
             "distance budget survives bend");
         check(bend.depth(new Vec3(4, 0, 4), .99f) == 0, "front before corner exit");
         check(bend.depth(new Vec3(0, 6, 0), 1) == 0, "different floor");
+        for (int drop : new int[]{3, 4}) {
+            var ledge = new CloudSpread(BlockPos.ZERO, range,
+                (x, y, z) -> z != 0 || y < (x > 0 ? -drop : 0));
+            check((ledge.depth(new Vec3(1, -drop, 0), 1) > 0) == (drop == 3), "drop " + drop);
+        }
+        CloudSpread.Terrain ceiling = (x, y, z) -> y < 0 || y == 3;
+        for (int start : new int[]{0, 4}) {
+            var field = new CloudSpread(new BlockPos(0, start, 0), range, ceiling);
+            check(field.depth(new Vec3(1, start, 0), 1) > 0
+                && field.depth(new Vec3(1, 4 - start, 0), 1) == 0, "solid ceiling from " + start);
+        }
     }
 
     private static void check(boolean condition, String message) {
