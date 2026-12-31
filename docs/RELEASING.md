@@ -9,10 +9,10 @@ Tras [compilar](DEVELOPMENT.md), ejecutá desde la raíz con Python 3.11 o poste
 ```sh
 python -m unittest discover -s tools
 python tools/verify.py
-python tools/release.py 3.0.0 --preview
+python tools/release.py 3.0.1 --preview
 ```
 
-La vista previa usa el número ya publicado exclusivamente para probar el formato de notas. Deja archivos identificados como ensayo en `build/preview/v3.0.0/`, sin adjuntar el binario. El comando sin `--preview` debe rechazar 3.0.0 por su tag existente. El JAR de desarrollo de esta rama no reemplaza al archivo publicado aunque coincida el nombre.
+La vista previa utiliza la versión de `build.gradle` para probar el formato de notas. Deja archivos identificados como ensayo en `build/preview/v3.0.1/`, sin adjuntar el binario. El comando sin `--preview` rechaza números que ya figuren en etiquetas o publicaciones.
 
 ## Candidato nuevo
 

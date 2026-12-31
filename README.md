@@ -30,7 +30,11 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [3.0.0 · El último presagio](CHANGELOG.md)
+## [3.0.1 · Actualización de mantenimiento](CHANGELOG.md)
+
+Los relojes regionales se mantienen visibles con el chat alto y los avisos de El colapso y La noche del horizonte se ajustan a las pantallas angostas. Esta versión conserva el balance y los mundos de 3.0.0.
+
+### El último presagio
 
 Cuando el cielo se abra al sur, mirá también el suelo. Un pulso levanta islas de terreno y los rayos de Tempestad pueden cargar a Singularidad. Si su núcleo pasa de violeta a celeste, buscá cobertura.
 

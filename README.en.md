@@ -30,7 +30,11 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [3.0.0 · The Last Omen](CHANGELOG.md)
+## [3.0.1 · Maintenance update](CHANGELOG.md)
+
+Regional timers stay visible above tall chat windows. The Collapse and The Event Horizon announcements now fit narrow screens. This update preserves 3.0.0 game balance and world data.
+
+### The Last Omen
 
 When the sky opens to the south, keep an eye on the ground. Pulses lift islands of terrain, and a Tempest’s lightning can charge a Singularity. If its core turns from violet to cyan, find cover.
 

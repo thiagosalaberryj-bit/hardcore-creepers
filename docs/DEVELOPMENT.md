@@ -12,7 +12,7 @@ java -version
 .\gradlew.bat --console=plain build
 python tools/verify.py
 Get-Content build/libs/SHA256SUMS.txt
-Get-FileHash build/libs/hardcore-creepers-3.0.0.jar -Algorithm SHA256
+Get-FileHash build/libs/hardcore-creepers-3.0.1.jar -Algorithm SHA256
 ```
 
 También podés ejecutar `.\compilar.ps1` para el build. Si tu instalación usa el lanzador de Python para Windows, sustituí `python` por `py -3.12`.

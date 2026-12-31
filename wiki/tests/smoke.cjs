@@ -345,7 +345,7 @@ try{
    assert.equal(await p.locator('#toml code').textContent(),'enabled = false')
    await go('instalar')
    const notes=p.locator('.release-notes')
-   assert.match(await notes.locator('summary').innerText(),lang==='es'?/El último presagio/:/The Last Omen/)
+   assert.match(await notes.locator('summary').innerText(),lang==='es'?/Actualización de mantenimiento/:/Maintenance update/)
    await notes.locator('summary').click()
    assert.deepEqual(await notes.locator('a').evaluateAll(links=>links.map(a=>a.hash)),['config','libro','fenomenos','dias','logros'].map(id=>'#'+lang+'/'+id))
    await notes.locator('summary').click()
