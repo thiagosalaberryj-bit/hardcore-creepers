@@ -25,6 +25,11 @@ public final class EventTitleCheck {
             }
         }
         for (int height = 240; height <= 720; height++) {
+            for (int chat = 20; chat <= 180; chat++) {
+                int y = EventTitle.regionalTimerY(height, 100, 320, chat);
+                if (y < 4 || y + 11 >= height - 40 - chat)
+                    throw new AssertionError("Regional clock intersects chat " + chat + " at " + height);
+            }
             var layout = EventTitle.layout(height);
             int clock = EventTitle.clockY(height, 284, 320);
             if (layout.center() - 10 * layout.titleScale() < 32

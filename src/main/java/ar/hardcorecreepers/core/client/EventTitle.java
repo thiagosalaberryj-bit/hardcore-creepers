@@ -30,6 +30,12 @@ public final class EventTitle {
         return height - (height < 360 || left < chatWidth + 12 ? 154 : 112);
     }
 
+    // The one-line regional clock fits even in the 20 pixels above a full-height chat.
+    static int regionalTimerY(int height, int left, int chatWidth, int chatHeight) {
+        int normal = clockY(height, left, chatWidth) + 12;
+        return left < chatWidth + 12 ? Math.min(normal, height - 40 - chatHeight - 12) : normal;
+    }
+
     record Layout(int center, int titleScale, int subtitleScale) {}
 
     static Layout layout(int height) {

@@ -90,9 +90,19 @@ public final class PhaseClock {
             || world.getGameTime()-updated>=40) return;
         int x=g.guiWidth()/2;
         int w=Math.max(name==null?0:mc.font.width(name),mc.font.width(timer))/2+7;
-        int y=EventTitle.clockY(g.guiHeight(),x-w,mc.gui.getChat().getWidth());
-        g.fill(x-w,name==null?y+8:y-4,x+w,y+23,0x9009111d);
-        if(name!=null) g.drawCenteredString(mc.font,name,x,y,0xffa7efff);
-        g.drawCenteredString(mc.font,timer,x,y+12,seconds<=10?0xffffcc63:0xffffffff);
+        var chat=mc.gui.getChat();
+        int y;
+        if(name==null) {
+            int height=(int)Math.ceil(chat.getHeight()*chat.getScale());
+            y=EventTitle.regionalTimerY(g.guiHeight(),x-w,chat.getWidth(),height);
+            if(y<36) x=w+4; // Leave the top right free for advancement toasts.
+            g.fill(x-w,y-4,x+w,y+11,0x9009111d);
+        } else {
+            y=EventTitle.clockY(g.guiHeight(),x-w,chat.getWidth());
+            g.fill(x-w,y-4,x+w,y+23,0x9009111d);
+            g.drawCenteredString(mc.font,name,x,y,0xffa7efff);
+            y+=12;
+        }
+        g.drawCenteredString(mc.font,timer,x,y,seconds<=10?0xffffcc63:0xffffffff);
     }
 }

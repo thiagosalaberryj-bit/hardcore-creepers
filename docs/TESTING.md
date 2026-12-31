@@ -152,6 +152,14 @@ En las dos pasadas se verificó el aviso en el calendario guardado, dos particip
 
 El JAR corregido tiene SHA-256 `2e576f864d6193e05248566e3a1ca5f67dd56c14978a0225606bd969b9980349`. Frente al anterior (`59250c97…`) solo cambiaron doce entradas de clases del cliente. Se repitieron las comprobaciones de daño y gas en servidor con y sin Improved Mobs. El ensayo visual usó dos clientes en un equipo y no cubre una conexión por Internet.
 
+### Accesibilidad y chat alto
+
+El 31 de diciembre se repitió el protocolo regional en 820 × 480 con fuente Unicode y contraste alto. Se usaron `es_mx` y `es_uy`, escalas solicitadas 2 y 1 y escala efectiva 2 en ambos clientes. Se fijaron el ancho y la escala del chat al máximo y la altura sin enfocar al 100 % y al 75 %. Se activaron los destellos suaves y el cielo estático y se desactivaron las siluetas y los ojos de la cueva. Los efectos de campo de visión, oscuridad e inclinación por daño se ajustaron a cero.
+
+Para reproducirlo, enviá veinte líneas cortas consecutivas desde la consola durante el combate. En el JAR de `49ca50e` el reloj de Tormenta de arena quedó oculto en los dos clientes. Al disiparse los mensajes volvió a verse. El cliente corregido reserva la altura del chat multiplicada por su escala. Si queda poco espacio en la parte superior, alinea el reloj a la izquierda para dejar libre la zona de logros. `EventTitleCheck` recorre las alturas de interfaz de 240 a 720 y de chat de 20 a 180.
+
+Con el JAR corregido (SHA-256 `205d7f2f8bf5ef18294c88c76a2d93bf36a70880f6305f40a0a04a24ec7c3fdf`) se leyó el reloj por encima de los mensajes en los cinco encuentros en ambos clientes. Con el chat al máximo apareció a la izquierda y con el 75 % quedó centrado. Al reactivarlo se vio el tiempo actualizado. El calendario registró a ambos jugadores durante las cinco peleas y el cierre de cada episodio. Se conservaron en local 16 capturas del caso inicial y 80 de la repetición. Las imágenes no permiten evaluar la percepción del audio o de los destellos. Faltan fuentes de terceros y una réplica independiente.
+
 ### Ensayo de contribución desde un clon local
 
 Se clonó `main` en un repositorio local separado y luego en otro directorio de trabajo sin objetos compartidos. Desde ahí se obtuvo la rama del PR como `upstream/codex/oss-quality`. Se comprobó la base común, sin copiar mundos, archivos de trabajo ni tokens de GitHub. Se usaron el caché local de Gradle y `npm ci --offline --prefix wiki/tests --ignore-scripts` antes de las pruebas de navegador. Sin instalar primero Playwright, `routes.cjs` falla por dependencia ausente.
