@@ -94,7 +94,12 @@ Se clonó `main` en un repositorio local separado y luego en otro directorio de 
 
 Pasaron la compilación, las pruebas de Python, el verificador del JAR y las 38 rutas de la wiki con navegación a cinco anchos. Se detectó y corrigió una [diferencia del JAR al cambiar de rama](AUDIT.md#controles-específicos-y-pendientes). El ensayo local no comprueba el tratamiento de permisos de GitHub para PR externos.
 
-Para completar la prueba con un fork, usá la primera contribución real que incluya estos workflows en su base. Desde una rama del fork, seguí la [guía de contribución](../CONTRIBUTING.md) y comprobá que Build y Wiki se ejecuten como `pull_request` sin secretos del proyecto ni permisos de escritura. Compará el artefacto del PR con el compilado localmente desde **el mismo commit** que ejecutó Actions. Registrá los enlaces a los checks y la suma, sin adjuntar credenciales ni mundos.
+Para completar la prueba con un fork, usá una contribución real sobre una rama que ya incluya los workflows. El cambio puede limitarse a documentación o pruebas.
+
+1. El colaborador sigue la [guía de contribución](../CONTRIBUTING.md#enviar-un-pull-request). Antes de abrir el PR comprueba el repositorio de destino, la rama base y los archivos incluidos. No necesita acceso de escritura al repositorio original.
+2. El mantenedor revisa el diff completo, incluidos scripts de compilación y workflows. Si GitHub pide aprobación, [autoriza la ejecución](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks) solo después de revisar el código y los permisos solicitados.
+3. En **Checks** verificá que Build y Wiki correspondan al evento `pull_request` del repositorio original. En los registros de inicio comprobá los permisos de lectura de contenido. No agregues secretos ni uses `pull_request_target` para ejecutar el código externo.
+4. Descargá el artefacto de Build y verificá `SHA256SUMS.txt` antes de regenerarlo. Para comparar con una compilación local usá la revisión del checkout de Actions, que puede ser el commit de prueba que combina la rama base y el aporte. Registrá el enlace al PR, las dos ejecuciones, la revisión y la suma. No hace falta fusionar el PR para observar los checks.
 
 ## Verificación antes de publicar
 
