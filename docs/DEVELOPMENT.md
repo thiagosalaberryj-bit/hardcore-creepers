@@ -53,7 +53,7 @@ node wiki/tests/routes.cjs
 node wiki/tests/smoke.cjs
 ```
 
-El generador usa solo Node. El lockfile fija Playwright para las pruebas de desarrollo. Si el navegador está instalado en otro canal, definí `WIKI_BROWSER` con el canal de Playwright. Consultá la [guía de edición](../wiki/README.md) para cambios de navegación y contenidos.
+El generador usa solo Node. Para comparar también con las fórmulas del mod, generá los datos con `./gradlew checkCompatibility` y ejecutá `node wiki/tests/parity.cjs` después de `node wiki/build.mjs`. Ver [casos y límites](TESTING.md#contraste-del-simulador-con-el-servidor). El lockfile fija Playwright para las pruebas de desarrollo. Si el navegador está instalado en otro canal, definí `WIKI_BROWSER` con el canal de Playwright. Consultá la [guía de edición](../wiki/README.md) para cambios de navegación y contenidos.
 
 ## Dependencias y material de terceros
 
