@@ -108,6 +108,23 @@ En una sesión adicional con Improved Mobs se activó JFR con `settings=profile`
 
 En otra sesión exploratoria con Improved Mobs se dividió cada tanda en diez grupos iguales separados por cinco ticks. Se calentó durante 100 ticks tras el último grupo. Con 50 creepers se observaron 3,337 ms de media, 7,275 de p95 y 30,404 de máximo. Con 200 fueron **8,728 / 20,936 / 39,321 ms**. Desaparecieron los ticks por encima de 50 ms en esa pasada, pero el p95 subió. Hubo pruebas de la wiki en el mismo equipo durante parte de la sesión. Hace falta repetir ambas condiciones sin carga externa antes de concluir que escalonar apariciones sea beneficioso. No se cambió la mecánica.
 
+### Apariciones simultáneas y escalonadas con Improved Mobs
+
+Se repitió la comparación con el [JAR de la corrección visual](TESTING.md#revisión-visual-local), Improved Mobs y TenshiLib. Se mantuvieron la plataforma, el perfil y las dos conexiones TCP locales. Cada sesión empezó en una JVM nueva y otra copia del mismo mundo. Los dos jugadores volvieron a entrar a la vez antes de medir. Se dejó fuera a JFR y se evitó ejecutar la wiki y otras compilaciones durante las ventanas.
+
+En cada sesión se compararon dos formas de crear 50 y 200 creepers. En A se crearon todos en el mismo tick. En B se crearon diez grupos iguales cada cinco ticks. En ambos casos la última aparición ocurrió en el tick 45 de preparación. Se descartaron otros 100 ticks antes de medir 300. Esto mide la actividad posterior a la aparición y excluye el coste de crear las entidades. El orden para 50 y 200 fue AB y BA en la primera sesión, BA y AB en la segunda, y AB y BA en la tercera.
+
+Las [12 ventanas del 30 de diciembre](benchmarks/2026-12-30-pairs.csv) suman 3600 ticks y 1440 respuestas. Se verificó que todos los creepers conservaran un jugador como objetivo. Cada fila agrupa tres ventanas. Las medias, los p95 y los máximos se calcularon sobre las muestras individuales. La columna `peak_tick` del CSV identifica el tick más lento de cada ventana.
+
+| Creepers | Grupos | MSPT medio | p95 (ms) | Máximo (ms) | Ticks > 50 ms | RTT p95 (ms) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 50 | 1 | 3,277 | 5,045 | 144,992 | 5 | 0,979 |
+| 50 | 10 | 2,843 | 5,827 | 23,960 | 0 | 0,900 |
+| 200 | 1 | 8,370 | 11,688 | 215,055 | 6 | 1,353 |
+| 200 | 10 | 8,555 | 20,598 | 40,611 | 0 | 1,359 |
+
+Con 200 creepers simultáneos, el máximo cayó en el tick 100 las tres veces. Al escalonar las apariciones, ningún tick superó 50 ms, pero aumentaron el p95 y ligeramente la media. El resultado es compatible con un reparto del trabajo entre más ticks. No demuestra un ahorro total de CPU ni justifica cambiar el ritmo de aparición del juego. Falta repetir con objetivos accesibles y en otra máquina. La prueba sigue limitada a TCP local.
+
 ### Réplica en dos equipos físicos
 
 Usá un dedicado privado con autenticación y lista de permitidos, dos cuentas y un cliente por equipo. Mantené el mismo JAR, versión de Java, mods y configuración por tanda. Registrá hardware, ubicación del servidor y conexión de cada cliente. Sincronizá los relojes para comparar intentos de entrada, guardá los tiempos del servidor por separado y repetí la [prueba de reconexión](TESTING.md#dos-clientes-en-un-servidor-local). No expongas el entorno local de ensayo a la red.

@@ -8,8 +8,8 @@ Estas propuestas se basan en [la auditoría](AUDIT.md). No representan issues, a
 |---|---|
 | Verificación del repositorio | Probar Build y Wiki desde un fork sin secretos y comparar el SHA del artefacto de ese PR con una compilación local del mismo commit. Confirmar un canal privado para seguridad y moderación. |
 | Regresión de mundos | Crear partidas mínimas sin datos personales para reproducir [las migraciones y los cobros](TESTING.md#migración-y-multijugador-del-pr-2). Cubrir la interrupción del calendario y repetir la [reconexión simultánea](TESTING.md#reconexión-simultánea) entre dos equipos físicos. |
-| Interfaz de eventos | Corregir el [aviso recortado de El colapso](TESTING.md#revisión-visual-local) sin ocultar el reloj ni las instrucciones de seguridad. Verificar español e inglés a 820 × 480 con escalas 1 y 2 y en pantalla amplia. |
-| Rendimiento comparable | Repetir la matriz en otro equipo con el mismo JAR. Comparar los [picos con Improved Mobs](BENCHMARKS.md#resultados-locales-del-30-de-diciembre) con apariciones escalonadas, objetivos accesibles y jugadores en regiones distintas. |
+| Interfaz de eventos | Extender la [prueba de avisos](TESTING.md#revisión-visual-local) a los cinco encuentros regionales y a configuraciones con fuentes alternativas. |
+| Rendimiento comparable | Repetir la matriz en otro equipo con el mismo JAR. Ampliar la [comparación con Improved Mobs](BENCHMARKS.md#apariciones-simultáneas-y-escalonadas-con-improved-mobs) a objetivos accesibles y jugadores en regiones distintas. |
 | Próxima publicación autorizada | Completar procedencia audiovisual, repetir compatibilidad y daño con Improved Mobs, validar notas y comprobar la ausencia de duplicados en cada destino. |
 
 ## Tareas aptas para empezar
