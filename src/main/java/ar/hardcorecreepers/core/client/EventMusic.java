@@ -2,10 +2,12 @@ package ar.hardcorecreepers.core.client;
 
 import ar.hardcorecreepers.core.BlastPreferences;
 import ar.hardcorecreepers.core.WorldEvent;
+import com.mojang.blaze3d.audio.Channel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -13,11 +15,15 @@ import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPauseChangeEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
+import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
 
 /** One non-positional score per client. Server phase updates renew the lease. */
 @EventBusSubscriber(modid = "hc5core", value = Dist.CLIENT)
 public final class EventMusic extends AbstractTickableSoundInstance {
+    // All event masters match Collapse at -13.1 LUFS before the player's volume controls.
+    private static final float SCORE_GAIN = .84f;
     private static EventMusic current;
     private final WorldEvent event;
     private final ClientLevel level;
@@ -26,9 +32,43 @@ public final class EventMusic extends AbstractTickableSoundInstance {
     private long serial;
     private float target;
     private int duck;
+    private ChannelAccess.ChannelHandle channel;
+    private volatile boolean paused;
+
+    // A custom menu can pause the integrated server without calling Minecraft.pauseGame().
+    public void bind(ChannelAccess.ChannelHandle handle) {
+        channel = handle;
+        setPaused(Minecraft.getInstance().isPaused());
+    }
+
+    private void setPaused(boolean pause) {
+        if (paused == pause) return;
+        paused = pause;
+        if (channel != null) channel.execute(pause ? Channel::pause : Channel::unpause);
+    }
+
+    @SubscribeEvent public static void pauseChanged(ClientPauseChangeEvent.Post e) {
+        if (current != null) current.setPaused(e.isPaused());
+    }
+
+    // Stream decoding can finish on the sound thread after the pause transition.
+    @SubscribeEvent public static void streamReady(PlayStreamingSourceEvent e) {
+        if (e.getSound() instanceof EventMusic music && music.paused) e.getChannel().pause();
+    }
+
+    public static float stormEffects(boolean warning) {
+        if (current == null || current.event != WorldEvent.STORM || current.ttl <= 0) return 1;
+        float music = Minecraft.getInstance().options.getSoundSourceVolume(SoundSource.MUSIC)
+            * BlastPreferences.EVENTS.storm.music();
+        if (music <= 0) return 1;
+        // Keep imminent strikes audible even with the music slider near its minimum.
+        return warning ? .55f : .35f;
+    }
 
     static void duck() {
-        if (current!=null && current.event==WorldEvent.HORIZON) current.duck=15;
+        if (current!=null && current.event==WorldEvent.HORIZON && BlastPreferences.EVENTS.horizon.warning()>0
+                && Minecraft.getInstance().options.getSoundSourceVolume(SoundSource.AMBIENT)>0)
+            current.duck=15;
     }
 
     public static void collapseImpact() {
@@ -67,7 +107,7 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         update(WorldEvent.COLLAPSE,1,age<0 || age>=600 ? 0 : 1,Math.max(0,age),0);
         if (age>=0 && age<600 && current!=null && current.event==WorldEvent.COLLAPSE)
             current.target=(age>=3 && age<15 && BlastPreferences.EVENTS.collapse.ambient()>0
-                && Minecraft.getInstance().options.getSoundSourceVolume(SoundSource.AMBIENT)>0 ? .46f : .84f)
+                && Minecraft.getInstance().options.getSoundSourceVolume(SoundSource.AMBIENT)>0 ? .46f : SCORE_GAIN)
                 *Math.clamp(remaining/3f,0f,1f);
     }
 
@@ -97,8 +137,7 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         current.lastOffset=elapsed;
         // The storm also sends short negative presage signals, every 90 ticks.
         current.ttl = phase < 0 ? 100 : 46;
-        current.target = event == WorldEvent.STORM ? (phase < 0 ? .66f : .85f + .025f * phase)
-            : event==WorldEvent.HORIZON ? .9f : .65f;
+        current.target = SCORE_GAIN;
     }
 
     // Resume mid-phase on the IO thread. Discard short chunks, never buffer the entire score.
@@ -144,13 +183,14 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         if (ttl > 0) {
             ttl--;
             // Keep the master running. Make room for the transient, then ease back in.
-            if (event==WorldEvent.COLLAPSE) {
-                float gain=duck>0 ? target*.64f : target;
-                volume+=Math.clamp(gain-volume,-.11f,.032f);
-                if (duck>0) duck--;
-            }
-            else if (duck>0) { duck--; volume=Math.max(0,volume-.16f); }
-            else volume += Math.clamp(target-volume,-.018f,event==WorldEvent.HORIZON ? .05f : .12f);
+            float gain = duck > 0 ? target * .64f : target;
+            float rise = switch (event) {
+                case COLLAPSE -> .032f;
+                case HORIZON -> .05f;
+                default -> .12f;
+            };
+            volume += Math.clamp(gain-volume, -.11f, rise);
+            if (duck > 0) duck--;
         } else if ((volume -= .025f) <= 0) {
             volume = 0;
             stop();

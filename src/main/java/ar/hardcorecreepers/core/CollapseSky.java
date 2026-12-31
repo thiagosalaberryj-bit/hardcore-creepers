@@ -140,8 +140,7 @@ public final class CollapseSky {
         else shader.safeGetUniform("Eye").set((float)((camera.x/8.)%256.),dy,(float)((camera.z/8.)%256.));
         // Sky rays and bolt leaders must share the same rotation-only frame.
         // At unit depth a camera translation used to displace the bolts 16x.
-        var rotation=ar.hardcorecreepers.core.client.EventSkyView.stable(view,
-            net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera());
+        var rotation=ar.hardcorecreepers.core.client.EventSkyView.rotation(view);
         shader.safeGetUniform("SkyView").set(rotation);
         shader.safeGetUniform("PulseAge").set(pulseAge);
         shader.safeGetUniform("Clock").set(time,night,size,pressure);

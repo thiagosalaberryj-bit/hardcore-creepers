@@ -337,7 +337,7 @@ public final class StormSky {
         if(rain()>0 && age%42==1 && !level.canSeeSky(p.blockPosition()) &&
             level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,p.getBlockX(),p.getBlockZ())-p.getY()<15)
             level.playLocalSound(p.getX(),p.getY()+1,p.getZ(),SoundEvents.WEATHER_RAIN_ABOVE,
-                SoundSource.WEATHER,.23f*rain()*EVENTS.storm.ambient(),.72f,false);
+                SoundSource.WEATHER,.23f*rain()*EVENTS.storm.ambient()*EventMusic.stormEffects(false),.72f,false);
     }
 
     @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor e) {
@@ -365,7 +365,7 @@ public final class StormSky {
     private StormSky(RenderLevelStageEvent event) {
         // The particle stage already has camera rotation on RenderSystem's model view stack.
         view=event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY
-            ? EventSkyView.stable(event.getModelViewMatrix(),event.getCamera()) : new Matrix4f();
+            ? EventSkyView.rotation(event.getModelViewMatrix()) : new Matrix4f();
         time=EVENTS.stillSky.get() ? 0 : (age+event.getPartialTick().getGameTimeDeltaPartialTick(false))/20.;
         drift=EVENTS.stillSky.get() ? windTime : windTime+windSpeed()*event.getPartialTick().getGameTimeDeltaPartialTick(false)/20;
     }

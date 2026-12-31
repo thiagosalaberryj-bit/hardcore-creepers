@@ -117,8 +117,9 @@ public final class CollapseAtmosphere {
             Minecraft.getInstance().getSoundManager().play(opening);
         }
         strength=EVENTS.collapse.atmosphere()*CollapseSky.ramp(t,0,1.5f)*CollapseSky.ramp(duration-t,0,1.5f);
-        sky.night(t,duration,warning,EVENTS.softerFlashes.get(),EVENTS.stillSky.get(),strength);
-        sky.pulse(t-lastPulse,EVENTS.softerFlashes.get());
+        boolean soft=EVENTS.softerFlashes.get() || Minecraft.getInstance().options.hideLightningFlash().get();
+        sky.night(t,duration,warning,soft,EVENTS.stillSky.get(),strength);
+        sky.pulse(t-lastPulse,soft);
     }
 
     public static Vector3f skylight(Vector3f original) {

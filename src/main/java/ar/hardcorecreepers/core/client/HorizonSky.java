@@ -21,7 +21,8 @@ public final class HorizonSky {
     private static final SoundEvent DRONE = sound("drone");
     private static final SoundEvent[] PULSE = {null,sound("pulse"),sound("pulse2"),sound("pulse3"),sound("release")};
     private static final ResourceLocation DISK = ResourceLocation.parse("hc5core:textures/environment/horizon.png");
-    private static float phaseAge, orbit, lastOrbit;
+    private static final HorizonClock phaseAge = new HorizonClock();
+    private static float orbit, lastOrbit, lastSize;
 
     private static SoundEvent sound(String name) {
         return SoundEvent.createVariableRangeEvent(ResourceLocation.parse("hc5core:event.horizon."+name));
@@ -37,6 +38,7 @@ public final class HorizonSky {
     private static boolean release;
     private static net.minecraft.client.resources.sounds.SoundInstance shock;
     private static net.minecraft.client.resources.sounds.SoundInstance ambience;
+    private static final OpeningCue fracture = new OpeningCue(4);
 
     private static void play(SoundEvent cue) {
         var instance=net.minecraft.client.resources.sounds.SimpleSoundInstance.forAmbientAddition(cue);
@@ -58,7 +60,7 @@ public final class HorizonSky {
         world = mc.level;
         if (stage==0) {
             PhaseClock.clear(ar.hardcorecreepers.core.WorldEvent.HORIZON);
-            closing=opening();
+            closing=opening(0);
             if (phase==4 && left<=1) {
                 EventTitle.show(Component.translatable("hc5core.events.horizonClosed"),
                     Component.translatable("hc5core.events.gravityRestored"), 10, 70, 20);
@@ -83,7 +85,7 @@ public final class HorizonSky {
         EventMusic.phase(ar.hardcorecreepers.core.WorldEvent.HORIZON,left<=0 ? 0 : track,offset);
         if (stage > 0) {
             boolean change = phase != stage;
-            phaseAge=elapsed*20;
+            phaseAge.sync(elapsed,change);
             int pulse=HorizonTimeline.pulse(stage,length,elapsed);
             if (pulse!=0) {
                 waveAge=anticipation=0;
@@ -99,7 +101,11 @@ public final class HorizonSky {
             }
             var name = Component.translatable("hc5core.events.horizonPhase"+stage);
             if (change) {
-                stopRift();
+                // Short warnings can end while the fracture sound is still playing.
+                if (stage==1) {
+                    stopRift();
+                    fracture.start(openingTime());
+                }
                 if (stage==1 && elapsed<2) {
                     EventTitle.show(Component.translatable("hc5core.events.lookUp"),
                         Component.translatable("hc5core.events.lookSouth"), 10, 70, 20);
@@ -109,7 +115,7 @@ public final class HorizonSky {
                         .withStyle(net.minecraft.ChatFormatting.WHITE)),false);
             }
             PhaseClock.show(ar.hardcorecreepers.core.WorldEvent.HORIZON,stage,4,name,left,-1);
-            if (stage==1 && elapsed==4 && length>=16) play(DRONE);
+            if (stage==1 && fracture.due(openingTime())) play(DRONE);
             if (stage==2 && elapsed==length/2-3) play(sound("orbit"));
             float t=(float)elapsed/length;
             target=switch(stage) {
@@ -140,7 +146,8 @@ public final class HorizonSky {
         anticipation=0;
         waveAge=200;
         release=false;
-        visibility = size = target = phaseAge = lastOrbit = orbit = 0;
+        visibility = lastSize = size = target = lastOrbit = orbit = 0;
+        phaseAge.sync(0,true);
     }
 
     static void tick(ClientLevel level) {
@@ -157,24 +164,31 @@ public final class HorizonSky {
             visibility -= .05f;
             if (visibility <= 0) reset();
         }
+        lastSize=size;
         size += (target-size)*.13f;
-        phaseAge++;
+        phaseAge.tick();
+        if (phase==1 && ttl>0 && fracture.due(openingTime())) play(DRONE);
         lastOrbit=orbit;
         if (world!=null && !EVENTS.stillSky.get())
             orbit+=.042f+.048f*size+.006f*phase+(anticipation>0 ? .02f : 0);
     }
 
-    static double opening() {
+    private static float openingTime() {
+        return OpeningCue.horizonTime(phaseAge.at(0), length);
+    }
+
+    static double opening(float partial) {
         if (phase==0) return closing;
         if (phase==1) {
-            return Math.min(16,phaseAge/20.0*Math.max(1,16.0/length));
+            return Math.min(16,OpeningCue.horizonTime(phaseAge.at(partial),length));
         }
-        if (phase==4) return Math.min(16,Math.max(0,worldLeft-clock/20.)*16/Math.min(5,length));
+        if (phase==4) return Math.min(16,Math.max(0,worldLeft-(clock+partial)/20.)*16/Math.min(5,length));
         return 16;
     }
 
     public static float darkness() {
-        return opacity()*(float)Math.clamp((opening()-13.45)/1.35,0,1);
+        float partial=Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        return opacity()*(float)Math.clamp((opening(partial)-13.45)/1.35,0,1);
     }
 
     @net.neoforged.bus.api.SubscribeEvent
@@ -275,13 +289,13 @@ public final class HorizonSky {
         mesh.addVertex(axis,(float)Math.cos(a)*r,(float)Math.sin(a)*r,(float)(30*Math.cos(t))).setColor(color);
     }
 
-    static void draw(Matrix4f view,float alpha) {
-        double open=opening();
-        double remain=worldLeft-clock/20.;
-        double eclipse=phase==3 && length>=60 ? Math.clamp((5-Math.abs(left-clock/20.-length/6.))/2,0,1) : 0;
-        float partial=Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+    static void draw(Matrix4f view,float alpha,float partial) {
+        double open=opening(partial);
+        double remain=worldLeft-(clock+partial)/20.;
+        double eclipse=phase==3 && length>=60 ? Math.clamp((5-Math.abs(left-(clock+partial)/20.-length/6.))/2,0,1) : 0;
         float motion=lastOrbit+(orbit-lastOrbit)*partial;
-        float progress=Math.clamp((phaseAge+partial)/(20*length),0,1);
+        float age=phaseAge.at(partial);
+        float progress=Math.clamp(age/(20*length),0,1);
         float force=switch(phase) {
             case 1 -> .19f*progress;
             case 2 -> .19f+.34f*progress;
@@ -290,20 +304,20 @@ public final class HorizonSky {
             default -> 0;
         };
         float pressure=EVENTS.stillSky.get()?0:Math.max(0,1-(waveAge+partial)/48f);
-        HorizonRift.draw(view,alpha,(float)(1-eclipse),motion,force,pressure);
+        HorizonRift.draw(view,(float)open,alpha,(float)(1-eclipse),motion,force,pressure);
         if (open<13) return;
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         var axis=new Matrix4f(view).rotateX(-.60f);
         var plane=new Matrix4f(axis).translate(0,0,20);
         var mesh=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
-        double reveal=phase==1 && length>=20 ? Math.clamp((phaseAge-320)/36.,0,1) : Math.clamp(open-15,0,1);
+        double reveal=phase==1 && length>=20 ? Math.clamp((age-320)/36.,0,1) : Math.clamp(open-15,0,1);
         float field=alpha*(float)(reveal*(1-eclipse));
         stars(mesh,axis,field,motion,force);
         trails(mesh,axis,field,motion,force);
         fractures(mesh,axis,field,remain);
         var random=new java.util.Random(24027);
         float birth=(float)Math.clamp((open-13.05)/2.95,0,1);
-        float scale=13*size*birth;
+        float scale=13*(lastSize+(size-lastSize)*partial)*birth;
         double crush=phase==4 && length>=40 ? Math.clamp((10-remain)/4.3,0,1) : 0;
         scale*=1-crush;
         if (crush>0) {

@@ -4,6 +4,25 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
+## Sin publicar
+
+**3.0.2 en pruebas · Cielos y música de los eventos** ([#5](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/5))
+
+- El cielo, las grietas y los rayos acompañan el balanceo de la cámara al caminar. El colapso conserva sus nubes y sus rayos originales.
+- En La noche del horizonte, la grieta se abre con mayor fluidez y su sonido se reproduce una sola vez, incluso con avisos breves. Las nubes desaparecen durante el evento y vuelven al terminar, también con Sodium.
+- La música de los ocho eventos tiene un volumen similar al de El colapso. Al pausar el mundo, la música se detiene y continúa desde el mismo punto al volver.
+- En La tormenta eterna, la lluvia y los truenos bajan de volumen mientras suena la música. En La noche del horizonte, los pulsos la atenúan brevemente sin silenciarla.
+
+<details>
+<summary>English · Event skies and music</summary>
+
+- Skies, rifts and lightning follow camera bobbing as you walk. The Collapse keeps its original clouds and lightning.
+- In The Event Horizon, the rift opens more smoothly and its sound plays once, even with a short warning. Clouds disappear during the event and return when it ends, including with Sodium.
+- Music across all eight events now matches the loudness of The Collapse. Pausing the world pauses the music, which resumes where it left off.
+- Rain and thunder are quieter while music plays in The Eternal Storm. Pulses in The Event Horizon briefly lower the music without silencing it.
+
+</details>
+
 ## 3.0.1 — Actualización de mantenimiento
 
 2026-12-31 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.0.1) · [Wiki](https://hardcore-creepers-wiki.vercel.app/)
