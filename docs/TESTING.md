@@ -70,7 +70,31 @@ Se ejecutó el siguiente escenario en dos copias independientes de un servidor 2
 3. Separá a los jugadores 256 bloques y volvé a reunirlos. Se comprobó que cada cliente dejara de ver al otro y volviera a verlo. Reconectá al primero mientras el segundo sigue conectado. Repetí el cobro y verificá el estado en disco tras reiniciar el servidor.
 4. Volvé a conectar al primer jugador. En ambos modos, los premios 1 y 28 cobrados en 2.1.0 y el 9 cobrado tras migrar siguieron bloqueados. Al morir y reaparecer con `keepInventory=true` conservó el diario, el trofeo, 11 niveles y 16 unidades de pólvora.
 
-Estas pruebas cubren sincronización funcional en un equipo. Quedan por medir latencia y rendimiento con dos equipos físicos, y por revisar visualmente las pantallas y efectos. El [banco de rendimiento](BENCHMARKS.md) usa jugadores simulados.
+### Reconexión simultánea
+
+Se hicieron [seis ensayos](benchmarks/2026-12-30-sync.csv), tres por configuración. En cada copia del mundo migrado ambos clientes salieron al menú, esperaron a que el servidor registrara ambas bajas e iniciaron la conexión en el primer tick de cliente a partir de una hora común. Se exigió que los dos intentos comenzaran con un máximo de 100 ms de diferencia y antes del primer ingreso registrado por NeoForge.
+
+Pasaron los seis. Los intentos comenzaron con **3 a 37 ms de diferencia**. Los eventos `PlayerLoggedInEvent` se separaron entre 140 y 205 ms (3 o 4 ticks). Desde que el cliente inició la reconexión hasta su evento transcurrieron entre 358 y 612 ms. Las columnas `send_gap_ms` y `server_gap_ms` usan el reloj común del equipo y distinguen inicio de la acción y recepción del evento. La [medición de latencia durante la partida](BENCHMARKS.md#dos-clientes-conectados-por-tcp) se hizo por separado.
+
+Ambos clientes volvieron a verse. Antes y después de reconectar se compararon perfil, día, bajas de Normal (58 y 0), niveles (11 y 0), pólvora (16 y 0) y trofeos (1 y 0). Se rechazó el intento de cobrar de nuevo el logro 9 y la solicitud del segundo jugador. Se contrastaron inventarios, niveles, diarios y logros guardados con los de la copia de partida inicial.
+
+### Revisión visual local
+
+En capturas a 820 × 480 y escala de interfaz 2, la portada del bestiario en español mostró 9 % de progreso y la inglesa 0 %. Se comprobó que el indicador de Improved Mobs cambiara según la instalación. Se revisaron los avisos del laboratorio en los dos idiomas. Para observar los efectos del calendario hay que salir del modo de pruebas.
+
+En otra copia, sin Improved Mobs y con partículas completas, se usó el [comando de partículas](#animaciones-de-explosión) para revisar la calavera violeta del Corruptor, la columna de humo del Demoledor, las chispas de Tempestad y las almas del Fantasma. El comando no prueba el daño ni las habilidades.
+
+Se aceleró el calendario exclusivamente en esa copia. Se ajustó la probabilidad de los tres eventos globales al 100 % y se redujeron a 6 s el aviso y a 25 s el combate de los dos primeros. Los dos jugadores estaban en supervivencia con resistencia. Se observaron la lluvia y las fases de La tormenta eterna, el horizonte y los cambios de fase de La noche del horizonte, el presagio y la primera fase de El colapso. Se confirmó el tipo de cada episodio en el guardado. No se evaluaron las probabilidades predeterminadas, el audio, el final de El colapso ni los cinco encuentros regionales en esta sesión.
+
+**Hallazgo pendiente.** Durante el presagio de El colapso en español, a 820 × 480 con escala 2, el título y el subtítulo se cortan por los bordes y el reloj de fase tapa parte de la instrucción. Se reprodujo con dos clientes en español en el mismo evento, usando escala 1 en el primero y 2 en el segundo. Con escala 1 se veían los tres textos completos. Para comprobar una corrección, capturá los primeros tres segundos del aviso con temporizadores activos y repetí con ambos idiomas. Revisá también el subtítulo de La noche del horizonte, que coincidió con otros avisos durante la secuencia acelerada.
+
+### Ensayo de contribución desde un clon local
+
+Se clonó `main` en un repositorio local separado y luego en otro directorio de trabajo sin objetos compartidos. Desde ahí se obtuvo la rama del PR como `upstream/codex/oss-quality`. Se comprobó la base común, sin copiar mundos, archivos de trabajo ni tokens de GitHub. Se usaron el caché local de Gradle y `npm ci --offline --prefix wiki/tests --ignore-scripts` antes de las pruebas de navegador. Sin instalar primero Playwright, `routes.cjs` falla por dependencia ausente.
+
+Pasaron la compilación, las pruebas de Python, el verificador del JAR y las 38 rutas de la wiki con navegación a cinco anchos. Se detectó y corrigió una [diferencia del JAR al cambiar de rama](AUDIT.md#controles-específicos-y-pendientes). El ensayo local no comprueba el tratamiento de permisos de GitHub para PR externos.
+
+Para completar la prueba con un fork, usá la primera contribución real que incluya estos workflows en su base. Desde una rama del fork, seguí la [guía de contribución](../CONTRIBUTING.md) y comprobá que Build y Wiki se ejecuten como `pull_request` sin secretos del proyecto ni permisos de escritura. Compará el artefacto del PR con el compilado localmente desde **el mismo commit** que ejecutó Actions. Registrá los enlaces a los checks y la suma, sin adjuntar credenciales ni mundos.
 
 ## Verificación antes de publicar
 

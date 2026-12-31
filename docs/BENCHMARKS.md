@@ -73,8 +73,43 @@ Se excluyeron un piloto con generador plano incompleto, un arranque de control q
 
 En [las pruebas de servidor](TESTING.md#verificación-automática-en-servidor-dedicado), un impacto de 10 PV sobre una vaca produjo las siguientes pérdidas, idénticas con y sin Improved Mobs. Se observaron 15 PV para Normal, 18 para Acechador, 23 para Emboscador, 45 para Demoledor, 24 para Cazador, 17 para Kamikaze, 50 para Fantasma, 23 para Corruptor, 15 para Tempestad, 2,5 para Flashbang y 28 para Singularidad. El efecto de Olor llegó al observador a 32 bloques y dejó fuera al de 33. Estos ensayos se ejecutaron aparte del cronometraje.
 
-## Medición multijugador pendiente
+## Segunda ejecución de la matriz
 
-La [prueba funcional con dos clientes locales](TESTING.md#dos-clientes-en-un-servidor-local) comprobó sincronización, cobros y reconexión fuera de la matriz. No se cronometró esa sesión.
+El 30 de diciembre se repitieron los [120 casos](benchmarks/2026-12-30-repeat.csv) en el mismo equipo con JVM nuevas, 40 ticks por caso y orden inverso de los modos (mod-im, control-im, mod, control). Se usó el JAR de desarrollo del PR 2 con SHA-256 `902db2d94296f292301d3b4e641c7182707ceee2d7b730195edf7f36572340ba`. Se validaron los 4800 ticks con `tools/benchmarks.py`. Se mantienen separadas las dos series porque cambió el binario.
 
-Repetí con un servidor privado de pruebas independiente, dos clientes en equipos separados, misma versión y configuración, registrando latencia, distancias y posiciones. En copias equivalentes recorré la misma ruta, primero juntos y luego en regiones separadas. Medí con `/tick query` y una captura de JFR del dedicado, separá calentamiento y ventana estable, y anotá versiones y resultados de cada cliente. Los jugadores simulados no prueban la red, sincronización de pantalla, FPS ni coste de dos clientes conectados.
+Con 200 detonaciones simultáneas, los cuatro máximos volvieron a superar 50 ms (entre 256,800 y 273,065 ms). Con 20 nubes y 200 creepers, los máximos de GAS fueron 5,885 y 31,360 ms sin IM, y 4,143 y 33,489 ms con IM, en orden control y mod. Hace falta una réplica en otro equipo con el mismo binario.
+
+## Dos clientes conectados por TCP
+
+Se utilizó el mismo equipo y JAR de la segunda ejecución, con [dos clientes de Minecraft](TESTING.md#dos-clientes-en-un-servidor-local) conectados por `127.0.0.1`. Se comparó Hardcore Creepers solo (A) con Hardcore Creepers más Improved Mobs 1.16.1 y TenshiLib 2.4.0 (B). No se midió un servidor sin Hardcore Creepers en esta serie.
+
+1. Reiniciar servidor y clientes desde una copia idéntica del mundo migrado de 2.1.0. Perfil Avanzado, día 9, dificultad Normal, mediodía fijo, sin cambios de tiempo, aparición natural, botín ni daño al terreno. Servidor con vista y simulación 5, heap máximo de 2304 MiB y `ActiveProcessorCount=5`. Cada cliente con 2500 MiB, `ActiveProcessorCount=6`, 820 × 480, límite de 35 FPS, vista 4 y partículas mínimas.
+2. Después de reconectar, colocar a los dos jugadores quietos sobre vidrio, separados nueve bloques y seis por encima de los creepers. Usar tandas consecutivas de 0, 50 y 200 normales persistentes e invulnerables, en filas de hasta 20 a 1,4 bloques. Aplicar `hc4:variant/normal`, asignar objetivos alternos al inicio y dejar la IA activa. Descartar la tanda al terminar. La columna `mean_targeted` cuenta cuántos conservaban un jugador como objetivo en promedio.
+3. Descartar 100 ticks de calentamiento por tanda y medir 300. Comprobar que ambos jugadores y todos los creepers sigan vivos. Cada cinco ticks enviar a ambos clientes un identificador por un canal de NeoForge y devolverlo desde el hilo de red. Medir el intervalo con `System.nanoTime()` en el servidor. Exigir 60 respuestas de cada cliente por ventana. Este tiempo de ida y vuelta (RTT) incluye el procesamiento del mensaje. Quedan fuera el retardo de entrada, la presentación del fotograma y el transporte por LAN o Internet.
+
+La sonda local de este ensayo se cargó aparte en los tres procesos. La tarea `runBenchmark` automatiza únicamente la matriz con jugadores simulados.
+
+### Resultados locales del 30 de diciembre
+
+Las [18 ventanas medidas](benchmarks/2026-12-30-network.csv) proceden de seis sesiones en orden A, B, B, A, A, B. Cada fila de la tabla reúne 900 ticks y 360 respuestas de ambos clientes. Los percentiles se calcularon por rango más cercano sobre las muestras individuales de las tres ventanas. Para TPS y CPU se sumaron los tiempos de las ventanas. CPU corresponde al proceso servidor en porcentaje de un núcleo lógico y el heap se expresa en MiB.
+
+| Creepers | Improved Mobs | TPS | MSPT medio / p95 / máximo | Ticks > 50 ms | RTT p95 (ms) | CPU (%) | Heap máximo |
+|---:|:---:|---:|---:|---:|---:|---:|---:|
+| 0 | No | 20,003 | 0,730 / 1,270 / 2,053 | 0 | 0,842 | 5,0 | 326,4 |
+| 0 | Sí | 20,011 | 0,828 / 1,381 / 2,219 | 0 | 0,827 | 4,9 | 371,0 |
+| 50 | No | 19,999 | 1,913 / 3,419 / 8,473 | 0 | 0,836 | 19,3 | 374,0 |
+| 50 | Sí | 20,004 | 3,386 / 5,822 / 119,250 | 6 | 0,819 | 31,8 | 458,9 |
+| 200 | No | 19,992 | 4,314 / 6,714 / 26,832 | 0 | 1,320 | 20,4 | 379,0 |
+| 200 | Sí | 20,002 | 8,615 / 12,102 / 185,780 | 6 | 1,269 | 33,1 | 465,7 |
+
+Los 2160 mensajes tuvieron respuesta. Los 12 ticks de más de 50 ms se concentraron en los ticks 99 y 100 de cada ventana con creepers e Improved Mobs. Un promedio cercano a 20 TPS puede ocultar estas pausas. La creación simultánea y la geometría que impide alcanzar a los jugadores pueden sincronizar tareas de IA. Falta comparar apariciones escalonadas y rutas transitables antes de extrapolar los picos a una partida normal.
+
+En una sesión adicional con Improved Mobs se activó JFR con `settings=profile`. Se cruzaron las marcas de fin y duración de los cuatro ticks lentos con los eventos `jdk.ExecutionSample` del hilo del servidor. De 25 muestras coincidentes, 23 pasaron por `PathFinder` y 21 por `FlyRidingGoal.checkFlying` de Improved Mobs. La mayor pausa de GC registrada en esos intervalos fue de 6,12 ms. El muestreo orienta dónde investigar, sin repartir el coste exacto entre mods. Esta sesión se excluyó de los promedios.
+
+En otra sesión exploratoria con Improved Mobs se dividió cada tanda en diez grupos iguales separados por cinco ticks. Se calentó durante 100 ticks tras el último grupo. Con 50 creepers se observaron 3,337 ms de media, 7,275 de p95 y 30,404 de máximo. Con 200 fueron **8,728 / 20,936 / 39,321 ms**. Desaparecieron los ticks por encima de 50 ms en esa pasada, pero el p95 subió. Hubo pruebas de la wiki en el mismo equipo durante parte de la sesión. Hace falta repetir ambas condiciones sin carga externa antes de concluir que escalonar apariciones sea beneficioso. No se cambió la mecánica.
+
+### Réplica en dos equipos físicos
+
+Usá un dedicado privado con autenticación y lista de permitidos, dos cuentas y un cliente por equipo. Mantené el mismo JAR, versión de Java, mods y configuración por tanda. Registrá hardware, ubicación del servidor y conexión de cada cliente. Sincronizá los relojes para comparar intentos de entrada, guardá los tiempos del servidor por separado y repetí la [prueba de reconexión](TESTING.md#dos-clientes-en-un-servidor-local). No expongas el entorno local de ensayo a la red.
+
+Repetí A y B alternando el orden sobre copias equivalentes. Después de la prueba estática, recorré una ruta común y luego separá a los jugadores en regiones distintas. Anotá por ventana el ping de cada cliente, pausas y FPS. Registrá `/tick query` y usá Java Flight Recorder (JFR) en una pasada aparte para localizar los picos. Identificá el método de medición de latencia y mantené las series de LAN y loopback separadas.
