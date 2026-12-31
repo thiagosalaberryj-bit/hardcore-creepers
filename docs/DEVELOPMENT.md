@@ -33,6 +33,8 @@ El archivo de salida es `build/libs/hardcore-creepers-<versión>.jar`. Para prob
 
 Después de compilar, `python -m unittest discover -s tools` ejecuta las pruebas de los validadores. En Linux podés usar `python3`. Para preparar notas bilingües y comprobar duplicados consultá [RELEASING.md](RELEASING.md).
 
+Build compara los recursos, la licencia y el logo con otra copia extraída con `core.autocrlf=true`. Si agregás un formato de texto al JAR, fijá `text eol=lf` en `.gitattributes`. En un checkout antiguo, `git ls-files --eol -- src/main/resources` permite detectar archivos de texto con `w/crlf`. Para comparar tu JAR con el de Actions, descargá el artefacto del mismo commit en otra carpeta y comprobá primero la suma publicada. El verificador `tools/verify.py --libs <carpeta>` regenera ese archivo de sumas.
+
 ## Ciclo de desarrollo
 
 1. Creá una rama de trabajo y reproducí el problema. Acotá el cambio al código y datos relacionados. Si cambia una fórmula compartida, compará el bestiario, la simulación de la wiki y los valores publicados en el servidor.

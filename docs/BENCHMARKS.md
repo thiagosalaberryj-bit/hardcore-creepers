@@ -67,7 +67,7 @@ Valores con 200 creepers iniciales. Cada celda muestra **media / máximo** en mi
 
 Los promedios por ventana van de 19,88 a 20,12 TPS. A 100 y 200 detonaciones simultáneas los cuatro modos superaron los 50 ms en al menos un tick. Un p95 bajo puede omitir el único tick explosivo. En GAS con 200 entidades el pico pasó de 4,540 a 29,382 ms sin IM y de 7,053 a 26,073 ms con IM. Conviene perfilar la construcción inicial de campos antes de decidir cambios. Las diferencias entre modos requieren repeticiones, especialmente en persecución y CPU.
 
-Se excluyeron un piloto con generador plano incompleto, un arranque de control que todavía incluía recursos de producción, una corrida con classpath anterior y un intento de control-im sin canal simulado. El JAR de la medición tenía SHA-256 `032995b10a120e24944761bb0f27a75947f7306ffac969f659fd4401c7a7e20a`. La corrección posterior de empaquetado quitó nueve directorios vacíos. Todas las entradas de archivos del JAR final coinciden byte por byte con las del medido.
+Se excluyeron un piloto con generador plano incompleto, un arranque de control que todavía incluía recursos de producción, una corrida con classpath anterior y un intento de control-im sin canal simulado. El JAR de la medición tenía SHA-256 `032995b10a120e24944761bb0f27a75947f7306ffac969f659fd4401c7a7e20a`. La corrección posterior de empaquetado quitó nueve directorios vacíos. Los archivos del JAR de Windows de `1f5332c` coincidían byte por byte con los del medido. Tras el [ajuste de shaders y partículas](AUDIT.md#controles-específicos-y-pendientes) se repitieron las pruebas de gas y daño. La matriz de rendimiento corresponde al binario original.
 
 ### Comprobación de multiplicadores
 

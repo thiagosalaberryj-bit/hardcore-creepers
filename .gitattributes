@@ -6,6 +6,9 @@
 *.toml text eol=lf
 *.mcfunction text eol=lf
 *.mcmeta text eol=lf
+*.fsh text eol=lf
+*.vsh text eol=lf
+*.glsl text eol=lf
 *.md text eol=lf
 *.py text eol=lf
 *.yml text eol=lf
