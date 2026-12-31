@@ -31,6 +31,47 @@ Se prueban las once funciones de variante. Una vaca con 200 PV recibe un impacto
 
 El comando falla si hay errores del servidor o falta `checks.csv` en la carpeta del ensayo. Compará la columna de pérdida de PV de ambas corridas. El modo de verificación no genera muestras de rendimiento. CI compila las clases del banco sin arrancar un mundo ni aceptar el EULA.
 
+## Migración y multijugador del PR 2
+
+El 30 de diciembre de 2026 se probó el [JAR de Actions](https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/runs/52870848026) de la revisión `fad2dc4` en Windows 11, Minecraft 1.21.1, NeoForge 21.1.265 y Java 21. SHA-256 del JAR de desarrollo `902db2d94296f292301d3b4e641c7182707ceee2d7b730195edf7f36572340ba`. Estos ensayos con clientes instrumentados se ejecutaron localmente, fuera de CI. Los mundos y los datos de jugadores son privados.
+
+### Protocolo de migración
+
+1. Con el juego cerrado, identificá la versión de `hc5core` en `fml.LoadingModList` de `level.dat`. Anotá versiones de dependencias y calculá hashes de los archivos originales. Copiá el mundo y la configuración a una instancia aislada. Comprobá la copia antes de abrirla.
+2. Usá la misma versión en ambos lados y verificá los [datos persistentes](COMPATIBILITY.md#partidas-existentes). Registrá tiempo del mundo, `#progress_ticks`, `#progress_from_zero`, `#daily_calendar`, `#calendar_day`, `#override` y perfil. Compará el inventario, nivel de XP, diario, logros y trofeos disponibles.
+3. Guardá, cerrá y reabrí dos veces. Confirmá en cada carga el guardado de todas las dimensiones y el cierre del proceso. En automático con jugadores conectados, descontá el tiempo jugado al comparar. El ajuste inicial del reloj debe ocurrir una sola vez. Ante una diferencia, probá el JAR de referencia sobre otra copia del original.
+
+En dedicado se probaron nueve partidas de ensayo de 1.0.0, 1.0.1, 1.0.2-dev, 2.1.0, 2.2.0 y 2.2.0-dev, sin jugadores conectados. Cuatro incluían Improved Mobs. En las 27 cargas se conservaron los archivos de jugadores. Los marcadores comprobados quedaron estables tras la primera carga. Las copias 2.1.0 y 2.2.0 conservaron el perfil avanzado y los días 9 y 55.
+
+**Caso especial.** Un guardado de desarrollo 2.2.0-dev tenía 768 000 ticks y día 33, sin las dos marcas del reloj actual. La conversión histórica añadió 1 333 334 ticks y dejó el calendario en el día 88. El JAR de referencia 3.0.0 produjo el mismo resultado y el PR mantuvo el día 88 en las dos reaperturas. También coincidieron las comparaciones con la referencia en una copia de 1.0.0 y otra de 2.1.0. No extrapolar este caso a todas las partidas de esa versión.
+
+En un ensayo de 1.0.0 con cero ticks de progreso y el modo automático activo, ambas compilaciones recalcularon la dificultad `#d` de 40 a 0 al convertir el reloj al día 1. El día, el perfil y el modo de dificultad deben compararse junto con el contador de ticks antes de diagnosticar una pérdida de progreso.
+
+### Partidas con servidor integrado
+
+Se encontraron nueve guardados locales de CurseForge con Hardcore Creepers. Dos eran idénticos por hash de todos los archivos. Se probaron las ocho partidas distintas con Improved Mobs y el conjunto de mods instalado en su instancia. En 24 cargas se conservaron el inventario, el nivel de XP, el diario y los logros persistidos del jugador local. Los perfiles ya elegidos y el modo manual o automático se mantuvieron. Los hashes de los originales de ambos grupos se comprobaron al finalizar.
+
+| Versión guardada | Copias distintas | Día del calendario tras migrar y tras ambos reinicios |
+|---|---:|---|
+| 1.0.0 | 2 | 2 y 24 |
+| 1.0.2-dev | 2 | 1 en ambas |
+| 1.5.0-dev | 1 | 1 |
+| 2.0.0 | 2 | 2 y 24 |
+| 2.1.0 | 1 | 21, perfil Hardcore |
+
+Se conservaron todos los IDs de mods registrados en esas partidas. En cuatro de ellas también habían cambiado versiones de otros mods desde el último guardado. Hubo errores de recursos de Pride, Dreams Menu y Essential, de sesión de Essential con perfiles de prueba y de carga de dos avances del espacio `minecraft`. No se certifica la compatibilidad de todo el paquete. Se descartaron los intentos sin cierre confirmado del cliente o detenidos por un aviso de actualización. Para el recuento se exigió guardado explícito, cierre del servidor integrado y salida normal del cliente.
+
+### Dos clientes en un servidor local
+
+Se ejecutó el siguiente escenario en dos copias independientes de un servidor 2.1.0, primero sin mods opcionales y luego con Improved Mobs 1.16.1 y TenshiLib 2.4.0. Dos procesos de Minecraft, uno en español y otro en inglés, se conectaron por TCP a `127.0.0.1` con identidades de prueba. Se usaron los paquetes normales del bestiario y se contrastaron las respuestas con los datos guardados.
+
+1. Reuní a ambos jugadores con un libro cada uno. El primero tenía 58 bajas de Normal, dos muertes registradas, cuatro logros, un trofeo y seis niveles. El segundo tenía un diario nuevo. Ambos recibieron el perfil avanzado, día 9 y requisito de siete bajas para estudiar. Los dos diarios permanecieron separados.
+2. Con todas las ranuras ocupadas y sin espacio para apilar pólvora, intentá cobrar el logro 9. El servidor lo rechazó y mantuvo el premio pendiente y los seis niveles. Al liberar una ranura entregó 16 unidades de pólvora y cinco niveles una sola vez. Rechazó tanto la repetición como la solicitud del segundo jugador sin el logro.
+3. Separá a los jugadores 256 bloques y volvé a reunirlos. Se comprobó que cada cliente dejara de ver al otro y volviera a verlo. Reconectá al primero mientras el segundo sigue conectado. Repetí el cobro y verificá el estado en disco tras reiniciar el servidor.
+4. Volvé a conectar al primer jugador. En ambos modos, los premios 1 y 28 cobrados en 2.1.0 y el 9 cobrado tras migrar siguieron bloqueados. Al morir y reaparecer con `keepInventory=true` conservó el diario, el trofeo, 11 niveles y 16 unidades de pólvora.
+
+Estas pruebas cubren sincronización funcional en un equipo. Quedan por medir latencia y rendimiento con dos equipos físicos, y por revisar visualmente las pantallas y efectos. El [banco de rendimiento](BENCHMARKS.md) usa jugadores simulados.
+
 ## Verificación antes de publicar
 
 - Guardá capturas, videos y mezclas de prueba en `build/muestras/`. Los archivos de `assets/` se usan en la distribución, la wiki y la documentación pública.

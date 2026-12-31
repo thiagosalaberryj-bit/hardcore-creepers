@@ -73,6 +73,8 @@ Se excluyeron un piloto con generador plano incompleto, un arranque de control q
 
 En [las pruebas de servidor](TESTING.md#verificación-automática-en-servidor-dedicado), un impacto de 10 PV sobre una vaca produjo las siguientes pérdidas, idénticas con y sin Improved Mobs. Se observaron 15 PV para Normal, 18 para Acechador, 23 para Emboscador, 45 para Demoledor, 24 para Cazador, 17 para Kamikaze, 50 para Fantasma, 23 para Corruptor, 15 para Tempestad, 2,5 para Flashbang y 28 para Singularidad. El efecto de Olor llegó al observador a 32 bloques y dejó fuera al de 33. Estos ensayos se ejecutaron aparte del cronometraje.
 
-## Multijugador real pendiente
+## Medición multijugador pendiente
+
+La [prueba funcional con dos clientes locales](TESTING.md#dos-clientes-en-un-servidor-local) comprobó sincronización, cobros y reconexión fuera de la matriz. No se cronometró esa sesión.
 
 Repetí con un servidor privado de pruebas independiente, dos clientes en equipos separados, misma versión y configuración, registrando latencia, distancias y posiciones. En copias equivalentes recorré la misma ruta, primero juntos y luego en regiones separadas. Medí con `/tick query` y una captura de JFR del dedicado, separá calentamiento y ventana estable, y anotá versiones y resultados de cada cliente. Los jugadores simulados no prueban la red, sincronización de pantalla, FPS ni coste de dos clientes conectados.

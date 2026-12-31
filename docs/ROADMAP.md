@@ -7,7 +7,7 @@ Estas propuestas se basan en [la auditoría](AUDIT.md). No representan issues, a
 | Hito | Criterio para cerrarlo |
 |---|---|
 | Verificación del repositorio | Probar Build y Wiki desde un fork sin secretos y comparar el SHA del artefacto de ese PR con una compilación local del mismo commit. Confirmar un canal privado para seguridad y moderación. |
-| Regresión de mundos | Construir fixtures mínimos sin datos personales de partidas históricas, comprobar dos reinicios y reconexión de dos jugadores. Documentar inventario lleno, cobro pendiente y calendario interrumpido. |
+| Regresión de mundos | Crear partidas mínimas sin datos personales para reproducir [las migraciones y los cobros](TESTING.md#migración-y-multijugador-del-pr-2). Cubrir la interrupción del calendario y la reconexión simultánea de dos jugadores. |
 | Rendimiento comparable | Repetir la matriz en otro equipo, alternar el orden de ejecución y capturar el coste de dos clientes reales. Evaluar cambios solo si las mediciones los justifican. |
 | Próxima publicación autorizada | Completar procedencia audiovisual, repetir compatibilidad y daño con Improved Mobs, validar notas y comprobar la ausencia de duplicados en cada destino. |
 
