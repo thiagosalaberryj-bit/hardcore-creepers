@@ -9,7 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
-/** Regional clocks use one line, global phases two. Keep the action bar free for escape prompts. */
+/** Global events use a two-line clock. Regional events use the vanilla action bar. */
 @EventBusSubscriber(modid="hc5core",value=Dist.CLIENT)
 public final class PhaseClock {
     private static ClientLevel world;
@@ -49,12 +49,6 @@ public final class PhaseClock {
         return countdown(owner.id()+"Clock",left);
     }
 
-    static void regional(WorldEvent owner,int left) {
-        if(!update(owner,left)) return;
-        name=null;
-        timer=regionalTime(owner,left);
-    }
-
     static void show(WorldEvent owner,int phase,int count,Component title,int left,int pulse) {
         if(!update(owner,left)) return;
         name=phase==0 ? title : text("phaseTitle",phase,count,title);
@@ -89,20 +83,10 @@ public final class PhaseClock {
         if(world==null || mc.level!=world || !BlastPreferences.EVENTS.timers.get()
             || world.getGameTime()-updated>=40) return;
         int x=g.guiWidth()/2;
-        int w=Math.max(name==null?0:mc.font.width(name),mc.font.width(timer))/2+7;
-        var chat=mc.gui.getChat();
-        int y;
-        if(name==null) {
-            int height=(int)Math.ceil(chat.getHeight()*chat.getScale());
-            y=EventTitle.regionalTimerY(g.guiHeight(),x-w,chat.getWidth(),height);
-            if(y<36) x=w+4; // Leave the top right free for advancement toasts.
-            g.fill(x-w,y-4,x+w,y+11,0x9009111d);
-        } else {
-            y=EventTitle.clockY(g.guiHeight(),x-w,chat.getWidth());
-            g.fill(x-w,y-4,x+w,y+23,0x9009111d);
-            g.drawCenteredString(mc.font,name,x,y,0xffa7efff);
-            y+=12;
-        }
-        g.drawCenteredString(mc.font,timer,x,y,seconds<=10?0xffffcc63:0xffffffff);
+        int y=EventTitle.clockY(g.guiHeight());
+        int w=Math.max(mc.font.width(name),mc.font.width(timer))/2+7;
+        g.fill(x-w,y-4,x+w,y+23,0x9009111d);
+        g.drawCenteredString(mc.font,name,x,y,0xffa7efff);
+        g.drawCenteredString(mc.font,timer,x,y+12,seconds<=10?0xffffcc63:0xffffffff);
     }
 }

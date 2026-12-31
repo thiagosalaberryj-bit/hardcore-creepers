@@ -25,19 +25,12 @@ public final class EventTitleCheck {
             }
         }
         for (int height = 240; height <= 720; height++) {
-            for (int chat = 20; chat <= 180; chat++) {
-                int y = EventTitle.regionalTimerY(height, 100, 320, chat);
-                if (y < 4 || y + 11 >= height - 40 - chat)
-                    throw new AssertionError("Regional clock intersects chat " + chat + " at " + height);
-            }
             var layout = EventTitle.layout(height);
-            int clock = EventTitle.clockY(height, 284, 320);
+            int clock = EventTitle.clockY(height);
             if (layout.center() - 10 * layout.titleScale() < 32
-                    || layout.center() + 13 * layout.subtitleScale() >= clock - 4 || clock + 23 >= height - 130)
-                throw new AssertionError("Event notice overlaps toast, clock or chat at height " + height);
+                    || layout.center() + 13 * layout.subtitleScale() >= clock - 4 || clock != height - 112)
+                throw new AssertionError("Global clock moved or overlaps an event title at height " + height);
         }
-        if (EventTitle.clockY(480, 400, 320) != 368)
-            throw new AssertionError("Clock should stay in place when chat fits beside it");
         if (EventTitle.scale(820, 106, 4) != 4 || EventTitle.scale(820, 222, 2) != 2)
             throw new AssertionError("Wide screens should keep full-size text");
         System.out.println("Event titles: narrow, scaled and wide GUI layouts, five regional clocks OK");

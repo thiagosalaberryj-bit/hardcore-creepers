@@ -10,7 +10,7 @@ Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente
 
 ### Cambios en el juego
 
-- Los cinco relojes de fenómenos regionales se mantienen visibles sobre el chat. Respetan su altura y escala, incluso con la fuente Unicode, y dejan espacio para los avisos de logros.
+- Los cinco fenómenos regionales comparten el mismo formato de cuenta regresiva en la barra de acción de Minecraft, centrada sobre la barra de acceso rápido.
 - Los títulos de El colapso y La noche del horizonte se ajustan al ancho disponible en pantallas pequeñas.
 - Los creepers dejan de buscar vecinos al encontrar el primero válido y evitan repetir cálculos de distancia al seguir el rastro de los jugadores. Se conservan los radios, los tiempos y el balance.
 - Se actualizó el registro de la partícula del horizonte y se adaptaron consultas de encantamientos y llamadas de renderizado a las API de NeoForge 21.1.265.
@@ -30,7 +30,7 @@ Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente
 
 ### Gameplay
 
-- All five regional timers respect chat height and scale, stay visible with the Unicode font and leave room for achievement notifications.
+- All five regional events use a consistent countdown format in the Minecraft action bar, centered above the hotbar.
 - The Collapse and The Event Horizon announcements fit narrow screens.
 - Creepers stop searching after finding the first valid neighbor and avoid repeated distance calculations when tracking players. Ranges, timing and balance are unchanged.
 - The horizon particle registration, enchantment queries and block rendering now use updated NeoForge 21.1.265 APIs.

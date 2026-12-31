@@ -55,7 +55,9 @@ public final class WindVisuals {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         var region = regionalEvent(kind);
-        if (region != null) PhaseClock.regional(region, value);
+        if (region != null && value > 0 && EVENTS.timers.get()) {
+            mc.player.displayClientMessage(PhaseClock.regionalTime(region, value), true);
+        }
         if (kind == Wind.SEISMIC) {
             SeismicVisuals.progress(value, (int)pos.x, pos.y > 0);
         } else if (kind == Wind.SHOCK) {

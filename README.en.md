@@ -32,7 +32,7 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 ## [3.0.1 · Maintenance update](CHANGELOG.md)
 
-Regional timers stay visible above tall chat windows. The Collapse and The Event Horizon announcements now fit narrow screens. This update preserves 3.0.0 game balance and world data.
+Regional timers appear just above the hotbar. The Collapse and The Event Horizon announcements now fit narrow screens. This update preserves 3.0.0 game balance and world data.
 
 ### The Last Omen
 

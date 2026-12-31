@@ -2,7 +2,7 @@ function install(){
  return `<article class="wrap article reading">${title(t('Instalación','Installation'))}
  <details class="release-notes">
  <summary>${guide.version} · ${t('Actualización de mantenimiento','Maintenance update')}</summary>
- <p>${t('Los relojes de los cinco fenómenos regionales dejan espacio para el chat, incluso con la fuente Unicode. Los avisos de El colapso y La noche del horizonte se ajustan al ancho de pantalla.', 'All five regional timers leave room for chat, even with the Unicode font. The Collapse and The Event Horizon announcements fit the screen width.')}</p>
+ <p>${t('Los cinco fenómenos regionales muestran el tiempo sobre la barra de acceso rápido. Los avisos de El colapso y La noche del horizonte se ajustan al ancho de pantalla.', 'All five regional timers appear above the hotbar. The Collapse and The Event Horizon announcements fit the screen width.')}</p>
  <p>${t('Se redujeron cálculos repetidos durante el rastreo. Se mantienen el balance, la configuración y los datos de tus mundos de 3.0.0.', 'Tracking now avoids repeated calculations. Game balance, settings and world data from 3.0.0 are preserved.')}</p>
  <div class="actions">${link('config',t('Ver ajustes','View settings')+icon('arrow'),'plain')}
  ${link('libro',t('Fabricar el libro','Craft the book')+icon('arrow'),'plain')}

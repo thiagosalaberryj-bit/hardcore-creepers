@@ -25,22 +25,16 @@ public final class EventTitle {
         if (current != null && current.level == level) current = null;
     }
 
-    // Allow 40 GUI pixels for the hotbar, 90 for chat and 24 for the clock.
-    static int clockY(int height, int left, int chatWidth) {
-        return height - (height < 360 || left < chatWidth + 12 ? 154 : 112);
-    }
-
-    // The one-line regional clock fits even in the 20 pixels above a full-height chat.
-    static int regionalTimerY(int height, int left, int chatWidth, int chatHeight) {
-        int normal = clockY(height, left, chatWidth) + 12;
-        return left < chatWidth + 12 ? Math.min(normal, height - 40 - chatHeight - 12) : normal;
+    // Keep the two-line global clock at its original offset, independent of chat settings.
+    static int clockY(int height) {
+        return height - 112;
     }
 
     record Layout(int center, int titleScale, int subtitleScale) {}
 
     static Layout layout(int height) {
         // Keep the first 32 pixels clear for advancement toasts, even at the minimum GUI height.
-        int topOfClock = height - 154;
+        int topOfClock = clockY(height);
         if (height < 270) return new Layout(topOfClock - 21, 3, 1);
         return new Layout(Math.min(height / 2, topOfClock - 36), 4, 2);
     }

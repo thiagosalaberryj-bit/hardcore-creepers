@@ -32,7 +32,7 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 ## [3.0.1 · Actualización de mantenimiento](CHANGELOG.md)
 
-Los relojes regionales se mantienen visibles con el chat alto y los avisos de El colapso y La noche del horizonte se ajustan a las pantallas angostas. Esta versión conserva el balance y los mundos de 3.0.0.
+Los relojes regionales aparecen sobre la barra de acceso rápido y los avisos de El colapso y La noche del horizonte se ajustan a las pantallas angostas. Esta versión conserva el balance y los mundos de 3.0.0.
 
 ### El último presagio
 
