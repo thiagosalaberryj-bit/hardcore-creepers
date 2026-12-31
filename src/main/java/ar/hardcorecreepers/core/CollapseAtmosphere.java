@@ -2,6 +2,7 @@ package ar.hardcorecreepers.core;
 
 import ar.hardcorecreepers.core.client.GasMist;
 import ar.hardcorecreepers.core.client.EventMusic;
+import ar.hardcorecreepers.core.client.EventTitle;
 import ar.hardcorecreepers.core.client.PhaseClock;
 import ar.hardcorecreepers.core.client.HorizonEffects;
 import net.minecraft.network.chat.Component;
@@ -62,9 +63,8 @@ public final class CollapseAtmosphere {
         var mc=Minecraft.getInstance();
         PhaseClock.collapse((int)clock.x,(int)clock.y,(int)clock.z);
         if(clock.x<0 && (world!=level || seconds==0)) {
-            mc.gui.setTimes(8,65,15);
-            mc.gui.setSubtitle(Component.translatable("hc5core.events.evacuate"));
-            mc.gui.setTitle(Component.translatable("hc5core.events.collapseOmen").withStyle(net.minecraft.ChatFormatting.AQUA));
+            EventTitle.show(Component.translatable("hc5core.events.collapseOmen").withStyle(net.minecraft.ChatFormatting.AQUA),
+                Component.translatable("hc5core.events.evacuate"), 8, 65, 15);
             if(mc.player!=null) mc.player.playNotifySound(EternalStorm.ROLL,net.minecraft.sounds.SoundSource.WEATHER,.95f,.68f);
         }
         EventMusic.collapse((int)seconds,(int)clock.z);

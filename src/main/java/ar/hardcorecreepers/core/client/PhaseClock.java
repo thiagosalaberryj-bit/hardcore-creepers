@@ -19,6 +19,7 @@ public final class PhaseClock {
     private static int seconds;
 
     @SubscribeEvent public static void unload(net.neoforged.neoforge.event.level.LevelEvent.Unload e) {
+        EventTitle.unload(e.getLevel());
         if(e.getLevel()==world) clear(event);
     }
 
@@ -63,11 +64,14 @@ public final class PhaseClock {
 
     @SubscribeEvent public static void draw(RenderGuiEvent.Post e) {
         var mc=Minecraft.getInstance();
-        if(world==null || mc.level!=world || mc.player==null || !mc.player.isAlive() || mc.options.hideGui
-            || !BlastPreferences.EVENTS.timers.get() || world.getGameTime()-updated>=40) return;
+        if(mc.player==null || !mc.player.isAlive() || mc.options.hideGui) return;
         var g=e.getGuiGraphics();
-        int x=g.guiWidth()/2, y=g.guiHeight()-112;
+        EventTitle.draw(mc,g,e.getPartialTick().getGameTimeDeltaPartialTick(false));
+        if(world==null || mc.level!=world || !BlastPreferences.EVENTS.timers.get()
+            || world.getGameTime()-updated>=40) return;
+        int x=g.guiWidth()/2;
         int w=Math.max(mc.font.width(name),mc.font.width(timer))/2+7;
+        int y=EventTitle.clockY(g.guiHeight(),x-w,mc.gui.getChat().getWidth());
         g.fill(x-w,y-4,x+w,y+23,0x9009111d);
         g.drawCenteredString(mc.font,name,x,y,0xffa7efff);
         g.drawCenteredString(mc.font,timer,x,y+12,seconds<=10?0xffffcc63:0xffffffff);

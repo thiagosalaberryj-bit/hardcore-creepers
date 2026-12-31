@@ -145,6 +145,7 @@ public final class CompatibilityCheck {
     }
 
     public static void main(String[] args) throws IOException {
+        ar.hardcorecreepers.core.client.EventTitleCheck.run();
         checkShieldPresets();
         checkBlasts();
         checkTreeVisibility();

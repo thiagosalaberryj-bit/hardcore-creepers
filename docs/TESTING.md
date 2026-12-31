@@ -86,7 +86,19 @@ En otra copia, sin Improved Mobs y con partículas completas, se usó el [comand
 
 Se aceleró el calendario exclusivamente en esa copia. Se ajustó la probabilidad de los tres eventos globales al 100 % y se redujeron a 6 s el aviso y a 25 s el combate de los dos primeros. Los dos jugadores estaban en supervivencia con resistencia. Se observaron la lluvia y las fases de La tormenta eterna, el horizonte y los cambios de fase de La noche del horizonte, el presagio y la primera fase de El colapso. Se confirmó el tipo de cada episodio en el guardado. No se evaluaron las probabilidades predeterminadas, el audio, el final de El colapso ni los cinco encuentros regionales en esta sesión.
 
-**Hallazgo pendiente.** Durante el presagio de El colapso en español, a 820 × 480 con escala 2, el título y el subtítulo se cortan por los bordes y el reloj de fase tapa parte de la instrucción. Se reprodujo con dos clientes en español en el mismo evento, usando escala 1 en el primero y 2 en el segundo. Con escala 1 se veían los tres textos completos. Para comprobar una corrección, capturá los primeros tres segundos del aviso con temporizadores activos y repetí con ambos idiomas. Revisá también el subtítulo de La noche del horizonte, que coincidió con otros avisos durante la secuencia acelerada.
+**Avisos de eventos.** A 820 × 480 con escala 2 se recortaban el título y la instrucción de evacuación de El colapso. El reloj tapaba parte del texto. La primera corrección dejó visible el título, pero al iniciar La noche del horizonte una notificación de logro lo cubría parcialmente. `EventTitle` ajusta cada línea al ancho de la interfaz y deja espacio para el logro. El reloj se desplaza en las pantallas bajas y cuando coincide con la columna del chat. El cambio se limita al cliente.
+
+Para reproducir la comprobación, usá una copia descartable con el calendario activo y los requisitos de los fenómenos cumplidos.
+
+1. Dejá visibles el chat y el temporizador. Usá un cliente en español y otro en inglés. Compará 820 × 480 y 1366 × 768 con escala 1 y 2.
+2. Observá el presagio de El colapso y el inicio y cierre de La noche del horizonte. Capturá cada título mientras hay mensajes en el chat y volvé a mirar cuando se desvanezca. En las copias locales se acortaron los avisos a 7 segundos y los combates a 12 para ver el logro de un evento al comenzar el siguiente.
+3. Comprobá que se lean las instrucciones completas y que ni el reloj ni el aviso de logro tapen los textos. Con los temporizadores desactivados, verificá por separado que las indicaciones de peligro se mantengan.
+
+`checkCompatibility` incluye `EventTitleCheck`. Comprueba los márgenes con cinco anchos de texto, seis anchos de interfaz y alturas de 240 a 720 píxeles de interfaz. La prueba de geometría se complementa con las capturas de los clientes.
+
+Se comprobó el ajuste de los títulos en español e inglés, en ambas resoluciones y escalas. La prueba en pantalla amplia también mostró que los fondos del reloj y el chat podían tocarse. Se añadió una comprobación del ancho del chat para separar ambos paneles.
+
+El JAR posterior a la corrección tiene SHA-256 `59250c975c32fad47649dff9b3d9d2d77605cdb825c31f30d7e827d74071ab6c`. Frente al usado en las migraciones cambiaron seis entradas de clases del cliente, incluidas las clases internas de `EventTitle`. No cambiaron las funciones, las traducciones ni el código de persistencia. Las 51 cargas históricas corresponden al JAR anterior.
 
 ### Ensayo de contribución desde un clon local
 
