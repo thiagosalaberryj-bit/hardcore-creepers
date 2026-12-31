@@ -1,5 +1,7 @@
 # Informar un problema de seguridad
 
+El 31 de diciembre de 2026 GitHub informó que los reportes privados estaban deshabilitados. Revisá si la opción ya está disponible. Mientras tanto seguí el paso 2 y mantené los detalles en privado.
+
 Usá un canal privado si el problema permite a otra persona alterar un mundo sin permiso, acceder a datos privados, provocar una caída a distancia o alterar un archivo distribuido.
 
 1. Abrí [Seguridad del repositorio](https://github.com/thiagosalaberryj-bit/hardcore-creepers/security). Si está disponible **Report a vulnerability**, usá el [formulario privado](https://github.com/thiagosalaberryj-bit/hardcore-creepers/security/advisories/new).
@@ -10,4 +12,4 @@ Se prioriza la última versión estable para 1.21.1. Incluí versiones anteriore
 
 El mantenimiento comprende confirmar el reporte en aislamiento, valorar alcance y versiones, preparar una prueba de regresión y comunicar corrección y mitigaciones. Solo una persona autorizada debe publicar el aviso o un binario. Consultá la [guía de GitHub](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
 
-**English.** Please report security issues privately through the repository Security tab. If reporting is disabled, ask the maintainer to enable it without disclosing details. Include the affected versions, impact and a minimal reproduction on your own test world. Remove credentials, addresses and player data.
+**English.** Private reporting was disabled on December 31, 2026. Check the repository Security tab for the current status. If reporting is disabled, ask the maintainer to enable it without disclosing details. In a private report, include the affected versions, impact and a minimal reproduction on your own test world. Remove credentials, addresses and player data.
