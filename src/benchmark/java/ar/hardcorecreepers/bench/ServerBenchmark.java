@@ -34,6 +34,12 @@ public final class ServerBenchmark {
         + "fantasma corruptor tempestad flashbang singularidad").split(" ");
     private enum Scenario { NORMAL, MIXED, CHASE, BLAST, GAS }
 
+    @jdk.jfr.Name("hcbench.Window")
+    static final class Window extends jdk.jfr.Event {
+        String scenario;
+        int count;
+    }
+
     private final String mode = System.getProperty("hcbench.mode");
     private final ServerChecks checks = Boolean.getBoolean("hcbench.checks") ? new ServerChecks() : null;
     private final int samples = Integer.getInteger("hcbench.ticks");
@@ -45,6 +51,7 @@ public final class ServerBenchmark {
     private int scenario, size, step = -20, y, explosions, pursuing;
     private long start, cpu;
     private boolean finished;
+    private Window window;
 
     public ServerBenchmark() {
         NeoForge.EVENT_BUS.addListener(this::tick);
@@ -125,6 +132,12 @@ public final class ServerBenchmark {
     }
 
     private void start(ServerLevel level, Scenario test, int count) {
+        if (Boolean.getBoolean("hcbench.profile")) {
+            window = new Window();
+            window.scenario = test.name();
+            window.count = count;
+            window.begin();
+        }
         if (test == Scenario.CHASE) {
             targets.forEach(level::addNewPlayer);
             for (int i = 0; i < count; i++) creepers.get(i).setTarget(targets.get(i % 2));
@@ -159,6 +172,10 @@ public final class ServerBenchmark {
             .append(',').append(os.getProcessCpuTime() - cpu).append(',').append(runtime.totalMemory() - runtime.freeMemory())
             .append(',').append(explosions).append(',').append(pursuing).append('\n');
         if (step != samples) return;
+        if (window != null) {
+            window.commit();
+            window = null;
+        }
         if (count > 0 && creepers.getFirst().tickCount == 0) throw new IllegalStateException("Inactive chunks");
         if (test == Scenario.BLAST && explosions != count)
             throw new IllegalStateException("Expected " + count + " explosions, got " + explosions);

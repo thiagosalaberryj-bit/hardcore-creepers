@@ -4,6 +4,8 @@ if (!(mode in ['control', 'mod', 'control-im', 'mod-im'])) throw new GradleExcep
 def withMod = mode.startsWith('mod')
 def improved = mode.endsWith('-im')
 def checks = providers.gradleProperty('serverChecks').isPresent()
+def profile = providers.gradleProperty('benchProfile').isPresent()
+if (checks && profile) throw new GradleException('Profile benchmark windows separately from server checks')
 if (checks && !withMod) throw new GradleException('Server checks require -Pbench=mod or -Pbench=mod-im')
 def directory = layout.projectDirectory.dir("build/oss-bench/${mode}-${UUID.randomUUID()}")
 def sampleTicks = providers.gradleProperty('sampleTicks').getOrElse('60').toInteger()
@@ -24,6 +26,10 @@ neoForge {
             gameDirectory = directory
             programArgument '--nogui'
             jvmArgument '-Xmx3G'
+            if (profile) {
+                jvmArgument '-XX:StartFlightRecording=filename=benchmark.jfr,settings=profile,dumponexit=true'
+                systemProperty 'hcbench.profile', 'true'
+            }
             systemProperty 'hcbench.mode', mode
             systemProperty 'hcbench.checks', checks.toString()
             systemProperty 'hcbench.ticks', sampleTicks.toString()
