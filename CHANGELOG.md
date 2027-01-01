@@ -4,6 +4,23 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
+## 3.0.3 — Compatibilidad de los creepers
+
+En pruebas · [#6](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/6)
+
+- Los creepers normales y especiales ya no reciben mochilas de Sophisticated Backpacks al aparecer. Al recargar el mundo también se descartan las asignaciones pendientes.
+- Los creepers dejan de buscar monturas aéreas y acuáticas de Improved Mobs. Ya no reciben caída lenta al intentar montar un phantom.
+- El Kamikaze conserva su salto y los pulsos de gravedad de los eventos siguen afectando a los creepers. Los demás mobs conservan sus mochilas y monturas.
+
+<details>
+<summary>English · Creeper compatibility</summary>
+
+- Sophisticated Backpacks no longer equips normal or special creepers when they spawn. Pending backpack assignments are also skipped when the world reloads.
+- Creepers no longer seek flying or aquatic mounts from Improved Mobs. They no longer gain Slow Falling from trying to mount a phantom.
+- Kamikazes retain their leap, and event gravity pulses still affect creepers. Other mobs keep their backpacks and mounts.
+
+</details>
+
 ## 3.0.2 — Cielos y música de los eventos
 
 2026-12-31 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.0.2) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10780756) · [#5](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/5)
@@ -140,7 +157,7 @@ En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/es/bestiario/
 - [Abrí la guía del libro](https://hardcore-creepers-wiki.vercel.app/es/libro/) para ver los ocho encantamientos en acción y escuchar los dos discos. En [Logros](https://hardcore-creepers-wiki.vercel.app/es/logros/) podés marcar los que ya completaste en tu navegador y dejar los secretos para el final.
 
 <details>
-<summary>English · 3.0.0 — The Last Omen</summary>
+<summary>English · The Last Omen</summary>
 
 When the ground rises, watch where it’s going to land. If a Tempest strikes a Singularity with lightning, its violet core turns cyan. That’s your cue to take cover.
 

@@ -6,7 +6,6 @@
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml"><img src="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml/badge.svg?branch=main" alt="Build on main"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/thiagosalaberryj-bit/hardcore-creepers" alt="License MIT"></a>
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/latest"><img src="https://img.shields.io/github/v/release/thiagosalaberryj-bit/hardcore-creepers" alt="Latest release"></a>
-  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhardcore-creepers-wiki.vercel.app%2Fapi%2Fgithub-downloads%2F&amp;label=GitHub%20downloads%20(.jar)&amp;logo=github" alt="JAR downloads on GitHub Releases"></a>
   <a href="https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers"><img src="https://img.shields.io/curseforge/dt/1864734?label=CurseForge%20downloads&amp;color=f16436&amp;logo=curseforge" alt="Mod downloads on CurseForge"></a>
 </p>
 
@@ -30,6 +29,10 @@
 A Hunter searches the last place it saw you. A Kamikaze locks in its landing spot before it jumps. When a Singularity starts to grow, get an ender pearl ready.
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
+
+## [3.0.3 · Creeper compatibility (in testing)](CHANGELOG.md#303--compatibilidad-de-los-creepers)
+
+Normal and special creepers no longer receive backpacks from Sophisticated Backpacks or seek mounts from Improved Mobs. This prevents the Slow Falling effect they could get when trying to mount a phantom. Kamikazes retain their leap.
 
 ## [3.0.2 · Event skies and music](CHANGELOG.md#302--cielos-y-música-de-los-eventos)
 

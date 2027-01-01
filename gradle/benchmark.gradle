@@ -4,6 +4,8 @@ if (!(mode in ['control', 'mod', 'control-im', 'mod-im'])) throw new GradleExcep
 def withMod = mode.startsWith('mod')
 def improved = mode.endsWith('-im')
 def checks = providers.gradleProperty('serverChecks').isPresent()
+def backpacks = providers.gradleProperty('benchBackpacks').isPresent()
+if (backpacks && !checks) throw new GradleException('Use -PbenchBackpacks with -PserverChecks')
 def profile = providers.gradleProperty('benchProfile').isPresent()
 if (checks && profile) throw new GradleException('Profile benchmark windows separately from server checks')
 if (checks && !withMod) throw new GradleException('Server checks require -Pbench=mod or -Pbench=mod-im')
@@ -46,7 +48,22 @@ def prepare = tasks.register('prepareBenchmark') {
         if (!modsDir.mkdirs()) throw new GradleException("Expected a new instance: $directory")
         copy { from eula; into directory }
         if (withMod) copy { from tasks.jar.archiveFile; into modsDir }
+        if (checks && (improved || backpacks)) directory.dir('config').asFile.mkdirs()
+        if (backpacks) {
+            ['sophisticatedbackpacks-1.21.1-3.26.27.2292.jar','sophisticatedcore-1.21.1-1.5.52.2544.jar'].each { name ->
+                def dependency = file("run/mods/$name")
+                if (!dependency.isFile()) throw new GradleException("Missing $dependency")
+                copy { from dependency; into modsDir }
+            }
+            directory.file('config/sophisticatedbackpacks-server.toml').asFile.text =
+                '[server.entityBackpackAdditions]\nchance = 1.0\n'
+        }
         if (improved) {
+            if (checks) {
+                directory.dir('config/improvedmobs').asFile.mkdirs()
+                directory.file('config/improvedmobs/common.toml').asFile.text =
+                    '[ai]\n"Flying Chance" = "1"\n"Guardian Chance" = "1"\n'
+            }
             ['improvedmobs-1.21.1-1.16.1-neoforge.jar','tenshilib-1.21.1-2.4.0-neoforge.jar'].each { name ->
                 def dependency = file("run/mods/$name")
                 if (!dependency.isFile()) throw new GradleException("Missing $dependency")
