@@ -30,9 +30,9 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [3.0.3 · Creeper compatibility (in testing)](CHANGELOG.md#303-en-pruebas)
+## [3.0.3 · Creeper compatibility (in testing)](CHANGELOG.md#303--compatibilidad-de-los-creepers)
 
-Normal and special creepers no longer receive backpacks from Sophisticated Backpacks or seek mounts from Improved Mobs. Kamikazes retain their leap.
+Normal and special creepers no longer receive backpacks from Sophisticated Backpacks or seek mounts from Improved Mobs. This prevents the Slow Falling effect they could get when trying to mount a phantom. Kamikazes retain their leap.
 
 ## [3.0.2 · Event skies and music](CHANGELOG.md#302--cielos-y-música-de-los-eventos)
 
