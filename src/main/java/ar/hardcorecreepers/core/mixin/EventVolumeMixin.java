@@ -5,6 +5,7 @@ import ar.hardcorecreepers.core.client.EventMusic;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.Map;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
 import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.sounds.SoundEngine;
 import org.spongepowered.asm.mixin.Final;
@@ -28,6 +29,9 @@ abstract class EventVolumeMixin {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundEngine;calculateVolume(FLnet/minecraft/sounds/SoundSource;)F"))
     private float hc5$eventGain(float gain, SoundInstance sound) {
         var id = sound.getLocation();
+        // AmbientSounds can use MASTER instead of AMBIENT. Never lower the entire category.
+        if (id.getNamespace().equals("ambientsounds") && sound instanceof TickableSoundInstance)
+            return gain * EventMusic.biomeAmbienceGain();
         if (!id.getNamespace().equals("hc5core")) return gain;
         float volume = gain * BlastPreferences.EVENTS.soundGain(id.getPath());
         return switch (id.getPath()) {

@@ -7,6 +7,8 @@
 | Java | JDK 21 para desarrollar y Java 21 para jugar | Toolchain, nivel de mixin y bytecode 65. |
 | Hardcore Creepers | Misma versión en ambos lados | Comparar SHA-256 y probar conexión, libro, configuración y avisos. |
 | Improved Mobs | Opcional, 1.21.1-1.16.1-neoforge | Con TenshiLib 1.21.1-2.4.0-neoforge para el ensayo. Repetir sin ambos. |
+| AmbientSounds | Opcional, 6.4.1 con CreativeCore 2.13.59 | Comparar el ambiente de bioma con la música del evento activa y en cero. |
+| Sound Physics Remastered | Opcional, 1.5.5 | Probar por separado y junto con AmbientSounds según la [guía de audio](TESTING.md#ambientsounds-y-música-de-eventos). |
 | Otras plataformas | No verificadas | No se ofrece build específico para Fabric, Forge ni otras versiones del juego. |
 
 ## Daño y convivencia con otros mods

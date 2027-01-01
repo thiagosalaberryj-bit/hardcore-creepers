@@ -34,6 +34,8 @@ public final class EventMusic extends AbstractTickableSoundInstance {
     private int duck;
     private ChannelAccess.ChannelHandle channel;
     private volatile boolean paused;
+    private volatile boolean streamStarted;
+    private float biomeGain = 1f;
 
     // A custom menu can pause the integrated server without calling Minecraft.pauseGame().
     public void bind(ChannelAccess.ChannelHandle handle) {
@@ -53,7 +55,23 @@ public final class EventMusic extends AbstractTickableSoundInstance {
 
     // Stream decoding can finish on the sound thread after the pause transition.
     @SubscribeEvent public static void streamReady(PlayStreamingSourceEvent e) {
-        if (e.getSound() instanceof EventMusic music && music.paused) e.getChannel().pause();
+        if (e.getSound() instanceof EventMusic music) {
+            music.streamStarted = true;
+            if (music.paused) e.getChannel().pause();
+        }
+    }
+
+    /** Apply only to AmbientSounds loops, after Minecraft's own volume controls. */
+    public static float biomeAmbienceGain() {
+        var music = current;
+        if (music == null || !music.streamStarted || music.isStopped()
+                || music.channel == null || music.channel.isStopped()) return 1f;
+        var mc = Minecraft.getInstance();
+        if (music.level != mc.level || !mc.getSoundManager().isActive(music)
+                || mc.options.getSoundSourceVolume(SoundSource.MASTER) == 0
+                || mc.options.getSoundSourceVolume(SoundSource.MUSIC) == 0
+                || BlastPreferences.EVENTS.soundGain(music.getLocation().getPath()) == 0) return 1f;
+        return music.biomeGain;
     }
 
     public static float stormEffects(boolean warning) {
@@ -128,9 +146,13 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         if (current == null || current.event != event || current.segment!=segment || current.level != mc.level
                 || current.serial!=serial || !manager.isActive(current)
                 || event!=WorldEvent.STORM && (elapsed<current.lastOffset || elapsed>current.lastOffset+2)) {
+            // Keep the background steady across consecutive segments of the same event.
+            float background = current != null && current.event == event && current.level == mc.level
+                ? current.biomeGain : 1f;
             reset();
             mc.getMusicManager().stopPlaying();
             current = new EventMusic(event,mc.level,segment,elapsed);
+            current.biomeGain = background;
             current.serial=serial;
             manager.play(current);
         }
@@ -182,6 +204,7 @@ public final class EventMusic extends AbstractTickableSoundInstance {
         if (level != Minecraft.getInstance().level) { stop(); return; }
         if (ttl > 0) {
             ttl--;
+            if (streamStarted) biomeGain = Math.max(.2f, biomeGain - .1f);
             // Keep the master running. Make room for the transient, then ease back in.
             float gain = duck > 0 ? target * .64f : target;
             float rise = switch (event) {
@@ -195,6 +218,8 @@ public final class EventMusic extends AbstractTickableSoundInstance {
             volume = 0;
             stop();
             if (current == this) current = null;
+        } else {
+            biomeGain = Math.min(1f, biomeGain + .025f);
         }
     }
 }

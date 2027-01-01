@@ -61,6 +61,15 @@ Para [#5](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/5), u
 - Con todos los controles al 100 %, compará los ocho eventos con El colapso. Cada pista debe alcanzar la misma ganancia base de 0,84. Durante los pulsos de Horizonte la música debe seguir audible. Repetí con el volumen musical de un solo evento a cero y verificá que los demás conserven el suyo.
 - Ejecutá `python tools/check_event_music.py` con FFmpeg en el PATH o con la variable `FFMPEG` apuntando al ejecutable. Compara las 16 pistas con El colapso (−13,1 LUFS integrados), admite una diferencia de 0,5 LU y verifica el pico real máximo de −0,8 dBTP, el formato estéreo a 48 kHz y la duración exacta de cada fase.
 
+### AmbientSounds y música de eventos
+
+Para [#7](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/7), usá copias de un mismo mundo con los mismos niveles de volumen. Compará el cliente base, AmbientSounds 6.4.1 con CreativeCore 2.13.59, Sound Physics Remastered 1.5.5 por separado y la combinación de ambos. Repetí con la música del evento en cero.
+
+1. En un bosque, escuchá el ambiente antes de iniciar Bosque de sombras. Comprobá que baje gradualmente al empezar la música, que sigan oyéndose el aviso de ataque y el combate y que vuelva al nivel inicial al cancelar.
+2. En La tormenta eterna, cruzá del bosque al desierto dentro de la misma fase. La música debe continuar sin reiniciarse y cambiar de pista una sola vez al pasar a la fase siguiente. Comprobá también el cierre natural.
+3. Cambiá de dimensión durante el evento y después probá desconectarte y volver a entrar. Verificá que el ambiente recupere su nivel fuera del evento y que los controles de volumen conserven sus valores.
+4. Si medís los canales de OpenAL, compará la ganancia de cada capa de AmbientSounds con su volumen en ese mismo instante, aplicando el control de categoría de Minecraft. Con la música estable, el factor esperado es 0,20. Sin música es 1. Usá el mismo aviso y la misma distancia al objetivo para comparar sonidos de combate.
+
 ## Verificación automática en servidor dedicado
 
 Con los [requisitos del banco](BENCHMARKS.md#reproducción), ejecutá cada comando en una instancia nueva. El primero usa el JAR de producción y el segundo añade Improved Mobs y TenshiLib locales. Para las dos últimas combinaciones, colocá también `sophisticatedbackpacks-1.21.1-3.26.27.2292.jar` y `sophisticatedcore-1.21.1-1.5.52.2544.jar` en `run/mods/`.

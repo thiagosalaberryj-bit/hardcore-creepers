@@ -4,6 +4,21 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
+## 3.0.4 — Música de eventos y AmbientSounds
+
+En pruebas · [#7](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/7)
+
+- Los sonidos de bioma de AmbientSounds bajan gradualmente al 20 % de su volumen mientras suena la música de un evento. Los avisos de peligro y el combate conservan su volumen.
+- El ambiente recupera su nivel al terminar la música. Si desactivás la música del evento, el ambiente se mantiene al volumen que elegiste.
+
+<details>
+<summary>English · Event music and AmbientSounds</summary>
+
+- Biome sounds from AmbientSounds gradually drop to 20% of their usual volume while event music plays. Danger cues and combat sounds keep their usual volume.
+- Biome sounds return to their previous level as the music fades out. If you disable event music, they stay at your chosen volume.
+
+</details>
+
 ## 3.0.3 — Compatibilidad de los creepers
 
 2027-01-01 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.0.3) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10809135) · [#6](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/6)
