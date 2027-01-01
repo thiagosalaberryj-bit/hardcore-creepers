@@ -4,6 +4,21 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
+## 3.0.3 en pruebas
+
+**Compatibilidad de los creepers** ([#6](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/6))
+
+- Sophisticated Backpacks deja de asignar mochilas a los creepers normales y especiales al aparecer. También se descartan las asignaciones pendientes de una carga anterior.
+- Los creepers dejan de buscar monturas aéreas y acuáticas de Improved Mobs. El Kamikaze conserva su salto y los pulsos de gravedad de los eventos siguen afectando a las criaturas.
+
+<details>
+<summary>English · Creeper compatibility</summary>
+
+- Sophisticated Backpacks no longer equips normal or special creepers on spawn. Pending backpack assignments are also skipped on load.
+- Creepers no longer seek flying or aquatic mounts from Improved Mobs. Kamikazes retain their leap and event gravity pulses still affect creatures.
+
+</details>
+
 ## 3.0.2 — Cielos y música de los eventos
 
 2026-12-31 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.0.2) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10780756) · [#5](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/5)

@@ -11,6 +11,7 @@
     "JukeboxMixin",
     "ExplosionDamageMixin",
     "ImprovedMobsDamageMixin",
+    "BackpackSpawnMixin",
     "CreeperMixin",
     "ShieldItemMixin",
     "EnchantmentHelperMixin",

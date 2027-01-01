@@ -63,12 +63,18 @@ Para [#5](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/5), u
 
 ## Verificación automática en servidor dedicado
 
-Con los [requisitos del banco](BENCHMARKS.md#reproducción), ejecutá cada comando en una instancia nueva. El primero usa el JAR de producción y el segundo añade Improved Mobs y TenshiLib locales.
+Con los [requisitos del banco](BENCHMARKS.md#reproducción), ejecutá cada comando en una instancia nueva. El primero usa el JAR de producción y el segundo añade Improved Mobs y TenshiLib locales. Para las dos últimas combinaciones, colocá también `sophisticatedbackpacks-1.21.1-3.26.27.2292.jar` y `sophisticatedcore-1.21.1-1.5.52.2544.jar` en `run/mods/`.
 
 ```sh
 ./gradlew -Pbench=mod -PserverChecks runBenchmark
 ./gradlew -Pbench=mod-im -PserverChecks runBenchmark
+./gradlew -Pbench=mod -PserverChecks -PbenchBackpacks runBenchmark
+./gradlew -Pbench=mod-im -PserverChecks -PbenchBackpacks runBenchmark
 ```
+
+Para [#6](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/6), cada servidor de prueba fija al 100 % las probabilidades de mochila y montura de los mods presentes. Un zombi sirve de control. El ensayo comprueba la aparición antes de asignar la variante, recarga un Cazador desde NBT y simula una mochila pendiente cuando está instalado Sophisticated Backpacks. Durante 360 ticks el Cazador persigue a un objetivo diez bloques más alto sin volar. También se verifica que el Kamikaze salte.
+
+En una copia del mundo, comprobá la vista del cliente antes y después de reconectar. Compará un creeper normal, un Cazador y un zombi. Probá primero sin fenómenos y después durante un pulso de gravedad de La noche del horizonte. Si una criatura se eleva, anotá la variante, si tiene montura, los efectos activos y cuánto dura el movimiento.
 
 Se prueban las once funciones de variante. Una vaca con 200 PV recibe un impacto fijo de tipo explosión de 10 PV por variante. Se contrasta la pérdida real con el porcentaje publicado en el perfil. Esto aísla los multiplicadores posteriores a la armadura. No mide la curva de exposición ni el daño final a un jugador equipado. El ensayo de gas crea una nube marcada en un mundo plano. A los cinco ticks el observador a 32 bloques debe seguir sin Olor. A los veinte debe tenerlo y el de 33 debe seguir fuera.
 

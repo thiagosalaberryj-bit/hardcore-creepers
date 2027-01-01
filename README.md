@@ -30,6 +30,10 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
+## [3.0.3 · Compatibilidad de los creepers (en pruebas)](CHANGELOG.md#303-en-pruebas)
+
+Los creepers normales y especiales dejan de recibir mochilas de Sophisticated Backpacks y de buscar monturas de Improved Mobs. El Kamikaze conserva su salto.
+
 ## [3.0.2 · Cielos y música de los eventos](CHANGELOG.md#302--cielos-y-música-de-los-eventos)
 
 El cielo acompaña el balanceo al caminar. En La noche del horizonte, las nubes se despejan y la grieta se abre con mayor fluidez. La música de los ocho eventos se detiene al pausar el mundo y mantiene un volumen similar entre eventos.
