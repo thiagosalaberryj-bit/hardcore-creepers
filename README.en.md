@@ -6,7 +6,8 @@
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml"><img src="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml/badge.svg?branch=main" alt="Build on main"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/thiagosalaberryj-bit/hardcore-creepers" alt="License MIT"></a>
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/latest"><img src="https://img.shields.io/github/v/release/thiagosalaberryj-bit/hardcore-creepers" alt="Latest release"></a>
-  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases"><img src="https://img.shields.io/github/downloads/thiagosalaberryj-bit/hardcore-creepers/total" alt="GitHub release asset downloads"></a>
+  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhardcore-creepers-wiki.vercel.app%2Fapi%2Fgithub-downloads%2F&amp;label=GitHub%20downloads%20(.jar)&amp;logo=github" alt="JAR downloads on GitHub Releases"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers"><img src="https://img.shields.io/curseforge/dt/1864734?label=CurseForge%20downloads&amp;color=f16436&amp;logo=curseforge" alt="Mod downloads on CurseForge"></a>
 </p>
 
 <p align="center">
@@ -30,7 +31,7 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [3.0.2 · Event skies and music (unreleased)](CHANGELOG.md)
+## [3.0.2 · Event skies and music](CHANGELOG.md#302--cielos-y-música-de-los-eventos)
 
 Event skies follow camera bobbing as you walk. In The Event Horizon, clouds clear and the rift opens more smoothly. Music pauses with the world and plays at a consistent volume across all eight events.
 
