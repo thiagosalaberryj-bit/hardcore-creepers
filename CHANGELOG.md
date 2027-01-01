@@ -6,7 +6,7 @@ Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente
 
 ## 3.0.3 — Compatibilidad de los creepers
 
-En pruebas · [#6](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/6)
+2027-01-01 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.0.3) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10809135) · [#6](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/6)
 
 - Los creepers normales y especiales ya no reciben mochilas de Sophisticated Backpacks al aparecer. Al recargar el mundo también se descartan las asignaciones pendientes.
 - Los creepers dejan de buscar monturas aéreas y acuáticas de Improved Mobs. Ya no reciben caída lenta al intentar montar un phantom.

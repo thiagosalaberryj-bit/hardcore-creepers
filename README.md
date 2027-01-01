@@ -30,7 +30,7 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [3.0.3 · Compatibilidad de los creepers (en pruebas)](CHANGELOG.md#303--compatibilidad-de-los-creepers)
+## [3.0.3 · Compatibilidad de los creepers](CHANGELOG.md#303--compatibilidad-de-los-creepers)
 
 Los creepers normales y especiales ya no reciben mochilas de Sophisticated Backpacks ni buscan monturas de Improved Mobs. Así se evita la caída lenta que podían recibir al intentar montar un phantom. El Kamikaze conserva su salto.
 
