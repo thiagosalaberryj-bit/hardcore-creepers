@@ -31,34 +31,10 @@ function checkGuides(paths){
   }
  }
 }
-async function checkDownloadBadges(){
- const {default:badge}=await import('../../api/github-downloads.mjs')
- const endpoint='https://hardcore-creepers-wiki.vercel.app/api/github-downloads/'
- for(const file of ['README.md','README.en.md']){
-  const badges=[...read(file).matchAll(/src="(https:\/\/img\.shields\.io\/[^"]+)"/g)]
-   .map(([,url])=>new URL(url.replaceAll('&amp;','&')))
-  assert.ok(badges.some(b=>b.pathname==='/endpoint'&&b.searchParams.get('url')===endpoint))
-  assert.ok(badges.some(b=>b.pathname==='/curseforge/dt/1864734'))
- }
- const {mock}=require('node:test')
- const request=mock.method(globalThis,'fetch',async url=>{
-  const page=new URL(url).searchParams.get('page')
-  if(page==='1')return Response.json([{assets:[
-   {name:'hardcore-creepers-3.0.2.jar',download_count:4},
-   {name:'SHA256SUMS.txt',download_count:11}
-  ]}],{headers:{link:'<https://api.github.com/example?page=2>; rel="next"'}})
-  assert.equal(page,'2')
-  return Response.json([{assets:[{name:'hardcore-creepers-3.0.1.jar',download_count:7}]}])
- })
- try{
-  const result=await (await badge.fetch()).json()
-  assert.equal(result.schemaVersion,1)
-  assert.equal(result.message,'11')
-  assert.equal(request.mock.callCount(),2)
- }finally{request.mock.restore()}
-}
 async function test(){
- await checkDownloadBadges()
+ for(const file of ['README.md','README.en.md']){
+  assert.ok(read(file).includes('src="https://img.shields.io/curseforge/dt/1864734?'),file)
+ }
  const {publishPages}=await import('../pages.mjs')
  const template=read('wiki/index.html')
  delete process.env.SITE_URL

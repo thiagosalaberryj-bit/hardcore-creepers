@@ -6,7 +6,6 @@
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml"><img src="https://github.com/thiagosalaberryj-bit/hardcore-creepers/actions/workflows/build.yml/badge.svg?branch=main" alt="Compilación de main"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/thiagosalaberryj-bit/hardcore-creepers" alt="Licencia MIT"></a>
   <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/latest"><img src="https://img.shields.io/github/v/release/thiagosalaberryj-bit/hardcore-creepers" alt="Última versión"></a>
-  <a href="https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhardcore-creepers-wiki.vercel.app%2Fapi%2Fgithub-downloads%2F&amp;label=Descargas%20GitHub%20(.jar)&amp;logo=github" alt="Descargas de archivos JAR en GitHub Releases"></a>
   <a href="https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers"><img src="https://img.shields.io/curseforge/dt/1864734?label=Descargas%20CurseForge&amp;color=f16436&amp;logo=curseforge" alt="Descargas del mod en CurseForge"></a>
 </p>
 
