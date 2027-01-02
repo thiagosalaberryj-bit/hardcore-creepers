@@ -30,9 +30,11 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [3.2.0 · Administration commands](docs/PERSONALIZACION.md)
+## [3.2.0 · Administration Commands and Event Settings](CHANGELOG.md#320--comandos-de-administración-y-ajustes-de-fenómenos)
 
-In development. Use `/hc5 perfil` to select a profile. Press **O** to open event visuals and sound settings. Change or unbind the shortcut under Controls → Key Binds → Hardcore Creepers. Combat tests run in the local development build.
+Press **O** in game to adjust event music, sky motion and flashes. These settings affect only your client. You can rebind the shortcut under Controls.
+
+Use `/hc5 perfil` to choose a profile or see the [command guide](https://hardcore-creepers-wiki.vercel.app/en/config/) to manage events, spawns and damage. The lab is available separately in the development build.
 
 ## [3.1.0 · Event Music and Sandstorm](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
 
