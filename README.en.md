@@ -30,9 +30,11 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [3.2.0 · Administration commands](docs/PERSONALIZACION.md)
+## [3.2.0 · Administration Commands and Event Settings](CHANGELOG.md#320--comandos-de-administración-y-ajustes-de-fenómenos)
 
-In development. Use `/hc5 perfil` to select a profile. Combat tests run in the local development build.
+Press **O** in game to adjust event music, sky motion and flashes. These settings affect only your client. You can rebind the shortcut under Controls.
+
+Use `/hc5 perfil` to choose a profile or see the [command guide](https://hardcore-creepers-wiki.vercel.app/en/config/) to manage events, spawns and damage. The lab is available separately in the development build.
 
 ## [3.1.0 · Event Music and Sandstorm](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
 
@@ -131,7 +133,7 @@ The [interactive wiki](https://hardcore-creepers-wiki.vercel.app/en/) lets you w
 
 Use JDK 21 and the checked-in Gradle Wrapper. Run `.\gradlew.bat build` in PowerShell or `./gradlew build` on Linux. Find the JAR in `build/libs/`. Run `python tools/verify.py` with Python 3.11+ to validate the packaged resources and write `SHA256SUMS.txt`.
 
-**[Testing Tools](docs/TESTING.md#testing-tools)** lets developers compare events by day, profile and kit, measure damage and test blasts and AI. Run `./gradlew biomasLocal` and install only the private JAR from `build/biomas-local/` in a test profile. Press **J** in a single-player survival world, **K** to repeat and **O** for settings. Open the [screenshot simulator](tools/monitor.html) locally in a browser. These tools stay out of the 3.2.0 distribution.
+**[Testing Tools](docs/TESTING.md#testing-tools)** lets developers compare events by day, profile and kit, measure damage and test blasts and AI. Run `./gradlew biomasLocal` and install only the private JAR from `build/biomas-local/` in a test profile. Press **J** in a single-player survival world and **K** to repeat. Open the [screenshot simulator](tools/monitor.html) locally in a browser. These tools stay out of the 3.2.0 distribution.
 
 [Development](docs/DEVELOPMENT.md) · [Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Tests](docs/TESTING.md) · [Benchmarks](docs/BENCHMARKS.md) · [Compatibility](docs/COMPATIBILITY.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md)
 

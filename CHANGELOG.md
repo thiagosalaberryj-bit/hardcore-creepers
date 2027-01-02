@@ -4,24 +4,81 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
-## 3.2.0 — Comandos de administración
+## 3.2.0 — Comandos de administración y ajustes de fenómenos
 
-En pruebas
+2027-01-02 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.2.0) · [#15](https://github.com/thiagosalaberryj-bit/hardcore-creepers/pull/15) · [#16](https://github.com/thiagosalaberryj-bit/hardcore-creepers/pull/16)
 
-- Usá `/hc5` para consultar el estado del mundo, cambiar de perfil y administrar eventos, apariciones y daño.
-- Los comandos de laboratorio, la comparación de IA y los avisos simulados dejan de distribuirse con el mod.
+### Administration Commands and Event Settings
 
-**Actualización.** Se conservan los comandos administrativos anteriores. Si abrís un mundo de laboratorio, revisá las reglas y usá `/hc5 aparicion activar` para reanudar las conversiones si estaban pausadas.
+**Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**
 
-<details>
-<summary>English · Administration commands</summary>
+### English
 
-- Use `/hc5` to check world status, change profiles and manage events, spawns and damage.
-- Lab tools, AI comparisons and simulated warnings are no longer distributed with the mod.
+A storm rolls in and the flashes make it hard to see. Press **O** to soften them without leaving your world or changing anyone else’s settings.
 
-**Upgrade.** Existing administrative commands remain available. Check world rules in former lab worlds and use `/hc5 aparicion activar` to resume paused conversions.
+#### Event visuals and sound
 
-</details>
+Open the event settings during a singleplayer or multiplayer session. You can adjust the music, reduce sky motion and hide timers without operator permissions. To change or remove the shortcut, go to **Options → Controls → Key Binds → Hardcore Creepers**.
+
+#### Administration commands
+
+Use `/hc5` to manage your world. Existing administrative commands still work.
+
+- **Profiles** — Open `/hc5 perfil` to choose a difficulty profile.
+- **World status** — Check the day and difficulty with `/hc5 estado`. Use `/hc5 estado inspeccionar` to inspect the nearest creeper.
+- **Events** — Check the calendar with `/hc5 eventos`. Use `/hc5 eventos detener` to end an event without awarding a victory.
+- **Spawns and damage** — Control natural creeper conversion with `/hc5 aparicion` and damage scaling with `/hc5 dano`. Add `activar` or `desactivar` to either command.
+
+Server operators need permission level 2. In singleplayer, you can choose a profile without cheats. Other administration commands require cheats.
+
+#### Testing Tools
+
+The event selector, kits, damage tests, AI comparisons and simulated warnings now belong to a separate development build. The public JAR includes the **O** shortcut and administration commands.
+
+#### Official wiki
+
+[Explore settings and commands](https://hardcore-creepers-wiki.vercel.app/en/config/)
+
+#### Updating from 3.1.0
+
+Back up your world and install the same 3.2.0 JAR on the client and server. AmbientSounds and Improved Mobs remain optional.
+
+If you used the lab, remove automations that call its test functions and review your world rules, inventory and maximum health. If natural conversions were paused, run `/hc5 aparicion activar` to resume them.
+
+---
+
+### Español
+
+Empieza la tormenta y los destellos te dificultan la vista. Pulsá **O** para suavizarlos sin salir del mundo ni cambiar los ajustes de los demás jugadores.
+
+#### Imagen y sonido de los fenómenos
+
+Abrí los ajustes durante una partida individual o multijugador. Podés ajustar la música, reducir el movimiento del cielo y ocultar los temporizadores sin permisos de operador. Para cambiar o quitar el atajo, entrá en **Opciones → Controles → Asignación de teclas → Hardcore Creepers**.
+
+#### Comandos de administración
+
+Usá `/hc5` para administrar tu mundo. Los comandos administrativos anteriores siguen funcionando.
+
+- **Perfiles** — Abrí `/hc5 perfil` para elegir un perfil de dificultad.
+- **Estado del mundo** — Consultá el día y la dificultad con `/hc5 estado`. Usá `/hc5 estado inspeccionar` para examinar al creeper más cercano.
+- **Fenómenos** — Consultá el calendario con `/hc5 eventos`. Usá `/hc5 eventos detener` para terminar un evento sin otorgar una victoria.
+- **Apariciones y daño** — Controlá la conversión natural de creepers con `/hc5 aparicion` y el daño progresivo con `/hc5 dano`. Agregá `activar` o `desactivar` al final de cada comando.
+
+En servidores necesitás permisos de nivel 2. En una partida individual podés elegir el perfil sin trucos. Los demás comandos administrativos requieren trucos.
+
+#### Testing Tools
+
+El selector de eventos, los kits, las pruebas de daño, la comparación de IA y los avisos simulados pasan a una edición separada para desarrollo. El JAR público incluye el atajo **O** y los comandos de administración.
+
+#### Wiki oficial
+
+[Consultá los ajustes y comandos](https://hardcore-creepers-wiki.vercel.app/es/config/)
+
+#### Actualización desde la 3.1.0
+
+Hacé una copia de tu mundo e instalá el mismo JAR de la 3.2.0 en el cliente y el servidor. AmbientSounds e Improved Mobs siguen siendo opcionales.
+
+Si usabas el laboratorio, quitá las automatizaciones que llamaban a sus funciones de prueba y revisá las reglas del mundo, el inventario y la vida máxima. Si las conversiones naturales quedaron en pausa, usá `/hc5 aparicion activar` para reanudarlas.
 
 ## 3.1.0 — Música de eventos y Tormenta de arena
 

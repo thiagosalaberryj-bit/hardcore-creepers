@@ -22,6 +22,9 @@
 .game-options img{width:32px;height:32px}
 .game-options h4{margin:18px 0 0;padding-top:12px;border-top:2px solid var(--line);color:var(--lime);font:25px/1.1 var(--display)}
 .game-options p{margin:8px 0 0}
+.event-shortcut{margin:10px 0 14px;padding:10px 14px;background:var(--bg);border-left:4px solid var(--lime)}
+.event-shortcut p:first-child{margin:0}
+.event-shortcut kbd{display:inline-block;min-width:1.55em;text-align:center;font:bold 1em/1.3 var(--mono);background:var(--panel);border:1px solid var(--dim);border-bottom-width:3px;border-radius:4px}
 .settings details code{overflow-wrap:anywhere}
 @media(max-width:760px){
  .settings-tabs button{flex-direction:column;gap:6px;font-size:22px}

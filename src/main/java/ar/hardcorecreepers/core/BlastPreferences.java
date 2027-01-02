@@ -7,7 +7,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Local presentation only. No client classes are loaded by dedicated servers. */
 public final class BlastPreferences {
     private static final EnumMap<Variant, BlastPreferences> PROFILES = new EnumMap<>(Variant.class);
-    static final ModConfigSpec SPEC;
+    public static final ModConfigSpec SPEC;
     public static final EventPreferences EVENTS;
     private static final ModConfigSpec.BooleanValue DARK_FLASH;
     private static final ModConfigSpec.DoubleValue RINGING_VOLUME;

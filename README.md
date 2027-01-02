@@ -30,9 +30,11 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [3.2.0 · Comandos de administración](docs/PERSONALIZACION.md)
+## [3.2.0 · Comandos de administración y ajustes de fenómenos](CHANGELOG.md#320--comandos-de-administración-y-ajustes-de-fenómenos)
 
-En desarrollo. Usá `/hc5 perfil` para elegir un perfil. Las pruebas de combate se ejecutan en la edición local de desarrollo.
+Pulsá **O** para ajustar la música, el movimiento del cielo y los destellos de los fenómenos durante la partida. Los cambios son locales y podés reasignar la tecla en Controles.
+
+Usá `/hc5 perfil` para elegir un perfil o consultá la [guía de comandos](docs/PERSONALIZACION.md#administración-desde-la-320) para administrar eventos, apariciones y daño. El laboratorio queda reservado a la edición de desarrollo.
 
 ## [3.1.0 · Música de eventos y Tormenta de arena](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
 

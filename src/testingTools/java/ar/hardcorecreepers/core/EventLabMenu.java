@@ -52,7 +52,8 @@ public final class EventLabMenu extends Screen {
         last = null;
         chosenDay = 0;
         if (Minecraft.getInstance().getSingleplayerServer() != null)
-            input.getPlayer().displayClientMessage(Component.literal("Pruebas · J Eventos y kits   K Repetir   O Ajustes"), false);
+            input.getPlayer().displayClientMessage(Component.literal("Pruebas · J Eventos y kits   K Repetir   ")
+                .append(Component.keybind("key.hc5core.event_settings")).append(" Ajustes"), false);
     }
 
     @SubscribeEvent
@@ -67,7 +68,6 @@ public final class EventLabMenu extends Screen {
                 if (last == null) mc.setScreen(new EventLabMenu());
                 else launch(last);
             }
-            case GLFW.GLFW_KEY_O -> EventLabOptions.open(mc);
         }
     }
 

@@ -59,12 +59,17 @@ function gameSettings(){
  <div class="game-options">
  <section class="panel">
  <h3>${img('goal2')}${t('Imagen y sonido locales','Local visuals and audio')}</h3>
- <p>${t('Abrí Flashbang. Estos cambios solo te afectan a vos.','Open Flashbang. These changes apply only to your client.')}</p>
+ <p>${t('Estos cambios solo afectan a tu cliente, incluso en multijugador.','These settings affect only your client, even in multiplayer.')}</p>
  <h4>${t('Destello oscuro del Flashbang','Dark Flashbang overlay')}</h4>
  <p>${t('Activalo para oscurecer la pantalla y atenuar las partículas.','Turn it on to darken the screen and dim particles.')}</p>
  <h4>${t('Volumen del pitido','Ringing volume')}</h4>
  <p>${t('Elegí 0 para silenciarlo o 1 para mantener el volumen original. El destello se ajusta por separado.','Choose 0 for silence or 1 for the original volume. The overlay works independently.')}</p>
  <h4>${t('Fenómenos · Imagen y sonido','Events · Visuals and sound')}</h4>
+ <div class="event-shortcut">
+ <p><strong>3.2.0${guide.commandVersion==='previous'?t(' en pruebas',' in testing'):''}</strong> · ${t('Durante la partida, pulsá','While playing, press')} <kbd>${guide[lang].settingsKey}</kbd> ${t('para abrir directamente los ajustes de fenómenos.','to open event settings directly.')}</p>
+ <p>${t('Para cambiar o quitar el atajo, entrá en','To change or unbind the shortcut, go to')} ${guide[lang].shortcutPath}.</p>
+ <p>${t('En la 3.1.0, usá el menú del mod indicado arriba.','On 3.1.0, use the mod menu shown above.')}</p>
+ </div>
  <p>${t('Reducí los destellos del evento, detené el movimiento del cielo o bajá las partículas. Para conservar los avisos sonoros, bajá solo la música o el ambiente.','Reduce event flashes, stop sky drift or lower particles. To keep warning sounds, lower just the event music or ambience.')}</p>
  <p class="note">${t('Volvé con Aceptar para guardar.','Confirm as you leave each menu to save.')}</p>
  </section>

@@ -125,6 +125,7 @@ for(const [,ids,values] of eventsSource.matchAll(/case ([A-Z, ]+) -> bonus\(mode
 const powers=new Map([...eventsSource.matchAll(/case ([A-Z]+) -> "(\w+)";/g)].map(([,id,power])=>[id.toLowerCase(),power]))
 const eventControls=Object.fromEntries([...read(core+'client/EventPages.java').matchAll(/case (\w+) -> "(\w+Controls)";/g)].map(([,key,control])=>[key.toLowerCase(),control]))
 const threadKey=read(core+'client/ThreadGuide.java').match(/"key.hc5core.thread",GLFW.GLFW_KEY_(\w+)/)[1]
+const settingsKey=read(core+'client/ConfigMenu.java').match(/"key\.hc5core\.event_settings",\s*KeyConflictContext\.IN_GAME,\s*InputConstants\.Type\.KEYSYM,\s*GLFW\.GLFW_KEY_(\w+)/)[1]
 const events=[...eventsSource.matchAll(/^    ([A-Z]+)\(("[^)]*")\)/gm)].map(([,key,variants])=>{
   const id=key.toLowerCase()
   const needs=JSON.parse('['+variants+']')
@@ -205,7 +206,12 @@ for(const [lang,file] of [['es','es_ar'],['en','en_us']]){
   })
   assert.deepEqual(categories.map(ids=>ids.length),[7,11,11,11,6,13])
   for(const m of monsters)assert.equal(goals.find(g=>g.id===m.goal)?.group,3,m.id)
-  data[lang]={entries,goals,phenomena}
+  const keyLabel=loc['key.hc5core.event_settings']
+  const category=loc['key.categories.hc5core']
+  assert.ok(keyLabel&&category)
+  const controls=lang==='es'?'Opciones → Controles → Asignación de teclas':'Options → Controls → Key Binds'
+  const shortcutPath=[controls,category,keyLabel].join(' → ')
+  data[lang]={entries,goals,phenomena,settingsKey,shortcutPath}
 }
 data.images=images
 data.revision=buildHash.update(JSON.stringify(data)).update(read('wiki/pages.mjs')).digest('hex').slice(0,12)
