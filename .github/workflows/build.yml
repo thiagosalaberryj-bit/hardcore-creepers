@@ -30,13 +30,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-      - run: ./gradlew --console=plain -Pbench=control build benchmarkClasses
+      - run: ./gradlew --console=plain -Pbench=control build benchmarkClasses biomasLocal
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - name: Compare wiki formulas with the JVM
         run: node wiki/build.mjs && node wiki/tests/parity.cjs
       - run: python -m unittest discover -s tools
+      - run: python tools/check_biomas.py
       - run: python tools/verify.py
       - run: cd build/libs && sha256sum -c SHA256SUMS.txt
       - name: Rebuild with CRLF shaders left by a branch switch
@@ -51,11 +52,18 @@ jobs:
           ./gradlew --offline --console=plain -Pbench=control jar
           (cd build/libs && sha256sum -c SHA256SUMS.txt)
           python tools/verify.py
+      - name: Select the verified public JAR
+        id: public
+        shell: bash
+        run: |
+          file=$(python -c 'from tools.verify import version; print(f"hardcore-creepers-{version()}.jar")')
+          test -f "build/libs/$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: hardcore-creepers-${{ github.sha }}
           path: |
-            build/libs/hardcore-creepers-*.jar
+            build/libs/${{ steps.public.outputs.file }}
             build/libs/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0

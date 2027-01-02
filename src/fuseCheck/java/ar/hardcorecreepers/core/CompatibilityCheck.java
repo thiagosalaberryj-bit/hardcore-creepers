@@ -4,15 +4,40 @@ import ar.hardcorecreepers.core.CreeperBlast.Variant;
 import ar.hardcorecreepers.core.client.OpeningCue;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.CommandDispatcher;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 /** Exercise NeoForge's real config correction without reading or writing player files. */
 public final class CompatibilityCheck {
+    private static void checkAdminCommands() {
+        var dispatcher = new CommandDispatcher<CommandSourceStack>();
+        // Keep the parent open to exercise each permission independently of profile access.
+        var root = Commands.literal("hc5");
+        AdminCommands.register(root, dispatcher, null);
+        dispatcher.register(root);
+        for (int level = 0; level <= 2; level++) {
+            var source = new CommandSourceStack(null, Vec3.ZERO, Vec2.ZERO, null, level, "test", null, null, null);
+            for (var input : java.util.List.of("hc5 estado", "hc5 estado detallado", "hc5 estado inspeccionar",
+                    "hc5 aparicion activar", "hc5 aparicion desactivar", "hc5 dano activar", "hc5 dano desactivar",
+                    "hc5 dificultad auto", "hc5 eventos", "hc5 eventos detener", "hc5_events status", "hc5_events stop")) {
+                var result = dispatcher.parse(input, source);
+                boolean allowed = !result.getReader().canRead() && result.getContext().getCommand() != null;
+                check(allowed == (level == 2), input + " at permission level " + level);
+            }
+            for (var input : java.util.List.of("hc5 eventos test", "hc5_events test", "hc5_ia")) {
+                check(dispatcher.parse(input, source).getReader().canRead(), "lab command " + input);
+            }
+        }
+    }
+
     private static void checkGasRange(int open, int tunnel) {
         var range = new CloudSpread.Range(open, tunnel);
         var field = new CloudSpread(BlockPos.ZERO, range, (x, y, z) -> y < 0);
@@ -183,6 +208,8 @@ public final class CompatibilityCheck {
         checkBlasts();
         checkTreeVisibility();
         EventCalendarCheck.run();
+        checkAdminCommands();
+        System.out.println("Administration: operator permissions, legacy aliases and rejected test commands OK");
         var placed = new java.util.HashSet<Integer>();
         placed.add(1);
         for (int[] row : GoalTree.ROWS) {

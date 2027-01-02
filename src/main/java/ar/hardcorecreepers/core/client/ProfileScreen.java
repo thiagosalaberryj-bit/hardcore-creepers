@@ -61,7 +61,11 @@ public final class ProfileScreen extends Screen {
         addRenderableWidget(Button.builder(tr("settings"), b -> minecraft.setScreen(new ConfigurationScreen(
             ModList.get().getModContainerById("hc5core").orElseThrow(), this))).bounds(x, y + 161, 140, 20).build());
         addRenderableWidget(Button.builder(tr("apply"), b -> {
-            if (minecraft.getConnection() != null) minecraft.getConnection().sendCommand("hc5_profile " + selected.id());
+            var connection = minecraft.getConnection();
+            if (connection != null) {
+                String prefix = connection.getCommands().getRoot().getChild("hc5") == null ? "hc5_profile " : "hc5 perfil ";
+                connection.sendCommand(prefix + selected.id());
+            }
             onClose();
         }).bounds(x + 144, y + 161, 140, 20).build());
     }

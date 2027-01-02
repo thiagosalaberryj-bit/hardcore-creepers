@@ -152,7 +152,10 @@ assert.deepEqual(categories[3],monsters.map(m=>m.goal))
 assert.ok(events.every(e=>e.emblem))
 assert.deepEqual(categories[5],events.flatMap(e=>categories[5].filter(id=>eventGoals.get(id)===e.id)).concat(57))
 assert.deepEqual([...order].sort((a,b)=>a-b),Array.from({length:60},(_,i)=>i+1).filter(id=>id!==51))
-const version=read('build.gradle').match(/^version = '([^']+)'/m)[1]
+// Merging development tools can advance build.gradle before a CurseForge file exists.
+const published=read('CHANGELOG.md').match(/^## (\d+\.\d+\.\d+) [^\r\n]+\r?\n\r?\n\d{4}-\d\d-\d\d [^\r\n]*\/hardcore-creepers\/files\/\d+/m)
+assert.ok(published,'Expected a dated release with a CurseForge file in CHANGELOG.md')
+const version=published[1]
 // The currently published release and the development branch use different command names.
 const commands=[
  [0,'perfil','hc5_profile','Abrí el menú de perfiles.','Open the profile menu.'],

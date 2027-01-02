@@ -4,6 +4,25 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
+## 3.2.0 — Comandos de administración
+
+En pruebas
+
+- Usá `/hc5` para consultar el estado del mundo, cambiar de perfil y administrar eventos, apariciones y daño.
+- Los comandos de laboratorio, la comparación de IA y los avisos simulados dejan de distribuirse con el mod.
+
+**Actualización.** Se conservan los comandos administrativos anteriores. Si abrís un mundo de laboratorio, revisá las reglas y usá `/hc5 aparicion activar` para reanudar las conversiones si estaban pausadas.
+
+<details>
+<summary>English · Administration commands</summary>
+
+- Use `/hc5` to check world status, change profiles and manage events, spawns and damage.
+- Lab tools, AI comparisons and simulated warnings are no longer distributed with the mod.
+
+**Upgrade.** Existing administrative commands remain available. Check world rules in former lab worlds and use `/hc5 aparicion activar` to resume paused conversions.
+
+</details>
+
 ## 3.1.0 — Música de eventos y Tormenta de arena
 
 2027-01-02 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.1.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10819431) · [#7](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/7)

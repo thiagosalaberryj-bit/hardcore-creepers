@@ -11,6 +11,10 @@ En GitHub, abrí **Issues → New issue** y elegí la plantilla de error, incomp
 - Para un problema, indicá las versiones de Hardcore Creepers, Minecraft y NeoForge, los pasos para reproducirlo y qué esperabas que pasara. Si usás Improved Mobs o cambiaste el TOML de alguna variante, incluí la versión o el ajuste relevante.
 - Para una propuesta, describí qué te gustaría cambiar y qué aportaría al juego.
 
+## Reutilizar las herramientas de prueba
+
+Antes de implementar un ensayo, consultá [Testing Tools](docs/TESTING.md#testing-tools). Extendé el panel, los kits, el laboratorio de explosiones e IA o el comparador de capturas según corresponda. Evitá duplicar selectores, comandos de prueba o instaladores. Para cambios de empaquetado verificá ambas ediciones con los pasos de esa guía.
+
 ## Enviar un pull request
 
 1. Elegí un cambio concreto. Puede ser una corrección, una prueba de regresión o un procedimiento de prueba que falte en la documentación. Si solo tenés una observación, podés compartirla en el reporte o PR correspondiente.
@@ -36,7 +40,7 @@ El mantenedor puede revisar el cambio y, si GitHub lo solicita, aprobar la ejecu
 
 El proyecto usa Minecraft Java 1.21.1, NeoForge 21.1.265 y JDK 21. Mantené los commits centrados en un cambio verificable. No reformatees archivos ajenos al cambio. Revisá los avisos de licencia y la procedencia de recursos antes de incluirlos.
 
-- `src/main/` contiene el mod Java y sus metadatos. `src/main/resources/data/` contiene las variantes, habilidades, probabilidades y funciones del laboratorio que Gradle incluye en el JAR.
+- `src/main/` contiene el mod Java y sus metadatos. `src/main/resources/data/` contiene las variantes, habilidades y probabilidades del JAR. El laboratorio y el selector se compilan aparte desde `src/testingTools/` con la tarea `biomasLocal`.
 - Consultá el [diseño](docs/DESIGN_SPEC.md) y la [arquitectura](docs/ARCHITECTURE.md) antes de cambiar el comportamiento. Conservá los ID persistidos y probá cualquier migración sobre una copia del mundo.
 - Cada mecánica tiene una sola autoridad del lado servidor. Conservá las interacciones con armadura y otros mods cuando modifiques la cadena de daño.
 - Verificá por separado compilación, arranque y comportamiento. Probá en un perfil y mundo descartables. [Guía de pruebas](docs/TESTING.md)

@@ -1,5 +1,23 @@
 # Personalización de Hardcore Creepers
 
+## Administración desde la 3.2.0
+
+El dueño de una partida individual puede usar `/hc5 perfil`. En servidores, estos comandos requieren nivel 2. En partida individual los demás comandos requieren trucos. Los nombres se escriben sin tildes.
+
+| Acción | Comando | Equivalente en 3.1.0 |
+|---|---|---|
+| Elegir perfil | `/hc5 perfil` | `/hc5_profile` |
+| Consultar estado | `/hc5 estado` | `/function hc5:estado` |
+| Recalcular y consultar | `/hc5 estado detallado` | `/function hc5:diagnostico` |
+| Inspeccionar creeper | `/hc5 estado inspeccionar` | `/function hc5:inspeccionar` |
+| Consultar calendario | `/hc5 eventos` | `/hc5_events status` |
+| Cancelar evento | `/hc5 eventos detener` | `/hc5_events stop` |
+| Conversión natural | `/hc5 aparicion activar` o `desactivar` | `/function hc5:activar` o `/function hc5:desactivar` |
+| Daño progresivo | `/hc5 dano activar` o `desactivar` | `/function hc5:config/escalado_dano_on` o `/function hc5:config/escalado_dano_off` |
+| Volver a automático | `/hc5 dificultad auto` | `/function hc5:auto` |
+
+Se conservan los equivalentes administrativos. Las automatizaciones que invocaban pruebas de IA, avisos simulados o funciones de laboratorio deben retirarse del servidor público. Al cargar un mundo con el laboratorio activo se libera su dificultad manual. La conversión natural conserva su estado. Revisá la dificultad, la vida máxima, el inventario y las reglas del mundo previo porque las versiones anteriores no guardaban los valores originales.
+
 ## Configuración de fenómenos
 
 En **Mods → Hardcore Creepers → Configuración**, abrí la configuración del servidor y elegí **Fenómenos**. En un servidor dedicado editá `hardcore-creepers-server.toml` con el servidor apagado. Si ya existe una sección, cambiá sus valores sin repetir el encabezado.
@@ -68,7 +86,7 @@ En Tormenta de arena, Bosque de sombras y Niebla tóxica, el radio acompaña a c
 
 Los refuerzos regionales tienen un cupo local independiente de las cuevas profundas. Buscan suelo transitable a una altura próxima al jugador. Las apariciones naturales de otros monstruos se reducen durante el combate dentro de la región.
 
-Al empezar el presagio quedan fijados el radio, la duración, la participación mínima y la regla de sueño. Al recargar una partida se conservan esos datos. Desactivar un encuentro cancela el episodio sin perder el historial. Los precios se consultan al servidor. La simulación `/hc5_events test` conserva sus tiempos breves y no da premios.
+Al empezar el presagio quedan fijados el radio, la duración, la participación mínima y la regla de sueño. Al recargar una partida se conservan esos datos. Desactivar un encuentro cancela el episodio sin perder el historial. Los precios se consultan al servidor.
 
 ### La noche del horizonte
 
@@ -123,18 +141,18 @@ Para desactivar el salto y la estela, cambiá `variantAI` a `false` en `[kamikaz
 
 ## Perfiles por mundo
 
-En la 1.5 el dueño de una partida nueva o el primer operador que entra en un servidor nuevo recibe el selector. También podés abrirlo con `/hc5_profile` o desde **Balance del mundo** en el laboratorio. Elegí un perfil y pulsá **Aplicar al mundo**. Esc conserva el perfil actual. Si actualizás una partida, se mantiene **Personalizado** sin abrir el menú.
+El dueño de una partida nueva o el primer operador que entra en un servidor nuevo recibe el selector. También podés abrirlo con `/hc5 perfil`. Elegí un perfil y pulsá **Aplicar al mundo**. Esc conserva el perfil actual. Al actualizar se mantiene el perfil guardado. Si el mundo ya tenía progreso y nunca tuvo un perfil, se usa **Personalizado**.
 
-Los corazones son una referencia de diseño para jugadores con armadura. El perfil se aplica a todos en ese mundo. No altera la vida, el equipo ni la dificultad de Minecraft. En el laboratorio, **Equipo** sí cambia tu vida máxima y te entrega la misma armadura de netherita con Protección IV en todos los perfiles.
+Los corazones son una referencia de diseño para jugadores con armadura. El perfil se aplica a todos en ese mundo. No altera la vida, el equipo ni la dificultad de Minecraft. En la [edición privada de pruebas](TESTING.md#selector-de-eventos-y-kits-de-supervivencia), elegir un perfil en **J** cambia la vida base y te cura. El kit se elige por separado.
 
 | Perfil | Vida de referencia | Ritmo de la dificultad | Tope automático de estadísticas | Duración de efectos configurables | Comando de operador o consola |
 |---|---:|---:|---:|---:|---|
-| Vanilla | 10 ♥ | 65 % | 100 | 55 % | `/hc5_profile vanilla` |
-| Avanzado | 20 ♥ | 85 % | 175 | 78 % | `/hc5_profile advanced` |
-| Hardcore | 30 ♥ | 100 % | 250 | 100 % | `/hc5_profile hardcore` |
-| Personalizado | Según tu mundo | 100 % | 250 | 100 % | `/hc5_profile custom` |
+| Vanilla | 10 ♥ | 65 % | 100 | 55 % | `/hc5 perfil vanilla` |
+| Avanzado | 20 ♥ | 85 % | 175 | 78 % | `/hc5 perfil advanced` |
+| Hardcore | 30 ♥ | 100 % | 250 | 100 % | `/hc5 perfil hardcore` |
+| Personalizado | Según tu mundo | 100 % | 250 | 100 % | `/hc5 perfil custom` |
 
-Los porcentajes multiplican los valores del TOML. Si configuraste un tope menor, se respeta. El progreso acumulado y los ajustes del archivo se conservan al cambiar. Los cuatro perfiles comparten el calendario. El ritmo de la dificultad ajusta únicamente los días aplicados a la curva de estadísticas. Los niveles manuales del laboratorio permiten probar niveles por encima del tope automático.
+Los porcentajes multiplican los valores del TOML. Si configuraste un tope menor, se respeta. El progreso acumulado y los ajustes del archivo se conservan al cambiar. Los cuatro perfiles comparten el calendario. El ritmo de la dificultad ajusta únicamente los días aplicados a la curva de estadísticas. En la edición privada se pueden probar niveles por encima del tope automático.
 
 En Vanilla y Avanzado cada variante tiene su propio ajuste de daño. El daño a través de cobertura se reduce al bajar la penetración mínima al 35 % o 68 % de la configurada. El peso de las variantes especiales se multiplica por 0,68 o 0,85. El Demoledor y el Tempestad reciben este ajuste dos veces. Los pesos se vuelven a repartir entre las variantes disponibles.
 
@@ -173,7 +191,7 @@ El crecimiento empieza el día que se desbloquea cada variante. Al completar la 
 
 Flashbang conserva su vida base. Las mechas de un segundo o menos se mantienen y las demás nunca bajan de un segundo por progresión. El daño progresivo viene activo. Podés desactivarlo con `/function hc5:config/escalado_dano_off` y restaurarlo con `/function hc5:config/escalado_dano_on`. El interruptor se guarda por mundo.
 
-La sección `[progression]` controla el modo automático. Los niveles manuales del laboratorio siguen disponibles.
+La sección `[progression]` controla el modo automático. Los niveles manuales del laboratorio están disponibles en la edición privada.
 
 | Campo | Predeterminado | Uso |
 |---|---|---|

@@ -30,6 +30,10 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
+## [3.2.0 · Administration commands](docs/PERSONALIZACION.md)
+
+In development. Use `/hc5 perfil` to select a profile. Combat tests run in the local development build.
+
 ## [3.1.0 · Event Music and Sandstorm](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
 
 [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.1.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10819431)
@@ -119,13 +123,15 @@ Open **Esc → Mods → Hardcore Creepers → Config**. In multiplayer, each pla
 - **Local visuals and audio.** In Flashbang, switch to a dark overlay with reduced particles and adjust or mute the ringing.
 - Under **Events → Visuals and sound**, reduce flashes, stop sky drift and set separate volumes for music, ambience and warning cues.
 - **World settings.** Choose which variants spawn, when they unlock and which ones can break blocks. Protect builds during specific events while keeping damage to players intact.
-- **Difficulty.** Use `/hc5_profile` to select Vanilla, Advanced, Hardcore or Custom. The first three profiles target players with 10, 20 and 30 hearts respectively.
+- **Difficulty.** Use `/hc5 perfil` to select Vanilla, Advanced, Hardcore or Custom. The first three profiles target players with 10, 20 and 30 hearts respectively.
 
 The [interactive wiki](https://hardcore-creepers-wiki.vercel.app/en/) lets you watch all eleven explosions, compare damage across armor sets, enchantments and shields, and explore achievements for your world. Pick an event in [Progression](https://hardcore-creepers-wiki.vercel.app/en/dias/) to see which creepers appear during combat.
 
 ## Build and contribute
 
 Use JDK 21 and the checked-in Gradle Wrapper. Run `.\gradlew.bat build` in PowerShell or `./gradlew build` on Linux. Find the JAR in `build/libs/`. Run `python tools/verify.py` with Python 3.11+ to validate the packaged resources and write `SHA256SUMS.txt`.
+
+**[Testing Tools](docs/TESTING.md#testing-tools)** lets developers compare events by day, profile and kit, measure damage and test blasts and AI. Run `./gradlew biomasLocal` and install only the private JAR from `build/biomas-local/` in a test profile. Press **J** in a single-player survival world, **K** to repeat and **O** for settings. Open the [screenshot simulator](tools/monitor.html) locally in a browser. These tools stay out of the 3.2.0 distribution.
 
 [Development](docs/DEVELOPMENT.md) · [Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Tests](docs/TESTING.md) · [Benchmarks](docs/BENCHMARKS.md) · [Compatibility](docs/COMPATIBILITY.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md)
 

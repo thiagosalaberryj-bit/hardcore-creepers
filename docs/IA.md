@@ -1,5 +1,7 @@
 # Pruebas de IA · 2.1.0
 
+Las pruebas de esta guía requieren la compilación privada `biomasLocal` desde la versión 3.2.0.
+
 ## Cómo comparar
 
 Usá un mundo plano de pruebas con comandos. **Preparar** cambia reglas del mundo y dificultad. El modo de laboratorio desactiva el daño al terreno de las explosiones, pero las explosiones todavía pueden matarte. Los escenarios con bloques construyen estructuras permanentes. No uses tu partida principal.

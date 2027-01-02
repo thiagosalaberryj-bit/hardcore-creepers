@@ -12,8 +12,18 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /** A/B trials use the same profiles as the combat lab. Only the control gets an opt-out tag. */
-final class AiLab {
-    static void register(RegisterCommandsEvent event, VariantProfiles profiles) {
+@net.neoforged.fml.common.EventBusSubscriber(modid = "hc5core")
+public final class AiLab {
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void register(RegisterCommandsEvent event) {
+        var scaleArg = com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.0625, 4);
+        event.getDispatcher().register(Commands.literal("hc5lab_fits").requires(s -> s.hasPermission(2))
+            .then(Commands.argument("scale", scaleArg).executes(context -> {
+                var source = context.getSource();
+                float scale = context.getArgument("scale", Double.class).floatValue();
+                var bounds = EntityType.CREEPER.getDimensions().scale(scale).makeBoundingBox(source.getPosition());
+                return source.getLevel().noBlockCollision(null, bounds) ? 1 : 0;
+            })));
         var root = Commands.literal("hc5_ia").requires(s -> s.hasPermission(2)).executes(ctx -> {
             ServerPlayer player = ctx.getSource().getPlayerOrException();
             player.sendSystemMessage(Component.translatable("hc5core.ai.intro")
@@ -31,8 +41,8 @@ final class AiLab {
         });
         for (Variant v : Variant.values()) {
             root.then(Commands.literal(v.getSerializedName())
-                .then(Commands.literal("actual").executes(ctx -> spawn(ctx.getSource(), profiles, v, false)))
-                .then(Commands.literal("clasica").executes(ctx -> spawn(ctx.getSource(), profiles, v, true))));
+                .then(Commands.literal("actual").executes(ctx -> spawn(ctx.getSource(), BestiaryGoals.settings(), v, false)))
+                .then(Commands.literal("clasica").executes(ctx -> spawn(ctx.getSource(), BestiaryGoals.settings(), v, true))));
         }
         event.getDispatcher().register(root);
     }

@@ -4,15 +4,11 @@ scoreboard objectives add hc4.warn dummy
 scoreboard objectives add hc4.burst dummy
 scoreboard objectives add hc4.phase dummy
 scoreboard objectives add hc4.stamp dummy
-scoreboard objectives add hc4.before dummy
-scoreboard objectives add hc4.after dummy
-scoreboard objectives add hc4.dead0 dummy
-scoreboard objectives add hc4.damage minecraft.custom:minecraft.damage_taken
-scoreboard objectives add hc4.deaths deathCount
 execute unless score #enabled hc4.sys matches 0..1 run scoreboard players set #enabled hc4.sys 1
 execute unless score #override hc4.sys matches -1..500 run scoreboard players set #override hc4.sys -1
-execute unless score #lab hc4.sys matches 0..1 run scoreboard players set #lab hc4.sys 0
-execute unless score #distance hc4.sys matches 2..25 run scoreboard players set #distance hc4.sys 10
+# Retire the old manual override only in saves left in the laboratory.
+execute if score #lab hc4.sys matches 1 run scoreboard players set #override hc4.sys -1
+scoreboard players set #lab hc4.sys 0
 execute unless score #d hc4.sys matches 0..250 run scoreboard players set #d hc4.sys 0
 scoreboard players operation #appearance_d hc4.sys = #d hc4.sys
 scoreboard players set #stat_cap hc4.sys 250

@@ -2,6 +2,10 @@
 
 Solo un mantenedor autorizado decide qué publicar y cuándo. Los workflows del repositorio tienen permiso de lectura de contenido. No crean tags, releases, incidencias ni archivos en plataformas de mods.
 
+## Separación de Testing Tools
+
+Para CurseForge usá únicamente el JAR verificado de `build/candidate/vX.Y.Z/`. El flujo **Prepare release** construye las dos ediciones y exige que el verificador rechace la privada incluso si se cambia el nombre. Solo se copia el JAR de `build/libs/` correspondiente a la versión solicitada. Se comprueba la suma de la copia y se vuelve a examinar su contenido. Si algún control falla, corregí el empaquetado antes de continuar. Nunca uses `build/biomas-local/` ni el archivo instalado en el perfil de juego como fuente de una publicación.
+
 ## Ensayo local
 
 Tras [compilar](DEVELOPMENT.md), ejecutá desde la raíz con Python 3.11 o posterior.
@@ -9,14 +13,14 @@ Tras [compilar](DEVELOPMENT.md), ejecutá desde la raíz con Python 3.11 o poste
 ```sh
 python -m unittest discover -s tools
 python tools/verify.py
-python tools/release.py 3.1.0 --preview
+python tools/release.py X.Y.Z --preview
 ```
 
-La vista previa utiliza la versión de `build.gradle` para probar el formato de notas. Deja archivos identificados como ensayo en `build/preview/v3.1.0/`, sin adjuntar el binario. El comando sin `--preview` rechaza números que ya figuren en etiquetas o publicaciones.
+Reemplazá `X.Y.Z` por la versión de `build.gradle`. Las notas deben tener una fecha ISO. Mientras digan «En pruebas», la preparación se detiene. La vista previa deja archivos identificados como ensayo en `build/preview/vX.Y.Z/`, sin adjuntar el binario. El comando sin `--preview` rechaza números que ya figuren en etiquetas o publicaciones.
 
 ## Candidato nuevo
 
-1. Elegí una versión estable X.Y.Z posterior a la última, actualizá `build.gradle` y ambas portadas. Pasá las novedades pertinentes de «Sin publicar» al [changelog](../CHANGELOG.md) siguiendo la [plantilla bilingüe](../CONTRIBUTING.md). Incluí título, fecha ISO, requisitos y secciones equivalentes en inglés y español, en ese orden. Usá enlaces relativos a guías o enlaces absolutos comprobados. Actualizá la wiki y sus expectativas de título.
+1. Elegí una versión estable X.Y.Z posterior a la última, actualizá `build.gradle` y ambas portadas. Pasá las novedades pertinentes de «Sin publicar» al [changelog](../CHANGELOG.md) siguiendo la [plantilla bilingüe](../CONTRIBUTING.md). Incluí título, fecha ISO, requisitos y secciones equivalentes en inglés y español, en ese orden. Usá enlaces relativos a guías o enlaces absolutos comprobados. Actualizá la wiki y sus expectativas de título. La wiki toma la primera versión del changelog con fecha y enlace directo al archivo de CurseForge. Agregá ese enlace en la línea de la fecha cuando exista la publicación.
 2. Pasá build, verificaciones del JAR y las [pruebas de juego](TESTING.md) sobre copias. Registrá el commit y las combinaciones verificadas. Cuando se habilite el workflow en GitHub, ejecutá **Prepare release** manualmente sobre ese commit e indicá la versión sin v. El workflow espera a Wiki, lee todas las etiquetas y releases visibles y rechaza versiones repetidas, antiguas o incoherentes. Si falla la consulta, se detiene. Las pruebas y la validación del JAR son obligatorias.
 3. Descargá el artefacto candidato. Contiene JAR, `SHA256SUMS.txt`, `notes.md` y propuestas de metadatos. Comprobá el SHA con `sha256sum -c SHA256SUMS.txt` o `Get-FileHash`. Usá ese mismo binario para probar cliente y dedicado. Revisá la sección de actualización y las imágenes. `github.json` propone un borrador con tag y SHA del commit. No envía solicitudes.
 4. Para un ensayo local de un número nuevo con historial completo, pasá a `tools/release.py X.Y.Z --releases archivo.txt` una lista actualizada de etiquetas de releases de GitHub, una por línea, obtenida como en el workflow. El directorio `build/candidate/vX.Y.Z` debe ser nuevo. El script local no consulta servicios remotos.

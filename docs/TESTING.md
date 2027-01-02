@@ -2,6 +2,83 @@
 
 Para una primera compilación seguí [Desarrollo](DEVELOPMENT.md). El JAR queda en `build/libs/`. Ejecutá `./gradlew check` para las pruebas del mod o `./gradlew build` para incluir el empaquetado. En Windows reemplazá `./gradlew` por `.\gradlew.bat`.
 
+## Testing Tools
+
+Las herramientas están en el repositorio. Para usarlas en Minecraft, compilá la edición local. El [comparador de capturas](#comparar-capturas-del-bestiario-y-los-eventos) funciona directamente en el navegador.
+
+| Quiero probar | Cómo empezar |
+|---|---|
+| Eventos, perfiles, días, daño y kits | [Panel de supervivencia](#selector-de-eventos-y-kits-de-supervivencia) con **J**. **K** repite y **O** abre los ajustes visuales y de sonido. |
+| Explosiones a distancia fija | [Laboratorio](#laboratorio) con `/function hc5:lab/menu` y trucos habilitados. |
+| IA actual y clásica | [Escenarios de IA](IA.md) con `/hc5_ia` y trucos habilitados. |
+| Color del libro o de los eventos | Abrí [monitor.html](../tools/monitor.html) desde la copia local del repositorio. |
+
+### Compilar e instalar
+
+Necesitás el [repositorio completo y JDK 21](DEVELOPMENT.md), Minecraft Java 1.21.1 y NeoForge 21.1.265. Desde la raíz ejecutá lo siguiente con Python 3.11 o posterior para verificar ambos paquetes.
+
+```sh
+./gradlew build biomasLocal
+python tools/verify.py
+python tools/check_biomas.py
+```
+
+En Windows usá `.\gradlew.bat build biomasLocal`. La compilación por sí sola deja los archivos en `build/`.
+
+| Archivo | Uso |
+|---|---|
+| `build/libs/hardcore-creepers-<versión>.jar` | Mod distribuible. La tarea `build` compila y ejecuta los controles, pero deja el laboratorio afuera de este JAR. |
+| `build/biomas-local/hardcore-creepers-<versión>-biomas-local.jar` | Edición privada que incluye el mod y las herramientas. Nunca la subas a CurseForge ni a GitHub Releases. |
+
+1. Cerrá Minecraft. Usá un perfil de pruebas y hacé una copia del mundo. Guardá cualquier JAR anterior de Hardcore Creepers fuera de `mods/`.
+2. Copiá únicamente el JAR terminado en `-biomas-local.jar` a `mods/` del perfil. Las dos ediciones tienen el mismo identificador. Si las instalás juntas, el juego puede rechazar el arranque.
+3. Abrí un mundo descartable de un jugador, sin abrir a LAN. Entrá en supervivencia en el mundo normal, mantené activo el calendario automático y elegí dificultad normal o difícil para ver refuerzos. El aviso de **J**, **K** y **O** confirma que está cargada la edición local.
+4. Para volver a la edición pública, detené la prueba, cerrá el juego y reemplazá el JAR local por el que guardaste. Restaurá la copia del mundo si necesitás revertir todos los cambios.
+
+**Actualización en el equipo del mantenedor.** Usá siempre el perfil existente de CurseForge **Hardcore - Biomas y eventos**. Con Minecraft cerrado, [probar-eventos.bat](../tools/probar-eventos.bat) compila, respalda el JAR privado en la carpeta del perfil y abre CurseForge. Pulsá **Jugar** en ese perfil. El instalador exige una única copia privada ya instalada y comprueba la versión de Minecraft y NeoForge. Para la primera instalación seguí los pasos manuales de arriba.
+
+### Primera comparación
+
+Abrí **J**, elegí **Hardcore** y el kit **Protección IV**. Escribí **30** en Día e iniciá **Tormenta de arena**. Anotá la variante, la distancia y el daño recibido. Volvé a **J**, cambiá el día a **150** y pulsá de nuevo el evento. Mantené el mismo perfil, kit y distancia para comparar. **Detener** recupera el calendario anterior. La vida, el inventario, la posición, el perfil y la hora del mundo pueden haber cambiado.
+
+Si un evento está bloqueado, revisá el día que indica el botón. Si el calendario está desactivado después de usar el laboratorio de explosiones, con trucos ejecutá `/function hc5:lab/finalizar` y después `/hc5 aparicion activar`. Para salir de una dificultad manual usá `/hc5 dificultad auto`.
+
+## Selector de eventos y kits de supervivencia
+
+- **J** abre el selector. Los cuatro botones superiores marcan el perfil activo en verde. Al pulsar uno, se guarda el perfil del mundo, se fija la vida base y se cura al jugador sin cerrar el panel. Vanilla da 10 corazones, Avanzado 20 y Hardcore y Personalizado 30. La fila siguiente alterna los kits. Las flechas cambian de página y los botones al lado de los eventos permiten elegir bioma. Al pulsar el nombre del evento, busca terreno, repone el kit, cancela el anterior y te teletransporta. La primera búsqueda puede demorar mientras se generan chunks.
+- **Día** acepta un número entero desde 1 hasta 89 478. También podés avanzar o retroceder de a 1 o de a 10. El valor inicial admite todos los eventos habilitados y es como mínimo 50. La dificultad muestra los puntos efectivos del perfil y su tope. El asterisco indica que el daño progresivo está desactivado. Los eventos bloqueados muestran el primer día disponible según la configuración del servidor. Una cruz indica que el evento o un requisito está desactivado.
+- **K** repite el último evento iniciado con su día y bioma, usando el perfil y el kit seleccionados. **Reponer kit** sirve sin cambiar de evento. Iniciar, repetir y reponer también rellenan la vida según el perfil activo. Se conservan los modificadores de otros mods. **Detener** cancela el episodio.
+- **O** abre los ajustes de presentación del cliente.
+
+El día elegido se aplica al iniciar el evento y queda fijo mientras dure la prueba. Al detenerla, terminar el evento o cerrar el mundo normalmente se recuperan el día y la fracción de progreso del mod anteriores a la prueba. El selector modifica la hora y activa el ciclo solar. El día de Minecraft que muestra F3 es independiente del calendario del mod. Respeta los eventos deshabilitados en el TOML y los tiempos configurados. Hay combate y daño reales. Los episodios manuales no anotan victorias ni reparten premios del calendario. Otros cambios del mundo, inventario y progreso normal del juego sí se guardan.
+
+Durante la prueba, la barra de acción indica el día, el origen del golpe y el daño final recibido en corazones. Para comparar, probá la misma variante a la misma distancia con el mismo equipo y perfil. Por ejemplo, en Hardcore con los valores predeterminados, Tormenta de arena está disponible desde el día 10. Compará el día 30 (75 puntos) con el 150 (250 puntos). Revisá que el Colapso quede bloqueado hasta el día 50 y que al detener la prueba el bestiario vuelva al día anterior.
+
+| Kit de netherita | Casco, pechera y botas | Pantalones |
+|---|---|---|
+| Protección | Protección IV | Protección IV |
+| Mixto | Protección IV | Protección contra explosiones IV |
+| Explosiones | Protección contra explosiones IV | Protección contra explosiones IV |
+
+Los tres incluyen escudo con Baluarte V en la otra mano, arco con Poder V y espada de netherita con Filo V. Todo el equipo tiene Irrompibilidad III. La reposición cuenta lo que llevás y completa hasta 64 zanahorias doradas, 32 manzanas doradas, 192 flechas y 16 perlas de ender. Nunca recorta excedentes. Reemplaza las piezas marcadas del kit, incluso si las moviste. Guarda la armadura y el objeto de mano secundaria personales en la mochila. Si no hay lugar o falta el destino, conserva el inventario y el episodio anterior.
+
+Para probarlo, alterná los cuatro perfiles en J, compará el perfil del bestiario y la vida al volver al juego. Volvé de Hardcore a Vanilla y comprobá que queden 10 corazones de base. Después gastá flechas, dañá el escudo y pulsá **K**. Revisá las cantidades, la durabilidad y que no se acumulen arcos. Cambiá de kit y verificá los encantamientos. Llená la mochila con objetos ajenos, agotá las perlas y ocupá ese hueco. El próximo intento debe fallar sin tirar objetos al suelo.
+
+### Ampliar las herramientas existentes
+
+Reutilizá el [selector](../src/testingTools/java/ar/hardcorecreepers/core/EventLabMenu.java). El menú recorre `WorldEvent.values()` y consulta las reglas de disponibilidad del mod. Si un fenómeno necesita terreno especial, extendé `EventLabSite`. Para otras mejoras usá `EventLab` para el inicio, `EventLabDay` para calendario y daño, `EventLabKit` para inventario, `EventLabOptions` para ajustes y `AiLab` para comparar IA. Las funciones de explosiones están en [los recursos privados](../src/testingTools/resources/data/). Para cambios de color extendé el comparador existente. Mantené las pruebas de estas herramientas en `src/testingToolsCheck/` y ejecutá `./gradlew checkTestingTools`.
+
+## Comparar capturas del bestiario y los eventos
+
+Abrí [Prueba de pantalla](../tools/monitor.html) desde una copia local del repo con un navegador moderno. Funciona sin servidor ni Gradle y queda fuera del JAR. Podés usar los ejemplos del libro, pegar una captura con Ctrl + V o arrastrar varias imágenes SDR (PNG, JPEG o WebP). Se procesan localmente.
+
+1. Empezá con **LCD de escritorio**. Mové el divisor sobre el mismo texto o detalle para comparar el original de la izquierda con la simulación de la derecha.
+2. Probá **Portátil económico** para revisar los colores del libro y **LCD con luz ambiente** para detectar detalles que se pierden en las sombras de un evento. Con zoom al 100 % podés alternar entre **Original** y **Simulación** sin mover la vista.
+3. Elegí **Antes y después del color** para aplicar el mismo monitor a ambos lados. La derecha ajusta la saturación de toda la captura antes de simular la pantalla. Probá con 120 % y volvé al 100 % para verificar la referencia. El ajuste solo afecta la vista previa.
+4. Para compartir un resultado, anotá el perfil, los ajustes, la escala de interfaz y el brillo del juego. Al comparar versiones mantené iguales esos parámetros y la escena.
+
+Los perfiles son ejemplos de prueba. El filtro ajusta la saturación en RGB lineal y aplica por canal `negro + (blanco − negro) × valor^gamma`, con negro y blanco expresados como fracciones. Una gamma relativa de 1 conserva la curva. La vista depende de tu pantalla y no reproduce un modelo concreto, reflejos reales ni la conversión de HDR a SDR.
+
 ## Qué demuestra cada prueba
 
 | Nivel | Cómo ejecutarla | Alcance y límite |
@@ -167,7 +244,7 @@ El 31 de diciembre de 2026 se reprodujo un problema en los cinco encuentros. Al 
 Para repetir la prueba, usá un mundo plano descartable con dos clientes en supervivencia, uno en `es_ar` y otro en `en_us`. Se usaron un servidor dedicado en el mismo equipo, 820 × 480, escala 2, chat predeterminado, partículas completas y el mod sin Improved Mobs. Una herramienta local de prueba alternó la opción del temporizador y tomó capturas.
 
 1. Activá el calendario normal, desactivá los tres eventos globales y dejá habilitadas las variantes regionales. En la copia se redujeron a 2 s los tiempos de casa, viaje, bioma y cueva, a 6 s el aviso y a 22 s el combate. Para aislar la parte visual se usaron resistencia, aparición natural de criaturas desactivada y `mobGriefing=false`.
-2. Prepará cada entorno con los dos jugadores presentes. En la prueba se cambiaron los biomas con `/fillbiome`, los jugadores pasaron de X negativa a positiva dentro del mismo bioma y se avanzó el día con `/time set` para superar el descanso. El comando de laboratorio `/hc5_events test` solo permite comprobar los avisos.
+2. Prepará cada entorno con los dos jugadores presentes. En la prueba se cambiaron los biomas con `/fillbiome`, los jugadores pasaron de X negativa a positiva dentro del mismo bioma y se avanzó el día con `/time set` para superar el descanso.
 3. Compará el entorno previo con el aviso, el inicio con mensajes de chat, la cuenta regresiva y el cierre. Durante el combate ocultá el reloj unos segundos y volvé a activarlo. Comprobá que se mantengan los efectos y que el reloj vuelva con el tiempo restante.
 
 | Día del calendario | Entorno | Observación durante el encuentro |
@@ -210,6 +287,8 @@ Para completar la prueba con un fork, usá una contribución real sobre una rama
 
 ## Laboratorio
 
+Disponible únicamente en la edición privada. El selector J requiere que el laboratorio de explosiones esté apagado. Después de finalizar, ejecutá `/hc5 aparicion activar` y revisá las reglas del mundo.
+
 Usá un mundo descartable con comandos habilitados. Preparar el laboratorio cambia las reglas del mundo y construir la arena modifica bloques. Revisá `logs/latest.log` después de cargar el mundo y de ejecutar `/reload`. Consultá el progreso con `/function hc5:diagnostico`.
 
 | Comando | Uso |
@@ -235,9 +314,9 @@ Para sonidos existen `/function hc5:lab/sonido/fantasma`, `cazador`, `demoledor`
 
 ## Perfiles de balance
 
-1. En una partida de prueba, abrí `/hc5_profile`. Al entrar por primera vez en un mundo nuevo, comprobá que aparezca el selector. Al actualizar uno existente, comprobá que conserve el perfil anterior.
+1. En una partida de prueba, abrí `/hc5 perfil`. Al entrar por primera vez en un mundo nuevo, comprobá que aparezca el selector. Al actualizar uno existente, comprobá que conserve el perfil anterior.
 2. Anotá el progreso con `/function hc5:diagnostico`. Cambiá de perfil y volvé a consultar el progreso. El contador debe conservar el avance anterior. Reiniciá el mundo y verificá el perfil activo.
-3. En un mundo de pruebas plano, prepará el laboratorio, elegí el perfil y usá **Equipo**. Comprobá la vida máxima y la armadura. Cambiar el perfil por sí solo conserva tu vida. Volvé a usar **Equipo** en cada prueba.
+3. En un mundo de pruebas plano, prepará el laboratorio, elegí el perfil y usá **Equipo**. Comprobá la vida máxima y la armadura. Cambiar el perfil con `/hc5 perfil` conserva tu vida. El panel privado **J** también repone los corazones al elegir perfil. Volvé a usar **Equipo** en cada prueba del laboratorio de explosiones.
 
 ## Bestiario
 
