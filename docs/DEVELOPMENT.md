@@ -1,6 +1,6 @@
 # Desarrollo local
 
-Usá un **JDK 21** con `JAVA_HOME` apuntando al JDK y Git. El repositorio trae Gradle Wrapper 9.3.1 y declara ModDevGradle 2.0.150. El primer build necesita red para resolver dependencias y preparar Minecraft. Para comprobar el archivo distribuible como en CI se necesita Python 3.11 o posterior, sin paquetes. Node 22 o posterior y Chrome se usan solo para la wiki.
+Usá un **JDK 21** con `JAVA_HOME` apuntando al JDK y Git. El repositorio trae Gradle Wrapper 9.3.1 y declara ModDevGradle 2.0.152. El primer build necesita red para resolver dependencias y preparar Minecraft. Para comprobar el archivo distribuible como en CI se necesita Python 3.11 o posterior, sin paquetes. Node 22 o posterior y Chrome se usan solo para la wiki.
 
 ## Windows con PowerShell
 
@@ -12,7 +12,8 @@ java -version
 .\gradlew.bat --console=plain build
 python tools/verify.py
 Get-Content build/libs/SHA256SUMS.txt
-Get-FileHash build/libs/hardcore-creepers-3.0.1.jar -Algorithm SHA256
+$jar = (Get-Content build/libs/SHA256SUMS.txt) -split '\s+'
+Get-FileHash -LiteralPath (Join-Path build/libs $jar[1]) -Algorithm SHA256
 ```
 
 También podés ejecutar `.\compilar.ps1` para el build. Si tu instalación usa el lanzador de Python para Windows, sustituí `python` por `py -3.12`.
@@ -34,6 +35,10 @@ El archivo de salida es `build/libs/hardcore-creepers-<versión>.jar`. Para prob
 Después de compilar, `python -m unittest discover -s tools` ejecuta las pruebas de los validadores. En Linux podés usar `python3`. Para preparar notas bilingües y comprobar duplicados consultá [RELEASING.md](RELEASING.md).
 
 Build compara los recursos, la licencia y el logo con otra copia extraída con `core.autocrlf=true`. Si agregás un formato de texto al JAR, fijá `text eol=lf` en `.gitattributes`. En un checkout antiguo, `git ls-files --eol -- src/main/resources` permite detectar archivos de texto con `w/crlf`. Para comparar tu JAR con el de Actions, descargá el artefacto del mismo commit en otra carpeta y comprobá primero la suma publicada. El verificador `tools/verify.py --libs <carpeta>` regenera ese archivo de sumas.
+
+## Herramientas de prueba
+
+Para probar eventos, kits, perfiles, daño, IA, explosiones o color, seguí [Testing Tools](TESTING.md#testing-tools). La tarea `biomasLocal` genera una edición privada aparte. El cliente de desarrollo de Gradle carga solo `main`. En el equipo del mantenedor usá el perfil de CurseForge **Hardcore - Biomas y eventos**.
 
 ## Ciclo de desarrollo
 

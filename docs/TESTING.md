@@ -2,9 +2,48 @@
 
 Para una primera compilación seguí [Desarrollo](DEVELOPMENT.md). El JAR queda en `build/libs/`. Ejecutá `./gradlew check` para las pruebas del mod o `./gradlew build` para incluir el empaquetado. En Windows reemplazá `./gradlew` por `.\gradlew.bat`.
 
-## Selector de eventos y kits de supervivencia
+## Testing Tools
 
-En este equipo usá siempre el modpack de CurseForge **Hardcore - Biomas y eventos**, mundo de pruebas **Biomas**. Con el juego cerrado y JDK 21, [probar-eventos.bat](../tools/probar-eventos.bat) compila la edición privada, respalda el JAR anterior y abre CurseForge. Elegí Jugar en ese perfil. Usá supervivencia sin abrir a LAN. Elegí un perfil del mod y mantené activo el calendario automático. Usá dificultad normal o difícil para observar los refuerzos.
+Las herramientas están en el repositorio. Para usarlas en Minecraft, compilá la edición local. El [comparador de capturas](#comparar-capturas-del-bestiario-y-los-eventos) funciona directamente en el navegador.
+
+| Quiero probar | Cómo empezar |
+|---|---|
+| Eventos, perfiles, días, daño y kits | [Panel de supervivencia](#selector-de-eventos-y-kits-de-supervivencia) con **J**. **K** repite y **O** abre los ajustes visuales y de sonido. |
+| Explosiones a distancia fija | [Laboratorio](#laboratorio) con `/function hc5:lab/menu` y trucos habilitados. |
+| IA actual y clásica | [Escenarios de IA](IA.md) con `/hc5_ia` y trucos habilitados. |
+| Color del libro o de los eventos | Abrí [monitor.html](../tools/monitor.html) desde la copia local del repositorio. |
+
+### Compilar e instalar
+
+Necesitás el [repositorio completo y JDK 21](DEVELOPMENT.md), Minecraft Java 1.21.1 y NeoForge 21.1.265. Desde la raíz ejecutá lo siguiente con Python 3.11 o posterior para verificar ambos paquetes.
+
+```sh
+./gradlew build biomasLocal
+python tools/verify.py
+python tools/check_biomas.py
+```
+
+En Windows usá `.\gradlew.bat build biomasLocal`. La compilación por sí sola deja los archivos en `build/`.
+
+| Archivo | Uso |
+|---|---|
+| `build/libs/hardcore-creepers-<versión>.jar` | Mod distribuible. La tarea `build` compila y ejecuta los controles, pero deja el laboratorio afuera de este JAR. |
+| `build/biomas-local/hardcore-creepers-<versión>-biomas-local.jar` | Edición privada que incluye el mod y las herramientas. Nunca la subas a CurseForge ni a GitHub Releases. |
+
+1. Cerrá Minecraft. Usá un perfil de pruebas y hacé una copia del mundo. Guardá cualquier JAR anterior de Hardcore Creepers fuera de `mods/`.
+2. Copiá únicamente el JAR terminado en `-biomas-local.jar` a `mods/` del perfil. Las dos ediciones tienen el mismo identificador. Si las instalás juntas, el juego puede rechazar el arranque.
+3. Abrí un mundo descartable de un jugador, sin abrir a LAN. Entrá en supervivencia en el mundo normal, mantené activo el calendario automático y elegí dificultad normal o difícil para ver refuerzos. El aviso de **J**, **K** y **O** confirma que está cargada la edición local.
+4. Para volver a la edición pública, detené la prueba, cerrá el juego y reemplazá el JAR local por el que guardaste. Restaurá la copia del mundo si necesitás revertir todos los cambios.
+
+**Actualización en el equipo del mantenedor.** Usá siempre el perfil existente de CurseForge **Hardcore - Biomas y eventos**. Con Minecraft cerrado, [probar-eventos.bat](../tools/probar-eventos.bat) compila, respalda el JAR privado en la carpeta del perfil y abre CurseForge. Pulsá **Jugar** en ese perfil. El instalador exige una única copia privada ya instalada y comprueba la versión de Minecraft y NeoForge. Para la primera instalación seguí los pasos manuales de arriba.
+
+### Primera comparación
+
+Abrí **J**, elegí **Hardcore** y el kit **Protección IV**. Escribí **30** en Día e iniciá **Tormenta de arena**. Anotá la variante, la distancia y el daño recibido. Volvé a **J**, cambiá el día a **150** y pulsá de nuevo el evento. Mantené el mismo perfil, kit y distancia para comparar. **Detener** recupera el calendario anterior. La vida, el inventario, la posición, el perfil y la hora del mundo pueden haber cambiado.
+
+Si un evento está bloqueado, revisá el día que indica el botón. Si el calendario está desactivado después de usar el laboratorio de explosiones, con trucos ejecutá `/function hc5:lab/finalizar` y después `/hc5 aparicion activar`. Para salir de una dificultad manual usá `/hc5 dificultad auto`.
+
+## Selector de eventos y kits de supervivencia
 
 - **J** abre el selector. Los cuatro botones superiores marcan el perfil activo en verde. Al pulsar uno, se guarda el perfil del mundo, se fija la vida base y se cura al jugador sin cerrar el panel. Vanilla da 10 corazones, Avanzado 20 y Hardcore y Personalizado 30. La fila siguiente alterna los kits. Las flechas cambian de página y los botones al lado de los eventos permiten elegir bioma. Al pulsar el nombre del evento, busca terreno, repone el kit, cancela el anterior y te teletransporta. La primera búsqueda puede demorar mientras se generan chunks.
 - **Día** acepta un número entero desde 1 hasta 89 478. También podés avanzar o retroceder de a 1 o de a 10. El valor inicial admite todos los eventos habilitados y es como mínimo 50. La dificultad muestra los puntos efectivos del perfil y su tope. El asterisco indica que el daño progresivo está desactivado. Los eventos bloqueados muestran el primer día disponible según la configuración del servidor. Una cruz indica que el evento o un requisito está desactivado.
@@ -25,7 +64,9 @@ Los tres incluyen escudo con Baluarte V en la otra mano, arco con Poder V y espa
 
 Para probarlo, alterná los cuatro perfiles en J, compará el perfil del bestiario y la vida al volver al juego. Volvé de Hardcore a Vanilla y comprobá que queden 10 corazones de base. Después gastá flechas, dañá el escudo y pulsá **K**. Revisá las cantidades, la durabilidad y que no se acumulen arcos. Cambiá de kit y verificá los encantamientos. Llená la mochila con objetos ajenos, agotá las perlas y ocupá ese hueco. El próximo intento debe fallar sin tirar objetos al suelo.
 
-El menú se genera con `WorldEvent.values()`. Si un fenómeno nuevo necesita terreno especial, agregá su búsqueda en `EventLabSite`. El selector y sus kits viven en `src/testingTools/`, separado de `main`. Verificá con `./gradlew build biomasLocal`, `python tools/verify.py` y `python tools/check_biomas.py`. El paquete público de `build/libs/` contiene el motor y la administración. Solo la compilación privada en `build/biomas-local/` incluye el selector, el laboratorio de explosiones y la IA de prueba. Nunca publiques esa compilación. Se retiró la simulación de avisos de `/hc5_events test`.
+### Ampliar las herramientas existentes
+
+Reutilizá el [selector](../src/testingTools/java/ar/hardcorecreepers/core/EventLabMenu.java). El menú recorre `WorldEvent.values()` y consulta las reglas de disponibilidad del mod. Si un fenómeno necesita terreno especial, extendé `EventLabSite`. Para otras mejoras usá `EventLab` para el inicio, `EventLabDay` para calendario y daño, `EventLabKit` para inventario, `EventLabOptions` para ajustes y `AiLab` para comparar IA. Las funciones de explosiones están en [los recursos privados](../src/testingTools/resources/data/). Para cambios de color extendé el comparador existente. Mantené las pruebas de estas herramientas en `src/testingToolsCheck/` y ejecutá `./gradlew checkTestingTools`.
 
 ## Comparar capturas del bestiario y los eventos
 

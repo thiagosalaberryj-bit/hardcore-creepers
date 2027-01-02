@@ -30,7 +30,7 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [3.2.0 · Comandos de administración](docs/TESTING.md)
+## [3.2.0 · Comandos de administración](docs/PERSONALIZACION.md)
 
 En desarrollo. Usá `/hc5 perfil` para elegir un perfil. Las pruebas de combate se ejecutan en la edición local de desarrollo.
 
@@ -130,6 +130,8 @@ En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/) podés ver 
 ## Compilar y colaborar
 
 Usá JDK 21 y el Gradle Wrapper incluido. Ejecutá `.\gradlew.bat build` en PowerShell o `./gradlew build` en Linux. El JAR queda en `build/libs/`. Con Python 3.11 o posterior, `python tools/verify.py` comprueba los recursos empaquetados y escribe `SHA256SUMS.txt`.
+
+**[Testing Tools para desarrolladores](docs/TESTING.md#testing-tools)** permite comparar eventos por día, perfil y kit, medir daño y probar explosiones e IA. Compilá la edición privada con `./gradlew biomasLocal`. El [comparador de capturas](tools/monitor.html) se abre localmente en el navegador. Estas herramientas quedan fuera del JAR distribuible de la 3.2.0.
 
 [Desarrollo](docs/DEVELOPMENT.md) · [Contribuir](CONTRIBUTING.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Pruebas](docs/TESTING.md) · [Rendimiento](docs/BENCHMARKS.md) · [Compatibilidad](docs/COMPATIBILITY.md) · [Hoja de ruta](docs/ROADMAP.md) · [Seguridad](SECURITY.md)
 

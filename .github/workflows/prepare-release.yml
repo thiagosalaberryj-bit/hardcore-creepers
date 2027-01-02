@@ -44,7 +44,8 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: python tools/release.py "$VERSION" --check-only --releases "$RUNNER_TEMP/releases.txt"
-      - run: ./gradlew --console=plain -Pbench=control build benchmarkClasses
+      - run: ./gradlew --console=plain -Pbench=control build benchmarkClasses biomasLocal
+      - run: python tools/check_biomas.py
       - run: python -m unittest discover -s tools
       - name: Prepare local files
         env:
@@ -53,11 +54,11 @@ jobs:
           CURSEFORGE_GAME_VERSIONS: ${{ vars.CURSEFORGE_GAME_VERSIONS }}
         run: |
           python tools/release.py "$VERSION" --releases "$RUNNER_TEMP/releases.txt"
-          cd "build/candidate/v$VERSION"
-          sha256sum -c SHA256SUMS.txt
+          (cd "build/candidate/v$VERSION" && sha256sum -c SHA256SUMS.txt)
+          python tools/verify.py --libs "build/candidate/v$VERSION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: candidate-${{ inputs.version }}-${{ github.sha }}
-          path: build/candidate/
+          path: build/candidate/v${{ inputs.version }}/
           if-no-files-found: error
           compression-level: 0

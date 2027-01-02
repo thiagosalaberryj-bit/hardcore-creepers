@@ -52,11 +52,18 @@ jobs:
           ./gradlew --offline --console=plain -Pbench=control jar
           (cd build/libs && sha256sum -c SHA256SUMS.txt)
           python tools/verify.py
+      - name: Select the verified public JAR
+        id: public
+        shell: bash
+        run: |
+          file=$(python -c 'from tools.verify import version; print(f"hardcore-creepers-{version()}.jar")')
+          test -f "build/libs/$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: hardcore-creepers-${{ github.sha }}
           path: |
-            build/libs/hardcore-creepers-*.jar
+            build/libs/${{ steps.public.outputs.file }}
             build/libs/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0

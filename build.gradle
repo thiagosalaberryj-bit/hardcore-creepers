@@ -321,6 +321,7 @@ tasks.register('biomasLocal', Jar) {
     dependsOn tasks.named('jar'), tasks.named('testingToolsClasses'), tasks.named('checkLanguage')
     destinationDirectory = layout.buildDirectory.dir('biomas-local')
     archiveClassifier = 'biomas-local'
+    manifest { attributes('HC5-Testing-Tools': 'true') }
     duplicatesStrategy = DuplicatesStrategy.FAIL
     includeEmptyDirs = false
     from({ zipTree(tasks.jar.archiveFile.get().asFile) }) {

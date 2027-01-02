@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
-from verify import ASSETS, functions, require, unique, version
+from verify import ASSETS, functions, public_entries, require, unique, version
 
 
 def check():
@@ -12,7 +12,17 @@ def check():
     public = Path("build/libs", name + ".jar")
     with ZipFile(public) as release, ZipFile(private) as lab:
         paths = lab.namelist()
+        require(b"HC5-Testing-Tools: true" in lab.read("META-INF/MANIFEST.MF"), "Private build marker missing")
+        require(not any(p.endswith("EventLabDayCheck.class") for p in paths), "Tests packaged in mod")
         require(len(paths) == len(set(paths)), "Duplicate entries in the local profile")
+        # Exercise the release validator on both real builds, independently of their filenames.
+        public_entries(release)
+        try:
+            public_entries(lab)
+        except ValueError:
+            pass
+        else:
+            raise ValueError("The release validator accepted the private build")
         for path in release.namelist():
             if path == "META-INF/MANIFEST.MF" or path.startswith("data/minecraft/tags/function/"):
                 continue

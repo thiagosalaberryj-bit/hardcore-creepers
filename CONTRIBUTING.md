@@ -11,6 +11,10 @@ En GitHub, abrí **Issues → New issue** y elegí la plantilla de error, incomp
 - Para un problema, indicá las versiones de Hardcore Creepers, Minecraft y NeoForge, los pasos para reproducirlo y qué esperabas que pasara. Si usás Improved Mobs o cambiaste el TOML de alguna variante, incluí la versión o el ajuste relevante.
 - Para una propuesta, describí qué te gustaría cambiar y qué aportaría al juego.
 
+## Reutilizar las herramientas de prueba
+
+Antes de implementar un ensayo, consultá [Testing Tools](docs/TESTING.md#testing-tools). Extendé el panel, los kits, el laboratorio de explosiones e IA o el comparador de capturas según corresponda. Evitá duplicar selectores, comandos de prueba o instaladores. Para cambios de empaquetado verificá ambas ediciones con los pasos de esa guía.
+
 ## Enviar un pull request
 
 1. Elegí un cambio concreto. Puede ser una corrección, una prueba de regresión o un procedimiento de prueba que falte en la documentación. Si solo tenés una observación, podés compartirla en el reporte o PR correspondiente.

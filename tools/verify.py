@@ -70,8 +70,6 @@ def metadata(jar, name, docs):
             require("net.minecraft.client." not in source, f"Client import in common mixin {item}")
     for path in jar.namelist():
         if path.endswith(".class"):
-            owner = path.removesuffix(".class").split("$")[0]
-            require(Path("src/main/java", owner + ".java").is_file(), f"Non-production class {path}")
             require(int.from_bytes(jar.read(path)[6:8], "big") == 65, f"Not Java 21 bytecode {path}")
 
 
@@ -170,11 +168,34 @@ def resources(jar, docs):
     return functions(jar, docs, en)
 
 
+def public_entries(jar):
+    """Check the archive itself, including a private build renamed to the public filename."""
+    generated = {"META-INF/MANIFEST.MF", "META-INF/LICENSE", "hardcore-creepers-logo.png"}
+    generated.update(f"{ASSETS}lang/es_{region}.json" for region in "es mx cl ec uy ve".split())
+    allowed = generated | {p.relative_to(RES).as_posix() for p in RES.rglob("*") if p.is_file()}
+    markers = (b"hc5lab", b"hc5_ia", b"hc4:lab/", b"hc5:lab/", b"hc5_events test",
+               b"hc5_event_lab_gear", b"EventLab", b"AiLab", b"HC5-Testing-Tools")
+    for entry in jar.namelist():
+        if entry.endswith("/"):
+            continue
+        require("/function/lab/" not in entry and not entry.startswith("assets/hc5lab/")
+                and not entry.endswith(("monitor.html", ".jar")), f"Development resource {entry}")
+        if entry.endswith(".class"):
+            owner = entry.removesuffix(".class").split("$")[0]
+            require(Path("src/main/java", owner + ".java").is_file(), f"Non-production class {entry}")
+        else:
+            require(entry in allowed, f"Unexpected resource {entry}")
+        if entry.endswith((".class", ".json", ".mcfunction", ".MF")):
+            data = jar.read(entry)
+            require(not any(marker in data for marker in markers), f"Development code in {entry}")
+
+
 def verify(path):
     name = version()
     require(path.name == f"hardcore-creepers-{name}.jar", path)
     with ZipFile(path) as jar:
         require(jar.testzip() is None and len(set(jar.namelist())) == len(jar.namelist()), "Invalid ZIP")
+        public_entries(jar)
         paths = set(jar.namelist())
         parents = {path.rpartition("/")[0] + "/" for path in paths if not path.endswith("/")}
         for directory in paths:

@@ -1,5 +1,6 @@
 """Failure paths for the same package and release checks used by CI."""
 import json
+from io import BytesIO
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -61,6 +62,24 @@ class QualityChecks(unittest.TestCase):
         self.assertIn("### Cambios", body)
         self.assertIn("Notes.", body)
         self.assertNotIn("Anexo.", body)
+
+    def test_reject_development_entries_even_if_renamed(self):
+        for entry, content in (
+            ("META-INF/MANIFEST.MF", b"HC5-Testing-Tools: true"),
+            ("ar/hardcorecreepers/core/EventLabMenu.class", b""),
+            ("ar/hardcorecreepers/core/Core.class", b"hc5_ia"),
+            ("ar/hardcorecreepers/core/Core$Extra.class", b"hc5_event_lab_gear"),
+            ("data/hc5/function/lab/menu.mcfunction", b""),
+            ("data/minecraft/tags/function/tick.json", b'{"values":["hc4:lab/poll"]}'),
+            ("assets/hc5lab/lang/en_us.json", b"{}"),
+            ("tools/monitor.html", b""),
+            ("nested.jar", b""),
+            ("extra/private-tool.dat", b""),
+        ):
+            with self.subTest(entry=entry), ZipFile(BytesIO(), "w") as jar:
+                jar.writestr(entry, content)
+                with self.assertRaises(ValueError):
+                    verify.public_entries(jar)
 
     def test_invalid_references_in_real_datapack(self):
         path = Path("build/libs", f"hardcore-creepers-{verify.version()}.jar")
