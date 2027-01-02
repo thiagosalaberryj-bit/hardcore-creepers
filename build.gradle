@@ -263,3 +263,23 @@ tasks.named('check') {
 }
 
 if (providers.gradleProperty('bench').isPresent()) apply from: 'gradle/benchmark.gradle'
+
+// Only this opt-in client loads the event selector. Never merge its output into main.
+sourceSets {
+    testingTools { compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath }
+}
+if (providers.gradleProperty('testingTools').isPresent()) {
+    neoForge.mods.hc5core.sourceSet sourceSets.testingTools
+    neoForge.runs.client.gameDirectory = layout.projectDirectory.dir('runs/events')
+    neoForge.runs.client.systemProperty 'hc5.eventLab', 'true'
+}
+tasks.named('check') { dependsOn tasks.named('testingToolsClasses') }
+tasks.named('jar', Jar) {
+    doLast {
+        def forbidden = zipTree(archiveFile.get().asFile).matching {
+            include '**/EventLab*.class', '**/SurvivalMenu*.class', '**/SurvivalSites*.class',
+                    '**/Laboratorio*.class', '**/EventOptionsLab*.class', '**/monitor.html'
+        }
+        if (!forbidden.isEmpty()) throw new GradleException("Development tools in production JAR: $forbidden.files")
+    }
+}

@@ -68,7 +68,7 @@ En Tormenta de arena, Bosque de sombras y Niebla tóxica, el radio acompaña a c
 
 Los refuerzos regionales tienen un cupo local independiente de las cuevas profundas. Buscan suelo transitable a una altura próxima al jugador. Las apariciones naturales de otros monstruos se reducen durante el combate dentro de la región.
 
-Al empezar el presagio quedan fijados el radio, la duración, la participación mínima y la regla de sueño. Al recargar una partida se conservan esos datos. Desactivar un encuentro cancela el episodio sin perder el historial. Los precios se consultan al servidor. La simulación `/hc5_events test` conserva sus tiempos breves y no da premios.
+Al empezar el presagio quedan fijados el radio, la duración, la participación mínima y la regla de sueño. Al recargar una partida se conservan esos datos. Desactivar un encuentro cancela el episodio sin perder el historial. Los precios se consultan al servidor.
 
 ### La noche del horizonte
 

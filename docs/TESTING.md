@@ -2,6 +2,28 @@
 
 Para una primera compilación seguí [Desarrollo](DEVELOPMENT.md). El JAR queda en `build/libs/`. Ejecutá `./gradlew check` para las pruebas del mod o `./gradlew build` para incluir el empaquetado. En Windows reemplazá `./gradlew` por `.\gradlew.bat`.
 
+## Selector de eventos y kits de supervivencia
+
+Con JDK 21, abrí [probar-eventos.bat](../tools/probar-eventos.bat) o ejecutá `./gradlew -PtestingTools runClient`. La instancia usa `runs/events/`. Creá un mundo **descartable**, con terreno normal, estructuras y supervivencia, sin abrirlo a LAN. Elegí un perfil del mod y mantené activo el calendario automático. Usá dificultad normal o difícil para observar los refuerzos.
+
+- **J** abre el selector. El botón superior alterna los kits. Las flechas cambian de página y los botones al lado de los eventos permiten elegir bioma. Al pulsar el nombre del evento, busca terreno, repone el kit, cancela el anterior y te teletransporta. La primera búsqueda puede demorar mientras se generan chunks.
+- **K** repite el último evento iniciado y su destino con el kit seleccionado. **Reponer kit** sirve sin cambiar de evento. **Detener** cancela el episodio.
+- **O** abre los ajustes de presentación del cliente.
+
+El selector modifica la hora, activa el ciclo solar y adelanta la progresión como mínimo al día 50 para habilitar los encuentros. Respeta los eventos deshabilitados en el TOML y los tiempos configurados. Hay combate y daño reales. Los episodios manuales no anotan victorias ni reparten premios del calendario. Otros cambios del mundo, inventario y progreso normal del juego sí se guardan.
+
+| Kit de netherita | Casco, pechera y botas | Pantalones |
+|---|---|---|
+| Protección | Protección IV | Protección IV |
+| Mixto | Protección IV | Protección contra explosiones IV |
+| Explosiones | Protección contra explosiones IV | Protección contra explosiones IV |
+
+Los tres incluyen escudo con Baluarte V en la otra mano, arco con Poder V y espada de netherita con Filo V. Todo el equipo tiene Irrompibilidad III. La reposición cuenta lo que llevás y completa hasta 64 zanahorias doradas, 32 manzanas doradas, 192 flechas y 16 perlas de ender. Nunca recorta excedentes. Reemplaza las piezas marcadas del kit, incluso si las moviste. Guarda la armadura y el objeto de mano secundaria personales en la mochila. Si no hay lugar o falta el destino, conserva el inventario y el episodio anterior.
+
+Para probarlo, gastá flechas, dañá el escudo y pulsá **K**. Revisá las cantidades, la durabilidad y que no se acumulen arcos. Cambiá de kit y verificá los encantamientos. Llená la mochila con objetos ajenos, agotá las perlas y ocupá ese hueco. El próximo intento debe fallar sin tirar objetos al suelo.
+
+El menú se genera con `WorldEvent.values()`. Si un fenómeno nuevo necesita terreno especial, agregá su búsqueda en `EventLabSite`. El selector y sus kits viven en `src/testingTools/`, separado de `main`. Verificá con `./gradlew -PtestingTools build` y `python tools/verify.py`. El JAR mantiene los comandos administrativos de estado y cancelación y el laboratorio de explosiones independiente. Se retiró la simulación de avisos de `/hc5_events test`.
+
 ## Comparar capturas del bestiario y los eventos
 
 Abrí [Prueba de pantalla](../tools/monitor.html) desde una copia local del repo con un navegador moderno. Funciona sin servidor ni Gradle y queda fuera del JAR. Podés usar los ejemplos del libro, pegar una captura con Ctrl + V o arrastrar varias imágenes SDR (PNG, JPEG o WebP). Se procesan localmente.
@@ -178,7 +200,7 @@ El 31 de diciembre de 2026 se reprodujo un problema en los cinco encuentros. Al 
 Para repetir la prueba, usá un mundo plano descartable con dos clientes en supervivencia, uno en `es_ar` y otro en `en_us`. Se usaron un servidor dedicado en el mismo equipo, 820 × 480, escala 2, chat predeterminado, partículas completas y el mod sin Improved Mobs. Una herramienta local de prueba alternó la opción del temporizador y tomó capturas.
 
 1. Activá el calendario normal, desactivá los tres eventos globales y dejá habilitadas las variantes regionales. En la copia se redujeron a 2 s los tiempos de casa, viaje, bioma y cueva, a 6 s el aviso y a 22 s el combate. Para aislar la parte visual se usaron resistencia, aparición natural de criaturas desactivada y `mobGriefing=false`.
-2. Prepará cada entorno con los dos jugadores presentes. En la prueba se cambiaron los biomas con `/fillbiome`, los jugadores pasaron de X negativa a positiva dentro del mismo bioma y se avanzó el día con `/time set` para superar el descanso. El comando de laboratorio `/hc5_events test` solo permite comprobar los avisos.
+2. Prepará cada entorno con los dos jugadores presentes. En la prueba se cambiaron los biomas con `/fillbiome`, los jugadores pasaron de X negativa a positiva dentro del mismo bioma y se avanzó el día con `/time set` para superar el descanso.
 3. Compará el entorno previo con el aviso, el inicio con mensajes de chat, la cuenta regresiva y el cierre. Durante el combate ocultá el reloj unos segundos y volvé a activarlo. Comprobá que se mantengan los efectos y que el reloj vuelva con el tiempo restante.
 
 | Día del calendario | Entorno | Observación durante el encuentro |

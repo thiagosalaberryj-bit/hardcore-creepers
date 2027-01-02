@@ -316,11 +316,7 @@ final class EventReinforcements {
             if (!other.isSpectator() && pos.closerThan(other.blockPosition(), home ? 9 : 24)) return true;
             var bed = other.getRespawnPosition();
             if (bed != null && other.getRespawnDimension() == Level.OVERWORLD && pos.closerThan(bed, home ? 10 : 32)) {
-                var ep=WorldEvents.get(level.getServer()).data.getCompound("episode");
-                // The selector's forced spawn on bare ground isn't a player-built shelter.
-                if (!ep.getBoolean("manualEncounter") || bed.getX()!=ep.getInt("x") || bed.getY()!=ep.getInt("y")
-                    || bed.getZ()!=ep.getInt("z") || !level.hasChunkAt(bed)
-                    || level.getBlockState(bed).getBlock() instanceof net.minecraft.world.level.block.BedBlock) return true;
+                return true;
             }
             var state = WorldEvents.get(level.getServer()).natural.player(other.getUUID());
             if (state.contains("bed") && BlockPos.of(state.getLong("bed")).closerThan(pos, home ? 10 : 32)) return true;

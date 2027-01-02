@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.BedBlock;
 import ar.hardcorecreepers.core.EventCalendar.Visitor;
 import ar.hardcorecreepers.core.EventCalendar.Window;
 
-/** Overworld-owned state. No test instance, cached movement or references to players are serialized. */
+/** Overworld-owned state. No cached movement or references to players are serialized. */
 final class WorldEvents extends SavedData {
     private static final Factory<WorldEvents> FACTORY = new Factory<>(
         () -> new WorldEvents(new CompoundTag()), (tag, registries) -> new WorldEvents(tag.getCompound("calendar")));
@@ -61,12 +61,11 @@ final class WorldEvents extends SavedData {
     final EventCalendar natural;
     final Sandstorm sand = new Sandstorm();
     private final Map<UUID, EventActivity> samples = new HashMap<>();
-    private EventCalendar lab;
 
     private WorldEvents(CompoundTag data) {
         this.data = data;
         if (EventCalendar.migrate(data)) setDirty();
-        natural = new EventCalendar(data, new Random(), false);
+        natural = new EventCalendar(data, new Random());
     }
 
     static WorldEvents get(MinecraftServer server) {
@@ -164,7 +163,6 @@ final class WorldEvents extends SavedData {
     private static void death(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         var state = get(p.server);
-        if (state.lab != null) state.lab.died(p.getUUID());
         if (state.natural.current() != null) {
             state.natural.died(p.getUUID());
             state.setDirty();
@@ -191,16 +189,10 @@ final class WorldEvents extends SavedData {
         state.lightning.tick(server.overworld(), state.natural);
         state.horizon.tick(server.overworld(), state.natural);
         if (server.getTickCount() % 20 != 0) return;
-        if (state.lab != null) {
-            var result = state.lab.step(window(server, profiles), testPlayers(server));
-            send(server, result, true);
-            if (state.lab.current() == null) state.lab = null;
-            return;
-        }
         if (!enabled(server, profiles)) {
             state.samples.clear();
             if (state.natural.current() != null) {
-                send(server, state.natural.cancel(), false);
+                send(server, state.natural.cancel());
                 state.collapseSky(server);
                 state.stopLocal(server);
                 state.setDirty();
@@ -228,7 +220,7 @@ final class WorldEvents extends SavedData {
             visitors.removeIf(v -> !EventActivity.continues(active,server.overworld(),new BlockPos(v.x(),v.y(),v.z())));
             state.natural.followBiome(visitors);
         }
-        send(server, state.natural.step(window(server, profiles), visitors), false);
+        send(server, state.natural.step(window(server, profiles), visitors));
         state.collapseSky(server);
         state.horizonSky(server);
         state.localWeather(server);
@@ -308,46 +300,46 @@ final class WorldEvents extends SavedData {
         return Component.translatable("hc5core.events." + key, args);
     }
 
-    static void send(MinecraftServer server, EventCalendar.Notice result, boolean test) {
+    static void send(MinecraftServer server, EventCalendar.Notice result) {
         if (result == null) return;
         for (var p : server.getPlayerList().getPlayers()) {
             if (!result.audience().contains(p.getUUID())) continue;
             var action = result.winners().contains(p.getUUID()) ? "won" : result.phase();
             var message = text(action, text(result.event().id()));
-            p.sendSystemMessage(test ? text("test", message) : message);
-            if (!test && action.equals("won")) EventGoal.sync(p, BestiaryGoals.settings());
-            if (!test && get(server).natural.records() && action.equals("start")) p.sendSystemMessage(text("painting"));
-            if (!test && result.event()==WorldEvent.COLLAPSE && action.equals("warning"))
+            p.sendSystemMessage(message);
+            if (action.equals("won")) EventGoal.sync(p, BestiaryGoals.settings());
+            if (get(server).natural.records() && action.equals("start")) p.sendSystemMessage(text("painting"));
+            if (result.event()==WorldEvent.COLLAPSE && action.equals("warning"))
                 p.sendSystemMessage(text("collapseTip"));
-            if (!test && result.event() == WorldEvent.HORIZON) {
+            if (result.event() == WorldEvent.HORIZON) {
                 if (action.equals("warning")) p.sendSystemMessage(text("horizonTip"));
                 if (action.equals("won")) {
                     p.sendSystemMessage(text("horizonWon"));
                 }
             }
-            if (!test && result.event()==WorldEvent.STORM && action.equals("won")) {
+            if (result.event()==WorldEvent.STORM && action.equals("won")) {
                 p.sendSystemMessage(text("stormWon"));
             }
-            if (!test && result.event() == WorldEvent.DEPTHS) {
+            if (result.event() == WorldEvent.DEPTHS) {
                 if (action.equals("start")) p.sendSystemMessage(text("depthsTip"));
                 if (action.equals("won") && get(server).natural.player(p.getUUID()).getInt("learned_depths") > 0)
                     p.sendSystemMessage(text("threadWon"));
             }
-            if (!test && result.event() == WorldEvent.SAND) {
+            if (result.event() == WorldEvent.SAND) {
                 if (action.equals("start")) p.sendSystemMessage(text("sandTip"));
                 if (action.equals("won") && get(server).natural.player(p.getUUID()).getInt("learned_sand") > 0)
                     p.sendSystemMessage(text("galeWon"));
             }
-            if (!test && result.event() == WorldEvent.FOREST && get(server).data.getCompound("episode").getBoolean("shadowForest")
+            if (result.event() == WorldEvent.FOREST && get(server).data.getCompound("episode").getBoolean("shadowForest")
                 && action.equals("start")) p.sendSystemMessage(text("forestTip"));
-            if (!test && result.event() == WorldEvent.FOREST && action.equals("won")
+            if (result.event() == WorldEvent.FOREST && action.equals("won")
                 && get(server).natural.player(p.getUUID()).getInt("learned_forest") > 0) p.sendSystemMessage(text("strideWon"));
-            if (!test && result.event() == WorldEvent.MIST) {
+            if (result.event() == WorldEvent.MIST) {
                 if (action.equals("start")) p.sendSystemMessage(text("mistTip"));
                 if (action.equals("won") && get(server).natural.player(p.getUUID()).getInt("learned_mist") > 0)
                     p.sendSystemMessage(text("trailWon"));
             }
-            if (!test && result.event() == WorldEvent.VISITORS) {
+            if (result.event() == WorldEvent.VISITORS) {
                 if (action.equals("start")) p.sendSystemMessage(text("visitorsTip"));
                 if (action.equals("won") && get(server).natural.player(p.getUUID()).getInt("learned_visitors") > 0)
                     p.sendSystemMessage(text("veilWon"));
@@ -355,25 +347,16 @@ final class WorldEvents extends SavedData {
         }
     }
 
-    private static Visitor visitor(ServerPlayer p) {
-        return new Visitor(p.getUUID(), p.getBlockX(), p.getBlockY(), p.getBlockZ(), null);
-    }
-
-    private static List<Visitor> testPlayers(MinecraftServer server) {
-        return server.overworld().players().stream().filter(p -> p.isAlive() && !p.isSpectator())
-            .map(WorldEvents::visitor).toList();
-    }
-
     private static void commands(RegisterCommandsEvent event, VariantProfiles profiles) {
         var root = Commands.literal("hc5_events").requires(s -> s.hasPermission(2));
         root.then(Commands.literal("status").executes(ctx -> {
             var s = ctx.getSource();
             var state = get(s.getServer());
-            var clock = state.lab == null ? state.natural : state.lab;
+            var clock = state.natural;
             var e = clock.current();
             var active = e == null ? text("none") : text("running", text(e.id()), clock.remaining());
             var msg = text("status", window(s.getServer(), profiles).day(), state.natural.due(),
-                state.lab != null ? text("test", active) : active, enabled(s.getServer(), profiles));
+                active, enabled(s.getServer(), profiles));
             s.sendSuccess(() -> msg, false);
             if (s.getEntity() instanceof ServerPlayer p) {
                 var tag = state.data.getCompound("players").getCompound(p.getUUID().toString());
@@ -385,32 +368,13 @@ final class WorldEvents extends SavedData {
         root.then(Commands.literal("stop").executes(ctx -> {
             var server = ctx.getSource().getServer();
             var state = get(server);
-            boolean test = state.lab != null;
-            var notice = (test ? state.lab : state.natural).cancel();
+            var notice = state.natural.cancel();
             if (notice == null) return 0;
-            send(server, notice, test);
-            if (test) state.lab = null;
-            else {
-                state.stopLocal(server);
-                state.setDirty();
-            }
+            send(server, notice);
+            state.stopLocal(server);
+            state.setDirty();
             return 1;
         }));
-        var test = Commands.literal("test");
-        for (var type : WorldEvent.values()) {
-            test.then(Commands.literal(type.id()).executes(ctx -> {
-                var p = ctx.getSource().getPlayerOrException();
-                var state = get(p.server);
-                if (p.serverLevel() != p.server.overworld() || p.isSpectator() || state.lab != null
-                    || state.natural.current() != null || enabled(p.server, profiles)) {
-                    ctx.getSource().sendFailure(text("busy"));
-                    return 0;
-                }
-                state.lab = new EventCalendar(new CompoundTag(), new Random(), true);
-                send(p.server, state.lab.force(type, visitor(p), window(p.server, profiles), testPlayers(p.server)), true);
-                return 1;
-            }));
-        }
-        event.getDispatcher().register(root.then(test));
+        event.getDispatcher().register(root);
     }
 }
