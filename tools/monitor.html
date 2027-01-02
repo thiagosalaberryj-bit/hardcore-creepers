@@ -61,7 +61,7 @@ body.drag #viewport{outline:3px dashed #c1ef83}
     <option value="../assets/bestiario/fenomenos.png">Ejemplo · Fenómenos</option>
     <option value="../assets/bestiario/colapso.png">Ejemplo · Colapso</option>
   </select>
-  <div class="caption"><span>Original</span><span id="target"></span></div>
+  <div class="caption"><span id="left">Original</span><span id="target"></span></div>
   <div id="viewport">
     <div id="scene">
       <img id="source" alt="Captura original">
@@ -77,6 +77,18 @@ body.drag #viewport{outline:3px dashed #c1ef83}
   <div class="caption"><span id="name"></span>Mové el divisor para comparar.</div>
 </section>
 <aside>
+  <h2>Comparación</h2>
+  <select id="mode" aria-label="Comparación">
+    <option value="screen">Original y monitor</option>
+    <option value="color">Antes y después del color</option>
+  </select>
+  <div id="preview" hidden>
+    <label for="color">Saturación de la captura <output id="amount"></output></label>
+    <input type="range" id="color" min="0" max="200" value="120">
+    <button id="neutral">Volver al 100 %</button>
+    <p>Ambos lados usan el mismo monitor. Solo la derecha cambia el color de toda la captura antes de simular la pantalla.</p>
+  </div>
+  <hr style="border:0;border-top:1px solid #394244;margin:18px 0">
   <h2>Monitor simulado</h2>
   <select id="profile" aria-label="Perfil de pantalla">
     <option>LCD de escritorio</option>
@@ -88,7 +100,7 @@ body.drag #viewport{outline:3px dashed #c1ef83}
   <input id="black" type="range" min="0" max="3" step="0.05">
   <label for="white">Blanco máximo <output id="w"></output></label>
   <input id="white" type="range" min="40" max="100">
-  <label for="sat">Saturación <output id="s"></output></label>
+  <label for="sat">Saturación del monitor <output id="s"></output></label>
   <input id="sat" type="range" min="0" max="120">
   <label for="tone">Gamma relativa <output id="g"></output></label>
   <input id="tone" type="range" min="0.7" max="1.3" step="0.01">
@@ -107,8 +119,15 @@ const presets = [[0.1,90,95,1],[0.4,76,78,0.94],[1.5,85,90,1],[0,100,100,1]];
 
 function render() {
   const [black,white,saturation,gamma] = controls.map(input => input.valueAsNumber);
-  byId('filtered').style.filter = black === 0 && white === 100 && saturation === 100 && gamma === 1
-    ? 'none' : '';
+  const panel = black === 0 && white === 100 && saturation === 100 && gamma === 1
+    ? '' : 'url(#panel)';
+  const preview = byId('mode').value === 'color';
+  const amount = byId('color').valueAsNumber;
+  byId('preview').hidden = !preview;
+  byId('amount').value = amount + ' %';
+  source.style.filter = preview && panel ? panel : 'none';
+  byId('filtered').style.filter = preview && amount !== 100
+    ? 'saturate(' + amount + '%) ' + panel : panel || 'none';
   byId('b').value = black.toFixed(2) + ' %';
   byId('w').value = white + ' %';
   byId('s').value = saturation + ' %';
@@ -120,13 +139,20 @@ function render() {
     channel.setAttribute('exponent', gamma);
   }
   const adjusted = presets[profile.selectedIndex].some((v,i) => v !== controls[i].valueAsNumber);
-  byId('target').textContent = profile.selectedOptions[0].text + (adjusted ? ' · ajustado' : '');
+  byId('left').textContent = preview ? 'Antes · 100 %' : 'Original';
+  byId('target').textContent = preview ? 'Después · ' + amount + ' %'
+    : profile.selectedOptions[0].text + (adjusted ? ' · ajustado' : '');
+  byId('original').textContent = preview ? 'Antes' : 'Original';
+  byId('simulation').textContent = preview ? 'Después' : 'Simulación';
 }
 function reset() {
   controls.forEach((input,i) => input.value = presets[profile.selectedIndex][i]);
   render();
 }
 controls.forEach(input => input.oninput = render);
+byId('color').oninput = render;
+byId('neutral').onclick = () => { byId('color').value = 100; render(); };
+byId('mode').onchange = () => { divide(50); render(); };
 profile.onchange = byId('reset').onclick = reset;
 reset();
 

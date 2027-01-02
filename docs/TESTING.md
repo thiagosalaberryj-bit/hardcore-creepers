@@ -8,7 +8,8 @@ Abrí [Prueba de pantalla](../tools/monitor.html) desde una copia local del repo
 
 1. Empezá con **LCD de escritorio**. Mové el divisor sobre el mismo texto o detalle para comparar el original de la izquierda con la simulación de la derecha.
 2. Probá **Portátil económico** para revisar los colores del libro y **LCD con luz ambiente** para detectar detalles que se pierden en las sombras de un evento. Con zoom al 100 % podés alternar entre **Original** y **Simulación** sin mover la vista.
-3. Para compartir un resultado, anotá el perfil, los ajustes, la escala de interfaz y el brillo del juego. Al comparar versiones mantené iguales esos parámetros y la escena.
+3. Elegí **Antes y después del color** para aplicar el mismo monitor a ambos lados. La derecha ajusta la saturación de toda la captura antes de simular la pantalla. Probá con 120 % y volvé al 100 % para verificar la referencia. El ajuste solo afecta la vista previa.
+4. Para compartir un resultado, anotá el perfil, los ajustes, la escala de interfaz y el brillo del juego. Al comparar versiones mantené iguales esos parámetros y la escena.
 
 Los perfiles son ejemplos de prueba. El filtro ajusta la saturación en RGB lineal y aplica por canal `negro + (blanco − negro) × valor^gamma`, con negro y blanco expresados como fracciones. Una gamma relativa de 1 conserva la curva. La vista depende de tu pantalla y no reproduce un modelo concreto, reflejos reales ni la conversión de HDR a SDR.
 
