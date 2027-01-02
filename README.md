@@ -97,6 +97,8 @@ Los dos primeros días solo aparecen creepers normales. Con el calendario predet
 
 ## Un diario para cada jugador
 
+<img src="assets/bestiary-512.png" align="right" width="64" alt="Bestiario de Hardcore Creepers">
+
 Combiná **un libro y una unidad de pólvora** en dos casillas cualesquiera del inventario. Abrí el bestiario con clic derecho. Mirá a un creeper para identificarlo, derrotalo una vez para revelar sus habilidades y tres veces en total para completar su estudio.
 
 <p align="center">

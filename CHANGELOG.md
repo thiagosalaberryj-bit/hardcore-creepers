@@ -72,7 +72,7 @@ Mientras suena la música del evento, los sonidos de bioma bajan gradualmente al
 
 #### Wiki oficial
 
-[Explorá los ocho fenómenos](https://hardcore-creepers-wiki.vercel.app/fenomenos/)
+[Explorá los ocho fenómenos](https://hardcore-creepers-wiki.vercel.app/es/fenomenos/)
 
 #### Actualización desde la 3.0.3
 

@@ -97,6 +97,8 @@ Only normal creepers spawn on the first two days. On the default schedule, the S
 
 ## A personal field journal
 
+<img src="assets/bestiary-512.png" align="right" width="64" alt="Hardcore Creepers bestiary">
+
 Combine **one book and one gunpowder** in any two crafting slots. Right-click to open the bestiary. Look at a creeper to identify it, defeat it once to reveal its abilities and defeat it three times in total to complete your study.
 
 <p align="center">
