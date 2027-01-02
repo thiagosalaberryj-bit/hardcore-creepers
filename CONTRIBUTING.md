@@ -48,32 +48,57 @@ La [guía de preparación](docs/RELEASING.md) describe la validación del candid
 
 Cada JAR que se distribuye con cambios lleva una versión nueva en `build.gradle`. Para correcciones compatibles se incrementa el último número. El [registro público](CHANGELOG.md) comienza en 1.0.0 y ordena las versiones estables desde la más reciente.
 
-### Formato del changelog y de GitHub Releases
+### Formato del changelog, GitHub Releases y CurseForge
 
-Usá la entrada del changelog como fuente para las notas de GitHub y CurseForge. Escribí entre dos y cuatro cambios concretos que el jugador pueda reconocer en el juego. Si cambian los requisitos, el progreso o la configuración, explicá qué hacer al actualizar. Conservá las tablas de balance y los detalles técnicos en un desplegable aparte.
+Usá [la entrada de la 3.1.0](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena) como plantilla. Mantené un único título principal para el historial. Cada versión empieza con su número y nombre en español, la fecha ISO y los enlaces a los archivos publicados. Agregá el issue si corresponde.
 
 ~~~markdown
 ## X.Y.Z — Nombre de la versión
 
 AAAA-MM-DD · [GitHub Releases](URL_DE_LA_RELEASE) · [CurseForge](URL_DEL_ARCHIVO)
 
-- Cambio que afecta al jugador.
-- Segundo cambio y su efecto.
+### Release name
 
-**Actualización.** Qué conservar, reemplazar o configurar.
+**Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**
 
-<details>
-<summary>English · Release name</summary>
+### English
 
-- First player-facing change.
-- Second change and its effect.
+Describe what the player will notice.
 
-**Upgrade.** What to keep, replace or configure.
+#### Topic
 
-</details>
+- **Feature** — What changes in the game.
+
+#### Official wiki
+
+[Guide](URL_EN)
+
+#### Updating from X.Y.Z
+
+Back up your world and install the same JAR on client and server.
+
+---
+
+### Español
+
+Describí qué va a notar el jugador.
+
+#### Tema
+
+- **Novedad** — Qué cambia en la partida.
+
+#### Wiki oficial
+
+[Guía](URL_ES)
+
+#### Actualización desde la X.Y.Z
+
+Hacé una copia de tu mundo e instalá el mismo JAR en el cliente y el servidor.
 ~~~
 
-En GitHub usá el título **Hardcore Creepers X.Y.Z — Nombre de la versión** y la etiqueta `vX.Y.Z`. Encabezá las notas con las versiones de Minecraft, NeoForge y Java, la fecha original y los enlaces a CurseForge y al changelog. Mostrá ambos idiomas sin desplegables, bajo **Español** y **English**. Cerrá con el nombre del JAR, el archivo de verificación y la indicación de instalar la misma versión en cliente y servidor.
+Conservá los mismos temas, cifras y recomendaciones en ambos idiomas. Usá voseo en español, párrafos cortos, listas para cambios relacionados, negrita para valores importantes y cursiva para títulos musicales. Evitá los emojis y los íconos decorativos. Indicá qué dependencias son opcionales y qué hacer si cambian los requisitos o la configuración.
+
+Revisá la [vista previa](docs/RELEASING.md) antes de publicar. El generador usa el mismo cuerpo en ambas plataformas y ajusta los niveles de título para las notas independientes. GitHub incluye al pie la fecha, los enlaces y los nombres del JAR y de `SHA256SUMS.txt`. Verificá los títulos y las listas en la vista previa de CurseForge.
 
 ### Verificación de una publicación
 

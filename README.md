@@ -30,13 +30,24 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [3.1.0 · Música de eventos y Tormenta de arena (en pruebas)](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
+## [3.1.0 · Música de eventos y Tormenta de arena](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
 
-La noche del horizonte, Tormenta de arena y Bosque de sombras estrenan música. En Horizonte, la música entra cuando el cielo termina de abrirse.
+[GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.1.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10819431)
 
-Durante la tormenta, los remolinos del Kamikaze se quedan donde saltó y te lanzan al aire. La ola del Demoledor recorre hasta 36 bloques. Si te alcanza al descubierto, la arena te cruza la pantalla durante diez segundos.
+Se escucha el crujido del cielo. En *La noche del horizonte*, las primeras notas de *El peso del cielo* llegan cuando la grieta termina de abrirse.
 
-Mientras suena la música de un evento, baja el volumen de los sonidos de bioma de AmbientSounds. Los avisos de peligro y el combate mantienen su volumen.
+### Música de los eventos
+
+- **La noche del horizonte** — La música acompaña las fases y los pulsos de gravedad.
+- **Tormenta de arena** — Una brisa suave acompaña a *Mar de arena*.
+- **Bosque de sombras** — El roce de las hojas se escucha de fondo en *Entre raíces*.
+
+Si usás **AmbientSounds**, los sonidos de bioma bajan al **20 % del volumen que elegiste** mientras suena la música del evento. Los avisos de peligro y el combate conservan su volumen.
+
+### Cómo esquivar la arena
+
+- **Kamikaze** — Evitá el lugar desde donde saltó. El remolino dura **4 segundos** y lanza a cada jugador una sola vez.
+- **Demoledor** — Cuando veas la nube de hongo, buscá cobertura. La ola recorre **36 bloques en 2,25 segundos**. Si te alcanza, la arena cruza la pantalla durante **10 segundos** sin causar daño adicional.
 
 ## [3.0.3 · Compatibilidad de los creepers](CHANGELOG.md#303--compatibilidad-de-los-creepers)
 
@@ -46,7 +57,7 @@ Los creepers normales y especiales ya no reciben mochilas de Sophisticated Backp
 
 El cielo acompaña el balanceo al caminar. En La noche del horizonte, las nubes se despejan y la grieta se abre con mayor fluidez. La música de los ocho eventos se detiene al pausar el mundo y mantiene un volumen similar entre eventos.
 
-### El último presagio
+## El último presagio
 
 Cuando el cielo se abra al sur, mirá también el suelo. Un pulso levanta islas de terreno y los rayos de Tempestad pueden cargar a Singularidad. Si su núcleo pasa de violeta a celeste, buscá cobertura.
 
@@ -67,7 +78,7 @@ El calendario suma **cinco fenómenos regionales y tres globales**. El mundo esp
 
 1. Prepará un perfil de **Minecraft Java 1.21.1** con **NeoForge 21.1.265** y **Java 21**.
 2. Descargá el JAR publicado desde [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) o [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases) y guardalo en `mods/`.
-3. Si jugás en un servidor, instalá la misma versión en el servidor y en cada cliente. El JAR incluye las funciones del datapack. Improved Mobs es opcional.
+3. Si jugás en un servidor, instalá la misma versión en el servidor y en cada cliente. El JAR incluye las funciones del datapack. AmbientSounds e Improved Mobs son opcionales.
 
 **Al actualizar**, hacé una copia del mundo y reemplazá el JAR anterior. Los mundos nuevos traen el calendario activo. Si ya lo habías desactivado, seguirá apagado. Si todavía usás el antiguo datapack de Hardcore Creepers por separado, retiralo antes de abrir la copia.
 
@@ -84,7 +95,7 @@ Los dos primeros días solo aparecen creepers normales. Con el calendario predet
 | 21 | Tempestad | Buscá cobertura. La última descarga suma 3 corazones de daño base a la explosión si estás a 5 bloques o menos y a la vista. |
 | 24 | Singularidad | La gravedad atraviesa paredes. Lanzá una perla de ender para salir del campo antes de la explosión. |
 
-## <img src="assets/bestiary-512.png" width="32" align="absmiddle" alt=""> Un diario para cada jugador
+## Un diario para cada jugador
 
 Combiná **un libro y una unidad de pólvora** en dos casillas cualesquiera del inventario. Abrí el bestiario con clic derecho. Mirá a un creeper para identificarlo, derrotalo una vez para revelar sus habilidades y tres veces en total para completar su estudio.
 
