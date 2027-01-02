@@ -24,7 +24,7 @@ function phenomenaContent(data,language,t,path){
    t('Buscá un claro. Las hojas tiemblan antes de que salte el Emboscador. Las chispas doradas delatan al Acechador en los flancos.','Head for a clearing. Leaves shake before an Ambusher drops. Watch for a Stalker’s gold sparks on your flanks.')],
   sand:[
    t('Desiertos, sabanas y badlands · Día','Deserts, savannas and badlands · Daytime'),
-   t('Cada salto del Kamikaze deja un remolino. Esquivá de costado y salí del humo del Demoledor antes del siguiente salto.','Every Kamikaze jump leaves a whirlwind. Dodge sideways and clear the Demolisher’s smoke before the next leap.')],
+   t('El remolino dura cuatro segundos donde saltó el Kamikaze. Si lo cruzás, te lanza al aire. La ola de arena del Demoledor recorre 36 bloques en 2,25 segundos. Ponete detrás de una pared para evitar la arena en los ojos.','A whirlwind stays where the Kamikaze jumped for four seconds. Crossing it launches you into the air. The Demolisher’s sand wave travels 36 blocks in 2.25 seconds. Get behind a wall to keep sand out of your eyes.')],
   mist:[
    t('Selvas, pantanos y manglares','Jungles, swamps and mangrove swamps'),
    t('Podés atravesar la bruma. Lo peligroso es el gas violeta del Corruptor. Lavá el olor en agua para que el Cazador pierda el rastro.','The haze is safe. Avoid the Corruptor’s purple gas and wash off the scent in water to throw the Hunter off your trail.')],

@@ -30,7 +30,11 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
-## [3.0.4 · Música de eventos y AmbientSounds (en pruebas)](CHANGELOG.md#304--música-de-eventos-y-ambientsounds)
+## [3.1.0 · Música de eventos y Tormenta de arena (en pruebas)](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
+
+La noche del horizonte, Tormenta de arena y Bosque de sombras estrenan música. En Horizonte, la música entra cuando el cielo termina de abrirse.
+
+Durante la tormenta, los remolinos del Kamikaze se quedan donde saltó y te lanzan al aire. La ola del Demoledor recorre hasta 36 bloques. Si te alcanza al descubierto, la arena te cruza la pantalla durante diez segundos.
 
 Mientras suena la música de un evento, baja el volumen de los sonidos de bioma de AmbientSounds. Los avisos de peligro y el combate mantienen su volumen.
 

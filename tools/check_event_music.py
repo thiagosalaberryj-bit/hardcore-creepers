@@ -33,6 +33,16 @@ def measure(path):
     return channels, rate, frames, loudness, peak
 
 
+def check_horizon_intro(path):
+    # The fracture and first gravity pulse play on separate channels during the opening.
+    audio = subprocess.run(
+        [os.environ.get("FFMPEG", "ffmpeg"), "-nostdin", "-v", "error", "-i", str(path),
+         "-t", "18", "-f", "s16le", "-"], check=True, capture_output=True,
+    ).stdout
+    opening = 16 * 48000 * 2 * 2
+    return not any(audio[:opening]) and any(audio[opening:])
+
+
 def main():
     failures = []
     for event, lengths in DURATIONS.items():
@@ -40,6 +50,8 @@ def main():
             name = event if phase == 1 else f"{event}{phase}"
             channels, rate, frames, loudness, peak = measure(MUSIC / f"{name}.ogg")
             print(f"{name:10} {frames / rate:7.3f} s  {loudness:5.1f} LUFS  {peak:5.1f} dBTP")
+            if name == "horizon" and not check_horizon_intro(MUSIC / "horizon.ogg"):
+                failures.append("horizon intro")
             if event == "collapse":
                 reference = loudness
             if ((channels, rate, frames) != (2, 48000, seconds * 48000)

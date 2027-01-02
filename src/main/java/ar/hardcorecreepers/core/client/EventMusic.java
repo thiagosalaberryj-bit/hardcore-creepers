@@ -147,12 +147,16 @@ public final class EventMusic extends AbstractTickableSoundInstance {
                 || current.serial!=serial || !manager.isActive(current)
                 || event!=WorldEvent.STORM && (elapsed<current.lastOffset || elapsed>current.lastOffset+2)) {
             // Keep the background steady across consecutive segments of the same event.
-            float background = current != null && current.event == event && current.level == mc.level
-                ? current.biomeGain : 1f;
+            boolean continuing = current != null && current.event == event && current.level == mc.level;
+            float background = continuing ? current.biomeGain : 1f;
+            // Preserve the attack at each score boundary, including the final minute of Horizon.
+            float start = continuing && event == WorldEvent.HORIZON && current.segment != segment
+                ? current.volume : .02f;
             reset();
             mc.getMusicManager().stopPlaying();
             current = new EventMusic(event,mc.level,segment,elapsed);
             current.biomeGain = background;
+            current.volume = start;
             current.serial=serial;
             manager.play(current);
         }

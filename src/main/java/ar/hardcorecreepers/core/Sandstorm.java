@@ -25,19 +25,19 @@ final class Sandstorm {
         return WorldEvents.localAt(level, pos) == WorldEvent.SAND;
     }
 
-    static void tornado(ServerLevel level, Creeper c) { effect(level, c, Wind.TWISTER); }
-    static void cloud(ServerLevel level, Creeper c) { effect(level, c, Wind.SMOKE); }
+    static boolean empowered(ServerLevel level, Creeper c) {
+        var tags = c.getTags();
+        return tags.contains("hc5_ready") && !tags.contains("hc4_blast") && !tags.contains("hc5_ai_demo")
+            && active(level, c.blockPosition());
+    }
 
-    private static void effect(ServerLevel level, Creeper c, int kind) {
-        if (!c.getTags().contains("hc5_ready") || c.getTags().contains("hc4_blast")
-            || c.getTags().contains("hc5_ai_demo") || !active(level, c.blockPosition())) return;
-        Wind.effect(level, c.position(), kind);
-        if (kind == Wind.TWISTER) {
-            level.playSound(null,c.blockPosition(),EventSounds.BREEZE_WHIRL,SoundSource.HOSTILE,1.1f,.85f);
-            var world = WorldEvents.get(level.getServer());
-            world.sand.vortices.add(new Vortex(c.getUUID(), world.natural.serial(), c.position(),
-                level.getGameTime()+45, new HashSet<>(), new HashSet<>()));
-        }
+    static void tornado(ServerLevel level, Creeper c) {
+        if (!empowered(level, c)) return;
+        Wind.effect(level, c.position(), Wind.TWISTER);
+        level.playSound(null,c.blockPosition(),EventSounds.BREEZE_WHIRL,SoundSource.HOSTILE,1.1f,.85f);
+        var world = WorldEvents.get(level.getServer());
+        world.sand.vortices.add(new Vortex(c.getUUID(), world.natural.serial(), c.position(),
+            level.getGameTime()+Wind.TWISTER_TICKS, new HashSet<>(), new HashSet<>()));
     }
 
     void gusts(ServerLevel level, EventCalendar clock) {
@@ -47,7 +47,7 @@ final class Sandstorm {
             || (v.expires <= now && !v.pending(level)));
         for (var v : vortices) {
             if (v.expires <= now) continue;
-            if (v.expires-now==23)
+            if (v.expires-now==Wind.TWISTER_TICKS/2)
                 level.playSound(null,BlockPos.containing(v.pos),EventSounds.BREEZE_WHIRL,SoundSource.HOSTILE,.62f,1.05f);
             push(level, v);
         }
@@ -62,10 +62,14 @@ final class Sandstorm {
                 net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p))
                 .getType() != net.minecraft.world.phys.HitResult.Type.MISS) continue;
             v.crossed.add(p.getUUID());
-            var tangent = new Vec3(-d.z,0,d.x).normalize().scale(.18);
-            p.push(tangent.x,0,tangent.z);
+            p.setDeltaMovement(launch(p.getDeltaMovement()));
             p.hurtMarked = true;
         }
+    }
+
+    // One impulse per crossing. Overlapping funnels cannot stack their launch speeds.
+    static Vec3 launch(Vec3 velocity) {
+        return new Vec3(velocity.x, Math.max(.86, velocity.y), velocity.z);
     }
 
     void struck(Creeper c, UUID player) {

@@ -135,6 +135,10 @@ public final class Core {
             && profiles.enhancedAI.get() && profiles.combat(variant).variantAI.get();
     }
 
+    public static boolean sandBlast(ServerLevel level, Creeper creeper) {
+        return Sandstorm.empowered(level, creeper);
+    }
+
     public static boolean tacticsEnabled(Creeper creeper) {
         return tacticsEnabled(creeper, CreeperBlast.Variant.of(creeper.getTags()));
     }
@@ -192,8 +196,6 @@ public final class Core {
         } else if (creeper.getTags().contains("hc4_acechador")) {
             event.getAffectedBlocks().removeIf(pos -> Vec3.atCenterOf(pos).distanceToSqr(explosion.center()) > 6.25);
         }
-        if (creeper.getTags().contains("hc4_demoledor") && event.getLevel() instanceof ServerLevel level)
-            Sandstorm.cloud(level, creeper);
         if (creeper.getTags().contains("hc4_flashbang")) {
             Flashbang.detonate(event.getLevel(), explosion, settings, profiles.balance);
         }

@@ -53,7 +53,7 @@ public final class BlastEmitter extends NoRenderParticle {
     private final double rotation;
     private final float size;
     private final int spokes;
-    private final boolean minimal, electric;
+    private final boolean minimal, electric, sandBurst;
     private final BlastPreferences preferences;
     private final int color;
 
@@ -92,6 +92,8 @@ public final class BlastEmitter extends NoRenderParticle {
             case MINIMAL -> 3;
         };
         spokes = minimal ? baseCount : Math.max(1, Math.round(baseCount * preferences.amount()));
+        sandBurst = variant == Variant.DEMOLEDOR && blast.burst() == CreeperBlast.SAND_BURST;
+        if (sandBurst) WindVisuals.sandWave(level, new net.minecraft.world.phys.Vec3(x,y,z));
         if (preferences.amount() == 0) {
             remove();
             return;
@@ -157,7 +159,8 @@ public final class BlastEmitter extends NoRenderParticle {
         }
         if (!minimal && variant == Variant.DEMOLEDOR) {
             front *= 1.28;
-            if (age == 0) SmokeWave.release(level, cloudSprites, new net.minecraft.world.phys.Vec3(x, y, z),
+            // The sand front replaces the low smoke wave, but the mushroom still rises at the origin.
+            if (!sandBurst && age == 0) SmokeWave.release(level, cloudSprites, new net.minecraft.world.phys.Vec3(x, y, z),
                 radius, spokes, rotation);
             if (age == 3) DemolisherSmoke.release(level, cloudSprites, new net.minecraft.world.phys.Vec3(x, y, z),
                 radius * 1.21, spokes);
@@ -278,7 +281,7 @@ public final class BlastEmitter extends NoRenderParticle {
             }
             case DEMOLEDOR -> {
                 if (age == 0) debris(dx, dz);
-                if (age >= 5 && (age + i) % 3 == 0) {
+                if (!sandBurst && age >= 5 && (age + i) % 3 == 0) {
                     trail(ParticleTypes.LARGE_SMOKE, dx, dz, reach * .65, .5 + lift * 2, .08, .15 + lift * .15);
                 }
             }

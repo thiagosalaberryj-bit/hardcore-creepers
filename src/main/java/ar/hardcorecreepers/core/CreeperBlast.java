@@ -19,8 +19,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Travels in the original explosion packet, even when block damage is disabled. */
 public record CreeperBlast(Variant variant, float power, int burst) implements ParticleOptions {
-    public static final int NORMAL_BURST=0, BLUE_BURST=1, ELECTRIC_BURST=2;
-    public boolean collapseBurst() { return burst!=NORMAL_BURST; }
+    public static final int NORMAL_BURST=0, BLUE_BURST=1, ELECTRIC_BURST=2, SAND_BURST=3;
+    public boolean collapseBurst() { return burst==BLUE_BURST || burst==ELECTRIC_BURST; }
     public boolean electric() { return burst==ELECTRIC_BURST; }
     public enum Variant implements StringRepresentable {
         NORMAL, ACECHADOR, EMBOSCADOR, DEMOLEDOR, CAZADOR, KAMIKAZE, FANTASMA, CORRUPTOR, TEMPESTAD, FLASHBANG, SINGULARIDAD;
@@ -43,7 +43,7 @@ public record CreeperBlast(Variant variant, float power, int burst) implements P
     private static final MapCodec<CreeperBlast> CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
         StringRepresentable.fromEnum(Variant::values).fieldOf("variant").forGetter(CreeperBlast::variant),
         Codec.floatRange(1, 64).fieldOf("power").forGetter(CreeperBlast::power),
-        Codec.intRange(0,2).optionalFieldOf("burst", 0).forGetter(CreeperBlast::burst)
+        Codec.intRange(0,SAND_BURST).optionalFieldOf("burst", 0).forGetter(CreeperBlast::burst)
     ).apply(builder, CreeperBlast::new));
     private static final StreamCodec<RegistryFriendlyByteBuf, CreeperBlast> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.idMapper(i -> Variant.values()[i], Variant::ordinal), CreeperBlast::variant,

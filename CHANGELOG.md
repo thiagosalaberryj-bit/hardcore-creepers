@@ -4,18 +4,22 @@ Cambios de Hardcore Creepers para **Minecraft Java 1.21.1 · NeoForge 21.1.265 �
 
 Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente y el servidor. Cada versión publicada incluye un resumen en inglés y su archivo de verificación SHA-256 en GitHub.
 
-## 3.0.4 — Música de eventos y AmbientSounds
+## 3.1.0 — Música de eventos y Tormenta de arena
 
 En pruebas · [#7](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/7)
 
-- Los sonidos de bioma de AmbientSounds bajan gradualmente al 20 % de su volumen mientras suena la música de un evento. Los avisos de peligro y el combate conservan su volumen.
-- El ambiente recupera su nivel al terminar la música. Si desactivás la música del evento, el ambiente se mantiene al volumen que elegiste.
+- Mientras suena la música de un evento, los sonidos de bioma de AmbientSounds bajan gradualmente al 20 % de su volumen. Recuperan su nivel cuando la música termina o la desactivás. Los avisos de peligro y el combate conservan su volumen.
+- En La noche del horizonte, *El peso del cielo* empieza cuando el cielo termina de abrirse (a los 16 segundos con la configuración predeterminada) y acompaña los pulsos de gravedad. Tormenta de arena y Bosque de sombras estrenan *Mar de arena* y *Entre raíces*, con viento y hojas de fondo.
+- En Tormenta de arena, cada remolino permanece cuatro segundos donde saltó el Kamikaze y lanza al aire una sola vez a cada jugador que lo atraviesa.
+- Durante la tormenta, la explosión del Demoledor forma una nube de hongo y levanta una ola de arena que recorre 36 bloques en 2,25 segundos. Si te alcanza al descubierto, ráfagas de arena pixelada cruzan toda la pantalla durante diez segundos. La ola no causa daño adicional.
 
 <details>
-<summary>English · Event music and AmbientSounds</summary>
+<summary>English · Event music and Sandstorm</summary>
 
-- Biome sounds from AmbientSounds gradually drop to 20% of their usual volume while event music plays. Danger cues and combat sounds keep their usual volume.
-- Biome sounds return to their previous level as the music fades out. If you disable event music, they stay at your chosen volume.
+- Biome sounds from AmbientSounds gradually drop to 20% of their usual volume while event music plays. They return to their previous level when the music ends or you disable it. Danger cues and combat sounds keep their usual volume.
+- In The Event Horizon, *El peso del cielo* starts once the rift is fully open (16 seconds in with default settings) and follows the gravity pulses. *Mar de arena* and *Entre raíces* bring soft wind and rustling leaves to Sandstorm and Forest of Shadows.
+- During Sandstorm, each whirlwind stays at the Kamikaze’s takeoff point for four seconds and launches each player who passes through it once.
+- During the storm, Demolisher blasts form a mushroom cloud and send a wave of sand 36 blocks in 2.25 seconds. If it reaches you in the open, pixelated streaks of sand sweep across your entire view for ten seconds. The wave deals no additional damage.
 
 </details>
 

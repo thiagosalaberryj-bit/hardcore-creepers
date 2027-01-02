@@ -30,7 +30,11 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [3.0.4 · Event music and AmbientSounds (in testing)](CHANGELOG.md#304--música-de-eventos-y-ambientsounds)
+## [3.1.0 · Event music and Sandstorm (in testing)](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
+
+The Event Horizon, Sandstorm and Forest of Shadows have new scores. In The Event Horizon, the music starts once the rift is fully open.
+
+During Sandstorm, Kamikaze whirlwinds stay at the takeoff point and launch you into the air. The Demolisher’s sand wave travels up to 36 blocks. If it catches you in the open, sand streaks across your view for ten seconds.
 
 Biome sounds from AmbientSounds fade into the background while event music plays. Danger cues and combat sounds keep their usual volume.
 
