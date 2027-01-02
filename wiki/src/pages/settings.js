@@ -123,7 +123,7 @@ function setupProfiles(){
   const preset=guide.presets[i]
   let capDay=1
   while(capDay<150&&difficultyAt(capDay,preset)<preset.cap)capDay++
-  const command='/hc5_profile '+preset.id
+  const command=guide.commands[0][$('#command-version').value]+' '+preset.id
   $('#profile').innerHTML=`<div class="profile-overview"><div class="health">${i===3?t('Valores de tu mundo','Your world settings'):`<span>♥</span> ${t('Vida recomendada','Suggested health')} ${(i+1)*10} ${t('corazones','hearts')}`}</div>
    ${copyLine(command)}</div>
    <p class="note">${t('El perfil ajusta a los creepers. Tu vida y tu armadura se mantienen. Para cambiarlo, usá el comando en tu mundo o como operador del servidor.','Profiles adjust creepers and leave your health and armor unchanged. Run the command in your world or as a server operator.')}</p>

@@ -1,5 +1,5 @@
 // Run with Node 22+ from the repository root. Only explicitly listed files ship.
-import {readFileSync,readdirSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {publishPages} from './pages.mjs'
@@ -153,14 +153,30 @@ assert.ok(events.every(e=>e.emblem))
 assert.deepEqual(categories[5],events.flatMap(e=>categories[5].filter(id=>eventGoals.get(id)===e.id)).concat(57))
 assert.deepEqual([...order].sort((a,b)=>a-b),Array.from({length:60},(_,i)=>i+1).filter(id=>id!==51))
 const version=read('build.gradle').match(/^version = '([^']+)'/m)[1]
-const functions=readdirSync('src/main/resources/data/hc5/function',{recursive:true})
-  .filter(f=>f.endsWith('.mcfunction')).map(f=>f.replaceAll('\\','/').slice(0,-11)).sort()
+// The currently published release and the development branch use different command names.
+const commands=[
+ [0,'perfil','hc5_profile','Abrí el menú de perfiles.','Open the profile menu.'],
+ ...presets.map(p=>[0,'perfil '+p.id,'hc5_profile '+p.id,'Cambiá el perfil del mundo.','Change the world profile.']),
+ [1,'estado','function hc5:estado','Consultá día, dificultad, conversiones y daño.','Check the day, difficulty, conversions and damage.'],
+ [1,'estado detallado','function hc5:diagnostico','Actualizá los cálculos y consultá el progreso en ticks.','Recalculate difficulty and check progress in ticks.'],
+ [1,'estado inspeccionar','function hc5:inspeccionar','Consultá el multiplicador del creeper más cercano en 128 bloques. 100 equivale a ×1.','Inspect the nearest creeper within 128 blocks. 100 means ×1.'],
+ [2,'eventos','hc5_events status','Consultá el calendario y el encuentro actual.','Check the calendar and the active event.'],
+ [2,'eventos detener','hc5_events stop','Cancelá el encuentro sin conceder victorias.','Cancel the event without awarding victories.'],
+ [1,'aparicion activar','function hc5:activar','Reanudá la conversión natural de creepers.','Resume natural creeper conversion.'],
+ [1,'aparicion desactivar','function hc5:desactivar','Pausá la conversión natural y el calendario. Esto cancela el evento en curso.','Pause natural conversions and scheduling. This cancels the current event.'],
+ [1,'dano activar','function hc5:config/escalado_dano_on','Activá el aumento progresivo de daño.','Enable progressive damage scaling.'],
+ [1,'dano desactivar','function hc5:config/escalado_dano_off','Conservá el daño base sin cambiar la progresión de vida, velocidad o mecha.','Keep base damage without changing health, speed or fuse progression.'],
+ [1,'dificultad auto','function hc5:auto','Quitá la dificultad manual. Si desactivaste las conversiones, reactivalas por separado.','Clear manual difficulty. If you disabled conversions, turn them back on separately.']
+].map(([group,path,previous,es,en])=>({group,current:'/hc5 '+path,previous:'/'+previous,es,en}))
+for(const {previous} of commands) if(previous.startsWith('/function hc5:'))
+ read('src/main/resources/data/hc5/function/'+previous.slice('/function hc5:'.length)+'.mcfunction')
+const commandVersion=version==='3.1.0'?'previous':'current'
 const spawnSource=read(core+'SpawnWeights.java')
 const preferred=Object.fromEntries([...spawnSource.matchAll(/case "(\w+)" -> Set\.of\(([^)]+)\)/g)]
   .map(([,id,items])=>[id,JSON.parse('['+items+']')]))
 assert.ok(monsters.every(m=>preferred[m.id]?.length))
 const thunderDuration=JSON.parse(read('src/main/resources/data/hc5core/jukebox_song/despues_del_trueno.json')).length_in_seconds
-const data={thunderDuration,monsters,groupOrder,distances,collapseDistances,collapseCurves,events,curve,debut,difficulty,presets,ribbons,version,functions,preferred}
+const data={thunderDuration,monsters,groupOrder,distances,collapseDistances,collapseCurves,events,curve,debut,difficulty,presets,ribbons,version,commands,commandVersion,preferred}
 for(const [lang,file] of [['es','es_ar'],['en','en_us']]){
   const loc=JSON.parse(read(assets+'lang/'+file+'.json'))
   const get=k=>{assert.ok(loc['hc5core.'+k],k);return loc['hc5core.'+k]}
