@@ -57,6 +57,10 @@ async function test(){
  for(const file of ['README.md','README.en.md'])assert.ok(read(file).includes('src="assets/bestiary-512.png"'))
  assert.deepEqual([logo.readUInt32BE(16),logo.readUInt32BE(20)],[512,512])
  const paths=new Set(Object.values(routes).map(r=>r.path))
+ // The published 3.1.0 release notes link to the unprefixed Spanish guide.
+ const legacyEvents=redirects.find(rule=>rule.source==='/fenomenos/')
+ assert.equal(legacyEvents?.destination,'/es/fenomenos/')
+ assert.ok(paths.has(legacyEvents.destination))
  checkGuides(paths)
  for(const [key,{path,title}] of Object.entries(routes)){
   const html=read(out+path.slice(1)+'index.html')

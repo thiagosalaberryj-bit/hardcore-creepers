@@ -32,6 +32,36 @@ class QualityChecks(unittest.TestCase):
             self.assertIn("/blob/v1.0.0/docs/TESTING.md", body)
             self.assertIn("Test notes.", body)
 
+    def test_markdown_release_notes(self):
+        common = ("# Hardcore Creepers 3.1.0\n## Sandstorm\n\n**Minecraft Java 1.21.1**\n\n"
+                  "## English\n\n### Example\n\n- Take cover.\n\n---\n\n"
+                  "## Español\n\n### Ejemplo\n\n- Buscá cobertura.\n")
+        entry = ("## 3.1.0 — Tormenta de arena\n\n2027-01-02 · [#7](https://example.org)\n\n"
+                 "### Sandstorm\n\n**Minecraft Java 1.21.1**\n\n"
+                 "### English\n\n#### Example\n\n- Take cover.\n\n---\n\n"
+                 "### Español\n\n#### Ejemplo\n\n- Buscá cobertura.\n\n## 3.0.3 — Anterior\n")
+        with patch.object(Path, "read_text", return_value=entry):
+            title, github = release.notes("3.1.0", "test.jar")
+            cf_title, curseforge = release.notes("3.1.0", "test.jar", curseforge=True)
+        self.assertEqual(title, "Hardcore Creepers 3.1.0 — Tormenta de arena")
+        self.assertEqual(cf_title, "Hardcore Creepers 3.1.0 — Sandstorm")
+        self.assertEqual(curseforge, common)
+        self.assertTrue(github.startswith(common + "\n---\n\n2027-01-02"))
+        self.assertIn("test.jar · SHA256SUMS.txt", github)
+        for broken in (entry.replace("### Español", ""), entry.replace("---", "")):
+            with patch.object(Path, "read_text", return_value=broken), self.assertRaises(ValueError):
+                release.notes("3.1.0", "test.jar")
+
+    def test_legacy_notes_with_subheadings_and_extra_details(self):
+        text = ("## 2.0.0 — Prueba\n\n2026-01-01\n\n### Cambios\n\nResumen.\n\n"
+                "<details>\n<summary>English · Test</summary>\n\nNotes.\n</details>\n\n"
+                "<details>\n<summary>Notas detalladas</summary>\n\nAnexo.\n</details>")
+        with patch.object(Path, "read_text", return_value=text):
+            _, body = release.notes("2.0.0", "test.jar")
+        self.assertIn("### Cambios", body)
+        self.assertIn("Notes.", body)
+        self.assertNotIn("Anexo.", body)
+
     def test_invalid_references_in_real_datapack(self):
         path = Path("build/libs", f"hardcore-creepers-{verify.version()}.jar")
         with ZipFile(path) as jar:
