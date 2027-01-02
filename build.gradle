@@ -293,7 +293,18 @@ tasks.named('processTestingToolsResources') {
         }
     }
 }
-tasks.named('check') { dependsOn tasks.named('testingToolsClasses') }
+sourceSets {
+    testingToolsCheck {
+        compileClasspath += sourceSets.testingTools.output + sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+tasks.register('checkTestingTools', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.testingToolsCheck.output + sourceSets.testingTools.output + sourceSets.main.runtimeClasspath
+    mainClass = 'ar.hardcorecreepers.core.EventLabDayCheck'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('checkTestingTools') }
 tasks.named('jar', Jar) {
     doLast {
         def forbidden = zipTree(archiveFile.get().asFile).matching {

@@ -8,7 +8,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
-record EventLab(WorldEvent event, EventLabSite.Terrain terrain) {
+record EventLab(WorldEvent event, EventLabSite.Terrain terrain, int day) {
     static int hearts(Balance profile) {
         return switch (profile) {
             case VANILLA -> 10;
@@ -36,6 +36,7 @@ record EventLab(WorldEvent event, EventLabSite.Terrain terrain) {
 
     static void stop(ServerPlayer player) {
         WorldEvents.stop(player.server);
+        EventLabDay.restore(player.server);
     }
 
     boolean start(ServerPlayer player, EventLabKit kit) {
@@ -50,11 +51,13 @@ record EventLab(WorldEvent event, EventLabSite.Terrain terrain) {
             || Core.read(board, "#lab", 0) == 1 || Core.read(board, "#override", -1) >= 0)
             return fail(player, "Activá el calendario automático y salí del laboratorio de explosiones.");
 
-        int day = Math.max(50, Progression.day(board));
-        for (var type : WorldEvent.values()) for (var id : type.variants())
-            day = Math.max(day, profiles.unlock(id) + (type.legendary() ? 3 : 0));
+        if (day < 1 || day > EventLabDay.MAX) return fail(player, "Día de prueba inválido.");
         var available = profiles.events.available(day, profiles);
-        if (!available.contains(event)) return fail(player, "Revisá los eventos y variantes habilitados en el TOML.");
+        if (!available.contains(event)) {
+            int first = EventLabDay.firstDay(d -> profiles.events.available(d, profiles).contains(event));
+            return fail(player, first == 0 ? "Revisá los eventos y variantes habilitados en el TOML."
+                : "Este evento se habilita el día " + first + ".");
+        }
         player.sendSystemMessage(Component.literal("Buscando terreno para ").append(
             Component.translatable("hc5core.events." + event.id())).append("…"));
         var site = EventLabSite.locate(level, event, terrain);
@@ -70,10 +73,8 @@ record EventLab(WorldEvent event, EventLabSite.Terrain terrain) {
         player.fallDistance = 0;
         player.resetLastActionTime();
         long time = level.getDayTime() / WorldDays.LENGTH * WorldDays.LENGTH + (event.nightOnly() ? 12000 : 0);
-        level.setDayTime(time);
+        EventLabDay.begin(server, day, time);
         level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(true, server);
-        Core.write(board, "#calendar_day", day);
-        Core.write(board, "#progress_ticks", Math.max(Core.read(board, "#progress_ticks", 0), (day-1)*WorldDays.LENGTH));
 
         var state = WorldEvents.get(server);
         var host = new EventCalendar.Visitor(player.getUUID(), pos.getX(), pos.getY(), pos.getZ(),
@@ -83,7 +84,10 @@ record EventLab(WorldEvent event, EventLabSite.Terrain terrain) {
         state.data.getCompound("episode").putBoolean("manualEncounter", true);
         state.setDirty();
         WorldEvents.send(server, notice);
-        player.sendSystemMessage(Component.literal("Kit · " + kit.label + "   |   J Elegir   K Repetir"));
+        int cap = Math.min(profiles.balance.cap, profiles.difficultyCap.get());
+        int points = Growth.points(day, profiles.balance.rate, cap);
+        player.sendSystemMessage(Component.literal("Día " + day + " · Dificultad " + points + "/" + cap
+            + " · " + kit.label + (Core.read(board, "#growth_damage", 1) == 0 ? " · Daño progresivo desactivado" : "")));
         return true;
     }
 

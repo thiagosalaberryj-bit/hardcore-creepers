@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,26 +25,32 @@ public final class EventLabMenu extends Screen {
     private static volatile EventLab last;
     private static int lastStartTick;
     private int page;
-    private Balance active;
+    private static int chosenDay;
+    private EventLabDay settings;
+    private EditBox dayInput;
+    private final EnumMap<WorldEvent,Button> events = new EnumMap<>(WorldEvent.class);
 
     private EventLabMenu() {
         super(Component.literal("Fenómenos · Supervivencia"));
         // Read the world profile on the server, including changes made via /hc5 perfil.
-        submit(false, player -> refreshProfile());
+        submit(false, this::refreshProfile);
     }
 
-    private void refreshProfile() {
-        var current = BestiaryGoals.settings().balance;
+    private void refreshProfile(ServerPlayer player) {
+        var current = EventLabDay.snapshot(player);
         var mc = Minecraft.getInstance();
         mc.execute(() -> {
-            active = current;
-            if (mc.screen == this) rebuildWidgets();
+            if (mc.screen != this) return;
+            settings = current;
+            if (chosenDay == 0) chosenDay = current.initial();
+            rebuildWidgets();
         });
     }
 
     @SubscribeEvent
     public static void login(ClientPlayerNetworkEvent.LoggingIn input) {
         last = null;
+        chosenDay = 0;
         if (Minecraft.getInstance().getSingleplayerServer() != null)
             input.getPlayer().displayClientMessage(Component.literal("Pruebas · J Eventos y kits   K Repetir   O Ajustes"), false);
     }
@@ -93,11 +101,38 @@ public final class EventLabMenu extends Screen {
         });
     }
 
-    private void button(Component label, int x, int y, int w, Button.OnPress onPress) {
-        addRenderableWidget(Button.builder(label, onPress).bounds(x, y, w, 18).build());
+    private Button button(Component label, int x, int y, int w, Button.OnPress onPress) {
+        return addRenderableWidget(Button.builder(label, onPress).bounds(x, y, w, 18).build());
+    }
+
+    private int day() {
+        return dayInput.getValue().isEmpty() ? 0 : Integer.parseInt(dayInput.getValue());
+    }
+
+    private void adjustDay(int offset) {
+        int value = Math.clamp((day() == 0 ? chosenDay : day()) + offset, 1, EventLabDay.MAX);
+        dayInput.setValue(Integer.toString(value));
+        setFocused(null);
+    }
+
+    private void updateEvents() {
+        int day = day();
+        if (day > 0) chosenDay = day;
+        events.forEach((event, button) -> {
+            int first = settings.unlocks().get(event);
+            var title = Component.translatable("hc5core.events." + event.id());
+            button.active = first > 0 && day >= first;
+            var label = first == 0 ? Component.literal("× ").append(title)
+                : day < first ? Component.literal("Día " + first + " · ").append(title) : title;
+            button.setMessage(label);
+            button.setTooltip(Tooltip.create(Component.literal(first == 0 ? "Desactivado en la configuración"
+                : "Disponible desde el día " + first)));
+        });
     }
 
     @Override protected void init() {
+        events.clear();
+        if (settings == null) return;
         int rows = rows();
         int pages = Math.ceilDiv(EVENTS.length, rows);
         page = Math.min(page, pages - 1);
@@ -105,12 +140,12 @@ public final class EventLabMenu extends Screen {
         for (var profile : Balance.values()) {
             var label = Component.translatable("hc5core.profile." + profile.id());
             if (profile == Balance.CUSTOM) label.append(" · " + EventLab.hearts(profile) + " ♥");
-            if (profile == active) label = Component.literal("▶ ").append(label).withColor(0xADFF83);
+            if (profile == settings.profile()) label = Component.literal("▶ ").append(label).withColor(0xADFF83);
             int i = profile.ordinal();
             button(label, left + (i % 2) * 152, 24 + (i / 2) * 20, 148, b ->
                 submit(false, player -> {
                     EventLab.chooseProfile(player, profile);
-                    refreshProfile();
+                    refreshProfile(player);
                 }));
         }
         button(Component.literal("Kit · " + kit.label + "  ›"), left, 65, 300, b -> {
@@ -118,19 +153,32 @@ public final class EventLabMenu extends Screen {
             kit = options[(kit.ordinal() + 1) % options.length];
             rebuildWidgets();
         });
+        button(Component.literal("−10"), left + 25, 86, 28, b -> adjustDay(-10));
+        button(Component.literal("−1"), left + 55, 86, 22, b -> adjustDay(-1));
+        dayInput = new EditBox(font, left + 80, 87, 46, 16, Component.literal("Día del mundo"));
+        dayInput.setMaxLength(5);
+        dayInput.setFilter(s -> s.isEmpty() || s.matches("[1-9][0-9]{0,4}") && Integer.parseInt(s) <= EventLabDay.MAX);
+        dayInput.setValue(Integer.toString(chosenDay));
+        dayInput.setResponder(s -> updateEvents());
+        dayInput.setTooltip(Tooltip.create(Component.literal("Escribí el día de prueba. Al terminar se recupera el progreso anterior."
+            + (settings.damage() ? "" : " * Daño progresivo desactivado."))));
+        addRenderableWidget(dayInput);
+        button(Component.literal("+1"), left + 129, 86, 22, b -> adjustDay(1));
+        button(Component.literal("+10"), left + 153, 86, 28, b -> adjustDay(10));
         for (int i = 0; i < rows && page*rows+i < EVENTS.length; i++) {
             var event = EVENTS[page*rows+i];
             var choices = EventLabSite.choices(event);
             int index = BIOMES.getOrDefault(event, 0);
             var terrain = choices.isEmpty() ? null : choices.get(index);
-            int y = 88 + i*20;
-            button(Component.translatable("hc5core.events." + event.id()), left, y, terrain == null ? 300 : 190,
-                b -> launch(new EventLab(event, terrain)));
+            int y = 109 + i*20;
+            events.put(event, button(Component.empty(), left, y, terrain == null ? 300 : 190,
+                b -> launch(new EventLab(event, terrain, day()))));
             if (terrain != null) button(Component.literal(terrain.label() + "  ›"), left+193, y, 107, b -> {
                 BIOMES.put(event, (index + 1) % choices.size());
                 rebuildWidgets();
             });
         }
+        updateEvents();
         if (pages > 1) {
             button(Component.literal("‹"), left, height-53, 40, b -> { page = (page+pages-1)%pages; rebuildWidgets(); });
             button(Component.literal("›"), left+260, height-53, 40, b -> { page = (page+1)%pages; rebuildWidgets(); });
@@ -143,12 +191,18 @@ public final class EventLabMenu extends Screen {
         button(Component.literal("Volver"), left, height-31, 300, b -> onClose());
     }
 
-    private int rows() { return Math.max(1, (height - 145) / 20); }
+    private int rows() { return Math.max(1, (height - 166) / 20); }
 
     @Override public void render(GuiGraphics g, int x, int y, float delta) {
         super.render(g, x, y, delta);
         int pages = Math.ceilDiv(EVENTS.length, rows());
         var heading = pages > 1 ? title.copy().append("   " + (page+1) + "/" + pages) : title;
         g.drawCenteredString(font, heading, width/2, 10, 0xffffcf83);
+        if (settings == null) return;
+        int left = width/2 - 150;
+        g.drawString(font, "Día", left + 2, 91, 0xffffffff);
+        String points = day() == 0 ? "Elegí un día" : "Dificultad " + settings.points(day()) + "/" + settings.cap();
+        if (!settings.damage()) points += " *";
+        g.drawCenteredString(font, points, left + 241, 91, 0xffffcf83);
     }
 }

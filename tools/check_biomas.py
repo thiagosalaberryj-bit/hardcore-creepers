@@ -17,7 +17,7 @@ def check():
             if path == "META-INF/MANIFEST.MF" or path.startswith("data/minecraft/tags/function/"):
                 continue
             require(release.read(path) == lab.read(path), f"Different production resource {path}")
-        for owner in ("AiLab", "EventLab", "EventLabSite", "EventLabMenu", "EventLabKit", "EventLabOptions"):
+        for owner in ("AiLab", "EventLab", "EventLabDay", "EventLabSite", "EventLabMenu", "EventLabKit", "EventLabOptions"):
             path = f"ar/hardcorecreepers/core/{owner}.class"
             require(path in paths and path not in release.namelist(), owner)
         docs = {p: json.loads(lab.read(p), object_pairs_hook=unique) for p in paths if p.endswith(".json")}
