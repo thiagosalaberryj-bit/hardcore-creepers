@@ -30,6 +30,10 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
+## [3.2.0 · Administration commands](docs/TESTING.md)
+
+In development. Use `/hc5 perfil` to select a profile. Combat tests run in the local development build.
+
 ## [3.1.0 · Event Music and Sandstorm](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
 
 [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.1.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10819431)
@@ -119,7 +123,7 @@ Open **Esc → Mods → Hardcore Creepers → Config**. In multiplayer, each pla
 - **Local visuals and audio.** In Flashbang, switch to a dark overlay with reduced particles and adjust or mute the ringing.
 - Under **Events → Visuals and sound**, reduce flashes, stop sky drift and set separate volumes for music, ambience and warning cues.
 - **World settings.** Choose which variants spawn, when they unlock and which ones can break blocks. Protect builds during specific events while keeping damage to players intact.
-- **Difficulty.** Use `/hc5_profile` to select Vanilla, Advanced, Hardcore or Custom. The first three profiles target players with 10, 20 and 30 hearts respectively.
+- **Difficulty.** Use `/hc5 perfil` to select Vanilla, Advanced, Hardcore or Custom. The first three profiles target players with 10, 20 and 30 hearts respectively.
 
 The [interactive wiki](https://hardcore-creepers-wiki.vercel.app/en/) lets you watch all eleven explosions, compare damage across armor sets, enchantments and shields, and explore achievements for your world. Pick an event in [Progression](https://hardcore-creepers-wiki.vercel.app/en/dias/) to see which creepers appear during combat.
 

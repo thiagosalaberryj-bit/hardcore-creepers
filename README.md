@@ -30,6 +30,10 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 **Hardcore Creepers** incorpora diez variantes especiales a las apariciones naturales de creepers en Minecraft Java. Cada una tiene su propia forma de perseguirte, avisar del peligro y detonar. A medida que pasan los días, el bioma y el clima influyen en qué variantes vas a encontrar.
 
+## [3.2.0 · Comandos de administración](docs/TESTING.md)
+
+En desarrollo. Usá `/hc5 perfil` para elegir un perfil. Las pruebas de combate se ejecutan en la edición local de desarrollo.
+
 ## [3.1.0 · Música de eventos y Tormenta de arena](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
 
 [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.1.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10819431)
@@ -119,7 +123,7 @@ Abrí **Esc → Mods → Hardcore Creepers → Configurar**. En multijugador, ca
 - **Imagen y sonido locales.** En Flashbang podés elegir el destello oscuro, atenuar las partículas y ajustar el volumen del pitido hasta silenciarlo.
 - En **Fenómenos → Imagen y sonido** podés reducir destellos, detener el movimiento del cielo y ajustar por separado música, ambiente y avisos.
 - **Ajustes del mundo.** Elegí qué variantes aparecen, cuándo se desbloquean y cuáles pueden romper bloques. Podés proteger construcciones por fenómeno sin reducir el daño a jugadores. [Ver ajustes del servidor](docs/PERSONALIZACION.md).
-- **Dificultad.** Con `/hc5_profile` elegí Vanilla, Avanzado, Hardcore o Personalizado. Los tres primeros están pensados para jugadores con 10, 20 y 30 corazones respectivamente.
+- **Dificultad.** Con `/hc5 perfil` elegí Vanilla, Avanzado, Hardcore o Personalizado. Los tres primeros están pensados para jugadores con 10, 20 y 30 corazones respectivamente.
 
 En la [wiki interactiva](https://hardcore-creepers-wiki.vercel.app/) podés ver las once explosiones, comparar el daño con distintas armaduras, encantamientos y escudos, y consultar los logros de tu mundo. Elegí un fenómeno en [Progresión](https://hardcore-creepers-wiki.vercel.app/es/dias/) para ver qué creepers aparecen durante el combate.
 

@@ -1,10 +1,16 @@
 @echo off
 setlocal
 pushd "%~dp0.." || exit /b 1
-echo Hardcore Creepers - Pruebas de eventos
-echo Usa un mundo descartable en supervivencia. J Eventos y kits / K Repetir / O Ajustes
-call gradlew.bat -PtestingTools runClient
-set "result=%errorlevel%"
+echo Hardcore Creepers - Hardcore - Biomas y eventos
+call gradlew.bat biomasLocal
+if errorlevel 1 goto failed
+powershell.exe -NoProfile -File "%~dp0install-biomas.ps1"
+if errorlevel 1 goto failed
+echo CurseForge: Hardcore - Biomas y eventos / Biomas. J Eventos y kits / K Repetir / O Ajustes
+start "" "%LOCALAPPDATA%\Programs\CurseForge Windows\CurseForge.exe"
 popd
-if not "%result%"=="0" pause
-exit /b %result%
+exit /b 0
+:failed
+popd
+pause
+exit /b 1

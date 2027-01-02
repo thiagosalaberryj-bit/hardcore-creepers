@@ -12,7 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.commands.CommandSourceStack;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -237,9 +238,13 @@ public final class Core {
         event.setKnockbackVelocity(away.multiply(sideways, vertical, sideways).scale(strength * multiplier));
     }
 
-    private void registerCommands(RegisterCommandsEvent event) {
-        var menu = Commands.literal("hc5_profile").requires(source -> source.hasPermission(2)
-            || source.getEntity() instanceof ServerPlayer p && source.getServer().isSingleplayerOwner(p.getGameProfile()))
+    private static boolean mayChooseProfile(CommandSourceStack source) {
+        return source.hasPermission(2) || source.getEntity() instanceof ServerPlayer player
+            && source.getServer().isSingleplayerOwner(player.getGameProfile());
+    }
+
+    private LiteralArgumentBuilder<CommandSourceStack> profileCommand(String name) {
+        var menu = Commands.literal(name).requires(Core::mayChooseProfile)
             .executes(ctx -> {
                 ProfileMenu.open(ctx.getSource().getPlayerOrException(), profiles.balance);
                 return 1;
@@ -256,8 +261,17 @@ public final class Core {
                 return 1;
             }));
         }
-        event.getDispatcher().register(menu);
-        AiLab.register(event, profiles);
+        return menu;
+    }
+
+    private void registerCommands(RegisterCommandsEvent event) {
+        var dispatcher = event.getDispatcher();
+        var root = Commands.literal("hc5").requires(Core::mayChooseProfile);
+        root.then(profileCommand("perfil"));
+        AdminCommands.register(root, dispatcher, profiles);
+        dispatcher.register(root);
+        // Legacy clients still submit this command from their profile screen.
+        dispatcher.register(profileCommand("hc5_profile"));
         event.getDispatcher().register(Commands.literal("hc5core_sync")
             .requires(source -> source.hasPermission(2))
             .executes(ctx -> {
@@ -271,14 +285,7 @@ public final class Core {
             .requires(source -> source.hasPermission(2))
             .then(Commands.argument("scale", DoubleArgumentType.doubleArg(0.0625, 4))
                 .executes(context -> context.getSource().getEntity() instanceof Creeper creeper
-                    && fits(creeper, DoubleArgumentType.getDouble(context, "scale")) ? 1 : 0))
-            .then(Commands.literal("spawn")
-                .then(Commands.argument("scale", DoubleArgumentType.doubleArg(0.0625, 4)).executes(context -> {
-                    var source = context.getSource();
-                    float scale = (float) DoubleArgumentType.getDouble(context, "scale");
-                    var bounds = EntityType.CREEPER.getDimensions().scale(scale).makeBoundingBox(source.getPosition());
-                    return source.getLevel().noBlockCollision(null, bounds) ? 1 : 0;
-                }))));
+                    && fits(creeper, DoubleArgumentType.getDouble(context, "scale")) ? 1 : 0)));
     }
 
     static boolean fits(Creeper creeper, double baseScale) {

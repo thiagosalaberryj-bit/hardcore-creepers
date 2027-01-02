@@ -3,16 +3,39 @@ package ar.hardcorecreepers.core;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 record EventLab(WorldEvent event, EventLabSite.Terrain terrain) {
+    static int hearts(Balance profile) {
+        return switch (profile) {
+            case VANILLA -> 10;
+            case ADVANCED -> 20;
+            case HARDCORE, CUSTOM -> 30;
+        };
+    }
+
+    static void chooseProfile(ServerPlayer player, Balance profile) {
+        if (!player.isAlive()) return;
+        // Use the same world save, configuration sync and owner check as the normal profile screen.
+        player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack(),
+            "hc5 perfil " + profile.id());
+        if (BestiaryGoals.settings().balance == profile) restoreHealth(player);
+    }
+
+    static void restoreHealth(ServerPlayer player) {
+        if (!player.isAlive()) return;
+        var health = player.getAttribute(Attributes.MAX_HEALTH);
+        if (health == null) return;
+        // Replace the base just like the explosion lab, preserving modifiers from other mods.
+        health.setBaseValue(2 * hearts(BestiaryGoals.settings().balance));
+        player.setHealth(player.getMaxHealth());
+    }
+
     static void stop(ServerPlayer player) {
-        var state = WorldEvents.get(player.server);
-        WorldEvents.send(player.server, state.natural.cancel());
-        state.stopLocal(player.server);
-        state.setDirty();
+        WorldEvents.stop(player.server);
     }
 
     boolean start(ServerPlayer player, EventLabKit kit) {

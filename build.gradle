@@ -5,7 +5,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.152'
 }
 group = 'ar.hardcorecreepers'
-version = '3.1.0'
+version = '3.2.0'
 def modVersion = version.toString()
 base { archivesName = 'hardcore-creepers' }
 tasks.named('processResources') {
@@ -55,8 +55,11 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 def checkLanguage = tasks.register('checkLanguage') {
     def lang = file('src/main/resources/assets/hc5core/lang')
     def functions = fileTree('src/main/resources/data') { include '**/*.mcfunction' }
+    def labLang = file('src/testingTools/resources/assets/hc5lab/lang')
+    def labFns = fileTree('src/testingTools/resources/data') { include '**/*.mcfunction' }
     inputs.dir(lang)
-    inputs.files(functions)
+    inputs.dir(labLang)
+    inputs.files(functions, labFns)
     doLast {
         def parse = { locale -> new groovy.json.JsonSlurper().parse(new File(lang, locale + '.json'), 'UTF-8') }
         def en = parse('en_us')
@@ -75,6 +78,20 @@ def checkLanguage = tasks.register('checkLanguage') {
                 if (!en["hc5core.book.${part}.${id}"]) {
                     throw new GradleException("Missing bestiary ${part} for ${id}")
                 }
+            }
+        }
+        def lab = { locale -> new groovy.json.JsonSlurper().parse(new File(labLang, locale + '.json'), 'UTF-8') }
+        def labEn = lab('en_us')
+        def labEs = lab('es_ar')
+        if (!en.keySet().intersect(labEn.keySet()).isEmpty() || labEn.keySet() != labEs.keySet())
+            throw new GradleException('Duplicate or incomplete lab translations')
+        labEn.each { key, value ->
+            if (!labEs[key] || placeholders(value) != placeholders(labEs[key]))
+                throw new GradleException("Incompatible lab translation: $key")
+        }
+        labFns.each { fn ->
+            (fn.getText('UTF-8') =~ /"translate"\s*:\s*"(hc5core\.[^"]+)"/).each { match, key ->
+                if (!en[key] && !labEn[key]) throw new GradleException("Unknown lab translation $key in $fn.name")
             }
         }
         (en.keySet() + es.keySet()).each { key ->
@@ -264,22 +281,39 @@ tasks.named('check') {
 
 if (providers.gradleProperty('bench').isPresent()) apply from: 'gradle/benchmark.gradle'
 
-// Only this opt-in client loads the event selector. Never merge its output into main.
+// Private CurseForge profile. Never include the testing source set in main or build/libs.
 sourceSets {
     testingTools { compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath }
 }
-if (providers.gradleProperty('testingTools').isPresent()) {
-    neoForge.mods.hc5core.sourceSet sourceSets.testingTools
-    neoForge.runs.client.gameDirectory = layout.projectDirectory.dir('runs/events')
-    neoForge.runs.client.systemProperty 'hc5.eventLab', 'true'
+tasks.named('processTestingToolsResources') {
+    ['es_es','es_mx','es_cl','es_ec','es_uy','es_ve'].each { locale ->
+        from('src/testingTools/resources/assets/hc5lab/lang/es_ar.json') {
+            into 'assets/hc5lab/lang'
+            rename { locale + '.json' }
+        }
+    }
 }
 tasks.named('check') { dependsOn tasks.named('testingToolsClasses') }
 tasks.named('jar', Jar) {
     doLast {
         def forbidden = zipTree(archiveFile.get().asFile).matching {
-            include '**/EventLab*.class', '**/SurvivalMenu*.class', '**/SurvivalSites*.class',
-                    '**/Laboratorio*.class', '**/EventOptionsLab*.class', '**/monitor.html'
+            include '**/EventLab*.class', '**/AiLab*.class', '**/SurvivalMenu*.class', '**/SurvivalSites*.class',
+                    '**/Laboratorio*.class', '**/EventOptionsLab*.class', '**/monitor.html',
+                    'data/*/function/lab/**', 'assets/hc5lab/**'
         }
         if (!forbidden.isEmpty()) throw new GradleException("Development tools in production JAR: $forbidden.files")
     }
+}
+tasks.register('biomasLocal', Jar) {
+    group = 'development'
+    description = 'Private build for the existing Hardcore - Biomas y eventos profile'
+    dependsOn tasks.named('jar'), tasks.named('testingToolsClasses'), tasks.named('checkLanguage')
+    destinationDirectory = layout.buildDirectory.dir('biomas-local')
+    archiveClassifier = 'biomas-local'
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    includeEmptyDirs = false
+    from({ zipTree(tasks.jar.archiveFile.get().asFile) }) {
+        exclude 'META-INF/MANIFEST.MF', 'data/minecraft/tags/function/load.json', 'data/minecraft/tags/function/tick.json'
+    }
+    from sourceSets.testingTools.output
 }

@@ -4,10 +4,10 @@ Para una primera compilación seguí [Desarrollo](DEVELOPMENT.md). El JAR queda 
 
 ## Selector de eventos y kits de supervivencia
 
-Con JDK 21, abrí [probar-eventos.bat](../tools/probar-eventos.bat) o ejecutá `./gradlew -PtestingTools runClient`. La instancia usa `runs/events/`. Creá un mundo **descartable**, con terreno normal, estructuras y supervivencia, sin abrirlo a LAN. Elegí un perfil del mod y mantené activo el calendario automático. Usá dificultad normal o difícil para observar los refuerzos.
+En este equipo usá siempre el modpack de CurseForge **Hardcore - Biomas y eventos**, mundo de pruebas **Biomas**. Con el juego cerrado y JDK 21, [probar-eventos.bat](../tools/probar-eventos.bat) compila la edición privada, respalda el JAR anterior y abre CurseForge. Elegí Jugar en ese perfil. Usá supervivencia sin abrir a LAN. Elegí un perfil del mod y mantené activo el calendario automático. Usá dificultad normal o difícil para observar los refuerzos.
 
-- **J** abre el selector. El botón superior alterna los kits. Las flechas cambian de página y los botones al lado de los eventos permiten elegir bioma. Al pulsar el nombre del evento, busca terreno, repone el kit, cancela el anterior y te teletransporta. La primera búsqueda puede demorar mientras se generan chunks.
-- **K** repite el último evento iniciado y su destino con el kit seleccionado. **Reponer kit** sirve sin cambiar de evento. **Detener** cancela el episodio.
+- **J** abre el selector. Los cuatro botones superiores marcan el perfil activo en verde. Al pulsar uno, se guarda el perfil del mundo, se fija la vida base y se cura al jugador sin cerrar el panel. Vanilla da 10 corazones, Avanzado 20 y Hardcore y Personalizado 30. La fila siguiente alterna los kits. Las flechas cambian de página y los botones al lado de los eventos permiten elegir bioma. Al pulsar el nombre del evento, busca terreno, repone el kit, cancela el anterior y te teletransporta. La primera búsqueda puede demorar mientras se generan chunks.
+- **K** repite el último evento iniciado y su destino con el kit seleccionado. **Reponer kit** sirve sin cambiar de evento. Iniciar, repetir y reponer también rellenan la vida según el perfil activo. Se conservan los modificadores de otros mods. **Detener** cancela el episodio.
 - **O** abre los ajustes de presentación del cliente.
 
 El selector modifica la hora, activa el ciclo solar y adelanta la progresión como mínimo al día 50 para habilitar los encuentros. Respeta los eventos deshabilitados en el TOML y los tiempos configurados. Hay combate y daño reales. Los episodios manuales no anotan victorias ni reparten premios del calendario. Otros cambios del mundo, inventario y progreso normal del juego sí se guardan.
@@ -20,9 +20,9 @@ El selector modifica la hora, activa el ciclo solar y adelanta la progresión co
 
 Los tres incluyen escudo con Baluarte V en la otra mano, arco con Poder V y espada de netherita con Filo V. Todo el equipo tiene Irrompibilidad III. La reposición cuenta lo que llevás y completa hasta 64 zanahorias doradas, 32 manzanas doradas, 192 flechas y 16 perlas de ender. Nunca recorta excedentes. Reemplaza las piezas marcadas del kit, incluso si las moviste. Guarda la armadura y el objeto de mano secundaria personales en la mochila. Si no hay lugar o falta el destino, conserva el inventario y el episodio anterior.
 
-Para probarlo, gastá flechas, dañá el escudo y pulsá **K**. Revisá las cantidades, la durabilidad y que no se acumulen arcos. Cambiá de kit y verificá los encantamientos. Llená la mochila con objetos ajenos, agotá las perlas y ocupá ese hueco. El próximo intento debe fallar sin tirar objetos al suelo.
+Para probarlo, alterná los cuatro perfiles en J, compará el perfil del bestiario y la vida al volver al juego. Volvé de Hardcore a Vanilla y comprobá que queden 10 corazones de base. Después gastá flechas, dañá el escudo y pulsá **K**. Revisá las cantidades, la durabilidad y que no se acumulen arcos. Cambiá de kit y verificá los encantamientos. Llená la mochila con objetos ajenos, agotá las perlas y ocupá ese hueco. El próximo intento debe fallar sin tirar objetos al suelo.
 
-El menú se genera con `WorldEvent.values()`. Si un fenómeno nuevo necesita terreno especial, agregá su búsqueda en `EventLabSite`. El selector y sus kits viven en `src/testingTools/`, separado de `main`. Verificá con `./gradlew -PtestingTools build` y `python tools/verify.py`. El JAR mantiene los comandos administrativos de estado y cancelación y el laboratorio de explosiones independiente. Se retiró la simulación de avisos de `/hc5_events test`.
+El menú se genera con `WorldEvent.values()`. Si un fenómeno nuevo necesita terreno especial, agregá su búsqueda en `EventLabSite`. El selector y sus kits viven en `src/testingTools/`, separado de `main`. Verificá con `./gradlew build biomasLocal`, `python tools/verify.py` y `python tools/check_biomas.py`. El paquete público de `build/libs/` contiene el motor y la administración. Solo la compilación privada en `build/biomas-local/` incluye el selector, el laboratorio de explosiones y la IA de prueba. Nunca publiques esa compilación. Se retiró la simulación de avisos de `/hc5_events test`.
 
 ## Comparar capturas del bestiario y los eventos
 
@@ -243,6 +243,8 @@ Para completar la prueba con un fork, usá una contribución real sobre una rama
 
 ## Laboratorio
 
+Disponible únicamente en la edición privada. El selector J requiere que el laboratorio de explosiones esté apagado. Después de finalizar, ejecutá `/hc5 aparicion activar` y revisá las reglas del mundo.
+
 Usá un mundo descartable con comandos habilitados. Preparar el laboratorio cambia las reglas del mundo y construir la arena modifica bloques. Revisá `logs/latest.log` después de cargar el mundo y de ejecutar `/reload`. Consultá el progreso con `/function hc5:diagnostico`.
 
 | Comando | Uso |
@@ -268,9 +270,9 @@ Para sonidos existen `/function hc5:lab/sonido/fantasma`, `cazador`, `demoledor`
 
 ## Perfiles de balance
 
-1. En una partida de prueba, abrí `/hc5_profile`. Al entrar por primera vez en un mundo nuevo, comprobá que aparezca el selector. Al actualizar uno existente, comprobá que conserve el perfil anterior.
+1. En una partida de prueba, abrí `/hc5 perfil`. Al entrar por primera vez en un mundo nuevo, comprobá que aparezca el selector. Al actualizar uno existente, comprobá que conserve el perfil anterior.
 2. Anotá el progreso con `/function hc5:diagnostico`. Cambiá de perfil y volvé a consultar el progreso. El contador debe conservar el avance anterior. Reiniciá el mundo y verificá el perfil activo.
-3. En un mundo de pruebas plano, prepará el laboratorio, elegí el perfil y usá **Equipo**. Comprobá la vida máxima y la armadura. Cambiar el perfil por sí solo conserva tu vida. Volvé a usar **Equipo** en cada prueba.
+3. En un mundo de pruebas plano, prepará el laboratorio, elegí el perfil y usá **Equipo**. Comprobá la vida máxima y la armadura. Cambiar el perfil con `/hc5 perfil` conserva tu vida. El panel privado **J** también repone los corazones al elegir perfil. Volvé a usar **Equipo** en cada prueba del laboratorio de explosiones.
 
 ## Bestiario
 

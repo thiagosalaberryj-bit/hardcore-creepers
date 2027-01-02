@@ -40,6 +40,7 @@ enum EventLabKit {
             if (!ItemStack.matches(inventory.getItem(i), slots.get(i))) inventory.setItem(i, slots.get(i));
         inventory.setChanged();
         player.inventoryMenu.broadcastChanges();
+        EventLab.restoreHealth(player);
         return true;
     }
 

@@ -23,19 +23,33 @@ public final class EventLabMenu extends Screen {
     private static volatile EventLab last;
     private static int lastStartTick;
     private int page;
+    private Balance active;
 
-    private EventLabMenu() { super(Component.literal("Fenómenos · Supervivencia")); }
+    private EventLabMenu() {
+        super(Component.literal("Fenómenos · Supervivencia"));
+        // Read the world profile on the server, including changes made via /hc5 perfil.
+        submit(false, player -> refreshProfile());
+    }
+
+    private void refreshProfile() {
+        var current = BestiaryGoals.settings().balance;
+        var mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            active = current;
+            if (mc.screen == this) rebuildWidgets();
+        });
+    }
 
     @SubscribeEvent
     public static void login(ClientPlayerNetworkEvent.LoggingIn input) {
         last = null;
-        if (Boolean.getBoolean("hc5.eventLab") && Minecraft.getInstance().getSingleplayerServer() != null)
+        if (Minecraft.getInstance().getSingleplayerServer() != null)
             input.getPlayer().displayClientMessage(Component.literal("Pruebas · J Eventos y kits   K Repetir   O Ajustes"), false);
     }
 
     @SubscribeEvent
     public static void key(InputEvent.Key input) {
-        if (!Boolean.getBoolean("hc5.eventLab") || input.getAction() != GLFW.GLFW_PRESS || input.getModifiers() != 0) return;
+        if (input.getAction() != GLFW.GLFW_PRESS || input.getModifiers() != 0) return;
         var mc = Minecraft.getInstance();
         var server = mc.getSingleplayerServer();
         if (mc.screen != null || mc.player == null || server == null || server.isPublished()) return;
@@ -50,11 +64,15 @@ public final class EventLabMenu extends Screen {
     }
 
     private static void submit(Consumer<ServerPlayer> action) {
+        submit(true, action);
+    }
+
+    private static void submit(boolean close, Consumer<ServerPlayer> action) {
         var mc = Minecraft.getInstance();
         var server = mc.getSingleplayerServer();
         if (server == null || mc.player == null) return;
         var id = mc.player.getUUID();
-        mc.setScreen(null);
+        if (close) mc.setScreen(null);
         server.execute(() -> {
             var player = server.getPlayerList().getPlayer(id);
             if (player != null && !server.isPublished() && server.isSingleplayerOwner(player.getGameProfile()))
@@ -84,7 +102,18 @@ public final class EventLabMenu extends Screen {
         int pages = Math.ceilDiv(EVENTS.length, rows);
         page = Math.min(page, pages - 1);
         int left = width / 2 - 150;
-        button(Component.literal("Kit · " + kit.label + "  ›"), left, 25, 300, b -> {
+        for (var profile : Balance.values()) {
+            var label = Component.translatable("hc5core.profile." + profile.id());
+            if (profile == Balance.CUSTOM) label.append(" · " + EventLab.hearts(profile) + " ♥");
+            if (profile == active) label = Component.literal("▶ ").append(label).withColor(0xADFF83);
+            int i = profile.ordinal();
+            button(label, left + (i % 2) * 152, 24 + (i / 2) * 20, 148, b ->
+                submit(false, player -> {
+                    EventLab.chooseProfile(player, profile);
+                    refreshProfile();
+                }));
+        }
+        button(Component.literal("Kit · " + kit.label + "  ›"), left, 65, 300, b -> {
             var options = EventLabKit.values();
             kit = options[(kit.ordinal() + 1) % options.length];
             rebuildWidgets();
@@ -94,7 +123,7 @@ public final class EventLabMenu extends Screen {
             var choices = EventLabSite.choices(event);
             int index = BIOMES.getOrDefault(event, 0);
             var terrain = choices.isEmpty() ? null : choices.get(index);
-            int y = 48 + i*20;
+            int y = 88 + i*20;
             button(Component.translatable("hc5core.events." + event.id()), left, y, terrain == null ? 300 : 190,
                 b -> launch(new EventLab(event, terrain)));
             if (terrain != null) button(Component.literal(terrain.label() + "  ›"), left+193, y, 107, b -> {
@@ -109,12 +138,12 @@ public final class EventLabMenu extends Screen {
         button(Component.literal("Detener"), left+44, height-53, 104, b -> submit(EventLab::stop));
         button(Component.literal("Reponer kit"), left+152, height-53, 104, b -> {
             var chosen = kit;
-            submit(p -> p.sendSystemMessage(Component.literal(chosen.equip(p) ? "Kit repuesto." : "Falta espacio para el kit.")));
+            submit(p -> p.sendSystemMessage(Component.literal(chosen.equip(p) ? "Kit y vida repuestos." : "Falta espacio para el kit.")));
         });
         button(Component.literal("Volver"), left, height-31, 300, b -> onClose());
     }
 
-    private int rows() { return Math.max(1, (height - 105) / 20); }
+    private int rows() { return Math.max(1, (height - 145) / 20); }
 
     @Override public void render(GuiGraphics g, int x, int y, float delta) {
         super.render(g, x, y, delta);

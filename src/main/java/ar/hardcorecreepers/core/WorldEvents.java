@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +25,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -122,7 +121,6 @@ final class WorldEvents extends SavedData {
                 event.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
         });
         bus.addListener((ServerTickEvent.Post e) -> get(e.getServer()).applyPulls());
-        bus.addListener((RegisterCommandsEvent event) -> commands(event, profiles));
         bus.addListener((MobSpawnEvent.PositionCheck event) -> {
             var mob = event.getEntity();
             if (event.getSpawnType() != MobSpawnType.NATURAL || !(mob.level() instanceof ServerLevel level)
@@ -347,34 +345,29 @@ final class WorldEvents extends SavedData {
         }
     }
 
-    private static void commands(RegisterCommandsEvent event, VariantProfiles profiles) {
-        var root = Commands.literal("hc5_events").requires(s -> s.hasPermission(2));
-        root.then(Commands.literal("status").executes(ctx -> {
-            var s = ctx.getSource();
-            var state = get(s.getServer());
-            var clock = state.natural;
-            var e = clock.current();
-            var active = e == null ? text("none") : text("running", text(e.id()), clock.remaining());
-            var msg = text("status", window(s.getServer(), profiles).day(), state.natural.due(),
-                active, enabled(s.getServer(), profiles));
-            s.sendSuccess(() -> msg, false);
-            if (s.getEntity() instanceof ServerPlayer p) {
-                var tag = state.data.getCompound("players").getCompound(p.getUUID().toString());
-                s.sendSuccess(() -> text("meters", tag.getInt("home"), tag.getInt("travel"),
-                    tag.getInt("walked") / 100, tag.getInt("cave"), tag.getCompound("wins").size()), false);
-            }
-            return 1;
-        }));
-        root.then(Commands.literal("stop").executes(ctx -> {
-            var server = ctx.getSource().getServer();
-            var state = get(server);
-            var notice = state.natural.cancel();
-            if (notice == null) return 0;
-            send(server, notice);
-            state.stopLocal(server);
-            state.setDirty();
-            return 1;
-        }));
-        event.getDispatcher().register(root);
+    static int status(CommandSourceStack s, VariantProfiles profiles) {
+        var state = get(s.getServer());
+        var clock = state.natural;
+        var e = clock.current();
+        var active = e == null ? text("none") : text("running", text(e.id()), clock.remaining());
+        var msg = text("status", window(s.getServer(), profiles).day(), state.natural.due(),
+            active, enabled(s.getServer(), profiles));
+        s.sendSuccess(() -> msg, false);
+        if (s.getEntity() instanceof ServerPlayer p) {
+            var tag = state.data.getCompound("players").getCompound(p.getUUID().toString());
+            s.sendSuccess(() -> text("meters", tag.getInt("home"), tag.getInt("travel"),
+                tag.getInt("walked") / 100, tag.getInt("cave"), tag.getCompound("wins").size()), false);
+        }
+        return 1;
+    }
+
+    static int stop(MinecraftServer server) {
+        var state = get(server);
+        var notice = state.natural.cancel();
+        if (notice == null) return 0;
+        send(server, notice);
+        state.stopLocal(server);
+        state.setDirty();
+        return 1;
     }
 }

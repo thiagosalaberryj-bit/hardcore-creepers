@@ -75,7 +75,7 @@ def metadata(jar, name, docs):
             require(int.from_bytes(jar.read(path)[6:8], "big") == 65, f"Not Java 21 bytecode {path}")
 
 
-def functions(jar, docs, languages):
+def functions(jar, docs, languages, *, private=False):
     scripts = {}
     for path in jar.namelist():
         if path.endswith(".mcfunction"):
@@ -90,7 +90,19 @@ def functions(jar, docs, languages):
         for command in ("tag @s add hc4_managed", f"tag @s add hc4_{variant}", "tag @s add hc5_ready",
                         f"function hc4:profile/apply with storage hc4:variant_profiles values.{variant}"):
             require(script.count(command) == 1, f"{variant} needs {command}")
-        require(f"hc5:lab/spawn/{variant}" in scripts, variant)
+    if private:
+        for variant in VARIANTS:
+            for operation in ("spawn", "blast"):
+                require(f"hc5:lab/{operation}/{variant}" in scripts, f"Missing {operation} for {variant}")
+        for name, script in scripts.items():
+            require("hc5core_fits spawn" not in script, f"Obsolete lab command in {name}")
+    else:
+        require(not any(":lab/" in name for name in scripts), "Laboratory functions in public package")
+        for name, script in scripts.items():
+            require(":lab/" not in script and "hc5_ia" not in script, f"Lab dependency in {name}")
+    for action in ("estado", "diagnostico", "inspeccionar", "activar", "desactivar", "auto",
+                   "config/escalado_dano_on", "config/escalado_dano_off"):
+        require("hc5:" + action in scripts, f"Missing administrative function {action}")
     for name, body in scripts.items():
         for number, line in enumerate(body.splitlines(), 1):
             if line.lstrip().startswith("#"):
