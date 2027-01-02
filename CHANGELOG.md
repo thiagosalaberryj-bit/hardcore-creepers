@@ -6,22 +6,77 @@ Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente
 
 ## 3.1.0 — Música de eventos y Tormenta de arena
 
-En pruebas · [#7](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/7)
+2027-01-02 · [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.1.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10819431) · [#7](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/7)
 
-- Mientras suena la música de un evento, los sonidos de bioma de AmbientSounds bajan gradualmente al 20 % de su volumen. Recuperan su nivel cuando la música termina o la desactivás. Los avisos de peligro y el combate conservan su volumen.
-- En La noche del horizonte, *El peso del cielo* empieza cuando el cielo termina de abrirse (a los 16 segundos con la configuración predeterminada) y acompaña los pulsos de gravedad. Tormenta de arena y Bosque de sombras estrenan *Mar de arena* y *Entre raíces*, con viento y hojas de fondo.
-- En Tormenta de arena, cada remolino permanece cuatro segundos donde saltó el Kamikaze y lanza al aire una sola vez a cada jugador que lo atraviesa.
-- Durante la tormenta, la explosión del Demoledor forma una nube de hongo y levanta una ola de arena que recorre 36 bloques en 2,25 segundos. Si te alcanza al descubierto, ráfagas de arena pixelada cruzan toda la pantalla durante diez segundos. La ola no causa daño adicional.
+### Event Music and Sandstorm
 
-<details>
-<summary>English · Event music and Sandstorm</summary>
+**Minecraft Java 1.21.1 · NeoForge 21.1.265 · Java 21**
 
-- Biome sounds from AmbientSounds gradually drop to 20% of their usual volume while event music plays. They return to their previous level when the music ends or you disable it. Danger cues and combat sounds keep their usual volume.
-- In The Event Horizon, *El peso del cielo* starts once the rift is fully open (16 seconds in with default settings) and follows the gravity pulses. *Mar de arena* and *Entre raíces* bring soft wind and rustling leaves to Sandstorm and Forest of Shadows.
-- During Sandstorm, each whirlwind stays at the Kamikaze’s takeoff point for four seconds and launches each player who passes through it once.
-- During the storm, Demolisher blasts form a mushroom cloud and send a wave of sand 36 blocks in 2.25 seconds. If it reaches you in the open, pixelated streaks of sand sweep across your entire view for ten seconds. The wave deals no additional damage.
+### English
 
-</details>
+You hear the sky crack. The rift widens. Only when it opens fully do you hear the first notes of *El peso del cielo*.
+
+#### Three new scores
+
+- **The Event Horizon** — *El peso del cielo* begins 16 seconds into the event with default settings. The music follows each phase and gravity pulse.
+- **Sandstorm** — A faint wind runs beneath *Mar de arena*.
+- **Forest of Shadows** — Leaves rustle softly behind *Entre raíces*.
+
+#### Kamikaze
+
+During Sandstorm, watch where the Kamikaze jumps from. A whirlwind stays there for **4 seconds** and launches each player who crosses it into the air once.
+
+#### Demolisher
+
+During Sandstorm, look for the mushroom cloud. A wave of sand spreads from the blast, covering **36 blocks in 2.25 seconds**. Get behind a wall before it reaches you.
+
+If you’re caught in the open, streaks of pixelated sand sweep across your view for **10 seconds**. Your crosshair and hotbar stay visible. The wave deals no extra damage.
+
+#### AmbientSounds
+
+While event music plays, biome sounds gradually fade to **20% of your chosen volume**. They return to their usual level when the music ends or you turn it off. Combat sounds and danger cues keep their usual volume.
+
+#### Official wiki
+
+[Explore the eight events](https://hardcore-creepers-wiki.vercel.app/en/fenomenos/)
+
+#### Updating from 3.0.3
+
+Back up your world and install the same 3.1.0 JAR on both client and server. AmbientSounds and Improved Mobs are optional.
+
+---
+
+### Español
+
+Se escucha el crujido del cielo. La grieta se ensancha y recién cuando termina de abrirse suenan las primeras notas de *El peso del cielo*.
+
+#### Tres nuevas composiciones
+
+- **La noche del horizonte** — Con la configuración predeterminada, *El peso del cielo* empieza a los 16 segundos y acompaña cada fase y cada pulso de gravedad.
+- **Tormenta de arena** — Una brisa suave acompaña a *Mar de arena*.
+- **Bosque de sombras** — El roce de las hojas se escucha de fondo en *Entre raíces*.
+
+#### Kamikaze
+
+Durante la tormenta de arena, fijate desde dónde salta el Kamikaze. El remolino se queda ahí **4 segundos** y lanza al aire una sola vez a cada jugador que lo atraviesa.
+
+#### Demoledor
+
+Durante la tormenta de arena, prestá atención a la nube de hongo. Desde el centro de la explosión sale una ola de arena que recorre **36 bloques en 2,25 segundos**. Ponete detrás de una pared antes de que te alcance.
+
+Si te encuentra al descubierto, ráfagas de arena pixelada cruzan la pantalla durante **10 segundos**. La mira y la barra de objetos siguen visibles. La ola no causa daño adicional.
+
+#### AmbientSounds
+
+Mientras suena la música del evento, los sonidos de bioma bajan gradualmente al **20 % del volumen que elegiste**. Recuperan su nivel cuando la música termina o la desactivás. Los sonidos de combate y los avisos de peligro mantienen su volumen.
+
+#### Wiki oficial
+
+[Explorá los ocho fenómenos](https://hardcore-creepers-wiki.vercel.app/es/fenomenos/)
+
+#### Actualización desde la 3.0.3
+
+Hacé una copia de tu mundo e instalá el mismo JAR de la 3.1.0 en el cliente y el servidor. AmbientSounds e Improved Mobs son opcionales.
 
 ## 3.0.3 — Compatibilidad de los creepers
 

@@ -30,13 +30,24 @@ A Hunter searches the last place it saw you. A Kamikaze locks in its landing spo
 
 **Hardcore Creepers** adds ten special variants to natural creeper spawns in Minecraft Java. Each has its own pursuit tactics, warning signs and explosion. New variants unlock as your world ages. The biome and weather affect which ones you encounter.
 
-## [3.1.0 · Event music and Sandstorm (in testing)](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
+## [3.1.0 · Event Music and Sandstorm](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
 
-The Event Horizon, Sandstorm and Forest of Shadows have new scores. In The Event Horizon, the music starts once the rift is fully open.
+[GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases/tag/v3.1.0) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers/files/10819431)
 
-During Sandstorm, Kamikaze whirlwinds stay at the takeoff point and launch you into the air. The Demolisher’s sand wave travels up to 36 blocks. If it catches you in the open, sand streaks across your view for ten seconds.
+You hear the sky crack. In *The Event Horizon*, the first notes of *El peso del cielo* begin when the rift opens fully.
 
-Biome sounds from AmbientSounds fade into the background while event music plays. Danger cues and combat sounds keep their usual volume.
+### Event music
+
+- **The Event Horizon** — The score follows each phase and gravity pulse.
+- **Sandstorm** — A faint wind runs beneath *Mar de arena*.
+- **Forest of Shadows** — Leaves rustle softly behind *Entre raíces*.
+
+If you use **AmbientSounds**, biome sounds drop to **20% of your chosen volume** while event music plays. Combat sounds and danger cues keep their usual volume.
+
+### Avoiding the sand
+
+- **Kamikaze** — Stay clear of its takeoff point. The whirlwind lasts **4 seconds** and launches each player only once.
+- **Demolisher** — Take cover when you see the mushroom cloud. The wave travels **36 blocks in 2.25 seconds**. If it catches you, sand sweeps across your view for **10 seconds** without dealing extra damage.
 
 ## [3.0.3 · Creeper compatibility](CHANGELOG.md#303--compatibilidad-de-los-creepers)
 
@@ -46,7 +57,7 @@ Normal and special creepers no longer receive backpacks from Sophisticated Backp
 
 Event skies follow camera bobbing as you walk. In The Event Horizon, clouds clear and the rift opens more smoothly. Music pauses with the world and plays at a consistent volume across all eight events.
 
-### The Last Omen
+## The Last Omen
 
 When the sky opens to the south, keep an eye on the ground. Pulses lift islands of terrain, and a Tempest’s lightning can charge a Singularity. If its core turns from violet to cyan, find cover.
 
@@ -67,7 +78,7 @@ The calendar adds **five regional and three global events**. The world waits 5 t
 
 1. Set up **Minecraft Java 1.21.1** with **NeoForge 21.1.265** and **Java 21**.
 2. Download the published JAR from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hardcore-creepers) or [GitHub Releases](https://github.com/thiagosalaberryj-bit/hardcore-creepers/releases) and put it in `mods/`.
-3. For multiplayer, install the same version on the server and every client. The JAR includes the datapack functions. Improved Mobs is optional.
+3. For multiplayer, install the same version on the server and every client. The JAR includes the datapack functions. AmbientSounds and Improved Mobs are optional.
 
 **When upgrading**, back up your world and replace the previous JAR. New worlds start with the calendar enabled. If you switched it off, it stays off. If you still have the old standalone Hardcore Creepers datapack, remove it before opening the copy.
 
@@ -84,7 +95,9 @@ Only normal creepers spawn on the first two days. On the default schedule, the S
 | 21 | Tempest | Find cover. Within 5 blocks and in sight, the final strike adds 3 hearts of base damage to the blast. |
 | 24 | Singularity | Gravity pulls through walls. Throw an ender pearl to escape the field before the blast. |
 
-## <img src="assets/bestiary-512.png" width="32" align="absmiddle" alt=""> A personal field journal
+## A personal field journal
+
+<img src="assets/bestiary-512.png" align="right" width="64" alt="Hardcore Creepers bestiary">
 
 Combine **one book and one gunpowder** in any two crafting slots. Right-click to open the bestiary. Look at a creeper to identify it, defeat it once to reveal its abilities and defeat it three times in total to complete your study.
 

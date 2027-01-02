@@ -7,6 +7,9 @@
   "buildCommand": "node wiki/build.mjs",
   "outputDirectory": "build/wiki",
   "framework": null,
-  "redirects": [{ "source": "/es/", "destination": "/", "permanent": true }],
+  "redirects": [
+    { "source": "/es/", "destination": "/", "permanent": true },
+    { "source": "/fenomenos/", "destination": "/es/fenomenos/", "permanent": true }
+  ],
   "trailingSlash": true
 }
