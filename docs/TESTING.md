@@ -53,6 +53,8 @@ Se verificaron los seis arranques en copias de los tres escenarios con el JAR de
 Para [#5](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/5), usá un fenómeno real en una copia del mundo. Activá las nubes, el balanceo y el volumen ambiente. Caminá frente a un punto fijo del terreno y girá la vista durante el presagio, el combate y el cierre. Repetí sin balanceo y con el cielo estático. El movimiento propio del fenómeno puede detenerse, pero la cámara debe seguir afectando a todas las capas por igual.
 
 - En El colapso, comprobá que se conserven sus propias nubes, rayos y sonido.
+- Con la noche completa y 45 segundos de presagio, comprobá el sonido de la grieta desde 0:04, el silencio de la música hasta la apertura completa en 0:16, los cambios de fase en 0:45, 5:00 y 9:00, la suspensión de 3:56 a 4:04 y el cierre desde 9:55. Revisá el audio en 4:20 y al volver de pausa.
+- En Tormenta de arena, cruzá el punto de despegue en supervivencia. El remolino dura cuatro segundos y lanza una sola vez por jugador. Probá detrás de una pared y en creativo. Con partículas completas, comprobá que se forme el hongo del Demoledor sin la nube negra adicional. A 28 bloques, la ola debe llegar a los 35 ticks de la explosión y las ráfagas pixeladas deben cruzar toda la vista, incluido el centro, durante diez segundos. La mira y la barra de objetos deben seguir visibles. Repetí con una pared de por medio y a más de 36 bloques. En ambos casos la vista debe quedar despejada. Fuera de la tormenta se conserva la explosión normal.
 - En La noche del horizonte, probá avisos de 7 y 120 segundos. Con el aviso breve la apertura se acelera y el cambio de fase debe permitir que termine el sonido. Con y sin Sodium, comprobá que las nubes desaparezcan durante el fenómeno y vuelvan al cerrar.
 - Repetí con volumen ambiente a cero y conectate con el evento avanzado. La apertura no debe volver a sonar al entrar tarde.
 - En el selector local, verificá que se respeten los avisos predeterminados. La noche del horizonte tiene 45 segundos de presagio, con la grieta en el segundo 4 y la apertura completa en el 16. El colapso tiene 30 segundos y los otros seis fenómenos, 15.
@@ -60,6 +62,15 @@ Para [#5](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/5), u
 - En La tormenta eterna, escuchá la introducción completa antes del cambio de fase. Compará el primer trueno con los siguientes y comprobá que la lluvia deje oír la música. Repetí con música a cero para verificar que se conserven los avisos.
 - Con todos los controles al 100 %, compará los ocho eventos con El colapso. Cada pista debe alcanzar la misma ganancia base de 0,84. Durante los pulsos de Horizonte la música debe seguir audible. Repetí con el volumen musical de un solo evento a cero y verificá que los demás conserven el suyo.
 - Ejecutá `python tools/check_event_music.py` con FFmpeg en el PATH o con la variable `FFMPEG` apuntando al ejecutable. Compara las 16 pistas con El colapso (−13,1 LUFS integrados), admite una diferencia de 0,5 LU y verifica el pico real máximo de −0,8 dBTP, el formato estéreo a 48 kHz y la duración exacta de cada fase.
+
+### AmbientSounds y música de eventos
+
+Para [#7](https://github.com/thiagosalaberryj-bit/hardcore-creepers/issues/7), usá copias de un mismo mundo con los mismos niveles de volumen. Compará el cliente base, AmbientSounds 6.4.1 con CreativeCore 2.13.59, Sound Physics Remastered 1.5.5 por separado y la combinación de ambos. Repetí con la música del evento en cero.
+
+1. En un bosque, escuchá el ambiente antes de iniciar Bosque de sombras. Comprobá que baje gradualmente al empezar la música, que sigan oyéndose el aviso de ataque y el combate y que vuelva al nivel inicial al cancelar.
+2. En La tormenta eterna, cruzá del bosque al desierto dentro de la misma fase. La música debe continuar sin reiniciarse y cambiar de pista una sola vez al pasar a la fase siguiente. Comprobá también el cierre natural.
+3. Cambiá de dimensión durante el evento y después probá desconectarte y volver a entrar. Verificá que el ambiente recupere su nivel fuera del evento y que los controles de volumen conserven sus valores.
+4. Si medís los canales de OpenAL, compará la ganancia de cada capa de AmbientSounds con su volumen en ese mismo instante, aplicando el control de categoría de Minecraft. Con la música estable, el factor esperado es 0,20. Sin música es 1. Usá el mismo aviso y la misma distancia al objetivo para comparar sonidos de combate.
 
 ## Verificación automática en servidor dedicado
 

@@ -29,7 +29,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** The client reports button edges. Only a server-observed ground jump arms a second impulse. */
 public final class Wind {
-    public static final int WEATHER = 0, TWISTER = 1, SMOKE = 2, GALE = 3, FOREST = 4, MIST = 5, TRAIL = 6;
+    public static final int WEATHER = 0, TWISTER = 1, GALE = 3, FOREST = 4, MIST = 5, TRAIL = 6;
+    public static final int TWISTER_TICKS = 80;
     private static final ResourceKey<Enchantment> POWER = ResourceKey.create(Registries.ENCHANTMENT,
         ResourceLocation.parse("hc5core:vendaval"));
     private static final WeakHashMap<ServerPlayer, Jump> jumps = new WeakHashMap<>();

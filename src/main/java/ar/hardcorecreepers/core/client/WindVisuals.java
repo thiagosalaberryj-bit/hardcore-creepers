@@ -5,17 +5,16 @@ import static ar.hardcorecreepers.core.BlastPreferences.EVENTS;
 import ar.hardcorecreepers.core.Wind;
 import ar.hardcorecreepers.core.WorldEvent;
 import ar.hardcorecreepers.core.ToxicTrail;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -29,7 +28,7 @@ import org.joml.Vector3f;
 public final class WindVisuals {
     private static final DustParticleOptions SAND = new DustParticleOptions(new Vector3f(.90f,.48f,.15f), 1.25f);
     private static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1,.73f,.31f), 1.45f);
-    private static final DustParticleOptions ASH = new DustParticleOptions(new Vector3f(.14f,.095f,.07f), 2.5f);
+    private static final List<SandWave> waves = new ArrayList<>();
     static SpriteSet cloudSprites;
     private static final List<Puff> puffs = new ArrayList<>();
     private static int ttl;
@@ -37,6 +36,8 @@ public final class WindVisuals {
     private static boolean pressed;
     private static int rising;
     private static int trailCooldown;
+    private static final int GRIT_TICKS = 10 * 20;
+    private static int grit;
 
     public static float intensity() { return strength > 0 ? strength * EVENTS.sand.atmosphere() : 0; }
 
@@ -115,8 +116,10 @@ public final class WindVisuals {
         strength = 0;
         pressed = false;
         trailCooldown = 0;
+        grit = 0;
         rising = 0;
         puffs.clear();
+        waves.clear();
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -154,10 +157,34 @@ public final class WindVisuals {
         }
         if (level.dimension() != Level.OVERWORLD || !p.isAlive()) { ttl = 0; strength = 0; }
         if (ttl > 0) ttl--;
+        if (ttl == 0 || p.isSpectator()) grit = 0;
+        else if (grit > 0) grit--;
+        waves.removeIf(wave -> {
+            if (ttl == 0 || wave.level != level) return true;
+            if (wave.advance(p)) grit = GRIT_TICKS;
+            return wave.done();
+        });
         boolean outside = ttl > 0 && level.canSeeSky(p.blockPosition().above());
         strength = Math.clamp(strength + (outside ? .025f : -.04f), 0f, 1f);
         if (outside && EVENTS.sand.emit(level.random)) dust(level, p.position());
         puffs.removeIf(puff -> puff.level != level || puff.kind != Wind.GALE && ttl == 0 || puff.tick());
+    }
+
+    static boolean sandActive() { return ttl > 0; }
+
+    static void sandWave(ClientLevel level, Vec3 center) {
+        if (ttl > 0 && waves.size() < 6) waves.add(new SandWave(level, center));
+    }
+
+    // Full-screen dust passes behind the HUD, including the crosshair.
+    @SubscribeEvent public static void sandHit(RenderGuiEvent.Pre e) {
+        var mc = Minecraft.getInstance();
+        if (grit <= 0 || mc.level == null || mc.screen != null || !mc.options.getCameraType().isFirstPerson()) return;
+        float t = (GRIT_TICKS - grit + e.getPartialTick().getGameTimeDeltaPartialTick(false)) / GRIT_TICKS;
+        // Rise in a quarter second, hold, then clear over the last two and a half seconds.
+        float fade = Math.clamp((1-t)*4, 0f, 1f);
+        float alpha = EVENTS.sand.atmosphere() * Math.min(1, t*40) * fade;
+        if (alpha > 0) SandGust.draw(e.getGuiGraphics(), t * GRIT_TICKS / 20f, alpha, EVENTS.sand.particles());
     }
 
     // Successive sheets of dust all travel east. Vanilla's particle settings still apply.
@@ -186,9 +213,8 @@ public final class WindVisuals {
         }
 
         boolean tick() {
-            if (kind==Wind.SMOKE) return smoke();
             boolean gale=kind==Wind.GALE;
-            int life=gale ? 15 : 45;
+            int life=gale ? 15 : Wind.TWISTER_TICKS;
             if (age==0 && cloudSprites!=null) {
                 var mc=Minecraft.getInstance();
                 var setting=mc.options.particles().get();
@@ -203,23 +229,9 @@ public final class WindVisuals {
             }
             return ++age>=life;
         }
-
-        boolean smoke() {
-            var r = level.random;
-            double x = pos.x + age*.028, spread = Math.min(2.8, .75+age*.055);
-            int density = Math.min(12,(200-age)/5);
-            for (int i=0; i<density; i++) {
-                double dx = r.nextGaussian()*.55*spread, dz = r.nextGaussian()*.55*spread;
-                double y = pos.y + r.nextDouble()*2.3+.18;
-                level.addParticle(i%4 == 0 ? SAND : ASH, x+dx,y,pos.z+dz,.09,.025,0);
-                if (i%3 == 0) level.addParticle(ParticleTypes.LARGE_SMOKE,x+dx,y,pos.z+dz,.038,.015,0);
-            }
-            return ++age >= 200;
-        }
     }
 
-    /** Dust rises in strands of different widths. The lower skirt feeds the funnel,
-     * the centre wanders with height and the upper plume shears off downwind. */
+    /** The sand funnel spins around the launch point. Only the boots' gale drifts. */
     private static final class Swirl extends TextureSheetParticle {
         private final Puff source;
         private final boolean gale, skirt, grain, wisp;
@@ -259,8 +271,8 @@ public final class WindVisuals {
             double radius=skirt ? .18+1.18*(1-t)*(1-t) : .12+.24*t+.84*t*t;
             radius*=orbit*(1+.09*Math.sin(3*theta+wind));
             double drift=Math.max(0,1-(lifetime-age)/8.0);
-            double dx=.20*lift*Math.sin(wind+4*lift)+.38*lift*lift+drift*drift*.9;
-            double dz=.23*lift*Math.cos(wind*.8+3*lift);
+            double dx=gale ? .20*lift*Math.sin(wind+4*lift)+.38*lift*lift+drift*drift*.9 : 0;
+            double dz=gale ? .23*lift*Math.cos(wind*.8+3*lift) : 0;
             double grow=Math.min(1,(age+2)/(gale ? 3.0 : 6.0));
             radius*=grow+drift*.45;
             double width=gale ? .62 : 1;

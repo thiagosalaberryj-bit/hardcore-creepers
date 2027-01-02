@@ -439,7 +439,9 @@ abstract class CreeperMixin extends Monster implements StormFuseSync.View, Kamik
         boolean eternal = EternalStorm.active(c);
         if (eternal) power *= 1.10f;
         CreeperBlast blast = new CreeperBlast(variant, power, charged ? CreeperBlast.ELECTRIC_BURST
-            : collapse && singularity ? CreeperBlast.BLUE_BURST : CreeperBlast.NORMAL_BURST);
+            : collapse && singularity ? CreeperBlast.BLUE_BURST
+            : variant == CreeperBlast.Variant.DEMOLEDOR && Core.sandBlast(server,c)
+                ? CreeperBlast.SAND_BURST : CreeperBlast.NORMAL_BURST);
         boolean lab = source.getTags().contains("hc4_blast");
         java.util.List<ServerPlayer> struck = java.util.List.of();
         if (!lab && blast.variant() == CreeperBlast.Variant.TEMPESTAD) {

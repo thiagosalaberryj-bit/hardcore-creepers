@@ -150,6 +150,10 @@ public final class CompatibilityCheck {
         var sky = ar.hardcorecreepers.core.client.EventSkyView.rotation(view);
         check(sky.equals(new org.joml.Matrix4f().rotateY(.6f)) && view.m31() == 3, "sky shares camera rotation");
         var cue = new OpeningCue(4);
+        var launch = Sandstorm.launch(new Vec3(.16, -.6, -.08));
+        check(launch.y > .8 && launch.x == .16 && launch.z == -.08, "twister launches straight up");
+        check(Sandstorm.launch(launch).equals(launch) && Sandstorm.launch(new Vec3(0,1,0)).y == 1,
+            "twisters do not stack or cancel a stronger launch");
         int presage = EventSettings.Timing.defaults(WorldEvent.HORIZON).warning();
         var clock = new ar.hardcorecreepers.core.client.HorizonClock();
         clock.sync(4,true);
