@@ -32,7 +32,7 @@ El Cazador vuelve al último lugar donde te vio. El Kamikaze fija el punto de at
 
 ## [3.2.0 · Comandos de administración](docs/PERSONALIZACION.md)
 
-En desarrollo. Usá `/hc5 perfil` para elegir un perfil. Las pruebas de combate se ejecutan en la edición local de desarrollo.
+En desarrollo. Usá `/hc5 perfil` para elegir un perfil. Pulsá **O** para abrir los [ajustes de imagen y sonido de los fenómenos](docs/PERSONALIZACION.md#imagen-y-sonido-de-los-fenómenos). Podés cambiar la tecla en Controles. Las pruebas de combate se ejecutan en la edición local de desarrollo.
 
 ## [3.1.0 · Música de eventos y Tormenta de arena](CHANGELOG.md#310--música-de-eventos-y-tormenta-de-arena)
 

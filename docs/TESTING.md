@@ -8,7 +8,7 @@ Las herramientas están en el repositorio. Para usarlas en Minecraft, compilá l
 
 | Quiero probar | Cómo empezar |
 |---|---|
-| Eventos, perfiles, días, daño y kits | [Panel de supervivencia](#selector-de-eventos-y-kits-de-supervivencia) con **J**. **K** repite y **O** abre los ajustes visuales y de sonido. |
+| Eventos, perfiles, días, daño y kits | [Panel de supervivencia](#selector-de-eventos-y-kits-de-supervivencia) con **J**. **K** repite. El atajo de ajustes visuales y de sonido (**O** por defecto) también está disponible en la edición pública desde la 3.2.0. |
 | Explosiones a distancia fija | [Laboratorio](#laboratorio) con `/function hc5:lab/menu` y trucos habilitados. |
 | IA actual y clásica | [Escenarios de IA](IA.md) con `/hc5_ia` y trucos habilitados. |
 | Color del libro o de los eventos | Abrí [monitor.html](../tools/monitor.html) desde la copia local del repositorio. |
@@ -32,7 +32,7 @@ En Windows usá `.\gradlew.bat build biomasLocal`. La compilación por sí sola 
 
 1. Cerrá Minecraft. Usá un perfil de pruebas y hacé una copia del mundo. Guardá cualquier JAR anterior de Hardcore Creepers fuera de `mods/`.
 2. Copiá únicamente el JAR terminado en `-biomas-local.jar` a `mods/` del perfil. Las dos ediciones tienen el mismo identificador. Si las instalás juntas, el juego puede rechazar el arranque.
-3. Abrí un mundo descartable de un jugador, sin abrir a LAN. Entrá en supervivencia en el mundo normal, mantené activo el calendario automático y elegí dificultad normal o difícil para ver refuerzos. El aviso de **J**, **K** y **O** confirma que está cargada la edición local.
+3. Abrí un mundo descartable de un jugador, sin abrir a LAN. Entrá en supervivencia en el mundo normal, mantené activo el calendario automático y elegí dificultad normal o difícil para ver refuerzos. El aviso de **J** y **K** confirma que está cargada la edición local.
 4. Para volver a la edición pública, detené la prueba, cerrá el juego y reemplazá el JAR local por el que guardaste. Restaurá la copia del mundo si necesitás revertir todos los cambios.
 
 **Actualización en el equipo del mantenedor.** Usá siempre el perfil existente de CurseForge **Hardcore - Biomas y eventos**. Con Minecraft cerrado, [probar-eventos.bat](../tools/probar-eventos.bat) compila, respalda el JAR privado en la carpeta del perfil y abre CurseForge. Pulsá **Jugar** en ese perfil. El instalador exige una única copia privada ya instalada y comprueba la versión de Minecraft y NeoForge. Para la primera instalación seguí los pasos manuales de arriba.
@@ -48,7 +48,7 @@ Si un evento está bloqueado, revisá el día que indica el botón. Si el calend
 - **J** abre el selector. Los cuatro botones superiores marcan el perfil activo en verde. Al pulsar uno, se guarda el perfil del mundo, se fija la vida base y se cura al jugador sin cerrar el panel. Vanilla da 10 corazones, Avanzado 20 y Hardcore y Personalizado 30. La fila siguiente alterna los kits. Las flechas cambian de página y los botones al lado de los eventos permiten elegir bioma. Al pulsar el nombre del evento, busca terreno, repone el kit, cancela el anterior y te teletransporta. La primera búsqueda puede demorar mientras se generan chunks.
 - **Día** acepta un número entero desde 1 hasta 89 478. También podés avanzar o retroceder de a 1 o de a 10. El valor inicial admite todos los eventos habilitados y es como mínimo 50. La dificultad muestra los puntos efectivos del perfil y su tope. El asterisco indica que el daño progresivo está desactivado. Los eventos bloqueados muestran el primer día disponible según la configuración del servidor. Una cruz indica que el evento o un requisito está desactivado.
 - **K** repite el último evento iniciado con su día y bioma, usando el perfil y el kit seleccionados. **Reponer kit** sirve sin cambiar de evento. Iniciar, repetir y reponer también rellenan la vida según el perfil activo. Se conservan los modificadores de otros mods. **Detener** cancela el episodio.
-- **O** abre los ajustes de presentación del cliente.
+- **O** abre los [ajustes de imagen y sonido de los fenómenos](PERSONALIZACION.md#imagen-y-sonido-de-los-fenómenos) en ambas ediciones. Si reasignás la tecla, el aviso de pruebas muestra la asignación actual al entrar al mundo.
 
 El día elegido se aplica al iniciar el evento y queda fijo mientras dure la prueba. Al detenerla, terminar el evento o cerrar el mundo normalmente se recuperan el día y la fracción de progreso del mod anteriores a la prueba. El selector modifica la hora y activa el ciclo solar. El día de Minecraft que muestra F3 es independiente del calendario del mod. Respeta los eventos deshabilitados en el TOML y los tiempos configurados. Hay combate y daño reales. Los episodios manuales no anotan victorias ni reparten premios del calendario. Otros cambios del mundo, inventario y progreso normal del juego sí se guardan.
 
@@ -66,7 +66,14 @@ Para probarlo, alterná los cuatro perfiles en J, compará el perfil del bestiar
 
 ### Ampliar las herramientas existentes
 
-Reutilizá el [selector](../src/testingTools/java/ar/hardcorecreepers/core/EventLabMenu.java). El menú recorre `WorldEvent.values()` y consulta las reglas de disponibilidad del mod. Si un fenómeno necesita terreno especial, extendé `EventLabSite`. Para otras mejoras usá `EventLab` para el inicio, `EventLabDay` para calendario y daño, `EventLabKit` para inventario, `EventLabOptions` para ajustes y `AiLab` para comparar IA. Las funciones de explosiones están en [los recursos privados](../src/testingTools/resources/data/). Para cambios de color extendé el comparador existente. Mantené las pruebas de estas herramientas en `src/testingToolsCheck/` y ejecutá `./gradlew checkTestingTools`.
+Reutilizá el [selector](../src/testingTools/java/ar/hardcorecreepers/core/EventLabMenu.java). El menú recorre `WorldEvent.values()` y consulta las reglas de disponibilidad del mod. Si un fenómeno necesita terreno especial, extendé `EventLabSite`. Para otras mejoras usá `EventLab` para el inicio, `EventLabDay` para calendario y daño, `EventLabKit` para inventario, `AiLab` para comparar IA y la pantalla compartida [EventSettingsScreen](../src/main/java/ar/hardcorecreepers/core/client/EventSettingsScreen.java) para los ajustes locales. Las funciones de explosiones están en [los recursos privados](../src/testingTools/resources/data/). Para cambios de color extendé el comparador existente. Mantené las pruebas de estas herramientas en `src/testingToolsCheck/` y ejecutá `./gradlew checkTestingTools`.
+
+## Verificar el atajo de fenómenos
+
+1. En la edición pública 3.2.0, pulsá **O** durante la partida y comprobá que se abre solo la sección de imagen y sonido de fenómenos. Repetí en un servidor sin permisos de operador.
+2. Cambiá el volumen de un evento, aceptá y comprobá el valor en el menú de Mods y después de volver a entrar. Restaurá el valor inicial.
+3. Reasigná el atajo en Controles. Verificá que la tecla anterior quede libre, que la nueva abra la pantalla y que escribir en el chat no la abra. Quitá la asignación y comprobá que sigue disponible desde Mods.
+4. En la edición privada verificá que se respeta la misma asignación y que **J** y **K** conservan sus funciones. No asignes J o K al atajo en esa edición.
 
 ## Comparar capturas del bestiario y los eventos
 

@@ -8,6 +8,7 @@ Antes de actualizar, hacé una copia del mundo y reemplazá el JAR en el cliente
 
 En pruebas
 
+- Pulsá **O** para ajustar la imagen y el sonido de los fenómenos durante la partida. Podés cambiar o quitar la tecla desde Controles.
 - Usá `/hc5` para consultar el estado del mundo, cambiar de perfil y administrar eventos, apariciones y daño.
 - Los comandos de laboratorio, la comparación de IA y los avisos simulados dejan de distribuirse con el mod.
 
@@ -16,6 +17,7 @@ En pruebas
 <details>
 <summary>English · Administration commands</summary>
 
+- Press **O** in game to adjust event visuals and sound. You can rebind or unbind the shortcut under Controls.
 - Use `/hc5` to check world status, change profiles and manage events, spawns and damage.
 - Lab tools, AI comparisons and simulated warnings are no longer distributed with the mod.
 

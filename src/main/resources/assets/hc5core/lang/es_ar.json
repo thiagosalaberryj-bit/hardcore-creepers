@@ -177,6 +177,8 @@
   "subtitles.hc5core.depths.answer": "Responden dos golpes",
   "subtitles.hc5core.depths.rubble": "Se desprenden piedras",
   "hc5core.thread.empty": "Todavía no marcaste una entrada en esta dimensión.",
+  "key.categories.hc5core": "Hardcore Creepers",
+  "key.hc5core.event_settings": "Imagen y sonido de fenómenos",
   "key.hc5core.thread": "Hilo de almas",
   "hc5core.configuration.threadLight": "Iluminar el suelo con Hilo de almas",
   "hc5core.events.depthsClock": "Oscuridad profunda · %s:%s",

@@ -348,6 +348,8 @@ Los multiplicadores predeterminados valen 1. Para probar una calavera verde, us�
 
 ### Imagen y sonido de los fenómenos
 
+Desde la **3.2.0**, pulsá **O** durante la partida para abrir esta sección directamente. Funciona también en multijugador, sin permisos de operador. Si otra acción ya usa la tecla, podés cambiarla o dejarla sin asignar en **Opciones → Controles → Asignación de teclas → Hardcore Creepers → Imagen y sonido de fenómenos**. En la 3.1.0 usá el menú de Mods.
+
 Entrá en **Imagen y sonido locales → Fenómenos · Imagen y sonido**. Los cambios se guardan en `[eventPresentation]` de `config/hardcore-creepers-client.toml` y solo afectan a tu cliente. Podés ocultar los temporizadores, reducir el movimiento del cielo y suavizar los destellos de los eventos. Este último ajuste deja activos otros destellos del juego. El Flashbang tiene su propio control.
 
 Cada uno de los ocho eventos muestra los controles que usa. Las intensidades y los volúmenes van de 0 a 100, con 100 como valor original. En **La tormenta eterna**, por ejemplo, podés ocultar las nubes, reducir la lluvia y bajar el ambiente sin perder los avisos sonoros. El volumen general de los fenómenos afecta tanto al ambiente como a los avisos. En 0 silencia ambos. Los cambios visuales mantienen las señales de peligro y las reglas del servidor siguen vigentes.

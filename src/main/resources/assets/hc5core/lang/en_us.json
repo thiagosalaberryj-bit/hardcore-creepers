@@ -177,6 +177,8 @@
   "subtitles.hc5core.depths.answer": "Two knocks answer",
   "subtitles.hc5core.depths.rubble": "Stones fall",
   "hc5core.thread.empty": "You haven't marked an entrance in this dimension yet.",
+  "key.categories.hc5core": "Hardcore Creepers",
+  "key.hc5core.event_settings": "Event visuals and sound",
   "key.hc5core.thread": "Soul Thread",
   "hc5core.configuration.threadLight": "Light up the floor with Soul Thread",
   "hc5core.events.depthsClock": "Deep Darkness · %s:%s",
