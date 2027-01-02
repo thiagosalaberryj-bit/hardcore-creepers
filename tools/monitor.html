@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Prueba de pantalla · Hardcore Creepers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111516;color:#eef1eb;font:15px/1.5 system-ui,sans-serif;accent-color:#c1ef83}
+main{max-width:1500px;margin:auto;padding:28px 4vw}
+header,.row,.caption{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.caption{justify-content:space-between}
+small{font:bold 12px monospace;letter-spacing:2px;color:#bce97f}
+h1{font-size:clamp(24px,3vw,36px);letter-spacing:-1px;margin:3px 0}
+h2{font-size:18px;margin:0 0 14px}
+button,select{font:inherit;background:#262e30;border:1px solid #455052;color:inherit;border-radius:7px;padding:9px 13px;cursor:pointer}
+button:hover,select:hover{border-color:#c1ef83}
+#open{background:#c1ef83;color:#14200d;font-weight:700}
+p,.caption{color:#b5c0c1;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:20px;margin-top:22px}
+aside,section{background:#1a2022;border:1px solid #323c3e;border-radius:12px;padding:18px;min-width:0}
+section{display:flex;flex-direction:column;gap:14px}
+#viewport{overflow:auto;background:#090c0d;display:grid;min-height:300px;height:clamp(340px,57vh,850px);border-radius:6px}
+#scene{position:relative;margin:auto;width:100%;--split:50%}
+img{display:block;width:100%;pointer-events:none}
+#filtered{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split));filter:url(#panel)}
+#bar{position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 4px #000;pointer-events:none}
+#bar:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:#121717;border-radius:50%;padding:4px 8px;font-weight:bold}
+#split{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+#scene:focus-within{outline:3px solid #c1ef83;outline-offset:-3px}
+#name{max-width:100%;overflow-wrap:anywhere}
+#files,aside select,aside input{width:100%}
+label{display:block;margin:18px 0 5px}
+output{float:right;font-variant-numeric:tabular-nums;color:#c1ef83}
+aside p{border-top:1px solid #394244;padding-top:14px}
+#status{color:#ffbf91}
+body.drag #viewport{outline:3px dashed #c1ef83}
+[hidden]{display:none}
+@media(max-width:850px){.grid{grid-template-columns:1fr}#viewport{height:42vh;min-height:180px}section{padding:10px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="panel" x="0" y="0" width="100%" height="100%" color-interpolation-filters="linearRGB">
+    <feColorMatrix type="saturate" values="1"/>
+    <feComponentTransfer>
+      <feFuncR type="gamma"/><feFuncG type="gamma"/><feFuncB type="gamma"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
+<main>
+<header>
+  <div><small>HARDCORE CREEPERS / LAB</small><h1>Prueba de pantalla</h1></div>
+  <button id="open">＋ Cargar capturas</button>
+  <input hidden type="file" id="upload" multiple accept="image/png,image/jpeg,image/webp">
+</header>
+<p>Arrastrá capturas PNG, JPG o WebP, o pegalas con Ctrl + V. Se procesan en tu navegador y se descartan al cerrar la página.</p>
+<div role="alert" id="status"></div>
+<div class="grid">
+<section aria-label="Comparador">
+  <select id="files" aria-label="Captura">
+    <option value="../assets/bestiario/indice.png">Ejemplo · Índice del bestiario</option>
+    <option value="../assets/bestiario/fenomenos.png">Ejemplo · Fenómenos</option>
+    <option value="../assets/bestiario/colapso.png">Ejemplo · Colapso</option>
+  </select>
+  <div class="caption"><span>Original</span><span id="target"></span></div>
+  <div id="viewport">
+    <div id="scene">
+      <img id="source" alt="Captura original">
+      <img id="filtered" alt="">
+      <div id="bar"></div>
+      <input id="split" type="range" min="0" max="100" value="50" aria-label="Porcentaje visible del original">
+    </div>
+  </div>
+  <div class="caption">
+    <div class="row"><button id="original">Original</button><button id="compare">Dividir</button><button id="simulation">Simulación</button></div>
+    <select id="zoom" aria-label="Zoom"><option value="0">Ajustar</option><option value="1">100 %</option><option value="2">200 %</option></select>
+  </div>
+  <div class="caption"><span id="name"></span>Mové el divisor para comparar.</div>
+</section>
+<aside>
+  <h2>Monitor simulado</h2>
+  <select id="profile" aria-label="Perfil de pantalla">
+    <option>LCD de escritorio</option>
+    <option>Portátil económico</option>
+    <option>LCD con luz ambiente</option>
+    <option>Sin ajustes</option>
+  </select>
+  <label for="black">Nivel de negro <output id="b"></output></label>
+  <input id="black" type="range" min="0" max="3" step="0.05">
+  <label for="white">Blanco máximo <output id="w"></output></label>
+  <input id="white" type="range" min="40" max="100">
+  <label for="sat">Saturación <output id="s"></output></label>
+  <input id="sat" type="range" min="0" max="120">
+  <label for="tone">Gamma relativa <output id="g"></output></label>
+  <input id="tone" type="range" min="0.7" max="1.3" step="0.01">
+  <button id="reset" style="margin-top:18px">Restaurar perfil</button>
+  <p>Usá capturas SDR. Compará la tinta con el pergamino y fijate si distinguís las partículas contra el cielo oscuro.</p>
+  <p>Los perfiles son aproximaciones. El negro y el blanco se expresan como porcentajes de luz respecto del blanco original. Tu pantalla sigue influyendo en el resultado.</p>
+</aside>
+</div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const files = byId('files'), source = byId('source'), scene = byId('scene');
+const viewport = byId('viewport'), split = byId('split'), profile = byId('profile');
+const controls = ['black','white','sat','tone'].map(byId);
+const presets = [[0.1,90,95,1],[0.4,76,78,0.94],[1.5,85,90,1],[0,100,100,1]];
+
+function render() {
+  const [black,white,saturation,gamma] = controls.map(input => input.valueAsNumber);
+  byId('filtered').style.filter = black === 0 && white === 100 && saturation === 100 && gamma === 1
+    ? 'none' : '';
+  byId('b').value = black.toFixed(2) + ' %';
+  byId('w').value = white + ' %';
+  byId('s').value = saturation + ' %';
+  byId('g').value = gamma.toFixed(2);
+  document.querySelector('feColorMatrix').setAttribute('values', saturation/100);
+  for (const channel of document.querySelectorAll('feComponentTransfer > *')) {
+    channel.setAttribute('offset', black/100);
+    channel.setAttribute('amplitude', (white-black)/100);
+    channel.setAttribute('exponent', gamma);
+  }
+  const adjusted = presets[profile.selectedIndex].some((v,i) => v !== controls[i].valueAsNumber);
+  byId('target').textContent = profile.selectedOptions[0].text + (adjusted ? ' · ajustado' : '');
+}
+function reset() {
+  controls.forEach((input,i) => input.value = presets[profile.selectedIndex][i]);
+  render();
+}
+controls.forEach(input => input.oninput = render);
+profile.onchange = byId('reset').onclick = reset;
+reset();
+
+function divide(value) {
+  split.value = value;
+  scene.style.setProperty('--split', value + '%');
+  byId('filtered').hidden = value === 100;
+  byId('bar').hidden = value === 0 || value === 100;
+}
+split.oninput = () => divide(split.valueAsNumber);
+byId('original').onclick = () => divide(100);
+byId('simulation').onclick = () => divide(0);
+byId('compare').onclick = () => divide(50);
+
+function resize() {
+  if (!source.naturalWidth) return;
+  const scale = Number(byId('zoom').value) || Math.min(viewport.clientWidth/source.naturalWidth,
+    viewport.clientHeight/source.naturalHeight);
+  scene.style.width = Math.floor(source.naturalWidth * scale) + 'px';
+}
+new ResizeObserver(resize).observe(viewport);
+byId('zoom').onchange = resize;
+source.onload = () => {
+  byId('name').textContent = source.naturalWidth + ' × ' + source.naturalHeight + ' px';
+  resize();
+  viewport.scrollTo(0,0);
+};
+source.onerror = () => {
+  byId('status').textContent = 'No se pudo leer la captura. Elegí otra imagen local.';
+  byId('name').textContent = '';
+};
+function show() {
+  byId('status').textContent = '';
+  source.src = byId('filtered').src = files.value;
+}
+function add(list) {
+  const valid = Array.from(list).filter(f => ['image/png','image/jpeg','image/webp'].includes(f.type));
+  for (const file of valid) files.add(new Option(file.name, URL.createObjectURL(file)));
+  if (valid.length) {
+    files.selectedIndex = files.length - valid.length;
+    show();
+  }
+  if (valid.length !== list.length || !valid.length)
+    byId('status').textContent = 'Solo se admiten imágenes PNG, JPG y WebP.';
+}
+files.onchange = show;
+byId('open').onclick = () => byId('upload').click();
+byId('upload').onchange = e => { add(e.target.files); e.target.value = ''; };
+document.onpaste = e => { if (e.clipboardData.files.length) add(e.clipboardData.files); };
+document.ondragover = e => { e.preventDefault(); document.body.classList.add('drag'); };
+document.ondragleave = e => { if (!e.relatedTarget) document.body.classList.remove('drag'); };
+document.ondrop = e => {
+  e.preventDefault();
+  document.body.classList.remove('drag');
+  add(e.dataTransfer.files);
+};
+show();
+</script>
+</html>

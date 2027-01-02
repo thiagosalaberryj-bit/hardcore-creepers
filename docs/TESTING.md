@@ -2,6 +2,16 @@
 
 Para una primera compilación seguí [Desarrollo](DEVELOPMENT.md). El JAR queda en `build/libs/`. Ejecutá `./gradlew check` para las pruebas del mod o `./gradlew build` para incluir el empaquetado. En Windows reemplazá `./gradlew` por `.\gradlew.bat`.
 
+## Comparar capturas del bestiario y los eventos
+
+Abrí [Prueba de pantalla](../tools/monitor.html) desde una copia local del repo con un navegador moderno. Funciona sin servidor ni Gradle y queda fuera del JAR. Podés usar los ejemplos del libro, pegar una captura con Ctrl + V o arrastrar varias imágenes SDR (PNG, JPEG o WebP). Se procesan localmente.
+
+1. Empezá con **LCD de escritorio**. Mové el divisor sobre el mismo texto o detalle para comparar el original de la izquierda con la simulación de la derecha.
+2. Probá **Portátil económico** para revisar los colores del libro y **LCD con luz ambiente** para detectar detalles que se pierden en las sombras de un evento. Con zoom al 100 % podés alternar entre **Original** y **Simulación** sin mover la vista.
+3. Para compartir un resultado, anotá el perfil, los ajustes, la escala de interfaz y el brillo del juego. Al comparar versiones mantené iguales esos parámetros y la escena.
+
+Los perfiles son ejemplos de prueba. El filtro ajusta la saturación en RGB lineal y aplica por canal `negro + (blanco − negro) × valor^gamma`, con negro y blanco expresados como fracciones. Una gamma relativa de 1 conserva la curva. La vista depende de tu pantalla y no reproduce un modelo concreto, reflejos reales ni la conversión de HDR a SDR.
+
 ## Qué demuestra cada prueba
 
 | Nivel | Cómo ejecutarla | Alcance y límite |
